@@ -1,0 +1,49 @@
+@layer cartridge.base {
+  /* Reset with zero specificity so apps override without !important */
+  :where(*, *::before, *::after) {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :where(html) {
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    font-weight: var(--ct-weight-regular);
+    line-height: 1.5;
+    color: var(--ct-fg);
+    background-color: var(--ct-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Focus ring — applied only on keyboard navigation via RAC's data-focus-visible */
+  :where([data-focus-visible]) {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: var(--ct-focus-offset);
+  }
+
+  /* Remove outline from non-keyboard interactions */
+  :where(:focus:not([data-focus-visible])) {
+    outline: none;
+  }
+
+  /* Forced colours — keep outlines, drop shadows */
+  @media (forced-colors: active) {
+    :where([data-focus-visible]) {
+      outline-color: Highlight;
+    }
+  }
+
+  /* Tabular numbers for numeric contexts */
+  :where([data-numeric], .ct-table td[data-type="number"]) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Logical property defaults for RTL support */
+  :where(img, svg) {
+    display: block;
+    max-inline-size: 100%;
+  }
+}

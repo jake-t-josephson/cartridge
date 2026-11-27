@@ -1,0 +1,37 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "build:js": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**/*.js", "dist/**/*.d.ts"]
+    },
+    "build:css": {
+      "outputs": ["dist/**/*.css"]
+    },
+    "build:fonts": {
+      "outputs": ["dist/fonts/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "storybook": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {},
+    "typecheck": {},
+    "test": {
+      "outputs": ["coverage/**"]
+    },
+    "clean": {
+      "cache": false
+    },
+    "validate:palette": {}
+  }
+}

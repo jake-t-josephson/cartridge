@@ -1,0 +1,213 @@
+/* Cartridge design tokens — source of truth. No hex colours anywhere else. */
+
+@layer cartridge { @layer tokens, base, components; }
+
+:root {
+  color-scheme: light dark;
+
+  /* ── Surfaces, ink, roles ──────────────────────────────────────────────── */
+  --ct-bg:            light-dark(#F1EEE4, #1B1B20);
+  --ct-surface:       light-dark(#FFFFFF,  #26262D);
+  --ct-fg:            light-dark(#1D1D3B,  #F4F2EC);
+  --ct-fg-muted:      light-dark(#55557A,  #B1B1BC);
+  --ct-outline:       light-dark(#1D1D3B,  #ECE9DF);
+  --ct-rule:          light-dark(#D4D0C2,  #3A3A44);
+
+  /* Primary action */
+  --ct-primary:       light-dark(#2D5BE0,  #3A6AF0);
+  --ct-on-primary:    #FFFFFF;
+
+  /* Danger */
+  --ct-danger:        light-dark(#DB3931,  #DB3931);
+  --ct-on-danger:     #FFFFFF;
+  --ct-danger-text:   light-dark(#B8271F,  #E96256);
+
+  /* Accent — highlight and selection */
+  --ct-accent:        #FFD21F;
+  --ct-on-accent:     light-dark(#1D1D3B, #1B1B20);
+
+  /* Success — checked / on states and graphics only */
+  --ct-success:       light-dark(#2DA44E, #2DA44E);
+  --ct-success-strong: #05893E;
+  --ct-on-success:    #FFFFFF;
+
+  /* Selection — re-point to change globally */
+  --ct-select-bg:     var(--ct-accent);
+  --ct-select-fg:     var(--ct-on-accent);
+
+  /* Focus ring */
+  --ct-focus:         light-dark(#2D5BE0, #FFD21F);
+
+  /* Link */
+  --ct-link:          light-dark(#2D5BE0, #5B8CEA);
+
+  /* Delta */
+  --ct-delta-good:    light-dark(#05893E, #49B567);
+  --ct-delta-bad:     light-dark(#B8271F, #E96256);
+
+  /* ── Status (fixed in both themes) ────────────────────────────────────── */
+  --ct-status-good-bg:     #05893E;
+  --ct-status-good-fg:     #FFFFFF;
+  --ct-status-warning-bg:  #ECBD3A;
+  --ct-status-warning-fg:  #0B0B0B;
+  --ct-status-serious-bg:  #BC5B03;
+  --ct-status-serious-fg:  #FFFFFF;
+  --ct-status-critical-bg: #BE2323;
+  --ct-status-critical-fg: #FFFFFF;
+
+  /* ── Geometry ──────────────────────────────────────────────────────────── */
+  --ct-outline-w:      2.5px;
+  --ct-radius-sm:      8px;
+  --ct-radius-md:      10px;
+  --ct-radius-lg:      12px;
+  --ct-radius-item:    8px;
+  --ct-radius-menu:    12px;
+  --ct-radius-card:    14px;
+  --ct-radius-dialog:  18px;
+  --ct-radius-check:   5px;
+  --ct-radius-pill:    999px;
+  --ct-focus-w:        3px;
+  --ct-focus-offset:   2px;
+  --ct-shadow-offset:  4px;
+  --ct-shadow:         0 var(--ct-shadow-offset) 0 var(--ct-outline);
+
+  /* ── Density — default (36px) ──────────────────────────────────────────── */
+  --ct-control-h:      36px;
+  --ct-control-px:     14px;
+  --ct-control-radius: var(--ct-radius-md);
+  --ct-icon:           18px;
+
+  /* ── Type ──────────────────────────────────────────────────────────────── */
+  --ct-font-body:    "M PLUS Rounded 1c", system-ui, sans-serif;
+  --ct-font-display: "Dela Gothic One", system-ui, sans-serif;
+  --ct-font-mono:    ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+
+  --ct-text-xs:  12px;
+  --ct-text-sm:  13px;
+  --ct-text-md:  14px;
+  --ct-text-lg:  16px;
+  --ct-text-xl:  20px;
+  --ct-text-2xl: 26px;
+  --ct-text-3xl: 34px;
+
+  --ct-weight-regular: 500;
+  --ct-weight-strong:  700;
+  --ct-weight-heavy:   800;
+
+  --ct-label-tracking: 0.05em;
+
+  /* ── Spacing (4px grid) ────────────────────────────────────────────────── */
+  --ct-space-1:  4px;
+  --ct-space-2:  8px;
+  --ct-space-3:  12px;
+  --ct-space-4:  16px;
+  --ct-space-5:  24px;
+  --ct-space-6:  32px;
+  --ct-space-7:  48px;
+  --ct-space-8:  64px;
+
+  /* ── Motion ────────────────────────────────────────────────────────────── */
+  --ct-dur-fast: 80ms;
+  --ct-dur-base: 140ms;
+  --ct-ease:     cubic-bezier(0.2, 0, 0, 1);
+
+  /* ── Charts — categorical (8 slots, fixed order) ──────────────────────── */
+  --ct-chart-1: light-dark(#2961CE, #5088F2); /* Blue — single-series default */
+  --ct-chart-2: light-dark(#CB478B, #E761A4); /* Magenta */
+  --ct-chart-3: light-dark(#D7B022, #BA9706); /* Yellow — label in light (2:1) */
+  --ct-chart-4: light-dark(#CC2823, #D73337); /* Red */
+  --ct-chart-5: light-dark(#04A3C2, #19ADCC); /* Cyan — label in light (3:1) */
+  --ct-chart-6: light-dark(#D77500, #E37E14); /* Orange */
+  --ct-chart-7: light-dark(#7945AB, #A36FD9); /* Violet */
+  --ct-chart-8: light-dark(#319751, #49B567); /* Green */
+
+  /* Charts — supporting */
+  --ct-chart-muted: light-dark(#D4D0C2, #3A3A44);
+  --ct-chart-grid:  light-dark(#E8E5D8, #2E2E36);
+  --ct-chart-axis:  light-dark(#C4C0B2, #4A4A54);
+
+  /* Charts — sequential (blue, 9 steps) */
+  --ct-seq-1: light-dark(#EAF0FB, #0D1A3A);
+  --ct-seq-2: light-dark(#C8D9F5, #122250);
+  --ct-seq-3: light-dark(#9DBCE8, #1A3270);
+  --ct-seq-4: light-dark(#6B9CD8, #2244A0);
+  --ct-seq-5: light-dark(#3D7AC8, #2D5BE0);
+  --ct-seq-6: light-dark(#2D5BE0, #4A78F5);
+  --ct-seq-7: light-dark(#1E43B0, #6A96FF);
+  --ct-seq-8: light-dark(#102E80, #8EB4FF);
+  --ct-seq-9: light-dark(#061A50, #B4CFFF);
+
+  /* Charts — ordinal (5 steps, blue) */
+  --ct-ord-1: light-dark(#C8D9F5, #122250);
+  --ct-ord-2: light-dark(#9DBCE8, #1A3270);
+  --ct-ord-3: light-dark(#6B9CD8, #2244A0);
+  --ct-ord-4: light-dark(#3D7AC8, #3D7AC8);
+  --ct-ord-5: light-dark(#1E43B0, #6A96FF);
+
+  /* Charts — diverging (violet–neutral–orange, 11 steps) */
+  --ct-div-neg-5: light-dark(#3D1A6E, #9B6FD0);
+  --ct-div-neg-4: light-dark(#6030A0, #B08AD8);
+  --ct-div-neg-3: light-dark(#8A58C8, #C4A8E8);
+  --ct-div-neg-2: light-dark(#B48CE0, #D8C8F0);
+  --ct-div-neg-1: light-dark(#D8C8F0, #EDE0F8);
+  --ct-div-mid:   light-dark(#F1EEE4, #3A3A44);
+  --ct-div-pos-1: light-dark(#FAE4C4, #3D2000);
+  --ct-div-pos-2: light-dark(#F4C880, #7A4000);
+  --ct-div-pos-3: light-dark(#E8A040, #B06000);
+  --ct-div-pos-4: light-dark(#D77500, #D77500);
+  --ct-div-pos-5: light-dark(#A05000, #E37E14);
+}
+
+/* ── Density overrides ─────────────────────────────────────────────────────── */
+
+[data-density="compact"] {
+  --ct-control-h:      28px;
+  --ct-control-px:     12px;
+  --ct-control-radius: var(--ct-radius-sm);
+  --ct-shadow-offset:  3px;
+  --ct-icon:           16px;
+}
+
+[data-density="touch"] {
+  --ct-control-h:      44px;
+  --ct-control-px:     18px;
+  --ct-control-radius: var(--ct-radius-lg);
+  --ct-icon:           20px;
+}
+
+@media (pointer: coarse) {
+  :root:not([data-density]) {
+    --ct-control-h:      44px;
+    --ct-control-px:     18px;
+    --ct-control-radius: var(--ct-radius-lg);
+    --ct-icon:           20px;
+  }
+}
+
+/* ── Intensity: calm ──────────────────────────────────────────────────────── */
+
+[data-intensity="calm"] {
+  --ct-outline-w:    1.5px;
+  --ct-shadow:       none;
+  --ct-shadow-offset: 0px;
+  --ct-radius-card:  10px;
+  --ct-radius-menu:  10px;
+}
+
+[data-intensity="calm"] [data-stripe] {
+  display: none;
+}
+
+/* ── Theme forcing ────────────────────────────────────────────────────────── */
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"]  { color-scheme: dark; }
+
+/* ── Reduced motion ───────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ct-dur-fast: 0ms;
+    --ct-dur-base: 0ms;
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "@amesbury/cartridge",
+  "version": "0.0.1",
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./charts": {
+      "types": "./dist/charts/index.d.ts",
+      "import": "./dist/charts/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./fonts-ja.css": "./dist/fonts-ja.css"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "pnpm build:js && pnpm build:css && pnpm build:fonts",
+    "build:js": "tsdown",
+    "build:css": "lightningcss --bundle --minify --browserslist src/styles/index.css -o dist/styles.css && lightningcss --minify --browserslist src/styles/tokens.css -o dist/tokens.css",
+    "build:fonts": "node ../../tooling/scripts/copy-fonts.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && stylelint 'src/**/*.css'",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "browserslist": [
+    "chrome >= 123",
+    "safari >= 17.5",
+    "firefox >= 120"
+  ],
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-aria-components": "^1.0.0"
+  },
+  "devDependencies": {
+    "@fontsource/dela-gothic-one": "*",
+    "@fontsource/m-plus-rounded-1c": "*",
+    "@react-aria/test-utils": "*",
+    "@testing-library/react": "*",
+    "@testing-library/user-event": "*",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "lightningcss-cli": "*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-aria-components": "^1.0.0",
+    "stylelint": "*",
+    "tsdown": "*",
+    "typescript": "^5.5.0",
+    "vitest": "*"
+  }
+}
