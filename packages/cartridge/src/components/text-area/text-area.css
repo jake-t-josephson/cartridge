@@ -1,0 +1,38 @@
+@layer cartridge.components {
+  .ct-field--area .ct-field__textarea {
+    padding: var(--ct-space-2) var(--ct-control-px);
+    border-radius: var(--ct-control-radius);
+    min-block-size: var(--ct-control-h);
+
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    font-weight: var(--ct-weight-regular);
+    color: var(--ct-fg);
+    background-color: var(--ct-bg);
+    line-height: 1.6;
+
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    outline: none;
+
+    transition: border-color var(--ct-dur-fast) var(--ct-ease),
+                box-shadow var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-field--area .ct-field__textarea::placeholder {
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-field--area[data-focused] .ct-field__textarea {
+    border-color: var(--ct-focus);
+    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
+  }
+
+  .ct-field--area[data-invalid] .ct-field__textarea {
+    border-color: var(--ct-danger);
+  }
+
+  .ct-field--area[data-disabled] .ct-field__textarea {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}

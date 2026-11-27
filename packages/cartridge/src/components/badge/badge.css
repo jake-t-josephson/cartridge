@@ -1,0 +1,59 @@
+@layer cartridge.components {
+  .ct-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ct-space-1);
+
+    padding-block: 2px;
+    padding-inline: var(--ct-space-2);
+    border-radius: var(--ct-radius-pill);
+
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-xs);
+    font-weight: var(--ct-weight-strong);
+    line-height: 1.4;
+    white-space: nowrap;
+
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    background-color: var(--ct-surface);
+    color: var(--ct-fg);
+  }
+
+  .ct-badge[data-size="sm"] {
+    font-size: 11px;
+    padding-block: 1px;
+    padding-inline: 6px;
+  }
+
+  /* ── Semantic variants ────────────────────────────────────────── */
+
+  .ct-badge[data-variant="primary"] {
+    background-color: var(--ct-primary);
+    color: var(--ct-on-primary);
+    border-color: var(--ct-primary);
+  }
+
+  .ct-badge[data-variant="success"] {
+    background-color: var(--ct-status-good-bg);
+    color: var(--ct-status-good-fg);
+    border-color: var(--ct-status-good-bg);
+  }
+
+  .ct-badge[data-variant="warning"] {
+    background-color: var(--ct-status-warning-bg);
+    color: var(--ct-status-warning-fg);
+    border-color: var(--ct-status-warning-bg);
+  }
+
+  .ct-badge[data-variant="serious"] {
+    background-color: var(--ct-status-serious-bg);
+    color: var(--ct-status-serious-fg);
+    border-color: var(--ct-status-serious-bg);
+  }
+
+  .ct-badge[data-variant="critical"] {
+    background-color: var(--ct-status-critical-bg);
+    color: var(--ct-status-critical-fg);
+    border-color: var(--ct-status-critical-bg);
+  }
+}

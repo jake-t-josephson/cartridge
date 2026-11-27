@@ -1,0 +1,82 @@
+@layer cartridge.components {
+  .ct-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-field__label {
+    font-size: var(--ct-text-sm);
+    font-weight: var(--ct-weight-strong);
+    color: var(--ct-fg);
+  }
+
+  .ct-field__input {
+    block-size: var(--ct-control-h);
+    padding-inline: var(--ct-control-px);
+    border-radius: var(--ct-control-radius);
+
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    font-weight: var(--ct-weight-regular);
+    color: var(--ct-fg);
+    background-color: var(--ct-bg);
+
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    outline: none;
+
+    transition: border-color var(--ct-dur-fast) var(--ct-ease),
+                box-shadow var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-field__input::placeholder {
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-field[data-focused] .ct-field__input {
+    border-color: var(--ct-focus);
+    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
+  }
+
+  .ct-field[data-invalid] .ct-field__input {
+    border-color: var(--ct-danger);
+  }
+
+  .ct-field[data-disabled] .ct-field__input {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .ct-field[data-read-only] .ct-field__input {
+    background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
+    cursor: default;
+  }
+
+  .ct-field__description {
+    font-size: var(--ct-text-xs);
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-field__error {
+    font-size: var(--ct-text-xs);
+    color: var(--ct-danger-text);
+  }
+
+  /* Sizes */
+  .ct-field[data-size="sm"] {
+    --ct-control-h: 28px;
+    --ct-control-px: 10px;
+    --ct-control-radius: var(--ct-radius-sm);
+
+    & .ct-field__label { font-size: var(--ct-text-xs); }
+    & .ct-field__input { font-size: var(--ct-text-sm); }
+  }
+
+  .ct-field[data-size="lg"] {
+    --ct-control-h: 44px;
+    --ct-control-px: 18px;
+    --ct-control-radius: var(--ct-radius-lg);
+
+    & .ct-field__input { font-size: var(--ct-text-lg); }
+  }
+}

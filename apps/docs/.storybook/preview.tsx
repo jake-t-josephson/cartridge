@@ -1,6 +1,6 @@
 import type { Preview, Decorator } from "@storybook/react";
-import { UIProvider } from "@amesbury/cartridge";
-import "@amesbury/cartridge/styles.css";
+import { UIProvider } from "@jake-t-josephson/cartridge";
+import "@jake-t-josephson/cartridge/styles.css";
 
 const withProvider: Decorator = (Story, context) => {
   const { theme, density, intensity } = context.globals as {

@@ -1,0 +1,43 @@
+@layer cartridge.components {
+  .ct-card {
+    position: relative;
+    border-radius: var(--ct-radius-card);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    background-color: var(--ct-surface);
+    overflow: hidden;
+
+    /* Cards are flat — no box-shadow per spec */
+  }
+
+  .ct-card[data-padded] {
+    padding: var(--ct-space-5);
+  }
+
+  /* ── Stripe ─────────────────────────────────────────────────────── */
+
+  .ct-stripe {
+    display: flex;
+    block-size: 6px;
+    overflow: hidden;
+  }
+
+  /* Four-color N64 stripe segments */
+  .ct-stripe::before {
+    content: "";
+    display: block;
+    flex: 1;
+    background: linear-gradient(
+      to right,
+      var(--ct-chart-4) 0% 25%,
+      var(--ct-chart-2) 25% 50%,
+      var(--ct-chart-5) 50% 75%,
+      var(--ct-chart-8) 75% 100%
+    );
+  }
+
+  /* Calm intensity hides the stripe via data-intensity on ancestor */
+  [data-intensity="calm"] .ct-stripe,
+  [data-intensity="calm"] [data-stripe] {
+    display: none;
+  }
+}

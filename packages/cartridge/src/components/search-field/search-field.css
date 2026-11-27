@@ -1,0 +1,80 @@
+@layer cartridge.components {
+  .ct-field--search .ct-field__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .ct-field--search .ct-field__search-icon {
+    position: absolute;
+    inset-inline-start: var(--ct-space-3);
+    inline-size: 16px;
+    block-size: 16px;
+    color: var(--ct-fg-muted);
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+
+  .ct-field--search .ct-field__input {
+    flex: 1;
+    block-size: var(--ct-control-h);
+    padding-inline-start: calc(var(--ct-space-3) + 16px + var(--ct-space-2));
+    padding-inline-end: var(--ct-control-px);
+    border-radius: var(--ct-control-radius);
+
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    color: var(--ct-fg);
+    background-color: var(--ct-bg);
+
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    outline: none;
+
+    transition: border-color var(--ct-dur-fast) var(--ct-ease),
+                box-shadow var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-field--search .ct-field__input::placeholder {
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-field--search[data-focused] .ct-field__input {
+    border-color: var(--ct-focus);
+    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
+  }
+
+  .ct-field--search[data-invalid] .ct-field__input {
+    border-color: var(--ct-danger);
+  }
+
+  .ct-field--search .ct-field__clear {
+    position: absolute;
+    inset-inline-end: var(--ct-space-2);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    block-size: 24px;
+    inline-size: 24px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ct-fg-muted);
+    cursor: pointer;
+    font-size: var(--ct-text-xs);
+    border-radius: var(--ct-radius-sm);
+  }
+
+  .ct-field--search[data-empty="false"] .ct-field__clear {
+    display: flex;
+  }
+
+  .ct-field--search .ct-field__clear[data-hovered] {
+    color: var(--ct-fg);
+    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+  }
+
+  .ct-field--search[data-disabled] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}

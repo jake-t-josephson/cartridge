@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@amesbury/cartridge": "workspace:*",
+    "@jake-t-josephson/cartridge": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-aria-components": "^1.5.0"

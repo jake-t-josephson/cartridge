@@ -1,0 +1,35 @@
+@layer cartridge.components {
+  .ct-spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--ct-icon);
+    height: var(--ct-icon);
+    animation: ct-spin 0.8s linear infinite;
+    animation-duration: var(--ct-dur-base, 140ms);
+  }
+
+  .ct-spinner[data-size="sm"] { width: 14px; height: 14px; }
+  .ct-spinner[data-size="md"] { width: var(--ct-icon); height: var(--ct-icon); }
+  .ct-spinner[data-size="lg"] { width: 24px; height: 24px; }
+
+  .ct-spinner__track {
+    stroke: color-mix(in srgb, currentColor 25%, transparent);
+  }
+
+  .ct-spinner__arc {
+    stroke: currentColor;
+    transform-origin: center;
+    animation: ct-spin 0.8s linear infinite;
+  }
+
+  @keyframes ct-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ct-spinner,
+    .ct-spinner__arc {
+      animation-duration: 3s;
+    }
+  }
+}

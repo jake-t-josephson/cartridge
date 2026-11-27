@@ -1,5 +1,5 @@
 {
-  "name": "@amesbury/cartridge",
+  "name": "@jake-t-josephson/cartridge",
   "version": "0.0.1",
   "type": "module",
   "sideEffects": ["**/*.css"],

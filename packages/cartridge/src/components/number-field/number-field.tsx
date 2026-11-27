@@ -1,0 +1,51 @@
+import {
+  NumberField as RACNumberField,
+  type NumberFieldProps as RACNumberFieldProps,
+  Label,
+  Group,
+  Input,
+  Button,
+  FieldError,
+  Text,
+  composeRenderProps,
+} from "react-aria-components";
+import type { ReactNode } from "react";
+
+export interface NumberFieldProps extends RACNumberFieldProps {
+  label?: ReactNode;
+  description?: ReactNode;
+  errorMessage?: ReactNode;
+  size?: "sm" | "md" | "lg";
+}
+
+export function NumberField({
+  label,
+  description,
+  errorMessage,
+  size = "md",
+  className,
+  ...props
+}: NumberFieldProps) {
+  return (
+    <RACNumberField
+      {...props}
+      className={composeRenderProps(className, (cls) =>
+        ["ct-field", "ct-field--number", cls].filter(Boolean).join(" "),
+      )}
+      data-size={size}
+    >
+      {label && <Label className="ct-field__label">{label}</Label>}
+      <Group className="ct-field__group">
+        <Button slot="decrement" className="ct-field__stepper">−</Button>
+        <Input className="ct-field__input" />
+        <Button slot="increment" className="ct-field__stepper">+</Button>
+      </Group>
+      {description && (
+        <Text slot="description" className="ct-field__description">
+          {description}
+        </Text>
+      )}
+      <FieldError className="ct-field__error">{errorMessage}</FieldError>
+    </RACNumberField>
+  );
+}

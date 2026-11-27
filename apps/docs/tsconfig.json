@@ -4,7 +4,7 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@amesbury/cartridge": ["../../packages/cartridge/src/index.ts"]
+      "@jake-t-josephson/cartridge": ["../../packages/cartridge/src/index.ts"]
     }
   },
   "include": ["src", ".storybook"]

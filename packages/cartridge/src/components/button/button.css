@@ -1,0 +1,132 @@
+@layer cartridge.components {
+  .ct-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ct-space-2);
+    block-size: var(--ct-control-h);
+    padding-inline: var(--ct-control-px);
+    border-radius: var(--ct-control-radius);
+
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    font-weight: var(--ct-weight-strong);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    box-shadow: var(--ct-shadow);
+
+    transition:
+      box-shadow var(--ct-dur-fast) var(--ct-ease),
+      translate var(--ct-dur-fast) var(--ct-ease),
+      background-color var(--ct-dur-fast) var(--ct-ease);
+
+    cursor: pointer;
+    user-select: none;
+
+    /* solid/primary — default */
+    background-color: var(--ct-primary);
+    color: var(--ct-on-primary);
+  }
+
+  .ct-button[data-pressed] {
+    translate: 0 var(--ct-shadow-offset);
+    box-shadow: none;
+  }
+
+  .ct-button[data-disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .ct-button[data-pending] {
+    cursor: wait;
+  }
+
+  /* ── Variants ──────────────────────────────────────────────────── */
+
+  .ct-button[data-variant="outline"] {
+    background-color: var(--ct-bg);
+    color: var(--ct-fg);
+  }
+
+  .ct-button[data-variant="ghost"] {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--ct-fg);
+  }
+
+  .ct-button[data-variant="ghost"][data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
+  }
+
+  .ct-button[data-variant="ghost"][data-pressed] {
+    translate: none;
+    background-color: color-mix(in srgb, var(--ct-fg) 15%, transparent);
+  }
+
+  .ct-button[data-variant="danger"] {
+    background-color: var(--ct-danger);
+    color: var(--ct-on-danger);
+    border-color: var(--ct-danger);
+  }
+
+  /* ── Sizes (local token overrides) ────────────────────────────── */
+
+  .ct-button[data-size="sm"] {
+    --ct-control-h: 28px;
+    --ct-control-px: 10px;
+    --ct-shadow-offset: 3px;
+    --ct-control-radius: var(--ct-radius-sm);
+    font-size: var(--ct-text-sm);
+  }
+
+  .ct-button[data-size="lg"] {
+    --ct-control-h: 44px;
+    --ct-control-px: 18px;
+    --ct-control-radius: var(--ct-radius-lg);
+    font-size: var(--ct-text-lg);
+  }
+
+  /* ── Icon-only button (square) ─────────────────────────────────── */
+
+  .ct-button--icon {
+    padding-inline: 0;
+    inline-size: var(--ct-control-h);
+  }
+
+  /* ── Toggle: selected state ────────────────────────────────────── */
+
+  .ct-button--toggle[data-selected] {
+    background-color: var(--ct-fg);
+    color: var(--ct-bg);
+    border-color: var(--ct-fg);
+  }
+
+  .ct-button--toggle[data-selected][data-variant="outline"],
+  .ct-button--toggle[data-selected][data-variant="ghost"] {
+    background-color: var(--ct-fg);
+    color: var(--ct-bg);
+    border-color: var(--ct-fg);
+  }
+
+  /* ── Forced colors ──────────────────────────────────────────────── */
+
+  @media (forced-colors: active) {
+    .ct-button {
+      border: var(--ct-outline-w) solid ButtonText;
+      background-color: ButtonFace;
+      color: ButtonText;
+    }
+
+    .ct-button[data-variant="solid"],
+    .ct-button[data-variant="danger"] {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

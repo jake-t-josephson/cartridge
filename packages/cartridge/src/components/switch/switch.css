@@ -1,0 +1,73 @@
+@layer cartridge.components {
+  .ct-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ct-space-2);
+    cursor: pointer;
+  }
+
+  .ct-switch[data-disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .ct-switch__track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    inline-size: 36px;
+    block-size: 20px;
+    border-radius: var(--ct-radius-pill);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    background-color: var(--ct-bg);
+    transition: background-color var(--ct-dur-fast) var(--ct-ease),
+                border-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-switch__thumb {
+    position: absolute;
+    inset-inline-start: 2px;
+    inline-size: 12px;
+    block-size: 12px;
+    border-radius: 50%;
+    background-color: var(--ct-fg-muted);
+    transition: inset-inline-start var(--ct-dur-fast) var(--ct-ease),
+                background-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  /* On */
+  .ct-switch[data-selected] .ct-switch__track {
+    background-color: var(--ct-success);
+    border-color: var(--ct-success);
+  }
+
+  .ct-switch[data-selected] .ct-switch__thumb {
+    inset-inline-start: calc(100% - 14px);
+    background-color: var(--ct-on-success);
+  }
+
+  /* Hovered */
+  .ct-switch[data-hovered] .ct-switch__track {
+    border-color: var(--ct-primary);
+  }
+
+  .ct-switch__label {
+    font-size: var(--ct-text-md);
+    color: var(--ct-fg);
+    line-height: 1.4;
+  }
+
+  @media (forced-colors: active) {
+    .ct-switch[data-selected] .ct-switch__track {
+      background-color: Highlight;
+      border-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .ct-switch[data-selected] .ct-switch__thumb {
+      background-color: HighlightText;
+    }
+  }
+}

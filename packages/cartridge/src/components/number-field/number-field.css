@@ -1,0 +1,64 @@
+@layer cartridge.components {
+  .ct-field--number .ct-field__group {
+    display: flex;
+    align-items: stretch;
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-control-radius);
+    overflow: hidden;
+  }
+
+  .ct-field--number[data-focused] .ct-field__group {
+    border-color: var(--ct-focus);
+    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
+  }
+
+  .ct-field--number[data-invalid] .ct-field__group {
+    border-color: var(--ct-danger);
+  }
+
+  .ct-field--number .ct-field__input {
+    flex: 1;
+    block-size: var(--ct-control-h);
+    padding-inline: var(--ct-space-2);
+    border: none;
+    border-inline: var(--ct-outline-w) solid var(--ct-outline);
+    outline: none;
+    text-align: center;
+
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    font-variant-numeric: tabular-nums;
+    color: var(--ct-fg);
+    background-color: var(--ct-bg);
+  }
+
+  .ct-field--number .ct-field__stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: var(--ct-control-h);
+    inline-size: var(--ct-control-h);
+
+    font-size: var(--ct-text-lg);
+    font-weight: var(--ct-weight-strong);
+    color: var(--ct-fg);
+    background-color: var(--ct-surface);
+    border: none;
+    cursor: pointer;
+
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-field--number .ct-field__stepper[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+  }
+
+  .ct-field--number .ct-field__stepper[data-pressed] {
+    background-color: color-mix(in srgb, var(--ct-fg) 20%, transparent);
+  }
+
+  .ct-field--number[data-disabled] .ct-field__group {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
