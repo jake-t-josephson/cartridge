@@ -1,0 +1,35 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "declaration-no-important": true,
+    "selector-max-id": 0,
+    "selector-max-specificity": "0,2,0",
+    "selector-class-pattern": "^ct-[a-z][a-z0-9-]*$",
+    "custom-property-pattern": "^ct-[a-z][a-z0-9-]*$",
+    "color-no-hex": [true, {
+      "message": "Use --ct-* tokens. Hex values belong only in tokens.css."
+    }],
+    "declaration-property-value-disallowed-list": {
+      "border-radius": ["/^\\d+(\\.\\d+)?px$/"],
+      "border-width": ["/^\\d+(\\.\\d+)?px$/"],
+      "box-shadow": ["/\\d+px \\d+px/"]
+    }
+  },
+  "overrides": [
+    {
+      "files": ["**/tokens.css"],
+      "rules": {
+        "color-no-hex": null,
+        "custom-property-pattern": null,
+        "declaration-property-value-disallowed-list": null
+      }
+    },
+    {
+      "files": ["**/base.css", "**/fonts.css"],
+      "rules": {
+        "selector-class-pattern": null,
+        "custom-property-pattern": null
+      }
+    }
+  ]
+}

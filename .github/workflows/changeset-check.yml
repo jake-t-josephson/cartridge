@@ -1,0 +1,36 @@
+name: Changeset check
+
+on:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Check for changeset
+        run: |
+          # Fail if any public package source changed without a changeset
+          CHANGED=$(git diff --name-only origin/main...HEAD -- "packages/cartridge/src/**")
+          if [ -n "$CHANGED" ]; then
+            if ! ls .changeset/*.md 2>/dev/null | grep -v README.md > /dev/null 2>&1; then
+              echo "Public source changed but no changeset found."
+              echo "Run: pnpm changeset"
+              exit 1
+            fi
+          fi

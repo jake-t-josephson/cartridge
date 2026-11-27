@@ -1,0 +1,10 @@
+{
+  "name": "@cartridge/tsconfig",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./base": "./base.json"
+  },
+  "files": ["base.json"]
+}
