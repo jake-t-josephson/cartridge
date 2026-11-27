@@ -1,0 +1,75 @@
+@layer cartridge.components {
+  .ct-listbox {
+    display: flex;
+    flex-direction: column;
+    padding-block: var(--ct-space-1);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-card);
+    background-color: var(--ct-surface);
+    overflow-y: auto;
+    outline: none;
+  }
+
+  .ct-listbox__item {
+    display: flex;
+    align-items: center;
+    gap: var(--ct-space-2);
+    padding-block: var(--ct-space-2);
+    padding-inline: var(--ct-space-4);
+
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    color: var(--ct-fg);
+    cursor: default;
+    outline: none;
+    border-radius: var(--ct-radius-item);
+    margin-inline: var(--ct-space-1);
+
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-listbox__item[data-focused] {
+    background-color: color-mix(in srgb, var(--ct-primary) 12%, transparent);
+    color: var(--ct-primary);
+  }
+
+  .ct-listbox__item[data-selected] {
+    background-color: color-mix(in srgb, var(--ct-primary) 15%, transparent);
+    color: var(--ct-primary);
+    font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-listbox__item[data-selected]::before {
+    content: "✓";
+    font-size: var(--ct-text-sm);
+    margin-inline-end: var(--ct-space-1);
+  }
+
+  .ct-listbox__item[data-disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .ct-listbox__section {
+    border-block-start: var(--ct-outline-w) solid var(--ct-rule);
+    margin-block-start: var(--ct-space-1);
+    padding-block-start: var(--ct-space-1);
+  }
+
+  .ct-listbox__section:first-child {
+    border-block-start: none;
+    margin-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  .ct-listbox__section-label {
+    padding-block: var(--ct-space-1);
+    padding-inline: var(--ct-space-4);
+    font-size: var(--ct-text-xs);
+    font-weight: var(--ct-weight-strong);
+    color: var(--ct-fg-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--ct-label-tracking);
+  }
+}

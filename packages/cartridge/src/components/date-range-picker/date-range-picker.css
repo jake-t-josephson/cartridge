@@ -1,0 +1,17 @@
+@layer cartridge.components {
+  .ct-field--date-range .ct-field__date-group {
+    gap: var(--ct-space-1);
+  }
+
+  .ct-field--date-range .ct-field__date-input {
+    flex: unset;
+  }
+
+  .ct-field__date-sep {
+    display: flex;
+    align-items: center;
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-sm);
+    padding-inline: 2px;
+  }
+}

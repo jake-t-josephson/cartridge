@@ -1,0 +1,63 @@
+@layer cartridge.components {
+  .ct-pagination {
+    display: flex;
+    align-items: center;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-pagination__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--ct-control-h);
+    block-size: var(--ct-control-h);
+    padding-inline: var(--ct-space-2);
+    border-radius: var(--ct-control-radius);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    box-shadow: var(--ct-shadow);
+
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-sm);
+    font-weight: var(--ct-weight-regular);
+    color: var(--ct-fg);
+    background-color: var(--ct-surface);
+    cursor: pointer;
+
+    transition: box-shadow var(--ct-dur-fast) var(--ct-ease),
+                translate var(--ct-dur-fast) var(--ct-ease),
+                background-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-pagination__btn:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--ct-fg) 6%, transparent);
+  }
+
+  .ct-pagination__btn:active:not(:disabled) {
+    translate: 0 var(--ct-shadow-offset);
+    box-shadow: none;
+  }
+
+  .ct-pagination__btn[data-current] {
+    background-color: var(--ct-primary);
+    color: var(--ct-on-primary);
+    border-color: var(--ct-primary);
+    font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-pagination__btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+  }
+
+  .ct-pagination__ellipsis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--ct-space-5);
+    block-size: var(--ct-control-h);
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-sm);
+  }
+}

@@ -1,0 +1,57 @@
+@layer cartridge.components {
+  .ct-progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-progress__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ct-space-2);
+  }
+
+  .ct-progress__label {
+    font-size: var(--ct-text-sm);
+    font-weight: var(--ct-weight-strong);
+    color: var(--ct-fg);
+  }
+
+  .ct-progress__value {
+    font-size: var(--ct-text-xs);
+    color: var(--ct-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ct-progress__track {
+    block-size: 10px;
+    border-radius: var(--ct-radius-pill);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    background-color: var(--ct-bg);
+    overflow: hidden;
+  }
+
+  .ct-progress__track[data-size="sm"] {
+    block-size: 6px;
+  }
+
+  .ct-progress__fill {
+    block-size: 100%;
+    border-radius: inherit;
+    background-color: var(--ct-primary);
+    transition: width var(--ct-dur-base) var(--ct-ease);
+  }
+
+  /* Indeterminate */
+  .ct-progress[data-value-now="undefined"] .ct-progress__fill,
+  .ct-progress[aria-valuenow] .ct-progress__fill[style*="NaN"] {
+    width: 40% !important;
+    animation: ct-progress-indeterminate 1.4s ease infinite;
+  }
+
+  @keyframes ct-progress-indeterminate {
+    0%   { translate: -100%; }
+    100% { translate: 250%; }
+  }
+}

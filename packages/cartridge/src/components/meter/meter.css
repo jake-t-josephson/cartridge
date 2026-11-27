@@ -1,0 +1,23 @@
+@layer cartridge.components {
+  .ct-meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-meter__fill {
+    block-size: 100%;
+    border-radius: inherit;
+    background-color: var(--ct-status-good-bg);
+    transition: width var(--ct-dur-base) var(--ct-ease),
+                background-color var(--ct-dur-base) var(--ct-ease);
+  }
+
+  .ct-meter__fill[data-level="warning"] {
+    background-color: var(--ct-status-warning-bg);
+  }
+
+  .ct-meter__fill[data-level="critical"] {
+    background-color: var(--ct-status-critical-bg);
+  }
+}

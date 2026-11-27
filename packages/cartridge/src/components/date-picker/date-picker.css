@@ -1,0 +1,100 @@
+@layer cartridge.components {
+  .ct-field--date .ct-field__date-group {
+    display: flex;
+    align-items: stretch;
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-control-radius);
+    overflow: hidden;
+    box-shadow: var(--ct-shadow);
+    transition: border-color var(--ct-dur-fast) var(--ct-ease),
+                box-shadow var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-field--date[data-focused] .ct-field__date-group,
+  .ct-field--date[data-open] .ct-field__date-group {
+    border-color: var(--ct-focus);
+  }
+
+  .ct-field--date[data-invalid] .ct-field__date-group {
+    border-color: var(--ct-danger);
+  }
+
+  .ct-field--date[data-disabled] .ct-field__date-group {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .ct-field__date-input {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-inline: var(--ct-control-px);
+    block-size: var(--ct-control-h);
+    background-color: var(--ct-bg);
+    outline: none;
+  }
+
+  .ct-field__date-segment {
+    display: inline-block;
+    padding-inline: 2px;
+    border-radius: 3px;
+    color: var(--ct-fg);
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    caret-color: transparent;
+  }
+
+  .ct-field__date-segment[data-type="literal"] {
+    color: var(--ct-fg-muted);
+    padding-inline: 1px;
+  }
+
+  .ct-field__date-segment[data-focused] {
+    background-color: var(--ct-primary);
+    color: var(--ct-on-primary);
+  }
+
+  .ct-field__date-segment[data-placeholder] {
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-field__date-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: var(--ct-control-h);
+    padding-inline: var(--ct-space-2);
+    border: none;
+    border-inline-start: var(--ct-outline-w) solid var(--ct-outline);
+    background-color: var(--ct-surface);
+    color: var(--ct-fg-muted);
+    cursor: pointer;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-field__date-btn[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+    color: var(--ct-fg);
+  }
+
+  .ct-field__date-btn[data-pressed] {
+    background-color: color-mix(in srgb, var(--ct-fg) 20%, transparent);
+  }
+
+  .ct-field__cal-icon {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+
+  /* Calendar popover — wider than the control */
+  .ct-popover--calendar {
+    padding: 0;
+  }
+
+  .ct-popover--calendar .ct-calendar {
+    border: none;
+    border-radius: 0;
+  }
+}

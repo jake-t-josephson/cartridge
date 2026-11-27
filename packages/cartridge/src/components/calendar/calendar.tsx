@@ -1,0 +1,48 @@
+import {
+  Calendar as RACCalendar,
+  type CalendarProps as RACCalendarProps,
+  CalendarGrid,
+  CalendarCell,
+  CalendarGridHeader,
+  CalendarHeaderCell,
+  CalendarGridBody,
+  Heading,
+  Button,
+  type DateValue,
+  composeRenderProps,
+} from "react-aria-components";
+import type { ReactNode } from "react";
+
+export interface CalendarProps<T extends DateValue> extends RACCalendarProps<T> {
+  errorMessage?: ReactNode;
+}
+
+export function Calendar<T extends DateValue>({ errorMessage, className, ...props }: CalendarProps<T>) {
+  return (
+    <RACCalendar
+      {...props}
+      className={composeRenderProps(className, (cls) =>
+        ["ct-calendar", cls].filter(Boolean).join(" "),
+      )}
+    >
+      <div className="ct-calendar__header">
+        <Button slot="previous" className="ct-calendar__nav" aria-label="Previous month">‹</Button>
+        <Heading className="ct-calendar__title" />
+        <Button slot="next" className="ct-calendar__nav" aria-label="Next month">›</Button>
+      </div>
+      <CalendarGrid className="ct-calendar__grid">
+        <CalendarGridHeader className="ct-calendar__grid-head">
+          {(day) => (
+            <CalendarHeaderCell className="ct-calendar__weekday">{day}</CalendarHeaderCell>
+          )}
+        </CalendarGridHeader>
+        <CalendarGridBody className="ct-calendar__grid-body">
+          {(date) => (
+            <CalendarCell date={date} className="ct-calendar__cell" />
+          )}
+        </CalendarGridBody>
+      </CalendarGrid>
+      {errorMessage && <p className="ct-field__error">{errorMessage}</p>}
+    </RACCalendar>
+  );
+}

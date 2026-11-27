@@ -1,0 +1,88 @@
+@layer cartridge.components {
+  .ct-grid-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-1);
+    padding: var(--ct-space-2);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-card);
+    background-color: var(--ct-surface);
+    overflow-y: auto;
+    outline: none;
+  }
+
+  .ct-grid-list__item {
+    display: flex;
+    align-items: center;
+    gap: var(--ct-space-2);
+    padding: var(--ct-space-3);
+    border-radius: var(--ct-radius-item);
+    border: var(--ct-outline-w) solid transparent;
+
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    color: var(--ct-fg);
+    cursor: default;
+    outline: none;
+
+    transition: background-color var(--ct-dur-fast) var(--ct-ease),
+                border-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-grid-list__item[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
+  }
+
+  .ct-grid-list__item[data-focused] {
+    border-color: var(--ct-focus);
+  }
+
+  .ct-grid-list__item[data-selected] {
+    background-color: color-mix(in srgb, var(--ct-primary) 10%, transparent);
+    border-color: var(--ct-primary);
+  }
+
+  .ct-grid-list__item[data-disabled] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .ct-grid-list__checkbox {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: var(--ct-radius-check);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    background-color: var(--ct-bg);
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-grid-list__item[data-selected] .ct-grid-list__checkbox {
+    background-color: var(--ct-primary);
+    border-color: var(--ct-primary);
+  }
+
+  .ct-grid-list__item[data-selected] .ct-grid-list__checkbox::after {
+    content: "✓";
+    font-size: 10px;
+    color: var(--ct-on-primary);
+  }
+
+  .ct-grid-list__content {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .ct-grid-list__drag {
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ct-fg-muted);
+    cursor: grab;
+    font-size: var(--ct-text-lg);
+  }
+}

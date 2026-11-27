@@ -1,0 +1,108 @@
+@layer cartridge.components {
+  .ct-table-wrap {
+    overflow-x: auto;
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-card);
+    background-color: var(--ct-surface);
+  }
+
+  .ct-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    color: var(--ct-fg);
+  }
+
+  /* ── Header ──────────────────────────────────────────────────────── */
+
+  .ct-table__head {
+    border-block-end: var(--ct-outline-w) solid var(--ct-outline);
+    background-color: color-mix(in srgb, var(--ct-fg) 3%, transparent);
+  }
+
+  .ct-table__col {
+    padding-block: var(--ct-space-3);
+    padding-inline: var(--ct-space-4);
+    text-align: start;
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-sm);
+    color: var(--ct-fg-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--ct-label-tracking);
+    white-space: nowrap;
+    cursor: default;
+    outline: none;
+  }
+
+  .ct-table__col[data-allows-sorting] {
+    cursor: pointer;
+  }
+
+  .ct-table__col[data-allows-sorting][data-hovered] {
+    color: var(--ct-fg);
+  }
+
+  .ct-table__col--num,
+  .ct-table__cell--num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ct-table__sort {
+    margin-inline-start: var(--ct-space-1);
+    font-size: var(--ct-text-xs);
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-table__col[data-sort-direction] .ct-table__sort {
+    color: var(--ct-primary);
+  }
+
+  /* ── Body rows ───────────────────────────────────────────────────── */
+
+  .ct-table__row {
+    border-block-end: var(--ct-outline-w) solid var(--ct-rule);
+    outline: none;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-table__row:last-child {
+    border-block-end: none;
+  }
+
+  .ct-table__row[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 3%, transparent);
+  }
+
+  .ct-table__row[data-selected] {
+    background-color: color-mix(in srgb, var(--ct-primary) 8%, transparent);
+  }
+
+  .ct-table__row[data-focused] {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: calc(-1 * var(--ct-focus-w));
+  }
+
+  .ct-table--striped .ct-table__row:nth-child(even) {
+    background-color: color-mix(in srgb, var(--ct-fg) 2%, transparent);
+  }
+
+  .ct-table--borderless .ct-table__row {
+    border-block-end: none;
+  }
+
+  /* ── Cells ───────────────────────────────────────────────────────── */
+
+  .ct-table__cell {
+    padding-block: var(--ct-space-3);
+    padding-inline: var(--ct-space-4);
+    vertical-align: middle;
+  }
+
+  .ct-table__select-cell,
+  .ct-table__drag-cell {
+    padding-inline: var(--ct-space-2);
+    inline-size: 40px;
+  }
+}
