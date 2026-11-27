@@ -1,0 +1,61 @@
+@layer cartridge.components {
+  .ct-popover {
+    border-radius: var(--ct-radius-menu);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    box-shadow: var(--ct-shadow);
+    background-color: var(--ct-surface);
+    outline: none;
+  }
+
+  .ct-popover[data-entering] {
+    animation: ct-popover-in var(--ct-dur-base) var(--ct-ease);
+  }
+
+  .ct-popover[data-exiting] {
+    animation: ct-popover-in var(--ct-dur-fast) var(--ct-ease) reverse;
+  }
+
+  @keyframes ct-popover-in {
+    from { opacity: 0; scale: 0.97; }
+    to   { opacity: 1; scale: 1; }
+  }
+
+  .ct-popover__content {
+    padding: var(--ct-space-4);
+    outline: none;
+  }
+
+  /* ── Arrow ──────────────────────────────────────────────────────── */
+
+  .ct-popover__arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ct-popover__arrow svg {
+    display: block;
+    width: 12px;
+    height: 6px;
+    fill: var(--ct-surface);
+    stroke: var(--ct-outline);
+    stroke-width: var(--ct-outline-w);
+  }
+
+  .ct-popover[data-placement="top"] .ct-popover__arrow {
+    rotate: 180deg;
+    translate: 0 -1px;
+  }
+
+  .ct-popover[data-placement="bottom"] .ct-popover__arrow {
+    translate: 0 1px;
+  }
+
+  .ct-popover[data-placement="left"] .ct-popover__arrow {
+    rotate: 90deg;
+  }
+
+  .ct-popover[data-placement="right"] .ct-popover__arrow {
+    rotate: -90deg;
+  }
+}

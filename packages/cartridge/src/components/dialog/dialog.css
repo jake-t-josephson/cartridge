@@ -1,0 +1,107 @@
+@layer cartridge.components {
+  /* ── Overlay ─────────────────────────────────────────────────────── */
+
+  .ct-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--ct-space-5);
+    background-color: color-mix(in srgb, var(--ct-outline) 50%, transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .ct-modal-overlay[data-entering] {
+    animation: ct-overlay-in var(--ct-dur-base) var(--ct-ease);
+  }
+
+  .ct-modal-overlay[data-exiting] {
+    animation: ct-overlay-in var(--ct-dur-fast) var(--ct-ease) reverse;
+  }
+
+  @keyframes ct-overlay-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* ── Modal container ────────────────────────────────────────────── */
+
+  .ct-modal {
+    border-radius: var(--ct-radius-dialog);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    box-shadow: var(--ct-shadow);
+    background-color: var(--ct-surface);
+    overflow: hidden;
+    max-inline-size: min(640px, 100%);
+    inline-size: 100%;
+    outline: none;
+  }
+
+  .ct-modal[data-entering] {
+    animation: ct-modal-in var(--ct-dur-base) var(--ct-ease);
+  }
+
+  .ct-modal[data-exiting] {
+    animation: ct-modal-in var(--ct-dur-fast) var(--ct-ease) reverse;
+  }
+
+  @keyframes ct-modal-in {
+    from { opacity: 0; translate: 0 8px; }
+    to   { opacity: 1; translate: 0 0; }
+  }
+
+  /* ── Dialog ─────────────────────────────────────────────────────── */
+
+  .ct-dialog {
+    outline: none;
+  }
+
+  .ct-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ct-space-3);
+    padding: var(--ct-space-5);
+    padding-block-end: var(--ct-space-4);
+    border-block-end: var(--ct-outline-w) solid var(--ct-rule);
+  }
+
+  .ct-dialog__title {
+    font-family: var(--ct-font-display);
+    font-size: var(--ct-text-xl);
+    color: var(--ct-fg);
+    line-height: 1.2;
+  }
+
+  .ct-dialog__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: var(--ct-radius-sm);
+    border: none;
+    background: none;
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-md);
+    cursor: pointer;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease),
+                color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-dialog__close[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+    color: var(--ct-fg);
+  }
+
+  .ct-dialog__close[data-pressed] {
+    background-color: color-mix(in srgb, var(--ct-fg) 20%, transparent);
+  }
+
+  .ct-dialog__body {
+    padding: var(--ct-space-5);
+  }
+}

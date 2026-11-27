@@ -1,0 +1,72 @@
+@layer cartridge.components {
+  .ct-disclosure-group {
+    display: flex;
+    flex-direction: column;
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-card);
+    overflow: hidden;
+  }
+
+  .ct-disclosure {
+    border-block-start: var(--ct-outline-w) solid var(--ct-outline);
+  }
+
+  .ct-disclosure:first-child {
+    border-block-start: none;
+  }
+
+  /* ── Trigger ─────────────────────────────────────────────────────── */
+
+  .ct-disclosure__trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--ct-space-3);
+    inline-size: 100%;
+    padding: var(--ct-space-4) var(--ct-space-5);
+
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    font-weight: var(--ct-weight-strong);
+    color: var(--ct-fg);
+    text-align: start;
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-disclosure__trigger[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 4%, transparent);
+  }
+
+  .ct-disclosure__chevron {
+    flex-shrink: 0;
+    inline-size: 10px;
+    block-size: 6px;
+    color: var(--ct-fg-muted);
+    transition: rotate var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-disclosure[data-expanded] .ct-disclosure__chevron {
+    rotate: 180deg;
+  }
+
+  .ct-disclosure__title {
+    flex: 1;
+  }
+
+  /* ── Panel ───────────────────────────────────────────────────────── */
+
+  .ct-disclosure__panel {
+    padding-inline: var(--ct-space-5);
+    padding-block-end: var(--ct-space-4);
+    color: var(--ct-fg-muted);
+  }
+
+  /* Standalone disclosure (outside a group) */
+  .ct-disclosure:not(.ct-disclosure-group .ct-disclosure) {
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-card);
+  }
+}
