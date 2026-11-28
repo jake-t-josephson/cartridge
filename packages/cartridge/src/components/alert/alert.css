@@ -21,7 +21,7 @@
 
   .ct-alert[data-variant="warning"] {
     background: color-mix(in srgb, var(--ct-status-warning-bg) 15%, transparent);
-    color: light-dark(#A07000, var(--ct-status-warning-bg));
+    color: light-dark(var(--ct-status-serious-bg), var(--ct-status-warning-bg));
   }
 
   .ct-alert[data-variant="danger"] {

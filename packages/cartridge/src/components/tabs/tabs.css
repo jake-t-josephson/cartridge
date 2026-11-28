@@ -36,7 +36,7 @@
     cursor: pointer;
     outline: none;
 
-    border-block-end: 2.5px solid transparent;
+    border-block-end: var(--ct-outline-w) solid transparent;
     margin-block-end: calc(-1 * var(--ct-outline-w));
 
     transition: color var(--ct-dur-fast) var(--ct-ease),

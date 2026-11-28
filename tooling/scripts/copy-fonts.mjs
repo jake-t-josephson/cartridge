@@ -13,15 +13,21 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkgRoot = join(__dirname, "../../packages/cartridge");
 const distFonts = join(pkgRoot, "dist/fonts");
 
-// (package, subdirectory, output file pattern)
+// Output names must match the src: url() paths in fonts.css / fonts-ja.css
 const sources = [
   {
     pkg: "@fontsource/dela-gothic-one",
-    files: [{ src: "files/dela-gothic-one-latin-400-normal.woff2", dest: "dela-gothic-one-400.woff2" }],
+    files: [
+      { src: "files/dela-gothic-one-latin-400-normal.woff2", dest: "dela-gothic-one-latin.woff2" },
+    ],
   },
   {
-    pkg: "@fontsource-variable/m-plus-rounded-1c",
-    files: [{ src: "files/m-plus-rounded-1c-latin-variable-wghtOnly-normal.woff2", dest: "m-plus-rounded-1c-vf.woff2" }],
+    pkg: "@fontsource/m-plus-rounded-1c",
+    files: [
+      { src: "files/m-plus-rounded-1c-latin-500-normal.woff2", dest: "m-plus-rounded-1c-500-latin.woff2" },
+      { src: "files/m-plus-rounded-1c-latin-700-normal.woff2", dest: "m-plus-rounded-1c-700-latin.woff2" },
+      { src: "files/m-plus-rounded-1c-latin-800-normal.woff2", dest: "m-plus-rounded-1c-800-latin.woff2" },
+    ],
   },
 ];
 
