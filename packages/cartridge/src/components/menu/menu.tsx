@@ -6,7 +6,7 @@ import {
   MenuTrigger as RACMenuTrigger,
   type MenuTriggerProps as RACMenuTriggerProps,
   MenuSection as RACMenuSection,
-  type MenuSectionProps,
+  type MenuSectionProps as RACMenuSectionProps,
   Separator,
   Popover,
   Header,
@@ -87,7 +87,7 @@ export function MenuItem({ className, hasSubmenu, children, ...props }: MenuItem
 
 // ── MenuSection ───────────────────────────────────────────────────────────────
 
-export interface MenuSectionProps<T> extends MenuSectionProps<T> {
+export interface MenuSectionProps<T> extends RACMenuSectionProps<T> {
   title?: string;
   children: ReactNode;
 }

@@ -1,2 +1,2 @@
-export { Tree, TreeItem } from "./tree";
-export type { TreeProps, TreeItemProps } from "./tree";
+export { Tree, TreeItem, TreeItemCheckbox } from "./tree";
+export type { TreeProps, TreeItemProps, TreeItemCheckboxProps } from "./tree";

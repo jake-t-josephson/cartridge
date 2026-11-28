@@ -23,10 +23,10 @@ export function ProgressBar({ label, showValue = false, size = "md", ...props }:
               {showValue && <span className="ct-progress__value">{valueText}</span>}
             </div>
           )}
-          <div className="ct-progress__track" data-size={size}>
+          <div className="ct-progress__track" data-size={size} data-indeterminate={percentage === undefined || undefined}>
             <div
               className="ct-progress__fill"
-              style={{ width: `${percentage ?? 0}%` }}
+              style={percentage !== undefined ? { width: `${percentage}%` } : undefined}
             />
           </div>
         </>

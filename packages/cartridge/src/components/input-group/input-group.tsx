@@ -3,11 +3,16 @@ import type { ReactNode, CSSProperties } from "react";
 export interface InputAddonProps {
   children: ReactNode;
   className?: string;
+  /** Set true only for purely decorative addons (icons). Text addons like "USD" must remain visible to assistive tech. */
+  "aria-hidden"?: true;
 }
 
-export function InputAddon({ children, className }: InputAddonProps) {
+export function InputAddon({ children, className, "aria-hidden": ariaHidden }: InputAddonProps) {
   return (
-    <div className={["ct-input-addon", className].filter(Boolean).join(" ")} aria-hidden="true">
+    <div
+      className={["ct-input-addon", className].filter(Boolean).join(" ")}
+      aria-hidden={ariaHidden}
+    >
       {children}
     </div>
   );

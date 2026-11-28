@@ -4,18 +4,14 @@ import {
   ModalOverlay,
   Dialog as RACDialog,
   type DialogTriggerProps,
-  composeRenderProps,
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
 
 export type DrawerSide = "left" | "right" | "top" | "bottom";
 
-export interface DrawerTriggerProps {
+export interface DrawerTriggerProps extends DialogTriggerProps {
   children: ReactNode;
-  isOpen?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
 }
 
 export function DrawerTrigger({ children, ...props }: DrawerTriggerProps) {
@@ -45,9 +41,7 @@ export function Drawer({
       className="ct-drawer-overlay"
     >
       <RACModal
-        className={composeRenderProps(className as any, (cls) =>
-          ["ct-drawer", cls].filter(Boolean).join(" "),
-        )}
+        className={["ct-drawer", className].filter(Boolean).join(" ")}
         data-side={side}
       >
         <RACDialog

@@ -94,6 +94,10 @@
   --ct-weight-strong:  700;
   --ct-weight-heavy:   800;
 
+  --ct-line-height-tight:  1.2;
+  --ct-line-height-normal: 1.5;
+  --ct-line-height-loose:  1.75;
+
   --ct-label-tracking: 0.05em;
 
   /* ── Spacing (4px grid) ────────────────────────────────────────────────── */

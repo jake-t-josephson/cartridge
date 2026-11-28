@@ -1,3 +1,4 @@
+import { Button } from "react-aria-components";
 import type { ReactNode } from "react";
 
 export type AlertVariant = "info" | "success" | "warning" | "danger";
@@ -22,9 +23,9 @@ export function Alert({ variant = "info", title, children, onDismiss, className 
         {children && <div className="ct-alert__content">{children}</div>}
       </div>
       {onDismiss && (
-        <button type="button" className="ct-alert__dismiss" onClick={onDismiss} aria-label="Dismiss">
+        <Button className="ct-alert__dismiss" onPress={onDismiss} aria-label="Dismiss">
           ✕
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -20,14 +20,17 @@ export function Avatar({ src, alt = "", fallback, size = "md", className }: Avat
     .slice(0, 2)
     .toUpperCase() || "?";
 
+  const showImg = src && !imgError;
+
   return (
     <div
       className={["ct-avatar", className].filter(Boolean).join(" ")}
       data-size={size}
-      role={alt ? "img" : undefined}
-      aria-label={alt || undefined}
+      /* When showing initials (no img), expose the label on the wrapper */
+      role={!showImg && alt ? "img" : undefined}
+      aria-label={!showImg && alt ? alt : undefined}
     >
-      {src && !imgError ? (
+      {showImg ? (
         <img
           src={src}
           alt={alt}

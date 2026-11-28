@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
+import { Button } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
 
@@ -144,13 +145,13 @@ function ToastItem({ entry, onRemove }: ToastItemProps) {
       role="alert"
     >
       <span className="ct-toast__message">{entry.message}</span>
-      <button
+      <Button
         className="ct-toast__close"
         aria-label="Dismiss notification"
-        onClick={handleRemove}
+        onPress={handleRemove}
       >
         ✕
-      </button>
+      </Button>
     </div>
   );
 }

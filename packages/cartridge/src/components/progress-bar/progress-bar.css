@@ -44,9 +44,8 @@
   }
 
   /* Indeterminate */
-  .ct-progress[data-value-now="undefined"] .ct-progress__fill,
-  .ct-progress[aria-valuenow] .ct-progress__fill[style*="NaN"] {
-    width: 40% !important;
+  .ct-progress__track[data-indeterminate] .ct-progress__fill {
+    width: 40%;
     animation: ct-progress-indeterminate 1.4s ease infinite;
   }
 
