@@ -1,0 +1,97 @@
+@layer cartridge.components {
+  .ct-nav-menu {
+    display: flex;
+    align-items: center;
+  }
+
+  .ct-nav-menu__list {
+    display: flex;
+    align-items: center;
+    gap: var(--ct-space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ct-nav-menu__item {
+    position: relative;
+  }
+
+  .ct-nav-menu__link {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--ct-space-1) var(--ct-space-3);
+    height: var(--ct-control-h);
+    font-size: var(--ct-text-sm);
+    font-weight: var(--ct-weight-regular);
+    color: var(--ct-fg-muted);
+    text-decoration: none;
+    border-radius: var(--ct-radius-sm);
+    white-space: nowrap;
+  }
+
+  .ct-nav-menu__link:hover {
+    color: var(--ct-fg);
+    background: var(--ct-rule);
+  }
+
+  .ct-nav-menu__link[aria-current="page"],
+  .ct-nav-menu__link[data-current] {
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-nav-menu__trigger {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ct-space-1);
+    padding: var(--ct-space-1) var(--ct-space-3);
+    height: var(--ct-control-h);
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-sm);
+    font-weight: var(--ct-weight-regular);
+    color: var(--ct-fg-muted);
+    border-radius: var(--ct-radius-sm);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .ct-nav-menu__trigger:hover,
+  .ct-nav-menu__trigger[aria-expanded="true"] {
+    color: var(--ct-fg);
+    background: var(--ct-rule);
+  }
+
+  .ct-nav-menu__trigger:focus-visible {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: var(--ct-focus-offset);
+  }
+
+  .ct-nav-menu__chevron {
+    font-size: 10px;
+    opacity: 0.6;
+    transition: transform var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-nav-menu__trigger[aria-expanded="true"] .ct-nav-menu__chevron {
+    transform: rotate(180deg);
+  }
+
+  .ct-nav-menu__panel {
+    background: var(--ct-surface);
+    outline: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-card);
+    box-shadow: var(--ct-shadow);
+    padding: var(--ct-space-3);
+    min-width: 200px;
+  }
+
+  .ct-nav-menu__panel[data-entering] { animation: ct-popover-in var(--ct-dur-base) var(--ct-ease); }
+  .ct-nav-menu__panel[data-exiting]  { animation: ct-popover-in var(--ct-dur-fast) var(--ct-ease) reverse; }
+
+  .ct-nav-menu__content {
+    display: grid;
+    gap: var(--ct-space-1);
+  }
+}

@@ -1,0 +1,54 @@
+@layer cartridge.components {
+  .ct-input-group {
+    display: flex;
+    align-items: stretch;
+  }
+
+  /* Fuse the field inside the group */
+  .ct-input-group > .ct-field,
+  .ct-input-group > .ct-field--search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ct-input-group > .ct-input-addon ~ .ct-field input,
+  .ct-input-group > .ct-field input:has(~ .ct-input-addon) {
+    border-radius: 0;
+  }
+
+  /* First addon (prefix) */
+  .ct-input-group > .ct-input-addon:first-child {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* Last addon (suffix) */
+  .ct-input-group > .ct-input-addon:last-child {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .ct-input-addon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--ct-space-3);
+    height: var(--ct-control-h);
+    background: var(--ct-surface);
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-sm);
+    outline: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-control-radius);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Remove double outline between addon and field */
+  .ct-input-group > .ct-input-addon:not(:last-child) {
+    outline-inline-end-width: 0;
+  }
+
+  .ct-input-group > .ct-input-addon:not(:first-child) {
+    outline-inline-start-width: 0;
+  }
+}

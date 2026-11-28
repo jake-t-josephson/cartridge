@@ -1,0 +1,87 @@
+@layer cartridge.components {
+  .ct-drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--ct-outline) 40%, transparent);
+    display: flex;
+    z-index: 200;
+  }
+
+  .ct-drawer-overlay[data-entering] { animation: ct-fade-in var(--ct-dur-base) var(--ct-ease); }
+  .ct-drawer-overlay[data-exiting]  { animation: ct-fade-in var(--ct-dur-base) var(--ct-ease) reverse; }
+
+  .ct-drawer {
+    background: var(--ct-surface);
+    outline: var(--ct-outline-w) solid var(--ct-outline);
+    position: fixed;
+    overflow: auto;
+  }
+
+  .ct-drawer[data-side="right"] {
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: min(400px, 90vw);
+    border-start-start-radius: var(--ct-radius-dialog);
+    border-end-start-radius: var(--ct-radius-dialog);
+  }
+
+  .ct-drawer[data-side="left"] {
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: min(400px, 90vw);
+    border-start-end-radius: var(--ct-radius-dialog);
+    border-end-end-radius: var(--ct-radius-dialog);
+  }
+
+  .ct-drawer[data-side="bottom"] {
+    inset-inline: 0;
+    inset-block-end: 0;
+    max-height: 85vh;
+    border-start-start-radius: var(--ct-radius-dialog);
+    border-start-end-radius: var(--ct-radius-dialog);
+  }
+
+  .ct-drawer[data-side="top"] {
+    inset-inline: 0;
+    inset-block-start: 0;
+    max-height: 85vh;
+    border-end-start-radius: var(--ct-radius-dialog);
+    border-end-end-radius: var(--ct-radius-dialog);
+  }
+
+  .ct-drawer[data-entering][data-side="right"] { animation: ct-drawer-slide-right var(--ct-dur-base) var(--ct-ease); }
+  .ct-drawer[data-exiting][data-side="right"]  { animation: ct-drawer-slide-right var(--ct-dur-base) var(--ct-ease) reverse; }
+
+  .ct-drawer[data-entering][data-side="left"]  { animation: ct-drawer-slide-left var(--ct-dur-base) var(--ct-ease); }
+  .ct-drawer[data-exiting][data-side="left"]   { animation: ct-drawer-slide-left var(--ct-dur-base) var(--ct-ease) reverse; }
+
+  .ct-drawer[data-entering][data-side="bottom"] { animation: ct-drawer-slide-bottom var(--ct-dur-base) var(--ct-ease); }
+  .ct-drawer[data-exiting][data-side="bottom"]  { animation: ct-drawer-slide-bottom var(--ct-dur-base) var(--ct-ease) reverse; }
+
+  .ct-drawer__dialog {
+    outline: none;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @keyframes ct-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes ct-drawer-slide-right {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+  }
+
+  @keyframes ct-drawer-slide-left {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(0); }
+  }
+
+  @keyframes ct-drawer-slide-bottom {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+}

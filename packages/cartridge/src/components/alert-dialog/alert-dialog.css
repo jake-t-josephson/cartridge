@@ -1,0 +1,30 @@
+@layer cartridge.components {
+  .ct-alert-dialog {
+    padding: var(--ct-space-5);
+    max-width: 400px;
+  }
+
+  .ct-alert-dialog__title {
+    font-family: var(--ct-font-display);
+    font-size: var(--ct-text-xl);
+    color: var(--ct-fg);
+    margin: 0 0 var(--ct-space-3);
+  }
+
+  .ct-alert-dialog[data-variant="danger"] .ct-alert-dialog__title {
+    color: var(--ct-danger-text);
+  }
+
+  .ct-alert-dialog__description {
+    font-size: var(--ct-text-sm);
+    color: var(--ct-fg-muted);
+    margin: 0 0 var(--ct-space-5);
+    line-height: 1.6;
+  }
+
+  .ct-alert-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ct-space-2);
+  }
+}

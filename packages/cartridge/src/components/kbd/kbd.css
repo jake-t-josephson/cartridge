@@ -1,0 +1,21 @@
+@layer cartridge.components {
+  .ct-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--ct-space-2);
+    min-width: 1.6em;
+    height: 1.6em;
+    font-family: var(--ct-font-mono);
+    font-size: var(--ct-text-xs);
+    font-weight: var(--ct-weight-regular);
+    line-height: 1;
+    color: var(--ct-fg-muted);
+    background: var(--ct-surface);
+    border-radius: var(--ct-radius-sm);
+    outline: var(--ct-outline-w) solid var(--ct-rule);
+    box-shadow: 0 2px 0 var(--ct-rule);
+    white-space: nowrap;
+    user-select: none;
+  }
+}

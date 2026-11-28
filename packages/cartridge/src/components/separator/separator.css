@@ -1,0 +1,20 @@
+@layer cartridge.components {
+  .ct-separator {
+    border: none;
+    background: var(--ct-rule);
+    flex-shrink: 0;
+  }
+
+  .ct-separator[data-orientation="horizontal"] {
+    display: block;
+    height: var(--ct-outline-w);
+    width: 100%;
+  }
+
+  .ct-separator[data-orientation="vertical"] {
+    display: inline-block;
+    width: var(--ct-outline-w);
+    align-self: stretch;
+    height: auto;
+  }
+}

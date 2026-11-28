@@ -1,0 +1,38 @@
+@layer cartridge.components {
+  .ct-scroll-area {
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ct-scroll-area[data-orientation="vertical"]   { overflow-y: auto; }
+  .ct-scroll-area[data-orientation="horizontal"] { overflow-x: auto; }
+  .ct-scroll-area[data-orientation="both"]       { overflow: auto; }
+
+  /* Styled scrollbar — Webkit */
+  .ct-scroll-area::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .ct-scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .ct-scroll-area::-webkit-scrollbar-thumb {
+    background: var(--ct-rule);
+    border-radius: var(--ct-radius-pill);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .ct-scroll-area::-webkit-scrollbar-thumb:hover {
+    background: var(--ct-fg-muted);
+    background-clip: content-box;
+  }
+
+  /* Firefox */
+  .ct-scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ct-rule) transparent;
+  }
+}

@@ -1,0 +1,49 @@
+@layer cartridge.components {
+  .ct-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--ct-text-sm);
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ct-space-2);
+  }
+
+  .ct-breadcrumb__item a,
+  .ct-breadcrumb__item [role="link"] {
+    color: var(--ct-fg-muted);
+    text-decoration: none;
+  }
+
+  .ct-breadcrumb__item a:hover,
+  .ct-breadcrumb__item [role="link"]:hover {
+    color: var(--ct-fg);
+    text-decoration: underline;
+  }
+
+  .ct-breadcrumb__item[aria-current="page"] {
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-breadcrumb__item[aria-current="page"] a,
+  .ct-breadcrumb__item[aria-current="page"] [role="link"] {
+    color: var(--ct-fg);
+    pointer-events: none;
+    text-decoration: none;
+  }
+
+  .ct-breadcrumb__sep {
+    color: var(--ct-rule);
+    font-weight: var(--ct-weight-regular);
+    margin-inline: var(--ct-space-2);
+  }
+}

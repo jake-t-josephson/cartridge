@@ -1,0 +1,17 @@
+@layer cartridge.components {
+  .ct-context-menu__area {
+    position: relative;
+  }
+
+  .ct-context-menu {
+    background: var(--ct-surface);
+    outline: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-menu);
+    box-shadow: var(--ct-shadow);
+    padding: var(--ct-space-1) 0;
+    min-width: 160px;
+  }
+
+  .ct-context-menu[data-entering] { animation: ct-popover-in var(--ct-dur-base) var(--ct-ease); }
+  .ct-context-menu[data-exiting]  { animation: ct-popover-in var(--ct-dur-fast) var(--ct-ease) reverse; }
+}

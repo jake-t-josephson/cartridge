@@ -1,0 +1,15 @@
+@layer cartridge.components {
+  .ct-hover-card {
+    background: var(--ct-surface);
+    outline: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-card);
+    box-shadow: var(--ct-shadow);
+    padding: var(--ct-space-4);
+    max-width: 320px;
+    font-size: var(--ct-text-sm);
+    color: var(--ct-fg);
+  }
+
+  .ct-hover-card[data-entering] { animation: ct-popover-in var(--ct-dur-base) var(--ct-ease); }
+  .ct-hover-card[data-exiting]  { animation: ct-popover-in var(--ct-dur-fast) var(--ct-ease) reverse; }
+}

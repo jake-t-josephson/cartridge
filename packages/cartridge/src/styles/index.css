@@ -41,3 +41,21 @@
 
 /* Charts (opt-in via ./charts subpath, but styles are always bundled) */
 @import "../charts/charts.css";
+
+/* Phase 5 — shadcn parity */
+@import "../components/alert/alert.css";
+@import "../components/alert-dialog/alert-dialog.css";
+@import "../components/avatar/avatar.css";
+@import "../components/breadcrumb/breadcrumb.css";
+@import "../components/button-group/button-group.css";
+@import "../components/context-menu/context-menu.css";
+@import "../components/drawer/drawer.css";
+@import "../components/hover-card/hover-card.css";
+@import "../components/input-group/input-group.css";
+@import "../components/kbd/kbd.css";
+@import "../components/menubar/menubar.css";
+@import "../components/navigation-menu/navigation-menu.css";
+@import "../components/scroll-area/scroll-area.css";
+@import "../components/separator/separator.css";
+@import "../components/skeleton/skeleton.css";
+@import "../components/toggle-group/toggle-group.css";

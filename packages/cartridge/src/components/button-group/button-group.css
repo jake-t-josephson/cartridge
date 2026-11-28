@@ -1,0 +1,41 @@
+@layer cartridge.components {
+  .ct-button-group {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ct-button-group[data-orientation="horizontal"] {
+    flex-direction: row;
+  }
+
+  .ct-button-group[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+
+  /* Fuse adjacent buttons: remove radius + shadow on shared edges */
+  .ct-button-group[data-orientation="horizontal"] > .ct-button:not(:first-child) {
+    border-inline-start: none;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    box-shadow: none;
+  }
+
+  .ct-button-group[data-orientation="horizontal"] > .ct-button:not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: none;
+  }
+
+  .ct-button-group[data-orientation="vertical"] > .ct-button:not(:first-child) {
+    border-block-start: none;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+    box-shadow: none;
+  }
+
+  .ct-button-group[data-orientation="vertical"] > .ct-button:not(:last-child) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: none;
+  }
+}

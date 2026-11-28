@@ -1,0 +1,21 @@
+@layer cartridge.components {
+  .ct-toggle-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* Fuse ToggleButtons inside a group */
+  .ct-toggle-group > .ct-button--toggle:not(:first-child) {
+    border-inline-start: none;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    box-shadow: none;
+  }
+
+  .ct-toggle-group > .ct-button--toggle:not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: none;
+  }
+}
