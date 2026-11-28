@@ -1,10 +1,8 @@
-// Tree uses UNSAFE_TreeView from react-aria-components (requires RAC >= 1.4).
-// The UNSAFE prefix may be removed in a future RAC release.
 import {
-  UNSAFE_TreeView as RACTreeView,
-  UNSAFE_TreeViewItem as RACTreeViewItem,
-  UNSAFE_TreeViewItemContent as RACTreeViewItemContent,
-  UNSAFE_TreeViewItemChevron as RACTreeViewItemChevron,
+  TreeView as RACTreeView,
+  TreeViewItem as RACTreeViewItem,
+  TreeViewItemContent as RACTreeViewItemContent,
+  TreeViewItemChevron as RACTreeViewItemChevron,
   type TreeViewProps as RACTreeViewProps,
   type TreeViewItemProps as RACTreeViewItemProps,
   Button,
