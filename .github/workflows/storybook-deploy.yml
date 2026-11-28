@@ -31,9 +31,6 @@ jobs:
       - name: Install
         run: pnpm install
 
-      - name: Build cartridge
-        run: pnpm turbo build --filter=@jake-t-josephson/cartridge
-
       - name: Build Storybook
         run: pnpm --filter docs storybook:build
 
