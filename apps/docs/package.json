@@ -13,6 +13,15 @@
   "dependencies": {
     "@internationalized/date": "*",
     "@jake-t-josephson/cartridge": "workspace:*",
+    "@visx/axis": "^3.3.0",
+    "@visx/curve": "^3.3.0",
+    "@visx/grid": "^3.3.0",
+    "@visx/group": "^3.3.0",
+    "@visx/scale": "^3.3.0",
+    "@visx/shape": "^3.3.0",
+    "@visx/tooltip": "^3.3.0",
+    "d3-format": "^3.1.0",
+    "d3-time-format": "^4.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-aria-components": "^1.5.0"
