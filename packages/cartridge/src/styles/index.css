@@ -38,3 +38,6 @@
 @import "../components/toast/toast.css";
 @import "../components/tooltip/tooltip.css";
 @import "../components/tree/tree.css";
+
+/* Charts (opt-in via ./charts subpath, but styles are always bundled) */
+@import "../charts/charts.css";
