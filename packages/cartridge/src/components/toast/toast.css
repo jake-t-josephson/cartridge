@@ -104,7 +104,7 @@
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
-  .ct-toast__close:hover {
+  .ct-toast__close[data-hovered] {
     background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
     color: var(--ct-fg);
   }

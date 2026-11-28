@@ -1,4 +1,5 @@
 import type { ReactNode, CSSProperties } from "react";
+import { cx } from "../../utils/cx";
 
 export interface InputAddonProps {
   children: ReactNode;
@@ -10,7 +11,7 @@ export interface InputAddonProps {
 export function InputAddon({ children, className, "aria-hidden": ariaHidden }: InputAddonProps) {
   return (
     <div
-      className={["ct-input-addon", className].filter(Boolean).join(" ")}
+      className={cx("ct-input-addon", className)}
       aria-hidden={ariaHidden}
     >
       {children}
@@ -27,7 +28,7 @@ export interface InputGroupProps {
 export function InputGroup({ children, className, style }: InputGroupProps) {
   return (
     <div
-      className={["ct-input-group", className].filter(Boolean).join(" ")}
+      className={cx("ct-input-group", className)}
       style={style}
     >
       {children}

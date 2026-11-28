@@ -16,6 +16,7 @@ import {
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 // ── MenuTrigger ───────────────────────────────────────────────────────────────
 
@@ -46,7 +47,7 @@ export function Menu<T extends object>({
       <RACMenu
         {...props}
         className={composeRenderProps(className, (cls) =>
-          ["ct-menu__list", cls].filter(Boolean).join(" "),
+          cx("ct-menu__list", cls),
         )}
       >
         {children}
@@ -68,7 +69,7 @@ export function MenuItem({ className, hasSubmenu, children, ...props }: MenuItem
     <RACMenuItem
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-menu__item", cls].filter(Boolean).join(" "),
+        cx("ct-menu__item", cls),
       )}
     >
       {composeRenderProps(children, (ch) => (

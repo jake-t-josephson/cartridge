@@ -9,6 +9,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface RadioProps extends RACRadioProps {
   children?: ReactNode;
@@ -19,7 +20,7 @@ export function Radio({ className, children, ...props }: RadioProps) {
     <RACRadio
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-radio", cls].filter(Boolean).join(" "),
+        cx("ct-radio", cls),
       )}
     >
       <span className="ct-radio__dot" aria-hidden="true" />
@@ -50,7 +51,7 @@ export function RadioGroup({
       {...props}
       orientation={orientation}
       className={composeRenderProps(className, (cls) =>
-        ["ct-radio-group", cls].filter(Boolean).join(" "),
+        cx("ct-radio-group", cls),
       )}
     >
       {label && <Label className="ct-field__label">{label}</Label>}

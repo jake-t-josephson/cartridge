@@ -1,6 +1,6 @@
 @layer cartridge.components {
   .ct-tooltip {
-    max-inline-size: 240px;
+    max-inline-size: var(--ct-tooltip-max-w);
     padding-block: var(--ct-space-1);
     padding-inline: var(--ct-space-2);
     border-radius: var(--ct-radius-sm);
@@ -38,8 +38,8 @@
 
   .ct-tooltip__arrow svg {
     display: block;
-    width: 8px;
-    height: 4px;
+    width: var(--ct-tooltip-arrow-w);
+    height: var(--ct-tooltip-arrow-h);
     fill: var(--ct-fg);
     /* no stroke — tooltip bg == arrow fill */
   }

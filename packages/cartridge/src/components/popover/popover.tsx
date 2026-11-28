@@ -9,6 +9,7 @@ import {
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface PopoverProps extends Omit<RACPopoverProps, "children"> {
   children: ReactNode;
@@ -23,7 +24,7 @@ export function Popover({ arrow = false, className, children, ...props }: Popove
       {...props}
       {...scopeAttrs}
       className={composeRenderProps(className, (cls) =>
-        ["ct-popover", cls].filter(Boolean).join(" "),
+        cx("ct-popover", cls),
       )}
     >
       {arrow && (

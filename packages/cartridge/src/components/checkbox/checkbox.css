@@ -18,8 +18,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    inline-size: 18px;
-    block-size: 18px;
+    inline-size: var(--ct-check-size);
+    block-size: var(--ct-check-size);
     border-radius: var(--ct-radius-check);
     border: var(--ct-outline-w) solid var(--ct-outline);
     background-color: var(--ct-bg);
@@ -56,7 +56,7 @@
 
   .ct-checkbox__dash {
     display: none;
-    inline-size: 8px;
+    inline-size: var(--ct-check-inner);
     block-size: 2px;
     background-color: var(--ct-on-primary);
     border-radius: 1px;

@@ -8,6 +8,7 @@ import {
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface TooltipProps extends RACTooltipProps {
   children: ReactNode;
@@ -20,7 +21,7 @@ export function Tooltip({ className, children, ...props }: TooltipProps) {
       {...props}
       {...scopeAttrs}
       className={composeRenderProps(className, (cls) =>
-        ["ct-tooltip", cls].filter(Boolean).join(" "),
+        cx("ct-tooltip", cls),
       )}
     >
       <OverlayArrow className="ct-tooltip__arrow">

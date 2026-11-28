@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { type DialogTriggerProps } from "react-aria-components";
 import { DialogTrigger, Modal, Dialog } from "../dialog";
 import { Button } from "../button";
 
-export interface AlertDialogProps {
+export interface AlertDialogProps extends Pick<DialogTriggerProps, "isOpen" | "defaultOpen" | "onOpenChange"> {
   trigger: ReactNode;
   title: string;
   description?: ReactNode;
@@ -11,9 +12,6 @@ export interface AlertDialogProps {
   variant?: "default" | "danger";
   onConfirm?: () => void | Promise<void>;
   onCancel?: () => void;
-  isOpen?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
 }
 
 export function AlertDialog({

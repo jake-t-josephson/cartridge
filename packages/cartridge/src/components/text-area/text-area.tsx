@@ -8,6 +8,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface TextAreaProps extends RACTextFieldProps {
   label?: ReactNode;
@@ -31,7 +32,7 @@ export function TextArea({
     <RACTextField
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-field", "ct-field--area", cls].filter(Boolean).join(" "),
+        cx("ct-field", "ct-field--area", cls),
       )}
     >
       {label && <Label className="ct-field__label">{label}</Label>}

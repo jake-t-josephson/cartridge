@@ -66,6 +66,17 @@
   --ct-radius-dialog:  18px;
   --ct-radius-check:   5px;
   --ct-radius-pill:    999px;
+
+  /* ── Widget dimensions ─────────────────────────────────────────────────── */
+  --ct-check-size:     18px;   /* checkbox / radio hit box */
+  --ct-check-inner:    8px;    /* radio selection dot; checkbox dash width */
+  --ct-scrollbar-size: 8px;    /* webkit scrollbar track width/height */
+  --ct-scrollbar-gap:  2px;    /* thumb inset border */
+  --ct-tooltip-max-w:  240px;  /* max tooltip width */
+  --ct-tooltip-arrow-w: 8px;   /* tooltip arrow width */
+  --ct-tooltip-arrow-h: 4px;   /* tooltip arrow height */
+  --ct-spinner-sm:     14px;   /* small spinner override */
+  --ct-spinner-lg:     24px;   /* large spinner override */
   --ct-focus-w:        3px;
   --ct-focus-offset:   2px;
   --ct-shadow-offset:  4px;
@@ -114,6 +125,8 @@
   --ct-dur-fast: 80ms;
   --ct-dur-base: 140ms;
   --ct-ease:     cubic-bezier(0.2, 0, 0, 1);
+  --ct-transition-fast: var(--ct-dur-fast) var(--ct-ease);
+  --ct-transition-base: var(--ct-dur-base) var(--ct-ease);
 
   /* ── Charts — categorical (8 slots, fixed order) ──────────────────────── */
   --ct-chart-1: light-dark(#2961CE, #5088F2); /* Blue — single-series default */

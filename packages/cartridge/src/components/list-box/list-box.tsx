@@ -10,6 +10,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface ListBoxProps<T extends object> extends RACListBoxProps<T> {
   children: ReactNode;
@@ -20,7 +21,7 @@ export function ListBox<T extends object>({ className, ...props }: ListBoxProps<
     <RACListBox
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-listbox", cls].filter(Boolean).join(" "),
+        cx("ct-listbox", cls),
       )}
     />
   );
@@ -35,7 +36,7 @@ export function ListBoxItem({ className, ...props }: ListBoxItemProps) {
     <RACListBoxItem
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-listbox__item", cls].filter(Boolean).join(" "),
+        cx("ct-listbox__item", cls),
       )}
     />
   );

@@ -7,6 +7,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface GridListProps<T extends object> extends RACGridListProps<T> {
   children: ReactNode;
@@ -17,7 +18,7 @@ export function GridList<T extends object>({ className, ...props }: GridListProp
     <RACGridList
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-grid-list", cls].filter(Boolean).join(" "),
+        cx("ct-grid-list", cls),
       )}
     />
   );
@@ -32,7 +33,7 @@ export function GridListItem({ className, children, ...props }: GridListItemProp
     <RACGridListItem
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-grid-list__item", cls].filter(Boolean).join(" "),
+        cx("ct-grid-list__item", cls),
       )}
     >
       {composeRenderProps(children, (ch, { allowsDragging, selectionMode }) => (

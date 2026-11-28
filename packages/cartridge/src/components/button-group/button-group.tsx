@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export type ButtonGroupOrientation = "horizontal" | "vertical";
 
@@ -19,7 +20,7 @@ export function ButtonGroup({
     <div
       role="group"
       aria-label={ariaLabel}
-      className={["ct-button-group", className].filter(Boolean).join(" ")}
+      className={cx("ct-button-group", className)}
       data-orientation={orientation}
     >
       {children}

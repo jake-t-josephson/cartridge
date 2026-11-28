@@ -10,7 +10,7 @@
     font-family: var(--ct-font-body);
     font-size: var(--ct-text-md);
     font-weight: var(--ct-weight-regular);
-    line-height: 1.5;
+    line-height: var(--ct-line-height-normal);
     color: var(--ct-fg);
     background-color: var(--ct-bg);
     -webkit-font-smoothing: antialiased;

@@ -3,6 +3,7 @@ import {
   Menu as RACMenu,
   MenuItem as RACMenuItem,
   Separator as RACSeparator,
+  Button,
   type MenuTriggerProps,
   type MenuProps,
   type MenuItemProps,
@@ -10,6 +11,7 @@ import {
 } from "react-aria-components";
 import type { ReactNode } from "react";
 import { useScopeAttrs } from "../../provider/ui-provider";
+import { cx } from "../../utils/cx";
 
 // ── Menubar container ───────────────────────────────────────────────────────
 
@@ -20,11 +22,27 @@ export interface MenubarProps {
 }
 
 export function Menubar({ children, "aria-label": ariaLabel, className }: MenubarProps) {
+  function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    const triggers = Array.from(
+      e.currentTarget.querySelectorAll<HTMLElement>(".ct-menubar__trigger"),
+    );
+    const idx = triggers.indexOf(document.activeElement as HTMLElement);
+    if (idx === -1) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      triggers[(idx + 1) % triggers.length]?.focus();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      triggers[(idx - 1 + triggers.length) % triggers.length]?.focus();
+    }
+  }
+
   return (
     <div
       role="menubar"
       aria-label={ariaLabel}
-      className={["ct-menubar", className].filter(Boolean).join(" ")}
+      className={cx("ct-menubar", className)}
+      onKeyDown={handleKeyDown}
     >
       {children}
     </div>
@@ -44,9 +62,7 @@ export interface MenubarMenuProps {
 export function MenubarMenu({ label, children, ...triggerProps }: MenubarMenuProps) {
   return (
     <RACMenuTrigger {...triggerProps}>
-      <button type="button" className="ct-menubar__trigger">
-        {label}
-      </button>
+      <Button className="ct-menubar__trigger">{label}</Button>
       <MenubarPopover>{children}</MenubarPopover>
     </RACMenuTrigger>
   );
@@ -78,7 +94,7 @@ export function MenubarItem({ shortcut, className, children, ...props }: Menubar
     <RACMenuItem
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-menu__item", cls].filter(Boolean).join(" "),
+        cx("ct-menu__item", cls),
       )}
     >
       {composeRenderProps(children, (ch) => (

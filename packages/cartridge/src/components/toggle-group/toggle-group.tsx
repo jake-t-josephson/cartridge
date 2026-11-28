@@ -3,6 +3,7 @@ import {
   type ToggleButtonGroupProps,
   composeRenderProps,
 } from "react-aria-components";
+import { cx } from "../../utils/cx";
 
 export { type ToggleButtonGroupProps as ToggleGroupProps };
 
@@ -11,7 +12,7 @@ export function ToggleGroup({ className, ...props }: ToggleButtonGroupProps) {
     <RACToggleButtonGroup
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-toggle-group", cls].filter(Boolean).join(" "),
+        cx("ct-toggle-group", cls),
       )}
     />
   );

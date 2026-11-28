@@ -11,6 +11,7 @@ import {
 import { useContext } from "react";
 import { StringsContext } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface SearchFieldProps extends RACSearchFieldProps {
   label?: ReactNode;
@@ -34,7 +35,7 @@ export function SearchField({
     <RACSearchField
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-field", "ct-field--search", cls].filter(Boolean).join(" "),
+        cx("ct-field", "ct-field--search", cls),
       )}
       data-size={size}
     >

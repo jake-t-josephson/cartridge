@@ -5,6 +5,7 @@ import {
   type BreadcrumbProps,
   composeRenderProps,
 } from "react-aria-components";
+import { cx } from "../../utils/cx";
 
 export { type BreadcrumbsProps, type BreadcrumbProps };
 
@@ -12,7 +13,7 @@ export function Breadcrumbs<T extends object>({ className, ...props }: Breadcrum
   return (
     <RACBreadcrumbs
       {...props}
-      className={["ct-breadcrumbs", className as string | undefined].filter(Boolean).join(" ")}
+      className={cx("ct-breadcrumbs", className as string | undefined)}
     />
   );
 }
@@ -22,7 +23,7 @@ export function BreadcrumbItem({ className, children, ...props }: BreadcrumbProp
     <RACBreadcrumb
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-breadcrumb__item", cls].filter(Boolean).join(" "),
+        cx("ct-breadcrumb__item", cls),
       )}
     >
       {composeRenderProps(children, (ch, { isCurrent }) => (

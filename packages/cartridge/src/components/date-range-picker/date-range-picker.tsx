@@ -21,6 +21,7 @@ import {
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface DateRangePickerProps<T extends DateValue> extends RACDateRangePickerProps<T> {
   label?: ReactNode;
@@ -43,7 +44,7 @@ export function DateRangePicker<T extends DateValue>({
     <RACDateRangePicker
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-field", "ct-field--date", "ct-field--date-range", cls].filter(Boolean).join(" "),
+        cx("ct-field", "ct-field--date", "ct-field--date-range", cls),
       )}
       data-size={size}
     >

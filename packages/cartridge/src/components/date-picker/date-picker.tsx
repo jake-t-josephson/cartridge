@@ -15,6 +15,7 @@ import {
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Calendar } from "../calendar/calendar";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface DatePickerProps<T extends DateValue> extends RACDatePickerProps<T> {
   label?: ReactNode;
@@ -37,7 +38,7 @@ export function DatePicker<T extends DateValue>({
     <RACDatePicker
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-field", "ct-field--date", cls].filter(Boolean).join(" "),
+        cx("ct-field", "ct-field--date", cls),
       )}
       data-size={size}
     >

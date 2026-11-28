@@ -14,6 +14,7 @@ import {
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface ComboBoxProps<T extends object> extends RACComboBoxProps<T> {
   label?: ReactNode;
@@ -40,7 +41,7 @@ export function ComboBox<T extends object>({
     <RACComboBox
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-field", "ct-field--combo", cls].filter(Boolean).join(" "),
+        cx("ct-field", "ct-field--combo", cls),
       )}
       data-size={size}
     >
@@ -82,7 +83,7 @@ export function ComboBoxItem({ className, ...props }: ComboBoxItemProps) {
     <ListBoxItem
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-menu__item", cls].filter(Boolean).join(" "),
+        cx("ct-menu__item", cls),
       )}
     />
   );

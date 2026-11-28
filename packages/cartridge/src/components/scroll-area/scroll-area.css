@@ -10,8 +10,8 @@
 
   /* Styled scrollbar — Webkit */
   .ct-scroll-area::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: var(--ct-scrollbar-size);
+    height: var(--ct-scrollbar-size);
   }
 
   .ct-scroll-area::-webkit-scrollbar-track {
@@ -21,7 +21,7 @@
   .ct-scroll-area::-webkit-scrollbar-thumb {
     background: var(--ct-rule);
     border-radius: var(--ct-radius-pill);
-    border: 2px solid transparent;
+    border: var(--ct-scrollbar-gap) solid transparent;
     background-clip: content-box;
   }
 

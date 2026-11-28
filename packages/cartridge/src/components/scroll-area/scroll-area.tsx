@@ -1,4 +1,5 @@
 import type { ReactNode, CSSProperties } from "react";
+import { cx } from "../../utils/cx";
 
 export interface ScrollAreaProps {
   children: ReactNode;
@@ -19,7 +20,7 @@ export function ScrollArea({
 }: ScrollAreaProps) {
   return (
     <div
-      className={["ct-scroll-area", className].filter(Boolean).join(" ")}
+      className={cx("ct-scroll-area", className)}
       data-orientation={orientation}
       style={{ maxHeight, maxWidth, ...style }}
     >

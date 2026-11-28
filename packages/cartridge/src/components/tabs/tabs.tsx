@@ -10,6 +10,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface TabsProps extends RACTabsProps {
   children: ReactNode;
@@ -20,7 +21,7 @@ export function Tabs({ className, ...props }: TabsProps) {
     <RACTabs
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-tabs", cls].filter(Boolean).join(" "),
+        cx("ct-tabs", cls),
       )}
     />
   );
@@ -35,7 +36,7 @@ export function TabList<T extends object>({ className, ...props }: TabListProps<
     <RACTabList
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-tabs__list", cls].filter(Boolean).join(" "),
+        cx("ct-tabs__list", cls),
       )}
     />
   );
@@ -50,7 +51,7 @@ export function Tab({ className, ...props }: TabProps) {
     <RACTab
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-tabs__tab", cls].filter(Boolean).join(" "),
+        cx("ct-tabs__tab", cls),
       )}
     />
   );
@@ -65,7 +66,7 @@ export function TabPanel({ className, ...props }: TabPanelProps) {
     <RACTabPanel
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-tabs__panel", cls].filter(Boolean).join(" "),
+        cx("ct-tabs__panel", cls),
       )}
     />
   );

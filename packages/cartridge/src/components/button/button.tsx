@@ -8,6 +8,7 @@ import {
   type ToggleButtonProps as RACToggleButtonProps,
 } from "react-aria-components";
 import { Spinner } from "../spinner/spinner";
+import { cx } from "../../utils/cx";
 
 type Variant = "solid" | "outline" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
@@ -24,7 +25,7 @@ export function Button({ variant = "solid", size = "md", className, children, ..
     <RACButton
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-button", cls].filter(Boolean).join(" "),
+        cx("ct-button", cls),
       )}
       data-variant={variant}
       data-size={size}
@@ -57,7 +58,7 @@ export function IconButton({ variant = "solid", size = "md", className, ...props
     <RACButton
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-button", "ct-button--icon", cls].filter(Boolean).join(" "),
+        cx("ct-button", "ct-button--icon", cls),
       )}
       data-variant={variant}
       data-size={size}
@@ -77,7 +78,7 @@ export function LinkButton({ variant = "solid", size = "md", className, ...props
     <RACLink
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-button", cls].filter(Boolean).join(" "),
+        cx("ct-button", cls),
       )}
       data-variant={variant}
       data-size={size}
@@ -97,7 +98,7 @@ export function ToggleButton({ variant = "outline", size = "md", className, ...p
     <RACToggleButton
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-button", "ct-button--toggle", cls].filter(Boolean).join(" "),
+        cx("ct-button", "ct-button--toggle", cls),
       )}
       data-variant={variant}
       data-size={size}

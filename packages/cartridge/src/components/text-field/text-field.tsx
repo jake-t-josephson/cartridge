@@ -8,6 +8,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface TextFieldProps extends RACTextFieldProps {
   label?: ReactNode;
@@ -29,7 +30,7 @@ export function TextField({
     <RACTextField
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-field", cls].filter(Boolean).join(" "),
+        cx("ct-field", cls),
       )}
       data-size={size}
     >

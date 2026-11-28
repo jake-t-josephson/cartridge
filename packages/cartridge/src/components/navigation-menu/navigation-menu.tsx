@@ -4,6 +4,7 @@ import { Popover, type Placement } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Link } from "../link";
 import type { LinkProps } from "../link";
+import { cx } from "../../utils/cx";
 
 // ── NavigationMenu container ────────────────────────────────────────────────
 
@@ -21,7 +22,7 @@ export function NavigationMenu({
   return (
     <nav
       aria-label={ariaLabel}
-      className={["ct-nav-menu", className].filter(Boolean).join(" ")}
+      className={cx("ct-nav-menu", className)}
     >
       <ul className="ct-nav-menu__list" role="list">
         {children}
@@ -41,7 +42,7 @@ export function NavigationMenuItem({ children, className, ...props }: Navigation
     <li className="ct-nav-menu__item">
       <Link
         {...props}
-        className={["ct-nav-menu__link", className as string | undefined].filter(Boolean).join(" ")}
+        className={cx("ct-nav-menu__link", className as string | undefined)}
       >
         {children}
       </Link>
@@ -105,7 +106,7 @@ export interface NavigationMenuContentProps {
 
 export function NavigationMenuContent({ children, className }: NavigationMenuContentProps) {
   return (
-    <div className={["ct-nav-menu__content", className].filter(Boolean).join(" ")}>
+    <div className={cx("ct-nav-menu__content", className)}>
       {children}
     </div>
   );

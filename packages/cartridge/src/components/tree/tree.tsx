@@ -9,6 +9,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import { Children, isValidElement, type ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface TreeProps<T extends object> extends RACTreeProps<T> {
   children: ReactNode;
@@ -19,7 +20,7 @@ export function Tree<T extends object>({ className, ...props }: TreeProps<T>) {
     <RACTree
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-tree", cls].filter(Boolean).join(" "),
+        cx("ct-tree", cls),
       )}
     />
   );
@@ -42,7 +43,7 @@ export function TreeItem({ className, children, ...props }: TreeItemProps) {
     <RACTreeItem
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-tree__item", cls].filter(Boolean).join(" "),
+        cx("ct-tree__item", cls),
       )}
     >
       <RACTreeItemContent>

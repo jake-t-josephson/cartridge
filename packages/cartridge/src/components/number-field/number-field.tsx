@@ -10,6 +10,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface NumberFieldProps extends RACNumberFieldProps {
   label?: ReactNode;
@@ -30,7 +31,7 @@ export function NumberField({
     <RACNumberField
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-field", "ct-field--number", cls].filter(Boolean).join(" "),
+        cx("ct-field", "ct-field--number", cls),
       )}
       data-size={size}
     >

@@ -3,6 +3,7 @@ import {
   type SeparatorProps,
   composeRenderProps,
 } from "react-aria-components";
+import { cx } from "../../utils/cx";
 
 export type { SeparatorProps };
 
@@ -12,7 +13,7 @@ export function Separator({ orientation = "horizontal", className, ...props }: S
       {...props}
       orientation={orientation}
       className={composeRenderProps(className, (cls) =>
-        ["ct-separator", cls].filter(Boolean).join(" "),
+        cx("ct-separator", cls),
       )}
       data-orientation={orientation}
     />

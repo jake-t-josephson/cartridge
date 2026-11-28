@@ -9,6 +9,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface DisclosureProps extends RACDisclosureProps {
   title: ReactNode;
@@ -20,7 +21,7 @@ export function Disclosure({ title, children, className, ...props }: DisclosureP
     <RACDisclosure
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-disclosure", cls].filter(Boolean).join(" "),
+        cx("ct-disclosure", cls),
       )}
     >
       <Button slot="trigger" className="ct-disclosure__trigger">
@@ -45,7 +46,7 @@ export function DisclosurePanel({ className, ...props }: DisclosurePanelProps) {
     <RACDisclosurePanel
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-disclosure__panel", cls].filter(Boolean).join(" "),
+        cx("ct-disclosure__panel", cls),
       )}
     />
   );
@@ -60,7 +61,7 @@ export function DisclosureGroup({ className, ...props }: DisclosureGroupProps) {
     <RACDisclosureGroup
       {...props}
       className={composeRenderProps(className as string | undefined, (cls) =>
-        ["ct-disclosure-group", cls].filter(Boolean).join(" "),
+        cx("ct-disclosure-group", cls),
       )}
     />
   );

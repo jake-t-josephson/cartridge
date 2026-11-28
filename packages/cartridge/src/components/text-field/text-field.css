@@ -1,16 +1,4 @@
 @layer cartridge.components {
-  .ct-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ct-space-1);
-  }
-
-  .ct-field__label {
-    font-size: var(--ct-text-sm);
-    font-weight: var(--ct-weight-strong);
-    color: var(--ct-fg);
-  }
-
   .ct-field__input {
     block-size: var(--ct-control-h);
     padding-inline: var(--ct-control-px);
@@ -50,16 +38,6 @@
   .ct-field[data-read-only] .ct-field__input {
     background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
     cursor: default;
-  }
-
-  .ct-field__description {
-    font-size: var(--ct-text-xs);
-    color: var(--ct-fg-muted);
-  }
-
-  .ct-field__error {
-    font-size: var(--ct-text-xs);
-    color: var(--ct-danger-text);
   }
 
   /* Sizes */

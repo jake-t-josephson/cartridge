@@ -7,9 +7,9 @@
     animation: ct-spin 1s linear infinite;
   }
 
-  .ct-spinner[data-size="sm"] { width: 14px; height: 14px; }
+  .ct-spinner[data-size="sm"] { width: var(--ct-spinner-sm); height: var(--ct-spinner-sm); }
   .ct-spinner[data-size="md"] { width: var(--ct-icon); height: var(--ct-icon); }
-  .ct-spinner[data-size="lg"] { width: 24px; height: 24px; }
+  .ct-spinner[data-size="lg"] { width: var(--ct-spinner-lg); height: var(--ct-spinner-lg); }
 
   .ct-spinner__track {
     stroke: color-mix(in srgb, currentColor 25%, transparent);

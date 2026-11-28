@@ -15,6 +15,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface TableProps extends RACTableProps {
   children: ReactNode;
@@ -53,7 +54,7 @@ export function TableHeader<T extends object>({ className, ...props }: TableHead
     <RACTableHeader
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-table__head", cls].filter(Boolean).join(" "),
+        cx("ct-table__head", cls),
       )}
     />
   );
@@ -109,7 +110,7 @@ export function Row<T extends object>({ className, children, ...props }: RowProp
     <RACRow
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-table__row", cls].filter(Boolean).join(" "),
+        cx("ct-table__row", cls),
       )}
     >
       {composeRenderProps(children, (ch, { selectionMode, selectionBehavior, allowsDragging }) => (

@@ -9,6 +9,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface CheckboxProps extends RACCheckboxProps {
   /** Label text — required for accessibility (use aria-label if visually hidden) */
@@ -20,7 +21,7 @@ export function Checkbox({ className, children, ...props }: CheckboxProps) {
     <RACCheckbox
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-checkbox", cls].filter(Boolean).join(" "),
+        cx("ct-checkbox", cls),
       )}
     >
       {composeRenderProps(children, (ch) => (
@@ -65,7 +66,7 @@ export function CheckboxGroup({
     <RACCheckboxGroup
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-checkbox-group", cls].filter(Boolean).join(" "),
+        cx("ct-checkbox-group", cls),
       )}
     >
       {label && <Label className="ct-field__label">{label}</Label>}

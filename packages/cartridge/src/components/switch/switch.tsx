@@ -4,6 +4,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface SwitchProps extends RACSwitchProps {
   children?: ReactNode;
@@ -14,7 +15,7 @@ export function Switch({ className, children, ...props }: SwitchProps) {
     <RACSwitch
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-switch", cls].filter(Boolean).join(" "),
+        cx("ct-switch", cls),
       )}
     >
       <span className="ct-switch__track" aria-hidden="true">

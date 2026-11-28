@@ -14,6 +14,7 @@ import {
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface SelectProps<T extends object> extends RACSelectProps<T> {
   label?: ReactNode;
@@ -40,7 +41,7 @@ export function Select<T extends object>({
     <RACSelect
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-field", "ct-field--select", cls].filter(Boolean).join(" "),
+        cx("ct-field", "ct-field--select", cls),
       )}
       data-size={size}
     >
@@ -88,7 +89,7 @@ export function SelectItem({ className, ...props }: SelectItemProps) {
     <ListBoxItem
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-menu__item", cls].filter(Boolean).join(" "),
+        cx("ct-menu__item", cls),
       )}
     />
   );

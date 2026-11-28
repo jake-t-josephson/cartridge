@@ -12,6 +12,7 @@ import {
 import { useContext } from "react";
 import { useScopeAttrs, StringsContext } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 // ── DialogTrigger ─────────────────────────────────────────────────────────────
 
@@ -61,7 +62,7 @@ export function Dialog({ title, stripe = false, className, children, ...props }:
     <RACDialog
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-dialog", cls].filter(Boolean).join(" "),
+        cx("ct-dialog", cls),
       )}
     >
       {composeRenderProps(children, (ch, { close }) => (

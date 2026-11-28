@@ -9,6 +9,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 // ── Tag ──────────────────────────────────────────────────────────────────────
 
@@ -22,7 +23,7 @@ export function Tag({ className, ...props }: TagProps) {
     <RACTag
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-tag", cls].filter(Boolean).join(" "),
+        cx("ct-tag", cls),
       )}
     />
   );
@@ -61,7 +62,7 @@ export function TagList<T extends object>({ className, ...props }: TagListProps<
     <RACTagList
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-tag-list", cls].filter(Boolean).join(" "),
+        cx("ct-tag-list", cls),
       )}
     />
   );

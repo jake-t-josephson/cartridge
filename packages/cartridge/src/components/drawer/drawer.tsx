@@ -7,6 +7,7 @@ import {
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export type DrawerSide = "left" | "right" | "top" | "bottom";
 
@@ -41,7 +42,7 @@ export function Drawer({
       className="ct-drawer-overlay"
     >
       <RACModal
-        className={["ct-drawer", className].filter(Boolean).join(" ")}
+        className={cx("ct-drawer", className)}
         data-side={side}
       >
         <RACDialog

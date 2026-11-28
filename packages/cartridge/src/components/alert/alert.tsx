@@ -1,5 +1,6 @@
 import { Button } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export type AlertVariant = "info" | "success" | "warning" | "danger";
 
@@ -15,7 +16,7 @@ export function Alert({ variant = "info", title, children, onDismiss, className 
   return (
     <div
       role="alert"
-      className={["ct-alert", className].filter(Boolean).join(" ")}
+      className={cx("ct-alert", className)}
       data-variant={variant}
     >
       <div className="ct-alert__body">

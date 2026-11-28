@@ -1,0 +1,23 @@
+@layer cartridge.components {
+  .ct-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-field__label {
+    font-size: var(--ct-text-sm);
+    font-weight: var(--ct-weight-strong);
+    color: var(--ct-fg);
+  }
+
+  .ct-field__description {
+    font-size: var(--ct-text-xs);
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-field__error {
+    font-size: var(--ct-text-xs);
+    color: var(--ct-danger-text);
+  }
+}

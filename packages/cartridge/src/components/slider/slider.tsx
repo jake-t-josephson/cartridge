@@ -5,21 +5,26 @@ import {
   SliderThumb,
   SliderOutput,
   Label,
+  FieldError,
+  Text,
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface SliderProps extends RACSliderProps<number> {
   label?: ReactNode;
+  description?: ReactNode;
+  errorMessage?: ReactNode;
   showOutput?: boolean;
 }
 
-export function Slider({ label, showOutput = true, className, ...props }: SliderProps) {
+export function Slider({ label, description, errorMessage, showOutput = true, className, ...props }: SliderProps) {
   return (
     <RACSlider
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-slider", cls].filter(Boolean).join(" "),
+        cx("ct-slider", cls),
       )}
     >
       {(label || showOutput) && (
@@ -39,6 +44,12 @@ export function Slider({ label, showOutput = true, className, ...props }: Slider
           </>
         )}
       </SliderTrack>
+      {description && (
+        <Text slot="description" className="ct-field__description">
+          {description}
+        </Text>
+      )}
+      <FieldError className="ct-field__error">{errorMessage}</FieldError>
     </RACSlider>
   );
 }
@@ -47,15 +58,17 @@ export function Slider({ label, showOutput = true, className, ...props }: Slider
 
 export interface RangeSliderProps extends RACSliderProps<number[]> {
   label?: ReactNode;
+  description?: ReactNode;
+  errorMessage?: ReactNode;
   showOutput?: boolean;
 }
 
-export function RangeSlider({ label, showOutput = true, className, ...props }: RangeSliderProps) {
+export function RangeSlider({ label, description, errorMessage, showOutput = true, className, ...props }: RangeSliderProps) {
   return (
     <RACSlider
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-slider", cls].filter(Boolean).join(" "),
+        cx("ct-slider", cls),
       )}
     >
       {(label || showOutput) && (
@@ -79,6 +92,12 @@ export function RangeSlider({ label, showOutput = true, className, ...props }: R
           </>
         )}
       </SliderTrack>
+      {description && (
+        <Text slot="description" className="ct-field__description">
+          {description}
+        </Text>
+      )}
+      <FieldError className="ct-field__error">{errorMessage}</FieldError>
     </RACSlider>
   );
 }

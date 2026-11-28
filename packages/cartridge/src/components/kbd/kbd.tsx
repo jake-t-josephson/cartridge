@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface KbdProps {
   children: ReactNode;
@@ -7,7 +8,7 @@ export interface KbdProps {
 
 export function Kbd({ children, className }: KbdProps) {
   return (
-    <kbd className={["ct-kbd", className].filter(Boolean).join(" ")}>
+    <kbd className={cx("ct-kbd", className)}>
       {children}
     </kbd>
   );

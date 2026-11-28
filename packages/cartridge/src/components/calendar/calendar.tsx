@@ -12,6 +12,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface CalendarProps<T extends DateValue> extends RACCalendarProps<T> {
   errorMessage?: ReactNode;
@@ -22,7 +23,7 @@ export function Calendar<T extends DateValue>({ errorMessage, className, ...prop
     <RACCalendar
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-calendar", cls].filter(Boolean).join(" "),
+        cx("ct-calendar", cls),
       )}
     >
       <div className="ct-calendar__header">

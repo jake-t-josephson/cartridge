@@ -20,6 +20,7 @@ interface ToastQueue {
   toasts: ToastEntry[];
   add: (message: ReactNode, options?: { variant?: ToastVariant; duration?: number }) => void;
   remove: (id: string) => void;
+  _subscribe: (fn: Subscriber) => () => void;
 }
 
 function createQueue(): ToastQueue {
@@ -51,18 +52,15 @@ function createQueue(): ToastQueue {
       toasts = toasts.filter((t) => t.id !== id);
       notify();
     },
-    // Internal subscription for ToastRegion
     _subscribe(fn: Subscriber) {
       subscribers.add(fn);
       return () => subscribers.delete(fn);
     },
-  } as ToastQueue & { _subscribe: (fn: Subscriber) => () => void };
+  };
 }
 
 /** Default app-wide toast queue. Pass to <ToastRegion queue={queue}> */
-export const toastQueue = createQueue() as ToastQueue & {
-  _subscribe: (fn: Subscriber) => () => void;
-};
+export const toastQueue = createQueue();
 
 // ── Context (optional — lets useToast() work without prop drilling) ───────────
 
@@ -75,7 +73,7 @@ export function useToast() {
 // ── ToastRegion ───────────────────────────────────────────────────────────────
 
 export interface ToastRegionProps {
-  queue?: typeof toastQueue;
+  queue?: ToastQueue;
   position?: "top" | "top-end" | "bottom" | "bottom-end";
 }
 
@@ -84,26 +82,28 @@ export function ToastRegion({ queue = toastQueue, position = "bottom-end" }: Toa
   const [toasts, setToasts] = useState<ToastEntry[]>([...queue.toasts]);
 
   useEffect(() => {
-    return (queue as typeof toastQueue)._subscribe(() => {
+    return queue._subscribe(() => {
       setToasts([...queue.toasts]);
     });
   }, [queue]);
 
+  const polite = toasts.filter((t) => t.variant !== "critical");
+  const critical = toasts.filter((t) => t.variant === "critical");
+
   if (toasts.length === 0) return null;
 
   return (
-    <div
-      {...scopeAttrs}
-      className="ct-toast-region"
-      data-position={position}
-      aria-live="polite"
-      aria-atomic="false"
-      aria-label="Notifications"
-      role="region"
-    >
-      {toasts.map((t) => (
-        <ToastItem key={t.id} entry={t} onRemove={() => queue.remove(t.id)} />
-      ))}
+    <div {...scopeAttrs} className="ct-toast-region" data-position={position}>
+      <div aria-live="polite" aria-atomic="false" aria-label="Notifications" role="region">
+        {polite.map((t) => (
+          <ToastItem key={t.id} entry={t} onRemove={() => queue.remove(t.id)} />
+        ))}
+      </div>
+      <div aria-live="assertive" aria-atomic="true" aria-label="Urgent notifications" role="alert">
+        {critical.map((t) => (
+          <ToastItem key={t.id} entry={t} onRemove={() => queue.remove(t.id)} />
+        ))}
+      </div>
     </div>
   );
 }

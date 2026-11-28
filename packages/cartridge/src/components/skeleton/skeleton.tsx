@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { cx } from "../../utils/cx";
 
 export interface SkeletonProps {
   width?: string | number;
@@ -11,7 +12,7 @@ export interface SkeletonProps {
 export function Skeleton({ width, height, radius, className, style }: SkeletonProps) {
   return (
     <div
-      className={["ct-skeleton", className].filter(Boolean).join(" ")}
+      className={cx("ct-skeleton", className)}
       style={{ width, height, borderRadius: radius, ...style }}
       aria-hidden="true"
       role="presentation"
