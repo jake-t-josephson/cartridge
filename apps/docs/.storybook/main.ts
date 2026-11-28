@@ -14,6 +14,13 @@ const config: StorybookConfig = {
   docs: {
     autodocs: "tag",
   },
+  viteFinal: async (config) => {
+    // GitHub Pages serves from /cartridge/ — Vite must know the sub-path
+    if (process.env.NODE_ENV === "production") {
+      config.base = "/cartridge/";
+    }
+    return config;
+  },
 };
 
 export default config;
