@@ -9,7 +9,7 @@ import {
   type MenuItemProps,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import type { ReactNode, KeyboardEvent } from "react";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 
@@ -22,7 +22,7 @@ export interface MenubarProps {
 }
 
 export function Menubar({ children, "aria-label": ariaLabel, className }: MenubarProps) {
-  function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+  function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const triggers = Array.from(
       e.currentTarget.querySelectorAll<HTMLElement>(".ct-menubar__trigger"),
     );
