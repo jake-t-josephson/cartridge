@@ -37,6 +37,9 @@
     "safari >= 17.5",
     "firefox >= 120"
   ],
+  "dependencies": {
+    "lucide-react": "^1.0.0"
+  },
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

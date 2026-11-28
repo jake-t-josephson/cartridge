@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, useCallback } f
 import { Button } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { X } from "lucide-react";
 
 // ── Queue ─────────────────────────────────────────────────────────────────────
 
@@ -152,7 +153,7 @@ function ToastItem({ entry, onRemove }: ToastItemProps) {
         aria-label="Dismiss notification"
         onPress={handleRemove}
       >
-        ✕
+        <X size={16} aria-hidden="true" />
       </Button>
     </div>
   );

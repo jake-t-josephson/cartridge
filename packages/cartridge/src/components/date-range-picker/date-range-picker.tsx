@@ -21,6 +21,7 @@ import {
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cx } from "../../utils/cx";
 
 export interface DateRangePickerProps<T extends DateValue> extends RACDateRangePickerProps<T> {
@@ -71,9 +72,9 @@ export function DateRangePicker<T extends DateValue>({
       <Popover {...scopeAttrs} className="ct-popover ct-popover--calendar">
         <RangeCalendar className="ct-calendar">
           <div className="ct-calendar__header">
-            <Button slot="previous" className="ct-calendar__nav" aria-label="Previous month">‹</Button>
+            <Button slot="previous" className="ct-calendar__nav" aria-label="Previous month"><ChevronLeft size={16} aria-hidden="true" /></Button>
             <Heading className="ct-calendar__title" />
-            <Button slot="next" className="ct-calendar__nav" aria-label="Next month">›</Button>
+            <Button slot="next" className="ct-calendar__nav" aria-label="Next month"><ChevronRight size={16} aria-hidden="true" /></Button>
           </div>
           <CalendarGrid className="ct-calendar__grid">
             <CalendarGridHeader className="ct-calendar__grid-head">

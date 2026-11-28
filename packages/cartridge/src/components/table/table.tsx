@@ -17,6 +17,7 @@ import {
 } from "react-aria-components";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 
 export interface TableProps extends RACTableProps {
   children: ReactNode;
@@ -76,7 +77,13 @@ export function Column({ className, isNumeric, children, ...props }: ColumnProps
               aria-hidden="true"
               data-direction={sortDirection ?? "none"}
             >
-              {sortDirection === "ascending" ? "↑" : sortDirection === "descending" ? "↓" : "↕"}
+              {sortDirection === "ascending" ? (
+                <ArrowUp size={12} />
+              ) : sortDirection === "descending" ? (
+                <ArrowDown size={12} />
+              ) : (
+                <ArrowUpDown size={12} />
+              )}
             </span>
           )}
         </>

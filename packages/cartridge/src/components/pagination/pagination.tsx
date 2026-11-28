@@ -1,5 +1,6 @@
 import { Button } from "react-aria-components";
 import type { ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export interface PaginationProps {
   /** Current page (1-indexed) */
@@ -42,7 +43,7 @@ export function Pagination({
         isDisabled={page <= 1}
         aria-label="Previous page"
       >
-        ←
+        <ChevronLeft size={16} aria-hidden="true" />
       </PaginationButton>
 
       {pages.map((p, i) =>
@@ -68,7 +69,7 @@ export function Pagination({
         isDisabled={page >= totalPages}
         aria-label="Next page"
       >
-        →
+        <ChevronRight size={16} aria-hidden="true" />
       </PaginationButton>
     </nav>
   );

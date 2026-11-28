@@ -13,6 +13,7 @@ import { useContext } from "react";
 import { useScopeAttrs, StringsContext } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { X } from "lucide-react";
 
 // ── DialogTrigger ─────────────────────────────────────────────────────────────
 
@@ -78,7 +79,7 @@ export function Dialog({ title, stripe = false, className, children, ...props }:
               className="ct-dialog__close"
               onPress={close}
             >
-              ✕
+              <X size={16} aria-hidden="true" />
             </Button>
           </div>
           <div className="ct-dialog__body">{ch}</div>

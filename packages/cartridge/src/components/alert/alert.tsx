@@ -1,6 +1,7 @@
 import { Button } from "react-aria-components";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { X } from "lucide-react";
 
 export type AlertVariant = "info" | "success" | "warning" | "danger";
 
@@ -25,7 +26,7 @@ export function Alert({ variant = "info", title, children, onDismiss, className 
       </div>
       {onDismiss && (
         <Button className="ct-alert__dismiss" onPress={onDismiss} aria-label="Dismiss">
-          ✕
+          <X size={16} aria-hidden="true" />
         </Button>
       )}
     </div>

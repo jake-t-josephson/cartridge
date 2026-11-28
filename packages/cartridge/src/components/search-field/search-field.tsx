@@ -8,6 +8,7 @@ import {
   Text,
   composeRenderProps,
 } from "react-aria-components";
+import { X } from "lucide-react";
 import { useContext } from "react";
 import { StringsContext } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
@@ -46,7 +47,9 @@ export function SearchField({
           <line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
         <Input className="ct-field__input" />
-        <Button aria-label={strings.clearLabel} className="ct-field__clear">✕</Button>
+        <Button aria-label={strings.clearLabel} className="ct-field__clear">
+          <X size={14} aria-hidden="true" />
+        </Button>
       </div>
       {description && (
         <Text slot="description" className="ct-field__description">
