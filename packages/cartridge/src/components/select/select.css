@@ -31,6 +31,11 @@
   .ct-field--select[data-focused] .ct-field__trigger,
   .ct-field--select[data-open] .ct-field__trigger {
     border-color: var(--ct-focus);
+    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
+  }
+
+  .ct-field--select .ct-field__trigger[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
   }
 
   .ct-field--select[data-invalid] .ct-field__trigger {

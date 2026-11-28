@@ -13,6 +13,7 @@
   .ct-field--date[data-focused] .ct-field__date-group,
   .ct-field--date[data-open] .ct-field__date-group {
     border-color: var(--ct-focus);
+    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
   }
 
   .ct-field--date[data-invalid] .ct-field__date-group {
@@ -68,7 +69,7 @@
     padding-inline: var(--ct-space-2);
     border: none;
     border-inline-start: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-surface);
+    background-color: var(--ct-bg);
     color: var(--ct-fg-muted);
     cursor: pointer;
     transition: background-color var(--ct-dur-fast) var(--ct-ease);

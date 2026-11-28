@@ -42,8 +42,9 @@
 
   .ct-disclosure__chevron {
     flex-shrink: 0;
-    inline-size: 10px;
-    block-size: 6px;
+    inline-size: 16px;
+    block-size: 10px;
+    stroke-width: 2;
     color: var(--ct-fg-muted);
     transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }

@@ -77,7 +77,9 @@ export function NavigationMenuTrigger({
         onClick={() => setIsOpen((v) => !v)}
       >
         {label}
-        <span className="ct-nav-menu__chevron" aria-hidden="true">▾</span>
+        <svg className="ct-nav-menu__chevron" viewBox="0 0 12 8" aria-hidden="true">
+          <polyline points="1,1 6,7 11,1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
       <Popover
         {...scopeAttrs}

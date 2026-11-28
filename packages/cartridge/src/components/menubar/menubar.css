@@ -6,7 +6,7 @@
     padding: 0 var(--ct-space-2);
     height: var(--ct-control-h);
     background: var(--ct-surface);
-    outline: var(--ct-outline-w) solid var(--ct-outline);
+    border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-radius-md);
   }
 

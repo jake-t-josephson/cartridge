@@ -5,6 +5,9 @@
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     overflow: hidden;
+    box-shadow: var(--ct-shadow);
+    transition: box-shadow var(--ct-dur-fast) var(--ct-ease),
+                border-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field--number[data-focused] .ct-field__group {
@@ -42,7 +45,7 @@
     font-size: var(--ct-text-lg);
     font-weight: var(--ct-weight-strong);
     color: var(--ct-fg);
-    background-color: var(--ct-surface);
+    background-color: var(--ct-bg);
     border: none;
     cursor: pointer;
 

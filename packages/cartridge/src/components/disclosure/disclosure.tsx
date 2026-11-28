@@ -24,8 +24,8 @@ export function Disclosure({ title, children, className, ...props }: DisclosureP
       )}
     >
       <Button slot="trigger" className="ct-disclosure__trigger">
-        <svg className="ct-disclosure__chevron" viewBox="0 0 10 6" aria-hidden="true">
-          <polyline points="1,1 5,5 9,1" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <svg className="ct-disclosure__chevron" viewBox="0 0 12 8" aria-hidden="true">
+          <polyline points="1,1 6,7 11,1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span className="ct-disclosure__title">{title}</span>
       </Button>

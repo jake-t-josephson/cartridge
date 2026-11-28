@@ -44,6 +44,5 @@
   .ct-breadcrumb__sep {
     color: var(--ct-rule);
     font-weight: var(--ct-weight-regular);
-    margin-inline: var(--ct-space-2);
   }
 }

@@ -69,13 +69,16 @@
   }
 
   .ct-nav-menu__chevron {
-    font-size: 10px;
-    opacity: 0.6;
-    transition: transform var(--ct-dur-fast) var(--ct-ease);
+    flex-shrink: 0;
+    inline-size: 12px;
+    block-size: 8px;
+    stroke-width: 2;
+    color: currentColor;
+    transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-nav-menu__trigger[aria-expanded="true"] .ct-nav-menu__chevron {
-    transform: rotate(180deg);
+    rotate: 180deg;
   }
 
   .ct-nav-menu__panel {
