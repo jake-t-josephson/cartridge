@@ -37,9 +37,9 @@ export function NumberField({
     >
       {label && <Label className="ct-field__label">{label}</Label>}
       <Group className="ct-field__group">
-        <Button slot="decrement" className="ct-field__stepper">−</Button>
+        <Button slot="decrement" className="ct-field__stepper ct-field__stepper--dec">−</Button>
         <Input className="ct-field__input" />
-        <Button slot="increment" className="ct-field__stepper">+</Button>
+        <Button slot="increment" className="ct-field__stepper ct-field__stepper--inc">+</Button>
       </Group>
       {description && (
         <Text slot="description" className="ct-field__description">

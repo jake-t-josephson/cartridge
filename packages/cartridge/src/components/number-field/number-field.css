@@ -43,21 +43,36 @@
     inline-size: var(--ct-control-h);
 
     font-size: var(--ct-text-lg);
-    font-weight: var(--ct-weight-strong);
-    color: var(--ct-fg);
-    background-color: var(--ct-bg);
+    font-weight: var(--ct-weight-heavy);
     border: none;
     cursor: pointer;
+    flex-shrink: 0;
 
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    transition: background-color var(--ct-dur-fast) var(--ct-ease),
+                filter var(--ct-dur-fast) var(--ct-ease);
   }
 
-  .ct-field--number .ct-field__stepper[data-hovered] {
-    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+  .ct-field--number .ct-field__stepper--dec {
+    background-color: var(--ct-danger);
+    color: #fff;
   }
 
-  .ct-field--number .ct-field__stepper[data-pressed] {
-    background-color: color-mix(in srgb, var(--ct-fg) 20%, transparent);
+  .ct-field--number .ct-field__stepper--inc {
+    background-color: var(--ct-primary);
+    color: var(--ct-on-primary);
+  }
+
+  .ct-field--number .ct-field__stepper--dec[data-hovered] {
+    filter: brightness(1.15);
+  }
+
+  .ct-field--number .ct-field__stepper--inc[data-hovered] {
+    filter: brightness(1.15);
+  }
+
+  .ct-field--number .ct-field__stepper--dec[data-pressed],
+  .ct-field--number .ct-field__stepper--inc[data-pressed] {
+    filter: brightness(0.85);
   }
 
   .ct-field--number[data-disabled] .ct-field__group {
