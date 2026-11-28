@@ -5,17 +5,16 @@
   "sideEffects": ["**/*.css"],
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
     },
     "./charts": {
-      "types": "./dist/charts/index.d.ts",
-      "import": "./dist/charts/index.js"
+      "types": "./dist/charts/index.d.mts",
+      "import": "./dist/charts/index.mjs"
     },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
-    "./fonts.css": "./dist/fonts.css",
-    "./fonts-ja.css": "./dist/fonts-ja.css"
+    "./fonts.css": "./dist/fonts.css"
   },
   "files": ["dist"],
   "publishConfig": {

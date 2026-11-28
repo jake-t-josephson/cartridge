@@ -5,7 +5,7 @@
  *
  * Run as part of `pnpm build:fonts` in packages/cartridge.
  */
-import { cpSync, mkdirSync, existsSync } from "node:fs";
+import { cpSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
 
@@ -58,4 +58,18 @@ for (const { pkg, files } of sources) {
 }
 
 console.log(`\nCopied ${copied} font file(s), ${missing} missing/skipped`);
+
+// Fix font url() paths in CSS output: lightningcss preserves source-relative
+// "../fonts/" paths, but the dist files need "./fonts/" relative to dist/.
+const cssFiles = ["dist/styles.css", "dist/fonts.css"].map((f) => join(pkgRoot, f));
+for (const cssPath of cssFiles) {
+  if (!existsSync(cssPath)) continue;
+  const before = readFileSync(cssPath, "utf8");
+  const after = before.replaceAll("url(../fonts/", "url(./fonts/");
+  if (before !== after) {
+    writeFileSync(cssPath, after);
+    console.log(`  OK  Fixed font paths in ${cssPath.replace(pkgRoot + "/", "")}`);
+  }
+}
+
 if (missing > 0) process.exit(1);
