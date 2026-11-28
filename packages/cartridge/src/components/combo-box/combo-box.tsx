@@ -15,7 +15,7 @@ import {
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Check } from "lucide-react";
 
 export interface ComboBoxProps<T extends object> extends RACComboBoxProps<T> {
   label?: ReactNode;
@@ -77,13 +77,20 @@ export interface ComboBoxItemProps extends ListBoxItemProps {
   children: ReactNode;
 }
 
-export function ComboBoxItem({ className, ...props }: ComboBoxItemProps) {
+export function ComboBoxItem({ className, children, ...props }: ComboBoxItemProps) {
   return (
     <ListBoxItem
       {...props}
       className={composeRenderProps(className, (cls) =>
         cx("ct-menu__item", cls),
       )}
-    />
+    >
+      {composeRenderProps(children, (ch, { isSelected }) => (
+        <>
+          {isSelected ? <Check size={14} aria-hidden="true" /> : <span className="ct-menu__item-check-gap" />}
+          {ch}
+        </>
+      ))}
+    </ListBoxItem>
   );
 }

@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useId } from "react";
 import type { ReactNode } from "react";
 import { Popover, Button, type Placement, composeRenderProps } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
@@ -67,6 +67,7 @@ export function NavigationMenuTrigger({
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const scopeAttrs = useScopeAttrs();
+  const panelId = useId();
 
   return (
     <li className="ct-nav-menu__item">
@@ -75,6 +76,7 @@ export function NavigationMenuTrigger({
         className="ct-nav-menu__trigger"
         aria-expanded={isOpen}
         aria-haspopup="menu"
+        aria-controls={panelId}
         onPress={() => setIsOpen((v) => !v)}
       >
         {label}
@@ -89,7 +91,7 @@ export function NavigationMenuTrigger({
         className="ct-nav-menu__panel"
         isNonModal
       >
-        {children}
+        <div id={panelId}>{children}</div>
       </Popover>
     </li>
   );

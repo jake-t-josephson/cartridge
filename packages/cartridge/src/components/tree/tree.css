@@ -30,14 +30,17 @@
   }
 
   .ct-tree__item[data-focused] .ct-tree__content {
-    background-color: color-mix(in srgb, var(--ct-primary) 10%, transparent);
-    color: var(--ct-primary);
+    background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
   }
 
   .ct-tree__item[data-selected] .ct-tree__content {
-    background-color: color-mix(in srgb, var(--ct-primary) 15%, transparent);
-    color: var(--ct-primary);
+    background-color: var(--ct-primary);
+    color: var(--ct-on-primary);
     font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-tree__item[data-selected][data-focused] .ct-tree__content {
+    filter: brightness(1.1);
   }
 
   .ct-tree__item[data-disabled] .ct-tree__content {
@@ -92,8 +95,14 @@
   }
 
   .ct-tree__item[data-selected] .ct-tree__content .ct-tree__checkbox::after {
-    content: "✓";
-    font-size: 10px;
-    color: var(--ct-on-primary);
+    content: "";
+    display: block;
+    inline-size: 4px;
+    block-size: 8px;
+    border: 2px solid var(--ct-on-primary);
+    border-block-start: none;
+    border-inline-start: none;
+    rotate: 45deg;
+    translate: 0 -1px;
   }
 }

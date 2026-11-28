@@ -4,7 +4,7 @@ import {
   ListBoxItem as RACListBoxItem,
   type ListBoxItemProps as RACListBoxItemProps,
   ListBoxSection as RACListBoxSection,
-  type ListBoxSectionProps,
+  type ListBoxSectionProps as RACListBoxSectionProps,
   Header,
   Collection,
   composeRenderProps,
@@ -50,12 +50,12 @@ export function ListBoxItem({ className, children, ...props }: ListBoxItemProps)
   );
 }
 
-export interface ListBoxSectionProps_<T> extends ListBoxSectionProps<T> {
+export interface ListBoxSectionProps<T> extends RACListBoxSectionProps<T> {
   title?: string;
   children: ReactNode;
 }
 
-export function ListBoxSection<T extends object>({ title, children, ...props }: ListBoxSectionProps_<T>) {
+export function ListBoxSection<T extends object>({ title, children, ...props }: ListBoxSectionProps<T>) {
   return (
     <RACListBoxSection {...props} className="ct-listbox__section">
       {title && <Header className="ct-listbox__section-label">{title}</Header>}

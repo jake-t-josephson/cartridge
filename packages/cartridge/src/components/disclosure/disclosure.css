@@ -40,6 +40,10 @@
     background-color: color-mix(in srgb, var(--ct-fg) 4%, transparent);
   }
 
+  .ct-disclosure__trigger[data-pressed] {
+    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+  }
+
   .ct-disclosure__chevron {
     flex-shrink: 0;
     inline-size: 16px;
