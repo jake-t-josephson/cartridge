@@ -40,12 +40,12 @@
     font-size: var(--ct-text-lg);
     cursor: pointer;
     transition: box-shadow var(--ct-dur-fast) var(--ct-ease),
-                translate var(--ct-dur-fast) var(--ct-ease);
+                filter var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-calendar__nav[data-pressed] {
-    translate: 0 var(--ct-shadow-offset);
     box-shadow: none;
+    filter: brightness(0.88);
   }
 
   .ct-calendar__nav[data-disabled] {

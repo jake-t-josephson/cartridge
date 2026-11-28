@@ -24,17 +24,17 @@
     cursor: pointer;
 
     transition: box-shadow var(--ct-dur-fast) var(--ct-ease),
-                translate var(--ct-dur-fast) var(--ct-ease),
+                filter var(--ct-dur-fast) var(--ct-ease),
                 background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
-  .ct-pagination__btn:hover:not(:disabled) {
+  .ct-pagination__btn[data-hovered] {
     background-color: color-mix(in srgb, var(--ct-fg) 6%, transparent);
   }
 
-  .ct-pagination__btn:active:not(:disabled) {
-    translate: 0 var(--ct-shadow-offset);
+  .ct-pagination__btn[data-pressed] {
     box-shadow: none;
+    filter: brightness(0.88);
   }
 
   .ct-pagination__btn[data-current] {

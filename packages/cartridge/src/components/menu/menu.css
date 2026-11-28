@@ -56,14 +56,23 @@
   }
 
   .ct-menu__item[data-focused] {
-    background-color: color-mix(in srgb, var(--ct-primary) 12%, transparent);
-    color: var(--ct-primary);
+    background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
   }
 
   .ct-menu__item[data-selected] {
-    background-color: color-mix(in srgb, var(--ct-primary) 8%, transparent);
-    color: var(--ct-primary);
+    background-color: var(--ct-primary);
+    color: var(--ct-on-primary);
     font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-menu__item[data-selected][data-focused] {
+    filter: brightness(1.1);
+  }
+
+  .ct-menu__item-check-gap {
+    display: inline-block;
+    inline-size: 14px;
+    flex-shrink: 0;
   }
 
   .ct-menu__item[data-disabled] {

@@ -11,6 +11,7 @@ import {
 } from "react-aria-components";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { Check } from "lucide-react";
 
 export interface ListBoxProps<T extends object> extends RACListBoxProps<T> {
   children: ReactNode;
@@ -31,14 +32,21 @@ export interface ListBoxItemProps extends RACListBoxItemProps {
   children: ReactNode;
 }
 
-export function ListBoxItem({ className, ...props }: ListBoxItemProps) {
+export function ListBoxItem({ className, children, ...props }: ListBoxItemProps) {
   return (
     <RACListBoxItem
       {...props}
       className={composeRenderProps(className, (cls) =>
         cx("ct-listbox__item", cls),
       )}
-    />
+    >
+      {composeRenderProps(children, (ch, { isSelected }) => (
+        <>
+          {isSelected ? <Check size={14} aria-hidden="true" /> : <span className="ct-listbox__item-check-gap" />}
+          {ch}
+        </>
+      ))}
+    </RACListBoxItem>
   );
 }
 

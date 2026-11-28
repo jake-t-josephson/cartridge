@@ -29,20 +29,23 @@
   }
 
   .ct-listbox__item[data-focused] {
-    background-color: color-mix(in srgb, var(--ct-primary) 12%, transparent);
-    color: var(--ct-primary);
+    background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
   }
 
   .ct-listbox__item[data-selected] {
-    background-color: color-mix(in srgb, var(--ct-primary) 15%, transparent);
-    color: var(--ct-primary);
+    background-color: var(--ct-primary);
+    color: var(--ct-on-primary);
     font-weight: var(--ct-weight-strong);
   }
 
-  .ct-listbox__item[data-selected]::before {
-    content: "✓";
-    font-size: var(--ct-text-sm);
-    margin-inline-end: var(--ct-space-1);
+  .ct-listbox__item[data-selected][data-focused] {
+    filter: brightness(1.1);
+  }
+
+  .ct-listbox__item-check-gap {
+    display: inline-block;
+    inline-size: 14px;
+    flex-shrink: 0;
   }
 
   .ct-listbox__item[data-disabled] {

@@ -20,7 +20,7 @@
 
     transition:
       box-shadow var(--ct-dur-fast) var(--ct-ease),
-      translate var(--ct-dur-fast) var(--ct-ease),
+      filter var(--ct-dur-fast) var(--ct-ease),
       background-color var(--ct-dur-fast) var(--ct-ease);
 
     cursor: pointer;
@@ -32,8 +32,8 @@
   }
 
   .ct-button[data-pressed] {
-    translate: 0 var(--ct-shadow-offset);
     box-shadow: none;
+    filter: brightness(0.88);
   }
 
   .ct-button[data-focus-visible] {
@@ -70,7 +70,7 @@
   }
 
   .ct-button[data-variant="ghost"][data-pressed] {
-    translate: none;
+    filter: none;
     background-color: color-mix(in srgb, var(--ct-fg) 15%, transparent);
   }
 

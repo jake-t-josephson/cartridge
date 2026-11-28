@@ -15,6 +15,7 @@ import {
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { ChevronDown, Check } from "lucide-react";
 
 export interface SelectProps<T extends object> extends RACSelectProps<T> {
   label?: ReactNode;
@@ -56,9 +57,7 @@ export function Select<T extends object>({
             )
           }
         </SelectValue>
-        <svg className="ct-field__chevron" viewBox="0 0 12 8" aria-hidden="true">
-          <polyline points="1,1 6,7 11,1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <ChevronDown className="ct-field__chevron" aria-hidden="true" />
       </Button>
       {description && (
         <Text slot="description" className="ct-field__description">
@@ -84,13 +83,20 @@ export interface SelectItemProps extends ListBoxItemProps {
   children: ReactNode;
 }
 
-export function SelectItem({ className, ...props }: SelectItemProps) {
+export function SelectItem({ className, children, ...props }: SelectItemProps) {
   return (
     <ListBoxItem
       {...props}
       className={composeRenderProps(className, (cls) =>
         cx("ct-menu__item", cls),
       )}
-    />
+    >
+      {composeRenderProps(children, (ch, { isSelected }) => (
+        <>
+          {isSelected ? <Check size={14} aria-hidden="true" /> : <span className="ct-menu__item-check-gap" />}
+          {ch}
+        </>
+      ))}
+    </ListBoxItem>
   );
 }

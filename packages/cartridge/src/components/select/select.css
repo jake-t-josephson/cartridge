@@ -20,18 +20,23 @@
     text-align: start;
 
     transition: box-shadow var(--ct-dur-fast) var(--ct-ease),
-                translate var(--ct-dur-fast) var(--ct-ease);
+                filter var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field--select .ct-field__trigger[data-pressed] {
-    translate: 0 var(--ct-shadow-offset);
     box-shadow: none;
+    filter: brightness(0.88);
   }
 
-  .ct-field--select[data-focused] .ct-field__trigger,
+  /* When open: blue border, keep the block shadow so trigger stays elevated */
   .ct-field--select[data-open] .ct-field__trigger {
-    border-color: var(--ct-focus);
-    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
+    border-color: var(--ct-primary);
+  }
+
+  /* When keyboard-focused but closed: blue ring */
+  .ct-field--select[data-focused]:not([data-open]) .ct-field__trigger {
+    border-color: var(--ct-primary);
+    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-primary) 25%, transparent);
   }
 
   .ct-field--select .ct-field__trigger[data-hovered] {
@@ -62,9 +67,8 @@
   .ct-field__chevron {
     flex-shrink: 0;
     inline-size: 16px;
-    block-size: 10px;
-    color: var(--ct-fg);
-    stroke-width: 2;
+    block-size: 16px;
+    color: var(--ct-fg-muted);
     transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }
 
