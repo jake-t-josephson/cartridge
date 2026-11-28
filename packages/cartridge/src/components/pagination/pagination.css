@@ -44,7 +44,7 @@
     font-weight: var(--ct-weight-strong);
   }
 
-  .ct-pagination__btn:disabled {
+  .ct-pagination__btn[data-disabled] {
     opacity: 0.4;
     cursor: not-allowed;
     pointer-events: none;

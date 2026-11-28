@@ -17,6 +17,7 @@ import {
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { ChevronRight } from "lucide-react";
 
 // ── MenuTrigger ───────────────────────────────────────────────────────────────
 
@@ -76,9 +77,7 @@ export function MenuItem({ className, hasSubmenu, children, ...props }: MenuItem
         <>
           <span className="ct-menu__item-label">{ch}</span>
           {hasSubmenu && (
-            <svg className="ct-menu__submenu-arrow" viewBox="0 0 6 10" aria-hidden="true">
-              <polyline points="1,1 5,5 1,9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <ChevronRight size={14} className="ct-menu__submenu-arrow" aria-hidden="true" />
           )}
         </>
       ))}

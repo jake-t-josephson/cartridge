@@ -8,6 +8,7 @@ import {
 } from "react-aria-components";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { GripVertical } from "lucide-react";
 
 export interface GridListProps<T extends object> extends RACGridListProps<T> {
   children: ReactNode;
@@ -39,7 +40,9 @@ export function GridListItem({ className, children, ...props }: GridListItemProp
       {composeRenderProps(children, (ch, { allowsDragging, selectionMode }) => (
         <>
           {allowsDragging && (
-            <Button slot="drag" className="ct-grid-list__drag">⠿</Button>
+            <Button slot="drag" className="ct-grid-list__drag" aria-label="Drag">
+              <GripVertical size={16} aria-hidden="true" />
+            </Button>
           )}
           {selectionMode !== "none" && (
             <span className="ct-grid-list__checkbox" aria-hidden="true" />

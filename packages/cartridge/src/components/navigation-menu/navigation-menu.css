@@ -70,9 +70,8 @@
 
   .ct-nav-menu__chevron {
     flex-shrink: 0;
-    inline-size: 12px;
-    block-size: 8px;
-    stroke-width: 2;
+    inline-size: 14px;
+    block-size: 14px;
     color: currentColor;
     transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }

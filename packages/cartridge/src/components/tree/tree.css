@@ -61,8 +61,8 @@
   }
 
   .ct-tree__chevron svg {
-    inline-size: 10px;
-    block-size: 10px;
+    inline-size: 12px;
+    block-size: 12px;
   }
 
   .ct-tree__item[data-expanded] .ct-tree__chevron {

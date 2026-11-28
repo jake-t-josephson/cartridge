@@ -15,6 +15,7 @@ import {
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { ChevronDown } from "lucide-react";
 
 export interface ComboBoxProps<T extends object> extends RACComboBoxProps<T> {
   label?: ReactNode;
@@ -49,9 +50,7 @@ export function ComboBox<T extends object>({
       <div className="ct-field__group">
         <Input className="ct-field__input" placeholder={placeholder} />
         <Button className="ct-field__combo-btn">
-          <svg viewBox="0 0 12 8" aria-hidden="true" className="ct-field__chevron">
-            <polyline points="1,1 6,7 11,1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <ChevronDown className="ct-field__chevron" aria-hidden="true" />
         </Button>
       </div>
       {description && (

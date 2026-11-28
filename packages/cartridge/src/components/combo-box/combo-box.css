@@ -12,8 +12,8 @@
 
   .ct-field--combo[data-focused] .ct-field__group,
   .ct-field--combo[data-open] .ct-field__group {
-    border-color: var(--ct-focus);
-    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
+    border-color: var(--ct-primary);
+    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-primary) 25%, transparent);
   }
 
   .ct-field--combo[data-invalid] .ct-field__group {
@@ -62,8 +62,8 @@
 
   .ct-field--combo .ct-field__combo-btn .ct-field__chevron {
     inline-size: 16px;
-    block-size: 10px;
-    stroke-width: 2;
+    block-size: 16px;
+    color: var(--ct-fg-muted);
     transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }
 

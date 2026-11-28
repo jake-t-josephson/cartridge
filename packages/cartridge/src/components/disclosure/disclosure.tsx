@@ -10,6 +10,7 @@ import {
 } from "react-aria-components";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { ChevronDown } from "lucide-react";
 
 export interface DisclosureProps extends RACDisclosureProps {
   title: ReactNode;
@@ -25,9 +26,7 @@ export function Disclosure({ title, children, className, ...props }: DisclosureP
       )}
     >
       <Button slot="trigger" className="ct-disclosure__trigger">
-        <svg className="ct-disclosure__chevron" viewBox="0 0 12 8" aria-hidden="true">
-          <polyline points="1,1 6,7 11,1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <ChevronDown className="ct-disclosure__chevron" aria-hidden="true" />
         <span className="ct-disclosure__title">{title}</span>
       </Button>
       <DisclosurePanel className="ct-disclosure__panel">

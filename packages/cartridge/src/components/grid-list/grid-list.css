@@ -38,8 +38,10 @@
   }
 
   .ct-grid-list__item[data-selected] {
-    background-color: color-mix(in srgb, var(--ct-primary) 10%, transparent);
+    background-color: var(--ct-primary);
+    color: var(--ct-on-primary);
     border-color: var(--ct-primary);
+    font-weight: var(--ct-weight-strong);
   }
 
   .ct-grid-list__item[data-disabled] {
@@ -61,14 +63,14 @@
   }
 
   .ct-grid-list__item[data-selected] .ct-grid-list__checkbox {
-    background-color: var(--ct-primary);
-    border-color: var(--ct-primary);
+    background-color: var(--ct-on-primary);
+    border-color: var(--ct-on-primary);
   }
 
   .ct-grid-list__item[data-selected] .ct-grid-list__checkbox::after {
     content: "✓";
     font-size: 10px;
-    color: var(--ct-on-primary);
+    color: var(--ct-primary);
   }
 
   .ct-grid-list__content {
@@ -78,11 +80,13 @@
 
   .ct-grid-list__drag {
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 0;
     border: none;
     background: none;
     color: var(--ct-fg-muted);
     cursor: grab;
-    font-size: var(--ct-text-lg);
   }
 }

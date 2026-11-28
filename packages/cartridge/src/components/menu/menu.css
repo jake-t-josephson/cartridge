@@ -92,8 +92,6 @@
 
   .ct-menu__submenu-arrow {
     flex-shrink: 0;
-    inline-size: 6px;
-    block-size: 10px;
     color: var(--ct-fg-muted);
   }
 

@@ -10,6 +10,7 @@ import {
 } from "react-aria-components";
 import { Children, isValidElement, type ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { ChevronRight } from "lucide-react";
 
 export interface TreeProps<T extends object> extends RACTreeProps<T> {
   children: ReactNode;
@@ -49,17 +50,7 @@ export function TreeItem({ className, children, ...props }: TreeItemProps) {
       <RACTreeItemContent>
         <div className="ct-tree__content">
           <Button slot="chevron" className="ct-tree__chevron">
-            <svg
-              viewBox="0 0 10 10"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M3 1.5L7 5L3 8.5" />
-            </svg>
+            <ChevronRight size={12} aria-hidden="true" />
           </Button>
           {content}
         </div>
