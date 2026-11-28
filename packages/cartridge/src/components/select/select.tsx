@@ -55,8 +55,8 @@ export function Select<T extends object>({
             )
           }
         </SelectValue>
-        <svg className="ct-field__chevron" viewBox="0 0 12 8" aria-hidden="true" focusable="false">
-          <polyline points="1,1 6,7 11,1" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <svg className="ct-field__chevron" viewBox="0 0 12 8" aria-hidden="true">
+          <polyline points="1,1 6,7 11,1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </Button>
       {description && (

@@ -48,8 +48,8 @@ export function ComboBox<T extends object>({
       <div className="ct-field__group">
         <Input className="ct-field__input" placeholder={placeholder} />
         <Button className="ct-field__combo-btn">
-          <svg viewBox="0 0 12 8" aria-hidden="true" focusable="false" className="ct-field__chevron">
-            <polyline points="1,1 6,7 11,1" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <svg viewBox="0 0 12 8" aria-hidden="true" className="ct-field__chevron">
+            <polyline points="1,1 6,7 11,1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </Button>
       </div>

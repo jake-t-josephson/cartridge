@@ -56,9 +56,10 @@
 
   .ct-field__chevron {
     flex-shrink: 0;
-    inline-size: 12px;
-    block-size: 8px;
-    color: var(--ct-fg-muted);
+    inline-size: 16px;
+    block-size: 10px;
+    color: var(--ct-fg);
+    stroke-width: 2;
     transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }
 

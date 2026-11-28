@@ -4,8 +4,7 @@
     flex-shrink: 0;
     width: var(--ct-icon);
     height: var(--ct-icon);
-    animation: ct-spin 0.8s linear infinite;
-    animation-duration: var(--ct-dur-base, 140ms);
+    animation: ct-spin 1s linear infinite;
   }
 
   .ct-spinner[data-size="sm"] { width: 14px; height: 14px; }
@@ -19,7 +18,7 @@
   .ct-spinner__arc {
     stroke: currentColor;
     transform-origin: center;
-    animation: ct-spin 0.8s linear infinite;
+    animation: ct-spin 1s linear infinite;
   }
 
   @keyframes ct-spin {
