@@ -16,49 +16,61 @@
     gap: var(--ct-space-2);
     padding-block: var(--ct-space-2);
     padding-inline: var(--ct-space-2);
-    padding-inline-start: calc(var(--ct-space-2) + var(--tree-level, 0) * var(--ct-space-5));
+    /* --tree-item-level starts at 1, so subtract 1 for root level = 0 indent */
+    padding-inline-start: calc(var(--ct-space-2) + (var(--tree-item-level, 1) - 1) * var(--ct-space-5));
     border-radius: var(--ct-radius-item);
     cursor: default;
     color: var(--ct-fg);
     font-size: var(--ct-text-md);
-
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
-  .ct-tree__item[data-hovered] > .ct-tree__content {
+  .ct-tree__item[data-hovered] .ct-tree__content {
     background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
   }
 
-  .ct-tree__item[data-focused] > .ct-tree__content {
+  .ct-tree__item[data-focused] .ct-tree__content {
     background-color: color-mix(in srgb, var(--ct-primary) 10%, transparent);
     color: var(--ct-primary);
   }
 
-  .ct-tree__item[data-selected] > .ct-tree__content {
+  .ct-tree__item[data-selected] .ct-tree__content {
     background-color: color-mix(in srgb, var(--ct-primary) 15%, transparent);
     color: var(--ct-primary);
     font-weight: var(--ct-weight-strong);
   }
 
-  .ct-tree__item[data-disabled] > .ct-tree__content {
+  .ct-tree__item[data-disabled] .ct-tree__content {
     opacity: 0.4;
     pointer-events: none;
   }
 
   .ct-tree__chevron {
     flex-shrink: 0;
-    inline-size: 10px;
-    block-size: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 20px;
+    block-size: 20px;
+    padding: 0;
+    border: none;
+    background: none;
     color: var(--ct-fg-muted);
+    cursor: pointer;
     transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }
 
-  .ct-tree__item[data-expanded] > .ct-tree__content > .ct-tree__chevron {
+  .ct-tree__chevron svg {
+    inline-size: 10px;
+    block-size: 10px;
+  }
+
+  .ct-tree__item[data-expanded] .ct-tree__chevron {
     rotate: 90deg;
   }
 
-  /* Hide chevron on leaf nodes */
-  .ct-tree__item[data-has-child-items="false"] > .ct-tree__content > .ct-tree__chevron {
+  /* RAC 1.22+ sets data-has-child-items only when true; absence = leaf node */
+  .ct-tree__item:not([data-has-child-items]) .ct-tree__chevron {
     visibility: hidden;
   }
 
@@ -74,12 +86,12 @@
     background-color: var(--ct-bg);
   }
 
-  .ct-tree__item[data-selected] > .ct-tree__content > .ct-tree__checkbox {
+  .ct-tree__item[data-selected] .ct-tree__content .ct-tree__checkbox {
     background-color: var(--ct-primary);
     border-color: var(--ct-primary);
   }
 
-  .ct-tree__item[data-selected] > .ct-tree__content > .ct-tree__checkbox::after {
+  .ct-tree__item[data-selected] .ct-tree__content .ct-tree__checkbox::after {
     content: "✓";
     font-size: 10px;
     color: var(--ct-on-primary);

@@ -1,23 +1,22 @@
 import {
-  TreeView as RACTreeView,
-  TreeViewItem as RACTreeViewItem,
-  TreeViewItemContent as RACTreeViewItemContent,
-  TreeViewItemChevron as RACTreeViewItemChevron,
-  type TreeViewProps as RACTreeViewProps,
-  type TreeViewItemProps as RACTreeViewItemProps,
+  Tree as RACTree,
+  TreeItem as RACTreeItem,
+  TreeItemContent as RACTreeItemContent,
+  type TreeProps as RACTreeProps,
+  type TreeItemProps as RACTreeItemProps,
   Button,
   Checkbox,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 
-export interface TreeProps<T extends object> extends RACTreeViewProps<T> {
+export interface TreeProps<T extends object> extends RACTreeProps<T> {
   children: ReactNode;
 }
 
 export function Tree<T extends object>({ className, ...props }: TreeProps<T>) {
   return (
-    <RACTreeView
+    <RACTree
       {...props}
       className={composeRenderProps(className, (cls) =>
         ["ct-tree", cls].filter(Boolean).join(" "),
@@ -26,23 +25,46 @@ export function Tree<T extends object>({ className, ...props }: TreeProps<T>) {
   );
 }
 
-export interface TreeItemProps extends RACTreeViewItemProps {
+export interface TreeItemProps extends RACTreeItemProps {
   children: ReactNode;
 }
 
 export function TreeItem({ className, children, ...props }: TreeItemProps) {
+  const childArray = Children.toArray(children);
+  const nestedItems = childArray.filter(
+    (child) => isValidElement(child) && child.type === TreeItem,
+  );
+  const content = childArray.filter(
+    (child) => !(isValidElement(child) && child.type === TreeItem),
+  );
+
   return (
-    <RACTreeViewItem
+    <RACTreeItem
       {...props}
       className={composeRenderProps(className, (cls) =>
         ["ct-tree__item", cls].filter(Boolean).join(" "),
       )}
     >
-      <RACTreeViewItemContent className="ct-tree__content">
-        <RACTreeViewItemChevron className="ct-tree__chevron" />
-        {children}
-      </RACTreeViewItemContent>
-    </RACTreeViewItem>
+      <RACTreeItemContent>
+        <div className="ct-tree__content">
+          <Button slot="chevron" className="ct-tree__chevron">
+            <svg
+              viewBox="0 0 10 10"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 1.5L7 5L3 8.5" />
+            </svg>
+          </Button>
+          {content}
+        </div>
+      </RACTreeItemContent>
+      {nestedItems}
+    </RACTreeItem>
   );
 }
 
