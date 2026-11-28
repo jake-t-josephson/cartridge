@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@internationalized/date": "*",
     "@jake-t-josephson/cartridge": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
