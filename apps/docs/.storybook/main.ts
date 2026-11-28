@@ -1,9 +1,5 @@
 import type { StorybookConfig } from "@storybook/react-vite";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const pkgSrc = path.resolve(__dirname, "../../../packages/cartridge/src");
 
 const config: StorybookConfig = {
   stories: ["../src/**/*.stories.@(ts|tsx)"],
@@ -19,21 +15,23 @@ const config: StorybookConfig = {
   docs: {
     autodocs: "tag",
   },
-  viteFinal: async (config) => {
-    // Resolve cartridge directly from source so Storybook never needs a dist build
-    config.resolve ??= {};
-    config.resolve.alias = {
-      ...(config.resolve.alias as Record<string, string>),
+  viteFinal: async (viteConfig, { configDir }) => {
+    // Resolve cartridge from source — avoids needing a dist build in CI
+    // configDir is .storybook/, so ../../../packages/cartridge/src
+    const pkgSrc = path.resolve(configDir, "../../../packages/cartridge/src");
+    viteConfig.resolve ??= {};
+    viteConfig.resolve.alias = {
+      ...(viteConfig.resolve.alias as Record<string, string>),
       "@jake-t-josephson/cartridge/charts": path.join(pkgSrc, "charts/index.ts"),
       "@jake-t-josephson/cartridge": path.join(pkgSrc, "index.ts"),
     };
 
-    // GitHub Pages serves from /cartridge/ — Vite must know the sub-path
+    // GitHub Pages serves from /cartridge/
     if (process.env.NODE_ENV === "production") {
-      config.base = "/cartridge/";
+      viteConfig.base = "/cartridge/";
     }
 
-    return config;
+    return viteConfig;
   },
 };
 
