@@ -5,6 +5,34 @@
     gap: var(--ct-space-1);
   }
 
+  .ct-meter__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ct-space-2);
+  }
+
+  .ct-meter__label {
+    font-size: var(--ct-text-sm);
+    font-weight: var(--ct-weight-strong);
+    color: var(--ct-fg);
+  }
+
+  .ct-meter__value {
+    font-size: var(--ct-text-xs);
+    color: var(--ct-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ct-meter__track {
+    position: relative;
+    block-size: 10px;
+    border-radius: var(--ct-radius-pill);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    background-color: var(--ct-bg);
+    overflow: hidden;
+  }
+
   .ct-meter__fill {
     block-size: 100%;
     border-radius: inherit;

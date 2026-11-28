@@ -30,7 +30,7 @@
     white-space: nowrap;
   }
 
-  .ct-nav-menu__link:hover {
+  .ct-nav-menu__link[data-hovered] {
     color: var(--ct-fg);
     background: var(--ct-rule);
   }
@@ -57,13 +57,13 @@
     white-space: nowrap;
   }
 
-  .ct-nav-menu__trigger:hover,
+  .ct-nav-menu__trigger[data-hovered],
   .ct-nav-menu__trigger[aria-expanded="true"] {
     color: var(--ct-fg);
     background: var(--ct-rule);
   }
 
-  .ct-nav-menu__trigger:focus-visible {
+  .ct-nav-menu__trigger[data-focus-visible] {
     outline: var(--ct-focus-w) solid var(--ct-focus);
     outline-offset: var(--ct-focus-offset);
   }
@@ -83,7 +83,7 @@
 
   .ct-nav-menu__panel {
     background: var(--ct-surface);
-    outline: var(--ct-outline-w) solid var(--ct-outline);
+    border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-radius-card);
     box-shadow: var(--ct-shadow);
     padding: var(--ct-space-3);

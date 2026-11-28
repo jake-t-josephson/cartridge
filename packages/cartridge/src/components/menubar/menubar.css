@@ -26,12 +26,12 @@
     white-space: nowrap;
   }
 
-  .ct-menubar__trigger:hover,
+  .ct-menubar__trigger[data-hovered],
   .ct-menubar__trigger[aria-expanded="true"] {
     background: var(--ct-rule);
   }
 
-  .ct-menubar__trigger:focus-visible {
+  .ct-menubar__trigger[data-focus-visible] {
     outline: var(--ct-focus-w) solid var(--ct-focus);
     outline-offset: var(--ct-focus-offset);
   }

@@ -23,8 +23,8 @@
     text-decoration: none;
   }
 
-  .ct-breadcrumb__item a:hover,
-  .ct-breadcrumb__item [role="link"]:hover {
+  .ct-breadcrumb__item a[data-hovered],
+  .ct-breadcrumb__item [role="link"][data-hovered] {
     color: var(--ct-fg);
     text-decoration: underline;
   }

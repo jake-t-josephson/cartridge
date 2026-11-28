@@ -1,7 +1,6 @@
 import {
   I18nProvider,
   RouterProvider,
-  type RouterConfig,
 } from "react-aria-components";
 import { createContext, useContext, type ReactNode } from "react";
 
@@ -26,8 +25,8 @@ export function useScopeAttrs(): ScopeAttrs {
 export interface UIProviderProps {
   children: ReactNode;
   locale?: string;
-  navigate?: RouterConfig["navigate"];
-  useHref?: RouterConfig["useHref"];
+  navigate?: (path: string, options?: unknown) => void;
+  useHref?: (href: string) => string;
   theme?: Theme;
   density?: Density;
   intensity?: Intensity;

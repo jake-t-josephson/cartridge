@@ -13,6 +13,7 @@ import {
   type CellProps as RACCellProps,
   Checkbox,
   composeRenderProps,
+  useTableOptions,
 } from "react-aria-components";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
@@ -31,14 +32,7 @@ export function Table({ className, striped, borderless, ...props }: TableProps) 
       <RACTable
         {...props}
         className={composeRenderProps(className, (cls) =>
-          [
-            "ct-table",
-            striped && "ct-table--striped",
-            borderless && "ct-table--borderless",
-            cls,
-          ]
-            .filter(Boolean)
-            .join(" "),
+          cx("ct-table", striped && "ct-table--striped", borderless && "ct-table--borderless", cls),
         )}
       />
     </div>
@@ -70,9 +64,7 @@ export function Column({ className, isNumeric, children, ...props }: ColumnProps
     <RACColumn
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-table__col", isNumeric && "ct-table__col--num", cls]
-          .filter(Boolean)
-          .join(" "),
+        cx("ct-table__col", isNumeric && "ct-table__col--num", cls),
       )}
     >
       {composeRenderProps(children, (ch, { allowsSorting, sortDirection }) => (
@@ -105,6 +97,25 @@ export interface RowProps<T extends object> extends RACRowProps<T> {
   children: ReactNode;
 }
 
+function RowInner({ children }: { children: ReactNode }) {
+  const { selectionMode, selectionBehavior, allowsDragging } = useTableOptions();
+  return (
+    <>
+      {allowsDragging && (
+        <Cell className="ct-table__cell ct-table__drag-cell">
+          <Checkbox slot="drag" aria-label="Drag" />
+        </Cell>
+      )}
+      {selectionMode === "multiple" && selectionBehavior === "toggle" && (
+        <Cell className="ct-table__cell ct-table__select-cell">
+          <Checkbox slot="selection" />
+        </Cell>
+      )}
+      {children}
+    </>
+  );
+}
+
 export function Row<T extends object>({ className, children, ...props }: RowProps<T>) {
   return (
     <RACRow
@@ -113,21 +124,7 @@ export function Row<T extends object>({ className, children, ...props }: RowProp
         cx("ct-table__row", cls),
       )}
     >
-      {composeRenderProps(children, (ch, { selectionMode, selectionBehavior, allowsDragging }) => (
-        <>
-          {allowsDragging && (
-            <Cell className="ct-table__cell ct-table__drag-cell">
-              <Checkbox slot="drag" aria-label="Drag" />
-            </Cell>
-          )}
-          {selectionMode === "multiple" && selectionBehavior === "toggle" && (
-            <Cell className="ct-table__cell ct-table__select-cell">
-              <Checkbox slot="selection" />
-            </Cell>
-          )}
-          {ch}
-        </>
-      ))}
+      <RowInner>{children}</RowInner>
     </RACRow>
   );
 }
@@ -142,9 +139,7 @@ export function Cell({ className, isNumeric, ...props }: CellProps) {
     <RACCell
       {...props}
       className={composeRenderProps(className, (cls) =>
-        ["ct-table__cell", isNumeric && "ct-table__cell--num", cls]
-          .filter(Boolean)
-          .join(" "),
+        cx("ct-table__cell", isNumeric && "ct-table__cell--num", cls),
       )}
     />
   );

@@ -31,7 +31,7 @@ export function Tag({ className, ...props }: TagProps) {
 
 // ── TagGroup + TagList ────────────────────────────────────────────────────────
 
-export interface TagGroupProps<T> extends RACTagGroupProps {
+export interface TagGroupProps<T> extends Omit<RACTagGroupProps, "children"> {
   label?: string;
   items?: RACTagListProps<T>["items"];
   children: RACTagListProps<T>["children"];
@@ -49,7 +49,7 @@ export function TagGroup<T extends object>({
     <RACTagGroup {...props} className="ct-tag-group">
       {label && <Label className="ct-tag-group__label">{label}</Label>}
       <TagList items={items} renderEmptyState={renderEmptyState}>
-        {children as ReactNode}
+        {children}
       </TagList>
     </RACTagGroup>
   );

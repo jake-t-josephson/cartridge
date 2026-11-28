@@ -19,9 +19,9 @@ export function HoverCard({
   closeDelay = 100,
 }: HoverCardProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLSpanElement>(null);
-  const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const openTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const scopeAttrs = useScopeAttrs();
 
   const open = useCallback(() => {
@@ -36,7 +36,7 @@ export function HoverCard({
 
   return (
     <>
-      <span
+      <div
         ref={triggerRef}
         style={{ display: "contents" }}
         onMouseEnter={open}
@@ -45,7 +45,7 @@ export function HoverCard({
         onBlur={close}
       >
         {children}
-      </span>
+      </div>
       <Popover
         {...scopeAttrs}
         triggerRef={triggerRef}

@@ -9,7 +9,7 @@
     font-weight: var(--ct-weight-regular);
     color: var(--ct-fg);
     background-color: var(--ct-bg);
-    line-height: 1.6;
+    line-height: var(--ct-line-height-relaxed);
 
     border: var(--ct-outline-w) solid var(--ct-outline);
     outline: none;

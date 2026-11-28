@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, MouseEvent } from "react";
 import { Popover } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 
@@ -13,7 +13,7 @@ export function ContextMenu({ children, menu }: ContextMenuProps) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const scopeAttrs = useScopeAttrs();
 
-  const handleContextMenu = useCallback((e: React.MouseEvent) => {
+  const handleContextMenu = useCallback((e: MouseEvent) => {
     e.preventDefault();
     if (anchorRef.current) {
       anchorRef.current.style.position = "fixed";

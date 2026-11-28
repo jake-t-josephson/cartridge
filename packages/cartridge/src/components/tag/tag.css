@@ -29,7 +29,7 @@
     font-family: var(--ct-font-body);
     font-size: var(--ct-text-sm);
     font-weight: var(--ct-weight-regular);
-    line-height: 1.4;
+    line-height: var(--ct-line-height-label);
     white-space: nowrap;
 
     border: var(--ct-outline-w) solid var(--ct-outline);

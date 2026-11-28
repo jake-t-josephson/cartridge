@@ -3,9 +3,9 @@ import {
   Menu as RACMenu,
   MenuItem as RACMenuItem,
   Separator as RACSeparator,
+  Popover,
   Button,
   type MenuTriggerProps,
-  type MenuProps,
   type MenuItemProps,
   composeRenderProps,
 } from "react-aria-components";
@@ -72,14 +72,12 @@ export function MenubarMenu({ label, children, ...triggerProps }: MenubarMenuPro
 
 function MenubarPopover({ children }: { children: ReactNode }) {
   const scopeAttrs = useScopeAttrs();
-  // Using RACMenu's built-in Popover rendering via its own trigger
   return (
-    <RACMenu
-      {...(scopeAttrs as MenuProps<object>)}
-      className="ct-menubar__menu ct-menu__list"
-    >
-      {children}
-    </RACMenu>
+    <Popover {...scopeAttrs} placement="bottom start" className="ct-menu">
+      <RACMenu className="ct-menubar__menu ct-menu__list">
+        {children}
+      </RACMenu>
+    </Popover>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import type { ReactNode } from "react";
-import { Popover, type Placement } from "react-aria-components";
+import { Popover, Button, type Placement, composeRenderProps } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Link } from "../link";
 import type { LinkProps } from "../link";
@@ -42,7 +42,7 @@ export function NavigationMenuItem({ children, className, ...props }: Navigation
     <li className="ct-nav-menu__item">
       <Link
         {...props}
-        className={cx("ct-nav-menu__link", className as string | undefined)}
+        className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}
       >
         {children}
       </Link>
@@ -69,19 +69,18 @@ export function NavigationMenuTrigger({
 
   return (
     <li className="ct-nav-menu__item">
-      <button
+      <Button
         ref={triggerRef}
-        type="button"
         className="ct-nav-menu__trigger"
         aria-expanded={isOpen}
-        aria-haspopup="true"
-        onClick={() => setIsOpen((v) => !v)}
+        aria-haspopup="menu"
+        onPress={() => setIsOpen((v) => !v)}
       >
         {label}
         <svg className="ct-nav-menu__chevron" viewBox="0 0 12 8" aria-hidden="true">
           <polyline points="1,1 6,7 11,1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-      </button>
+      </Button>
       <Popover
         {...scopeAttrs}
         triggerRef={triggerRef}

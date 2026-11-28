@@ -13,7 +13,7 @@ export function Breadcrumbs<T extends object>({ className, ...props }: Breadcrum
   return (
     <RACBreadcrumbs
       {...props}
-      className={cx("ct-breadcrumbs", className as string | undefined)}
+      className={cx("ct-breadcrumbs", className)}
     />
   );
 }

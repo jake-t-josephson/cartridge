@@ -2,7 +2,7 @@ import {
   Dialog as RACDialog,
   type DialogProps as RACDialogProps,
   DialogTrigger as RACDialogTrigger,
-  type DialogTriggerProps,
+  type DialogTriggerProps as RACDialogTriggerProps,
   Modal as RACModal,
   ModalOverlay,
   Heading,
@@ -16,11 +16,11 @@ import { cx } from "../../utils/cx";
 
 // ── DialogTrigger ─────────────────────────────────────────────────────────────
 
-export interface DialogTriggerProps_ extends DialogTriggerProps {
+export interface DialogTriggerProps extends RACDialogTriggerProps {
   children: ReactNode;
 }
 
-export function DialogTrigger(props: DialogTriggerProps_) {
+export function DialogTrigger(props: DialogTriggerProps) {
   return <RACDialogTrigger {...props} />;
 }
 
@@ -61,9 +61,7 @@ export function Dialog({ title, stripe = false, className, children, ...props }:
   return (
     <RACDialog
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-dialog", cls),
-      )}
+      className={cx("ct-dialog", className)}
     >
       {composeRenderProps(children, (ch, { close }) => (
         <>

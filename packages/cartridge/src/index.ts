@@ -48,7 +48,7 @@ export { DateRangePicker } from "./components/date-range-picker";
 export type { DateRangePickerProps } from "./components/date-range-picker";
 
 export { DialogTrigger, Modal, Dialog } from "./components/dialog";
-export type { DialogTriggerProps_, ModalProps, DialogProps } from "./components/dialog";
+export type { DialogTriggerProps, ModalProps, DialogProps } from "./components/dialog";
 
 export { Disclosure, DisclosurePanel, DisclosureGroup } from "./components/disclosure";
 export type { DisclosureProps, DisclosurePanelProps, DisclosureGroupProps } from "./components/disclosure";

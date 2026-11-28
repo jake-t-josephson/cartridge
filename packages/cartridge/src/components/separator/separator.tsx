@@ -12,9 +12,7 @@ export function Separator({ orientation = "horizontal", className, ...props }: S
     <RACSeparator
       {...props}
       orientation={orientation}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-separator", cls),
-      )}
+      className={cx("ct-separator", className)}
       data-orientation={orientation}
     />
   );

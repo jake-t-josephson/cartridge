@@ -50,17 +50,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    inline-size: var(--ct-icon-btn-sm);
+    block-size: var(--ct-icon-btn-sm);
     border-radius: var(--ct-radius-sm);
     color: inherit;
     opacity: 0.6;
     flex-shrink: 0;
   }
 
-  .ct-alert__dismiss:hover { opacity: 1; }
+  .ct-alert__dismiss[data-hovered] { opacity: 1; }
 
-  .ct-alert__dismiss:focus-visible {
+  .ct-alert__dismiss[data-focus-visible] {
     outline: var(--ct-focus-w) solid var(--ct-focus);
     outline-offset: var(--ct-focus-offset);
   }

@@ -30,8 +30,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    inline-size: 32px;
-    block-size: 32px;
+    inline-size: var(--ct-icon-btn);
+    block-size: var(--ct-icon-btn);
     border-radius: var(--ct-radius-sm);
     border: var(--ct-outline-w) solid var(--ct-outline);
     box-shadow: var(--ct-shadow);

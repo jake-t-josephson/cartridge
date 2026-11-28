@@ -2,8 +2,10 @@ import {
   ProgressBar as RACProgressBar,
   type ProgressBarProps as RACProgressBarProps,
   Label,
+  composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode } from "react";
+import { cx } from "../../utils/cx";
 
 export interface ProgressBarProps extends RACProgressBarProps {
   label?: ReactNode;
@@ -12,9 +14,12 @@ export interface ProgressBarProps extends RACProgressBarProps {
   size?: "sm" | "md";
 }
 
-export function ProgressBar({ label, showValue = false, size = "md", ...props }: ProgressBarProps) {
+export function ProgressBar({ label, showValue = false, size = "md", className, ...props }: ProgressBarProps) {
   return (
-    <RACProgressBar {...props} className="ct-progress">
+    <RACProgressBar
+      {...props}
+      className={composeRenderProps(className, (cls) => cx("ct-progress", cls))}
+    >
       {({ percentage, valueText }) => (
         <>
           {(label || showValue) && (

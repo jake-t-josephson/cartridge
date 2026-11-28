@@ -11,7 +11,7 @@
 
     font-family: var(--ct-font-body);
     font-size: var(--ct-text-xs);
-    line-height: 1.4;
+    line-height: var(--ct-line-height-label);
     pointer-events: none;
   }
 

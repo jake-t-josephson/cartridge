@@ -81,6 +81,8 @@
   --ct-focus-offset:   2px;
   --ct-shadow-offset:  4px;
   --ct-shadow:         0 var(--ct-shadow-offset) 0 var(--ct-outline);
+  --ct-icon-btn-sm:    24px;
+  --ct-icon-btn:       32px;
 
   /* ── Density — default (36px) ──────────────────────────────────────────── */
   --ct-control-h:      36px;
@@ -105,9 +107,11 @@
   --ct-weight-strong:  700;
   --ct-weight-heavy:   800;
 
-  --ct-line-height-tight:  1.2;
-  --ct-line-height-normal: 1.5;
-  --ct-line-height-loose:  1.75;
+  --ct-line-height-tight:   1.2;
+  --ct-line-height-label:   1.4;
+  --ct-line-height-normal:  1.5;
+  --ct-line-height-relaxed: 1.6;
+  --ct-line-height-loose:   1.75;
 
   --ct-label-tracking: 0.05em;
 

@@ -91,10 +91,10 @@ export function LineChart<D>({
             <AxisLeft
               scale={yScale}
               numTicks={numTicksY}
-              className="ct-chart-axis"
+              axisClassName="ct-chart-axis"
               stroke={CHART_AXIS}
               tickStroke={CHART_AXIS}
-              tickFormat={formatY}
+              tickFormat={formatY ? (v) => formatY(+v) : undefined}
               hideTicks
               hideAxisLine
             />
@@ -102,10 +102,10 @@ export function LineChart<D>({
               top={innerHeight}
               scale={xScale}
               numTicks={numTicksX}
-              className="ct-chart-axis"
+              axisClassName="ct-chart-axis"
               stroke={CHART_AXIS}
               tickStroke={CHART_AXIS}
-              tickFormat={formatX as (v: Date | { valueOf(): number }) => string}
+              tickFormat={formatX ? (v) => formatX(new Date(+v)) : undefined}
             />
 
             {seriesList.map((s, i) => {

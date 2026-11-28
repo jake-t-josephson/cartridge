@@ -68,7 +68,7 @@
   .ct-radio__label {
     font-size: var(--ct-text-md);
     color: var(--ct-fg);
-    line-height: 1.4;
+    line-height: var(--ct-line-height-label);
   }
 
   @media (forced-colors: active) {

@@ -33,22 +33,22 @@
     align-items: center;
     justify-content: center;
     padding: 0 var(--ct-space-3);
-    height: var(--ct-control-h);
+    block-size: var(--ct-control-h);
     background: var(--ct-surface);
     color: var(--ct-fg-muted);
     font-size: var(--ct-text-sm);
-    outline: var(--ct-outline-w) solid var(--ct-outline);
+    border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     white-space: nowrap;
     flex-shrink: 0;
   }
 
-  /* Remove double outline between addon and field */
+  /* Remove double border between addon and field */
   .ct-input-group > .ct-input-addon:not(:last-child) {
-    outline-inline-end-width: 0;
+    border-inline-end-width: 0;
   }
 
   .ct-input-group > .ct-input-addon:not(:first-child) {
-    outline-inline-start-width: 0;
+    border-inline-start-width: 0;
   }
 }

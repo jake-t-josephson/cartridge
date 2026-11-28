@@ -99,11 +99,13 @@ export function ToastRegion({ queue = toastQueue, position = "bottom-end" }: Toa
           <ToastItem key={t.id} entry={t} onRemove={() => queue.remove(t.id)} />
         ))}
       </div>
-      <div aria-live="assertive" aria-atomic="true" aria-label="Urgent notifications" role="alert">
-        {critical.map((t) => (
-          <ToastItem key={t.id} entry={t} onRemove={() => queue.remove(t.id)} />
-        ))}
-      </div>
+      {critical.length > 0 && (
+        <div aria-live="assertive" aria-atomic="true" aria-label="Urgent notifications" role="alert">
+          {critical.map((t) => (
+            <ToastItem key={t.id} entry={t} onRemove={() => queue.remove(t.id)} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

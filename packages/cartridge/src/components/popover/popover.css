@@ -35,8 +35,8 @@
 
   .ct-popover__arrow svg {
     display: block;
-    width: 12px;
-    height: 6px;
+    inline-size: 12px;
+    block-size: 6px;
     fill: var(--ct-surface);
     stroke: var(--ct-outline);
     stroke-width: var(--ct-outline-w);

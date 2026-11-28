@@ -1,3 +1,4 @@
+import { Button } from "react-aria-components";
 import type { ReactNode } from "react";
 
 export interface PaginationProps {
@@ -5,7 +6,7 @@ export interface PaginationProps {
   page: number;
   /** Total number of pages */
   totalPages: number;
-  onChange: (page: number) => void;
+  onPageChange: (page: number) => void;
   /** Max page buttons to show (excluding prev/next). Defaults to 7. */
   siblings?: number;
   "aria-label"?: string;
@@ -28,7 +29,7 @@ function getPageRange(page: number, totalPages: number, siblings: number): (numb
 export function Pagination({
   page,
   totalPages,
-  onChange,
+  onPageChange,
   siblings = 7,
   "aria-label": ariaLabel = "Pagination",
 }: PaginationProps) {
@@ -37,7 +38,7 @@ export function Pagination({
   return (
     <nav className="ct-pagination" aria-label={ariaLabel}>
       <PaginationButton
-        onClick={() => onChange(page - 1)}
+        onPress={() => onPageChange(page - 1)}
         isDisabled={page <= 1}
         aria-label="Previous page"
       >
@@ -52,7 +53,7 @@ export function Pagination({
         ) : (
           <PaginationButton
             key={p}
-            onClick={() => onChange(p)}
+            onPress={() => onPageChange(p)}
             isCurrent={p === page}
             aria-label={`Page ${p}`}
             aria-current={p === page ? "page" : undefined}
@@ -63,7 +64,7 @@ export function Pagination({
       )}
 
       <PaginationButton
-        onClick={() => onChange(page + 1)}
+        onPress={() => onPageChange(page + 1)}
         isDisabled={page >= totalPages}
         aria-label="Next page"
       >
@@ -75,7 +76,7 @@ export function Pagination({
 
 interface PaginationButtonProps {
   children: ReactNode;
-  onClick?: () => void;
+  onPress?: () => void;
   isDisabled?: boolean;
   isCurrent?: boolean;
   "aria-label"?: string;
@@ -84,20 +85,20 @@ interface PaginationButtonProps {
 
 function PaginationButton({
   children,
-  onClick,
+  onPress,
   isDisabled,
   isCurrent,
   ...rest
 }: PaginationButtonProps) {
   return (
-    <button
+    <Button
       {...rest}
       className="ct-pagination__btn"
-      onClick={onClick}
-      disabled={isDisabled}
+      onPress={onPress}
+      isDisabled={isDisabled}
       data-current={isCurrent || undefined}
     >
       {children}
-    </button>
+    </Button>
   );
 }

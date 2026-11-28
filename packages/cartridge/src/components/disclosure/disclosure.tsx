@@ -60,7 +60,7 @@ export function DisclosureGroup({ className, ...props }: DisclosureGroupProps) {
   return (
     <RACDisclosureGroup
       {...props}
-      className={composeRenderProps(className as string | undefined, (cls) =>
+      className={composeRenderProps(className, (cls) =>
         cx("ct-disclosure-group", cls),
       )}
     />

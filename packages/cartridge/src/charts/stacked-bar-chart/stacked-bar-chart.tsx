@@ -76,17 +76,17 @@ export function StackedBarChart<D extends Record<string, unknown>>({
               <AxisLeft
                 scale={yScale}
                 numTicks={numTicksY}
-                className="ct-chart-axis"
+                axisClassName="ct-chart-axis"
                 stroke={CHART_AXIS}
                 tickStroke={CHART_AXIS}
-                tickFormat={formatY}
+                tickFormat={formatY ? (v) => formatY(+v) : undefined}
                 hideTicks
                 hideAxisLine
               />
               <AxisBottom
                 top={innerHeight}
                 scale={xScale}
-                className="ct-chart-axis"
+                axisClassName="ct-chart-axis"
                 stroke={CHART_AXIS}
                 tickStroke={CHART_AXIS}
               />

@@ -19,7 +19,7 @@
     font-size: var(--ct-text-sm);
     color: var(--ct-fg-muted);
     margin: 0 0 var(--ct-space-5);
-    line-height: 1.6;
+    line-height: var(--ct-line-height-relaxed);
   }
 
   .ct-alert-dialog__actions {

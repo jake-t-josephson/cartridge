@@ -17,34 +17,8 @@
 
   .ct-field--search .ct-field__input {
     flex: 1;
-    block-size: var(--ct-control-h);
     padding-inline-start: calc(var(--ct-space-3) + 16px + var(--ct-space-2));
     padding-inline-end: var(--ct-control-px);
-    border-radius: var(--ct-control-radius);
-
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
-    color: var(--ct-fg);
-    background-color: var(--ct-bg);
-
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    outline: none;
-
-    transition: border-color var(--ct-dur-fast) var(--ct-ease),
-                box-shadow var(--ct-dur-fast) var(--ct-ease);
-  }
-
-  .ct-field--search .ct-field__input::placeholder {
-    color: var(--ct-fg-muted);
-  }
-
-  .ct-field--search[data-focused] .ct-field__input {
-    border-color: var(--ct-focus);
-    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
-  }
-
-  .ct-field--search[data-invalid] .ct-field__input {
-    border-color: var(--ct-danger);
   }
 
   .ct-field--search .ct-field__clear {
