@@ -1,0 +1,143 @@
+import { scaleBand, scaleLinear } from "@visx/scale";
+import { AxisBottom, AxisLeft } from "@visx/axis";
+import { GridRows } from "@visx/grid";
+import { Group } from "@visx/group";
+import type { ChartFrameRenderProps } from "../chart-frame/chart-frame";
+import { ChartShell } from "../chart-shell/chart-shell";
+import { chartColor, CHART_AXIS, CHART_GRID } from "../_utils/chart-colors";
+import { domainWithZero } from "../_utils/scales";
+import { waterfallBars, type WaterfallStep } from "../_utils/waterfall";
+
+export type { WaterfallStep };
+
+export interface WaterfallChartProps {
+  /** Changes in order. Add `{ label, isTotal: true }` wherever the running total should show. */
+  data: WaterfallStep[];
+  height?: number;
+  label?: string;
+  formatY?: (v: number) => string;
+  /** Exact value in the readout. Defaults to `formatY`. */
+  formatValue?: (v: number) => string;
+  numTicksY?: number;
+}
+
+const COLORS = { total: chartColor(0), up: "var(--ct-delta-good)", down: "var(--ct-delta-bad)" };
+const CHAR_WIDTH = 7; // Average at --ct-text-xs, close enough to know when to shorten
+
+/** How a total is reached: each change floats from where the last one ended. */
+export function WaterfallChart({
+  data,
+  height = 280,
+  label,
+  formatY = String,
+  formatValue = formatY,
+  numTicksY = 4,
+}: WaterfallChartProps) {
+  const bars = waterfallBars(data);
+  // Position, not label, is the identity: two steps may share a name.
+  const ids = bars.map((_, i) => String(i));
+  const signed = (kind: string, v: number, format: (v: number) => string) =>
+    kind === "total" ? format(v) : `${v < 0 ? "−" : "+"}${format(Math.abs(v))}`;
+
+  const scales = ({ innerWidth, innerHeight }: ChartFrameRenderProps) => ({
+    band: scaleBand({ domain: ids, range: [0, innerWidth], padding: 0.25 }),
+    yScale: scaleLinear({ domain: domainWithZero(bars.flatMap((b) => [b.start, b.end])), range: [innerHeight, 0], nice: true }),
+  });
+
+  return (
+    <ChartShell
+      label={label}
+      height={height}
+      margin={{ top: 24 }}
+      count={bars.length}
+      readout={(i) => {
+        const b = bars[i]!;
+        return {
+          title: b.label,
+          rows: [
+            { label: "", value: signed(b.kind, b.amount, formatValue), color: COLORS[b.kind] },
+            ...(b.kind === "total" ? [] : [{ label: "Leaves", value: formatValue(b.end) }]),
+          ],
+        };
+      }}
+      anchor={(i, frame) => {
+        const { band, yScale } = scales(frame);
+        return { x: (band(ids[i]!) ?? 0) + band.bandwidth() / 2, y: yScale(Math.max(bars[i]!.start, bars[i]!.end)) };
+      }}
+    >
+      {({ active, setActive, ...frame }) => {
+        const { innerWidth, innerHeight, margin } = frame;
+        const { band, yScale } = scales(frame);
+        const room = Math.floor(band.step() / CHAR_WIDTH);
+        const short = (s: string) => (s.length <= room ? s : `${s.slice(0, Math.max(1, room - 1)).trimEnd()}…`);
+
+        return (
+          <Group left={margin.left} top={margin.top}>
+            <GridRows scale={yScale} width={innerWidth} numTicks={numTicksY} className="ct-chart-grid" stroke={CHART_GRID} />
+            <AxisLeft
+              scale={yScale}
+              numTicks={numTicksY}
+              axisClassName="ct-chart-axis"
+              tickFormat={(v) => formatY(+v)}
+              hideTicks
+              hideAxisLine
+            />
+            <AxisBottom
+              top={innerHeight}
+              scale={band}
+              axisClassName="ct-chart-axis"
+              stroke={CHART_AXIS}
+              tickStroke={CHART_AXIS}
+              tickFormat={(v) => short(bars[Number(v)]!.label)}
+            />
+            {bars.map((b, i) => {
+              const left = band(ids[i]!) ?? 0;
+              const top = yScale(Math.max(b.start, b.end));
+              const bottom = yScale(Math.min(b.start, b.end));
+              const text = signed(b.kind, b.amount, formatY);
+              return (
+                <g key={ids[i]}>
+                  <rect
+                    x={left}
+                    y={top}
+                    width={band.bandwidth()}
+                    height={Math.max(1, bottom - top)}
+                    rx={3}
+                    fill={COLORS[b.kind]}
+                    className="ct-bar"
+                    data-dimmed={active !== null && active !== i ? "" : undefined}
+                  />
+                  {i < bars.length - 1 && (
+                    <line
+                      x1={left + band.bandwidth()}
+                      x2={left + band.step()}
+                      y1={yScale(b.end)}
+                      y2={yScale(b.end)}
+                      className="ct-chart-connector"
+                    />
+                  )}
+                  {text.length <= room && (
+                    <text x={left + band.bandwidth() / 2} y={top - 6} textAnchor="middle" className="ct-chart-value">
+                      {text}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            {yScale.domain()[0]! < 0 && <line x2={innerWidth} y1={yScale(0)} y2={yScale(0)} className="ct-chart-zero" />}
+            {ids.map((id, i) => (
+              <rect
+                key={id}
+                x={(band(id) ?? 0) - (band.step() - band.bandwidth()) / 2}
+                width={band.step()}
+                height={innerHeight}
+                fill="transparent"
+                onMouseEnter={() => setActive(i)}
+              />
+            ))}
+          </Group>
+        );
+      }}
+    </ChartShell>
+  );
+}

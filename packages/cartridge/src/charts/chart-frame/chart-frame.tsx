@@ -18,6 +18,8 @@ export interface ChartFrameProps {
   className?: string;
   style?: CSSProperties;
   children: (props: ChartFrameRenderProps) => ReactNode;
+  /** HTML drawn over the SVG, such as a tooltip */
+  overlay?: (props: ChartFrameRenderProps) => ReactNode;
 }
 
 /** Responsive SVG container. Measures its wrapper div and passes dimensions to children. */
@@ -28,11 +30,13 @@ export function ChartFrame({
   className,
   style,
   children,
+  overlay,
 }: ChartFrameProps) {
   const id = useId();
   const { size, containerRef } = useChartSize();
   const margin = { ...DEFAULT_MARGIN, ...marginOverride };
   const { innerWidth, innerHeight } = innerDims(size.width, height, margin);
+  const frame = { width: size.width, height, innerWidth, innerHeight, margin };
 
   return (
     <div
@@ -49,9 +53,10 @@ export function ChartFrame({
           className="ct-chart-frame__svg"
         >
           {label && <title id={`${id}-label`}>{label}</title>}
-          {children({ width: size.width, height, innerWidth, innerHeight, margin })}
+          {children(frame)}
         </svg>
       )}
+      {size.width > 0 && overlay?.(frame)}
     </div>
   );
 }
