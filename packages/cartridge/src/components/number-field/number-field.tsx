@@ -16,6 +16,8 @@ export interface NumberFieldProps
   size?: Size;
   /** The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work. */
   showSteppers?: boolean;
+  /** Blurs the number while `UIProvider` has `isPrivate`, until the field is focused */
+  isSensitive?: boolean;
 }
 
 /**
@@ -35,6 +37,7 @@ export function NumberField({
   errorMessage,
   size = "md",
   showSteppers = true,
+  isSensitive,
   className,
   ...props
 }: NumberFieldProps) {
@@ -45,6 +48,7 @@ export function NumberField({
         cx("ct-field", "ct-field--number", cls),
       )}
       data-size={size}
+      data-sensitive={isSensitive || undefined}
     >
       <FieldLabel>{label}</FieldLabel>
       <Group className="ct-field__group">

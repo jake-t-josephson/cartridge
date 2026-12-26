@@ -14,6 +14,8 @@ export interface CalendarHeatmapProps {
   max?: number;
   /** "YYYY-MM-DD" to outline */
   today?: string;
+  /** Blurs the amounts while `UIProvider` has `isPrivate` */
+  isSensitive?: boolean;
 }
 
 const WEEKDAYS = [
@@ -42,6 +44,7 @@ export function CalendarHeatmap({
   month,
   values,
   label,
+  isSensitive,
   color = "var(--ct-chart-1)",
   formatValue = String,
   max,
@@ -54,6 +57,7 @@ export function CalendarHeatmap({
   return (
     <table
       className="ct-calendar-heatmap"
+      data-sensitive={isSensitive || undefined}
       style={{ "--ct-swatch": color } as CSSProperties}
     >
       <caption className="ct-visually-hidden">{label}</caption>

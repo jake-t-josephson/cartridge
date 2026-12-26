@@ -21,6 +21,8 @@ export interface DonutChartProps {
   /** Slices after this many are added up as "Other". At most 8, one per chart colour. */
   maxSlices?: number;
   size?: number;
+  /** Blurs the amounts while `UIProvider` has `isPrivate` */
+  isSensitive?: boolean;
 }
 
 const NO_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -50,6 +52,7 @@ export function donutSlices(data: DonutSlice[], maxSlices: number): DonutSlice[]
 export function DonutChart({
   data,
   label,
+  isSensitive,
   center,
   centerLabel = "Total",
   formatValue = String,
@@ -65,7 +68,11 @@ export function DonutChart({
   let angle = 0;
 
   return (
-    <div className="ct-donut" style={{ "--ct-donut-size": `${size}px` } as CSSProperties}>
+    <div
+      className="ct-donut"
+      data-sensitive={isSensitive || undefined}
+      style={{ "--ct-donut-size": `${size}px` } as CSSProperties}
+    >
       <div className="ct-donut__ring">
         <ChartFrame height={size} label={label} margin={NO_MARGIN}>
           {() => (

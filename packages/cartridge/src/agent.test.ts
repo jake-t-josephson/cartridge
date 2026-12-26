@@ -50,6 +50,10 @@ describe("check_code", () => {
     ]);
     expect(check("<Dialog>Hi</Dialog>")).toEqual(["1: Dialog needs title."]);
   });
+  it("keeps CSS out of apps", () => {
+    expect(check('<div className="row">Hi</div>')).toHaveLength(2);
+    expect(check("<Card style={{ margin: 4 }}>Hi</Card>")).toHaveLength(1);
+  });
   it("finds plain HTML and components that don't exist", () => {
     expect(check("<button>Save</button>")).toEqual([
       "1: Use Button instead of <button>.",
@@ -95,6 +99,32 @@ describe("MCP server", () => {
     expect(
       call("find_component", { need: "a panel from the side" }).content[0]?.text,
     ).toContain('Dialog placement="right"');
+  });
+  it.each([
+    ["sticky toolbar", "Page"],
+    ["search that stays visible while scrolling", "Page"],
+    ["hide amounts", "UIProvider"],
+    ["privacy", "UIProvider"],
+    ["delete", "AlertDialog"],
+    ["confirm delete", "AlertDialog"],
+    ["no search results", "EmptyState"],
+    ["edit form", "Dialog"],
+    ["filter by category", "TagGroup"],
+    ["page title with subtitle and action button", "Page"],
+    ["row of headline numbers", "Stat"],
+    ["bar chart with budget line", "BarChart"],
+    ["spending by month chart", "BarChart"],
+    ["money input", "NumberField"],
+    ["dropdown of actions", "MenuTrigger"],
+    ["loading spinner", "Spinner"],
+  ])("puts the right component first for “%s”", (need, name) => {
+    const { text } = call("find_component", { need }).content[0]!;
+    expect(/^- (\w+):/m.exec(text)?.[1]).toBe(name);
+  });
+  it("describes types too", () => {
+    expect(call("get_component", { names: ["ChartSeries"] }).content[0]?.text).toContain(
+      "isDashed",
+    );
   });
   it("describes components, and points to the right one", () => {
     const { text } = call("get_component", { names: ["Button", "Buton"] }).content[0]!;

@@ -17,8 +17,52 @@ export const topics = [...sections.keys()].filter(
   (t) => t !== "Components" && t !== "Charts",
 );
 
-const words = (text) => text.toLowerCase().match(/[a-z]{3,}/g) ?? [];
-const stem = (word) => word.replace(/(ing|ed|es|s)$/, "");
+const FILLER = new Set(
+  "the and for with that this from into its has have are was not but you your when while something some any one row line put make show see use used want need page component under over each all after before between by lets let which what where who".split(
+    " ",
+  ),
+);
+const SAME = {
+  amount: "number",
+  blur: "private",
+  confirm: "ask",
+  confirmation: "ask",
+  delete: "destructive",
+  drawer: "side",
+  dropdown: "menu",
+  edit: "form",
+  headline: "headline",
+  hide: "private",
+  loading: "work",
+  modal: "dialog",
+  money: "number",
+  notification: "message",
+  pick: "choose",
+  privacy: "private",
+  remove: "destructive",
+  result: "nothing",
+  scroll: "sticky",
+  scrolling: "sticky",
+  snackbar: "message",
+  spinner: "work",
+  subtitle: "title",
+  toggle: "switch",
+  visible: "sticky",
+};
+const stem = (word) => word.replace(/(ing|ed|es|s)$/, "").replace(/(.)\1$/, "$1");
+const alike = new Map(Object.entries(SAME).map(([from, to]) => [stem(from), stem(to)]));
+const terms = (text) =>
+  new Set(
+    (
+      text
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .toLowerCase()
+        .match(/[a-z]{3,}/g) ?? []
+    )
+      .filter((w) => !FILLER.has(w))
+      .map(stem)
+      .flatMap((w) => (alike.has(w) ? [w, alike.get(w)] : [w])),
+  );
 
 export function distance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -66,9 +110,12 @@ export function listComponents() {
 
 export function getComponent(name) {
   const component = byName.get(name);
+  const shape = guide.indexOf(`\n### ${name} (type)\n`);
+  if (!component && shape >= 0)
+    return guide.slice(shape + 1, guide.indexOf("\n##", shape + 1)).trim();
   if (!component) {
     const near = closest(name, [...byName.keys()]);
-    return `There is no ${name}.${near ? ` Did you mean ${near}?` : ""} Use find_component to describe what you need.`;
+    return `There is no ${name}.${near ? ` Did you mean ${near}?` : ""} Search for what you need in plain words instead.`;
   }
   const start = guide.indexOf(`\n### ${name}\n`);
   if (start < 0) return `${name}: ${component.description}`;
@@ -85,39 +132,80 @@ export function getComponent(name) {
     .join("\n\n");
 }
 
+const choices = (sections.get("Which one") ?? "")
+  .split("\n")
+  .filter((l) => l.startsWith("| ") && !l.startsWith("| You want"))
+  .flatMap((l) => {
+    const [want, use] = l.slice(2, -2).split(" | ");
+    const wants = want.split(" / ");
+    const uses = use.split(" / ");
+    const pairs =
+      wants.length === uses.length ? wants.map((w, i) => [w, uses[i]]) : [[want, use]];
+    const shared = want.includes(": ") ? `${want.split(": ")[0]}: ` : "";
+    return pairs.map(([w, u], i) => ({ want: i ? shared + w : w, use: u }));
+  });
+
+const entries = components.map((c) => ({
+  c,
+  name: terms(c.name),
+  about: terms(c.description),
+  choice: terms(
+    choices
+      .filter((r) => [...r.use.matchAll(/`(\w+)/g)][0]?.[1] === c.name)
+      .map((r) => r.want)
+      .join(" "),
+  ),
+  props: c.props.map((p) => ({
+    ...p,
+    terms: terms(`${p.name} ${p.description.split(/(?<=\.)\s/)[0]}`),
+  })),
+}));
+const howCommon = new Map();
+for (const e of entries)
+  for (const t of new Set([...e.name, ...e.about, ...e.choice]))
+    howCommon.set(t, (howCommon.get(t) ?? 0) + 1);
+const weight = (t) => Math.log(1 + entries.length / (1 + (howCommon.get(t) ?? 0)));
+
 export function findComponent(need) {
-  const wanted = new Set(words(need).map(stem));
-  const score = (text) =>
-    new Set(
-      words(text)
-        .map(stem)
-        .filter((w) => wanted.has(w)),
-    ).size;
-  const rows = (sections.get("Which one") ?? "")
-    .split("\n")
-    .filter((l) => l.startsWith("| ") && !l.startsWith("| You want"))
-    .map((l) => ({ l, s: score(l) }))
+  const wanted = [...terms(need)];
+  const score = (set) =>
+    wanted.filter((t) => set.has(t)).reduce((sum, t) => sum + weight(t), 0);
+  const rows = choices
+    .map((r) => ({ ...r, s: score(terms(`${r.want} ${r.use}`)) }))
     .filter((r) => r.s > 0)
     .sort((a, b) => b.s - a.s)
     .slice(0, 3);
-  const matches = components
-    .map((c) => ({
-      c,
-      s: score(c.name.replace(/([a-z])([A-Z])/g, "$1 $2")) * 3 + score(c.description),
-    }))
+  const matches = entries
+    .map((e) => {
+      const prop = e.props
+        .map((p) => ({ ...p, s: score(p.terms) }))
+        .sort((a, b) => b.s - a.s)[0];
+      return {
+        c: e.c,
+        prop: prop?.s > 0 ? prop : null,
+        s:
+          score(e.name) * 2 +
+          score(e.choice) * 2 +
+          score(e.about) +
+          (prop?.description ? prop.s * 0.8 : 0),
+      };
+    })
     .filter((r) => r.s > 0)
     .sort((a, b) => b.s - a.s)
     .slice(0, 6);
   if (!rows.length && !matches.length)
-    return "Nothing matches. Use list_components to see everything. If it isn't there, tell the user instead of building it by hand.";
+    return "Nothing matches. List every component to be sure. If it isn't there, tell the user instead of building it by hand.";
   return [
     rows.length
-      ? `| You want | Use |\n|---|---|\n${rows.map((r) => r.l).join("\n")}`
+      ? `| You want | Use |\n|---|---|\n${rows.map((r) => `| ${r.want} | ${r.use} |`).join("\n")}`
       : "",
     matches
-      .map(({ c }) => `- ${c.name}: ${c.description.replace(/\s+/g, " ")}`)
+      .map(
+        ({ c, prop }) =>
+          `- ${c.name}: ${c.description.replace(/\s+/g, " ")}${prop?.description ? ` See \`${prop.name}\`: ${prop.description.replace(/\s+/g, " ")}` : ""}`,
+      )
       .join("\n"),
-    "Call get_component for the props and an example.",
+    "Read the docs of the ones that fit before using them.",
   ]
     .filter(Boolean)
     .join("\n\n");

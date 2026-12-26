@@ -14,6 +14,8 @@ export interface MeterProps extends RACMeterProps, RefAttributes<HTMLDivElement>
   showValue?: boolean;
   /** You decide what the level means: 90% of a budget is a warning, 90% of a goal is good. */
   tone?: Tone;
+  /** Blurs the value while `UIProvider` has `isPrivate` */
+  isSensitive?: boolean;
 }
 
 /**
@@ -27,6 +29,7 @@ export function Meter({
   label,
   showValue = true,
   tone = "neutral",
+  isSensitive,
   className,
   ...props
 }: MeterProps) {
@@ -35,6 +38,7 @@ export function Meter({
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-meter", cls))}
       data-tone={tone}
+      data-sensitive={isSensitive || undefined}
     >
       {({ percentage, valueText }) => (
         <>

@@ -12,12 +12,12 @@ export interface ScrollAreaProps extends ComponentProps<"div"> {
  *
  * @example
  * <ScrollArea maxHeight={96} aria-label="Activity">
- *   <p>Coffee Bar, $4.50</p>
- *   <p>City Water, $60.00</p>
- *   <p>Trader Joes, $84.12</p>
- *   <p>Netflix, $22.99</p>
- *   <p>Paycheck, $2,400.00</p>
- *   <p>Rent, $1,850.00</p>
+ *   <Text>Coffee Bar, $4.50</Text>
+ *   <Text>City Water, $60.00</Text>
+ *   <Text>Trader Joes, $84.12</Text>
+ *   <Text>Netflix, $22.99</Text>
+ *   <Text>Paycheck, $2,400.00</Text>
+ *   <Text>Rent, $1,850.00</Text>
  * </ScrollArea>
  */
 export function ScrollArea({

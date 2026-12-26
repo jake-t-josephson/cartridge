@@ -18,6 +18,8 @@ export interface BarListProps {
   detail?: (item: BarListItem) => string;
   /** The value of a full-width bar. Defaults to the biggest value or target. */
   max?: number;
+  /** Blurs the amounts while `UIProvider` has `isPrivate` */
+  isSensitive?: boolean;
 }
 
 /**
@@ -34,6 +36,7 @@ export interface BarListProps {
 export function BarList({
   data,
   label,
+  isSensitive,
   color = chartColor(0),
   formatValue = String,
   detail,
@@ -46,6 +49,7 @@ export function BarList({
   return (
     <ul
       className="ct-bar-list"
+      data-sensitive={isSensitive || undefined}
       aria-label={label}
       style={{ "--ct-swatch": color } as CSSProperties}
     >

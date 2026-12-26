@@ -49,6 +49,10 @@ export interface DialogProps
     RefAttributes<HTMLElement> {
   /** Heading, and the name screen readers announce */
   title: ReactNode;
+  /** The content, or a function that gets `close` */
+  children?: RACDialogProps["children"];
+  /** Closes on a press outside. On unless you turn it off. */
+  isDismissable?: boolean;
   /** `center` is a dialog. The edges make it a drawer. */
   placement?: "center" | "left" | "right" | "top" | "bottom";
   /** Colour stripe along the top. */
@@ -58,7 +62,10 @@ export interface DialogProps
 /**
  * A task or detail that needs the whole attention, over the page. Set `placement`
  * to an edge for a drawer. To confirm one action, use `AlertDialog`; for something
- * small beside its button, use `Popover`.
+ * small beside its button, use `Popover`. It has its own close button, and Escape or a
+ * press outside closes it too. End the content with the buttons, in a
+ * `Stack orientation="horizontal" justify="end"`. When a row opens it, keep `isOpen` apart
+ * from the row that was picked, so the content doesn't vanish while it closes.
  *
  * @example
  * <DialogTrigger>
@@ -67,6 +74,19 @@ export interface DialogProps
  *     {({ close }) => <Button onPress={close}>Done</Button>}
  *   </Dialog>
  * </DialogTrigger>
+ *
+ * @example
+ * <Dialog title="Edit bill" placement="right" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)}>
+ *   <form onSubmit={(e) => { e.preventDefault(); }}>
+ *     <Stack>
+ *       <TextField label="Name" name="name" isRequired />
+ *       <Stack orientation="horizontal" gap="sm" justify="end">
+ *         <Button variant="outline">Cancel</Button>
+ *         <Button type="submit">Save</Button>
+ *       </Stack>
+ *     </Stack>
+ *   </form>
+ * </Dialog>
  */
 export function Dialog({
   title,

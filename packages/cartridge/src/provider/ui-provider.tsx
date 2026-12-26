@@ -38,7 +38,7 @@ export interface UIProviderProps {
   cartridge?: Cartridge;
   /** Swaps green and red for blue-green and orange, which are easier to tell apart */
   isColorBlindSafe?: boolean;
-  /** Blurs what is marked `isSensitive`, such as amounts, for when someone is looking on */
+  /** Privacy mode: hides amounts by blurring everything marked `isSensitive` */
   isPrivate?: boolean;
   /** Override individual accessible strings Cartridge adds (e.g. spinner label). */
   strings?: Partial<CartridgeStrings>;
@@ -62,7 +62,8 @@ export const StringsContext = createContext<CartridgeStrings>(defaultStrings);
 
 /**
  * Sets theme, density, cartridge and language for everything inside it. Render it once,
- * at the root. Pass `navigate` and `useHref` together to use your router for links.
+ * at the root. To change something later, such as `isPrivate`, keep it in state there. One
+ * inside another is fine and only changes what you set. Pass `navigate` and `useHref` together to use your router for links.
  *
  * @example
  * <UIProvider theme="dark" density="compact" cartridge="modern">

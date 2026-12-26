@@ -13,7 +13,7 @@ export interface StatProps extends ComponentProps<"div"> {
   direction?: "up" | "down" | "flat";
   /** Colours the change, or the value when there is no change. More spending is `up` and `danger`. */
   tone?: Tone;
-  /** Blurred while `UIProvider` has `isPrivate` */
+  /** Blurs the value while `UIProvider` has `isPrivate`. Wrap an amount in the description in `Text isInline isSensitive`. */
   isSensitive?: boolean;
   /** A `Sparkline` */
   children?: ReactNode;

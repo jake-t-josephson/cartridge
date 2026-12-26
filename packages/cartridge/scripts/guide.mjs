@@ -272,7 +272,7 @@ Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` pa
 
 - \`tone\` is what it means: neutral, info, success, warning, danger. Buttons only take neutral and danger.
 - \`variant\` is how strong it looks: solid, outline, ghost, link. Buttons default to solid. Never use it for meaning.
-- \`size\` is sm, md or lg. Defaults to md.
+- \`size\` is sm, md or lg. Defaults to md. \`Badge\` has no lg; \`Text\` and \`Avatar\` also have xs and xl.
 - \`gap\` is the space between things: none, xs, sm, md, lg or xl.
 - \`title\`, \`description\` and \`actions\` are the heading of a \`Page\`, \`Section\`, \`Card\` or \`EmptyState\`. \`detail\` is a short value on the right of a title.
 - \`placement\` is where it appears: top, bottom, left or right. Things that open beside a button also take \`start\` or \`end\`, as in \`bottom end\`.
@@ -288,7 +288,7 @@ Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` pa
 
 Import these types from \`react-aria-components\`: \`Key\`, \`Selection\`, \`SortDescriptor\`, \`DateValue\`.
 
-- \`onSelectionChange\` gives a \`Selection\`: the word \`"all"\` or a \`Set\` of ids. Handle both. Charts and \`Tabs\` give one key.
+- \`onSelectionChange\` gives a \`Selection\`: the word \`"all"\` or a \`Set\` of ids. Handle both. \`ToggleGroup\` always gives a \`Set\`. Charts and \`Tabs\` give one key.
 - \`Select\` and \`ComboBox\` give the chosen \`id\`, or null. \`DatePicker\` gives a \`DateValue\` or null. An empty \`NumberField\` gives \`NaN\`.
 - With \`items\`, each item's own \`id\` is used, so you don't repeat it on the row.
 
@@ -314,7 +314,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 
 - \`Page\` spaces its children. \`Stack\` spaces things in a row or column, \`Grid\` in columns.
 - Put a \`GridList\` straight inside \`Card isPadded={false}\` or \`Disclosure isPadded={false}\`, and its rows reach the edges.
-- Mark amounts \`isSensitive\` on \`Text\` and \`Stat\`, and \`UIProvider isPrivate\` blurs them all.
+- Mark amounts \`isSensitive\` on \`Text\`, \`Stat\`, \`Meter\`, \`NumberField\` and the charts, and \`UIProvider isPrivate\` blurs them all.
 
 ## Tokens
 
@@ -322,7 +322,7 @@ ${TOKENS}
 
 ## Rules
 
-- Style with \`--ct-*\` tokens and \`className\`. No hex colours.
+- No \`className\`, \`style\`, CSS files or hex colours in an app. The checker reports them. Tokens are for a drawing or a component that Cartridge doesn't have.
 - Everything without visible text needs \`aria-label\`.
 - Never let colour alone carry the meaning: say it in words too.
 - Don't build a dialog, menu, tooltip or field by hand. If something is missing, say so.
@@ -331,13 +331,16 @@ ${TOKENS}
 
 | You want | Use |
 |---|---|
-| The frame of an app / the main part of a page | \`AppShell\` with \`Sidebar\` / \`Page\` |
+| The frame of an app / a page with its title and actions | \`AppShell\` with \`Sidebar\` / \`Page\` |
 | Things in a row or column / in equal columns | \`Stack\` / \`Grid\` |
 | A titled part of a page: in a box / without one | \`Card title\` / \`Section\` |
 | Words / one headline number / facts about one thing | \`Text\` / \`Stat\` / \`DescriptionList\` |
 | Many things: with columns / as rows / as plain choices | \`Table\` / \`GridList\` / \`ListBox\` |
 | A list beside what you pick from it | \`Grid columns="side-main"\` with \`GridList selectionMode="single" selectionBehavior="replace"\` |
-| Nothing to show yet | \`EmptyState\` |
+| Nothing to show yet, or no search results | \`EmptyState\` |
+| Search and filters that stay visible (sticky) while scrolling | \`Page toolbar\` |
+| An edit form / money or another number / a date | \`Dialog\` with a \`form\` / \`NumberField\` / \`DatePicker\` |
+| Hide amounts, for privacy | \`UIProvider isPrivate\`, with \`isSensitive\` on the amounts |
 | Do something / go somewhere | \`Button\` / \`Button href\`, or \`Link\` in a sentence |
 | The links of an app: along the top / down the side | \`NavigationMenu\` / \`NavigationMenu orientation="vertical"\` |
 | A panel from the side | \`Dialog placement="right"\` |
@@ -351,7 +354,7 @@ ${TOKENS}
 | Pick a colour from a set / show the one picked | \`ColorSwatchPicker\` / \`ColorSwatch\` |
 | A status / a message on the page / a passing message | \`Badge\` / \`Alert\` / \`toastQueue\` |
 | A level / work in progress | \`Meter\` / \`ProgressBar\` |
-| Per month / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |
+| Per month, with a budget line / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |
 `;
 
 const isListed = (p) =>

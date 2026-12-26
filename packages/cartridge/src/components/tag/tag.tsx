@@ -59,7 +59,8 @@ export interface TagGroupProps<T extends object>
 }
 
 /**
- * Labels people can pick (`selectionMode`) or remove (`onRemove`). Put `Tag`s directly inside.
+ * Labels people can pick, such as categories to filter a list by (`selectionMode`), or remove
+ * (`onRemove`). Put `Tag`s directly inside.
  *
  * @example
  * <TagGroup label="Show" selectionMode="multiple" items={[{ id: "food", name: "Food" }]}>

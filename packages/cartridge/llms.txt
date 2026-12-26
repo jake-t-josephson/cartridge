@@ -19,7 +19,7 @@ Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packag
 
 - `tone` is what it means: neutral, info, success, warning, danger. Buttons only take neutral and danger.
 - `variant` is how strong it looks: solid, outline, ghost, link. Buttons default to solid. Never use it for meaning.
-- `size` is sm, md or lg. Defaults to md.
+- `size` is sm, md or lg. Defaults to md. `Badge` has no lg; `Text` and `Avatar` also have xs and xl.
 - `gap` is the space between things: none, xs, sm, md, lg or xl.
 - `title`, `description` and `actions` are the heading of a `Page`, `Section`, `Card` or `EmptyState`. `detail` is a short value on the right of a title.
 - `placement` is where it appears: top, bottom, left or right. Things that open beside a button also take `start` or `end`, as in `bottom end`.
@@ -35,7 +35,7 @@ Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packag
 
 Import these types from `react-aria-components`: `Key`, `Selection`, `SortDescriptor`, `DateValue`.
 
-- `onSelectionChange` gives a `Selection`: the word `"all"` or a `Set` of ids. Handle both. Charts and `Tabs` give one key.
+- `onSelectionChange` gives a `Selection`: the word `"all"` or a `Set` of ids. Handle both. `ToggleGroup` always gives a `Set`. Charts and `Tabs` give one key.
 - `Select` and `ComboBox` give the chosen `id`, or null. `DatePicker` gives a `DateValue` or null. An empty `NumberField` gives `NaN`.
 - With `items`, each item's own `id` is used, so you don't repeat it on the row.
 
@@ -61,7 +61,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 
 - `Page` spaces its children. `Stack` spaces things in a row or column, `Grid` in columns.
 - Put a `GridList` straight inside `Card isPadded={false}` or `Disclosure isPadded={false}`, and its rows reach the edges.
-- Mark amounts `isSensitive` on `Text` and `Stat`, and `UIProvider isPrivate` blurs them all.
+- Mark amounts `isSensitive` on `Text`, `Stat`, `Meter`, `NumberField` and the charts, and `UIProvider isPrivate` blurs them all.
 
 ## Tokens
 
@@ -73,7 +73,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 
 ## Rules
 
-- Style with `--ct-*` tokens and `className`. No hex colours.
+- No `className`, `style`, CSS files or hex colours in an app. The checker reports them. Tokens are for a drawing or a component that Cartridge doesn't have.
 - Everything without visible text needs `aria-label`.
 - Never let colour alone carry the meaning: say it in words too.
 - Don't build a dialog, menu, tooltip or field by hand. If something is missing, say so.
@@ -82,13 +82,16 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 
 | You want | Use |
 |---|---|
-| The frame of an app / the main part of a page | `AppShell` with `Sidebar` / `Page` |
+| The frame of an app / a page with its title and actions | `AppShell` with `Sidebar` / `Page` |
 | Things in a row or column / in equal columns | `Stack` / `Grid` |
 | A titled part of a page: in a box / without one | `Card title` / `Section` |
 | Words / one headline number / facts about one thing | `Text` / `Stat` / `DescriptionList` |
 | Many things: with columns / as rows / as plain choices | `Table` / `GridList` / `ListBox` |
 | A list beside what you pick from it | `Grid columns="side-main"` with `GridList selectionMode="single" selectionBehavior="replace"` |
-| Nothing to show yet | `EmptyState` |
+| Nothing to show yet, or no search results | `EmptyState` |
+| Search and filters that stay visible (sticky) while scrolling | `Page toolbar` |
+| An edit form / money or another number / a date | `Dialog` with a `form` / `NumberField` / `DatePicker` |
+| Hide amounts, for privacy | `UIProvider isPrivate`, with `isSensitive` on the amounts |
 | Do something / go somewhere | `Button` / `Button href`, or `Link` in a sentence |
 | The links of an app: along the top / down the side | `NavigationMenu` / `NavigationMenu orientation="vertical"` |
 | A panel from the side | `Dialog placement="right"` |
@@ -102,7 +105,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 | Pick a colour from a set / show the one picked | `ColorSwatchPicker` / `ColorSwatch` |
 | A status / a message on the page / a passing message | `Badge` / `Alert` / `toastQueue` |
 | A level / work in progress | `Meter` / `ProgressBar` |
-| Per month / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
+| Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
 
 ## Components
 
@@ -111,7 +114,8 @@ Import from `@longplay/cartridge`.
 ### UIProvider
 
 Sets theme, density, cartridge and language for everything inside it. Render it once,
-at the root. Pass `navigate` and `useHref` together to use your router for links.
+at the root. To change something later, such as `isPrivate`, keep it in state there. One
+inside another is fine and only changes what you set. Pass `navigate` and `useHref` together to use your router for links.
 
 - `locale?`: `string`, default `en-US` — For dates and numbers, such as "en-US"
 - `navigate?`: `(path: string, options?: unknown) => void` — Your router's navigate function
@@ -120,7 +124,7 @@ at the root. Pass `navigate` and `useHref` together to use your router for links
 - `density?`: `"compact" | "default" | "touch"`, default `default` — `touch` makes controls bigger, `compact` smaller
 - `cartridge?`: `"classic" | "modern" | "handheld"` — The style: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen
 - `isColorBlindSafe?`: `boolean` — Swaps green and red for blue-green and orange, which are easier to tell apart
-- `isPrivate?`: `boolean` — Blurs what is marked `isSensitive`, such as amounts, for when someone is looking on
+- `isPrivate?`: `boolean` — Privacy mode: hides amounts by blurring everything marked `isSensitive`
 - `strings?`: `Partial<CartridgeStrings>` — Override individual accessible strings Cartridge adds (e.g. spinner label).
 
 ```tsx
@@ -490,13 +494,18 @@ Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
 
 A task or detail that needs the whole attention, over the page. Set `placement`
 to an edge for a drawer. To confirm one action, use `AlertDialog`; for something
-small beside its button, use `Popover`.
+small beside its button, use `Popover`. It has its own close button, and Escape or a
+press outside closes it too. End the content with the buttons, in a
+`Stack orientation="horizontal" justify="end"`. When a row opens it, keep `isOpen` apart
+from the row that was picked, so the content doesn't vanish while it closes.
 
 - `title`: `ReactNode` — Heading, and the name screen readers announce
+- `children?`: `RACDialogProps["children"]` — The content, or a function that gets `close`
+- `isDismissable?`: `boolean`, default `true` — Closes on a press outside. On unless you turn it off.
 - `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer.
 - `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
 
-Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDismissable`, `isKeyboardDismissDisabled`
+Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`
 
 ```tsx
 <DialogTrigger>
@@ -505,6 +514,18 @@ Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `
     {({ close }) => <Button onPress={close}>Done</Button>}
   </Dialog>
 </DialogTrigger>
+
+<Dialog title="Edit bill" placement="right" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)}>
+  <form onSubmit={(e) => { e.preventDefault(); }}>
+    <Stack>
+      <TextField label="Name" name="name" isRequired />
+      <Stack orientation="horizontal" gap="sm" justify="end">
+        <Button variant="outline">Cancel</Button>
+        <Button type="submit">Save</Button>
+      </Stack>
+    </Stack>
+  </form>
+</Dialog>
 ```
 
 ### Disclosure
@@ -600,6 +621,19 @@ Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`
 ```tsx
 <GridList aria-label="Rules">
   <GridListItem id="coffee">Coffee</GridListItem>
+</GridList>
+
+<GridList aria-label="Bills" isDivided>
+  <GridListItem id="netflix" textValue="Netflix">
+    <Stack orientation="horizontal" align="center">
+      <Stack gap="none" isGrowing>
+        <Text isStrong>Netflix</Text>
+        <Text size="sm" isMuted>Every month, day 28</Text>
+      </Stack>
+      <Badge tone="success">Paid</Badge>
+      <Text isStrong isNumeric isSensitive>$22.99</Text>
+    </Stack>
+  </GridListItem>
 </GridList>
 ```
 
@@ -859,6 +893,7 @@ How full something is, such as a budget or a goal. For work in progress use
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `showValue?`: `boolean`, default `true`
 - `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — You decide what the level means: 90% of a budget is a warning, 90% of a goal is good.
+- `isSensitive?`: `boolean` — Blurs the value while `UIProvider` has `isPrivate`
 
 Also: `value: number`, `minValue: number`, `maxValue: number`, `formatOptions: Intl.NumberFormatOptions`, `valueLabel: ReactNode`
 
@@ -937,6 +972,7 @@ An exact number, with step buttons. `formatOptions` handles money and percent.
 
 - `size?`: `"sm" | "md" | "lg"`, default `md`
 - `showSteppers?`: `boolean`, default `true` — The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work.
+- `isSensitive?`: `boolean` — Blurs the number while `UIProvider` has `isPrivate`, until the field is focused
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
@@ -958,7 +994,7 @@ The main content of a page, with its title. Use one per page. The bars around it
 to `AppShell`.
 
 - `width?`: `"narrow" | "standard" | "wide" | "full"`, default `wide` — `narrow` for one form, `standard` for settings, `wide` for most pages, `full` for dense ones
-- `toolbar?`: `ReactNode` — Search and filters that stay in view while the page scrolls
+- `toolbar?`: `ReactNode` — Search and filters that stay visible at the top while the page scrolls. Keep it to one line.
 - `isCentered?`: `boolean` — In the middle of the screen, such as sign-in or an error
 - `title?`: `ReactNode`
 - `description?`: `ReactNode` — A line under the title
@@ -967,6 +1003,10 @@ to `AppShell`.
 ```tsx
 <Page title="Rules" description="Applied to new transactions on every sync." actions={<Button>New rule</Button>}>
   <Card>Contains “trader joe”</Card>
+</Page>
+
+<Page title="Bills" toolbar={<><SearchField aria-label="Search bills" /><Button variant="outline">Filters</Button></>}>
+  <Card>Netflix</Card>
 </Page>
 ```
 
@@ -1077,12 +1117,12 @@ Scrolls its content inside a fixed size. Give it an `aria-label`.
 
 ```tsx
 <ScrollArea maxHeight={96} aria-label="Activity">
-  <p>Coffee Bar, $4.50</p>
-  <p>City Water, $60.00</p>
-  <p>Trader Joes, $84.12</p>
-  <p>Netflix, $22.99</p>
-  <p>Paycheck, $2,400.00</p>
-  <p>Rent, $1,850.00</p>
+  <Text>Coffee Bar, $4.50</Text>
+  <Text>City Water, $60.00</Text>
+  <Text>Trader Joes, $84.12</Text>
+  <Text>Netflix, $22.99</Text>
+  <Text>Paycheck, $2,400.00</Text>
+  <Text>Rent, $1,850.00</Text>
 </ScrollArea>
 ```
 
@@ -1219,7 +1259,7 @@ separate, because up is not always good.
 - `delta?`: `ReactNode` — How it changed, such as "+12% this month"
 - `direction?`: `"up" | "down" | "flat"` — Which way it moved. Draws the arrow.
 - `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — Colours the change, or the value when there is no change. More spending is `up` and `danger`.
-- `isSensitive?`: `boolean` — Blurred while `UIProvider` has `isPrivate`
+- `isSensitive?`: `boolean` — Blurs the value while `UIProvider` has `isPrivate`. Wrap an amount in the description in `Text isInline isSensitive`.
 - `children?`: `ReactNode` — A `Sparkline`
 
 ```tsx
@@ -1411,7 +1451,8 @@ Also: `textValue: string`, `isDisabled`, `onAction: () => void`, `href: string`,
 
 ### TagGroup
 
-Labels people can pick (`selectionMode`) or remove (`onRemove`). Put `Tag`s directly inside.
+Labels people can pick, such as categories to filter a list by (`selectionMode`), or remove
+(`onRemove`). Put `Tag`s directly inside.
 
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `variant?`: `"outline" | "ghost"`, default `outline` — `ghost` is quieter, such as for the open pages in a top bar
@@ -1457,7 +1498,7 @@ Several lines of text. For one line use `TextField`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `isInvalid`, `pattern: string`, `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `isDisabled`, `type: "search" | "text" | (string & {}) | "tel" | "url" | "email" | "password"`, `name: string`, `value: string`, `isReadOnly`, `isRequired`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`, `validationBehavior: "native" | "aria"`
+Also: `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `isDisabled`, `name: string`, `value: string`, `isReadOnly`, `isInvalid`, `validationBehavior: "native" | "aria"`, `isRequired`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`
 
 ```tsx
 <TextArea label="Notes" onChange={(text) => console.log(text)} />
@@ -1495,6 +1536,8 @@ Where toasts appear. Render it once, near the root of the app.
 
 Shows a short message that goes away by itself, from anywhere in the app. Needs one
 `ToastRegion` on the page. If people must act on it, use `Alert` or `AlertDialog`.
+`toastQueue.add(message, { tone, duration })` returns an id for `toastQueue.remove(id)`.
+It stays 4 seconds, and has no action such as Undo.
 
 ```tsx
 <Button onPress={() => { toastQueue.add("Budget saved", { tone: "success" }); }}>Save</Button>
@@ -1634,6 +1677,7 @@ once. For totals per month use `BarChart`; for a tiny trend beside a number use 
 - `formatTitle?`: `(v: Date) => string` — Date in the readout. Defaults to `formatX`.
 - `numTicksY?`: `number`, default `4`
 - `numTicksX?`: `number`, default `5`
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
 <LineChart
@@ -1661,7 +1705,7 @@ read every value. For many points over time use `LineChart`; for long names use
 - `series?`: `ChartSeries<D>[]` — Several values per category. Replaces `y`.
 - `layout?`: `"grouped" | "stacked"`, default `grouped` — `grouped` compares the series; `stacked` shows what they add up to
 - `line?`: `ChartSeries<D>` — A line over the bars, in the same unit
-- `isStepped?`: `boolean`, default `false` — Draw the line as a level across each category, for limits such as a budget
+- `isStepped?`: `boolean`, default `false` — Draws `line` as a separate level across each category, for a budget that changes. Leave it off for one continuous line.
 - `selectedKey?`: `string` — The category to mark as selected
 - `onSelectionChange?`: `(key: string) => void` — Makes categories selectable by click, or by arrow keys and Enter
 - `height?`: `number`, default `260`
@@ -1670,6 +1714,7 @@ read every value. For many points over time use `LineChart`; for long names use
 - `formatValue?`: `(v: number) => string` — Exact value in the readout. Defaults to `formatY`.
 - `formatTitle?`: `(v: string) => string` — Category in the readout. Defaults to `formatX`.
 - `numTicksY?`: `number`, default `4`
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
 <BarChart
@@ -1718,6 +1763,7 @@ compare sizes closely use `BarList`; for many parts use `Treemap`.
 - `formatValue?`: `(v: number) => string`
 - `maxSlices?`: `number`, default `6` — Slices after this many are added up as "Other". At most 8, one per chart colour.
 - `size?`: `number`, default `180`
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
 <DonutChart
@@ -1738,6 +1784,7 @@ limit. For one amount against one limit use `Meter`.
 - `formatValue?`: `(v: number) => string`
 - `detail?`: `(item: BarListItem) => string` — Text after the value, such as a share. Targets are described for you.
 - `max?`: `number` — The value of a full-width bar. Defaults to the biggest value or target.
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
 <BarList
@@ -1758,6 +1805,7 @@ without an order use `DonutChart`.
 - `formatY?`: `(v: number) => string`
 - `formatValue?`: `(v: number) => string` — Exact value in the readout. Defaults to `formatY`.
 - `numTicksY?`: `number`, default `4`
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
 <WaterfallChart
@@ -1781,6 +1829,7 @@ eight parts without a change use `DonutChart`.
 - `height?`: `number`, default `280`
 - `formatValue?`: `(v: number) => string`
 - `changeLimit?`: `number`, default `0.25` — The change that gets the strongest colour
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
 <Treemap
@@ -1802,6 +1851,7 @@ use `LineChart`.
 - `formatValue?`: `(v: number) => string`
 - `max?`: `number` — The amount that gets the strongest shade. Defaults to the month's biggest.
 - `today?`: `string` — "YYYY-MM-DD" to outline
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
 <CalendarHeatmap

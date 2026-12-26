@@ -27,6 +27,7 @@ export interface ChartShellRenderProps extends ChartFrameRenderProps {
 
 interface ChartShellProps {
   label: string;
+  isSensitive?: boolean;
   height: number;
   margin?: Partial<Margin>;
   /** How many positions the arrow keys step through */
@@ -46,6 +47,7 @@ interface ChartShellProps {
  */
 export function ChartShell({
   label,
+  isSensitive,
   height,
   margin,
   count,
@@ -82,6 +84,7 @@ export function ChartShell({
   return (
     <div
       className="ct-chart"
+      data-sensitive={isSensitive || undefined}
       role="group"
       aria-label={`${label}. Use the left and right arrow keys to read values.`}
       tabIndex={0}

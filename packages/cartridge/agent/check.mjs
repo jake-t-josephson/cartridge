@@ -12,6 +12,16 @@ const INSTEAD = {
   progress: "ProgressBar",
   meter: "Meter",
   dl: "DescriptionList",
+  div: "Stack, Grid, Card or Section",
+  section: "Section",
+  main: "Page",
+  p: "Text",
+  span: "Text isInline",
+  h1: "Page title",
+  h2: "Section title",
+  h3: "Card title",
+  ul: "GridList, or Stack isDivided",
+  ol: "GridList, or Stack isDivided",
 };
 const RENAMED = {
   onClick: "onPress",
@@ -147,9 +157,12 @@ export function checkCode(code) {
         report(match.index, `Use ${INSTEAD[local]} instead of <${local}>.`);
     }
 
-    const style = tag.props.find((p) => p.name === "style");
-    if (style && /#[0-9a-f]{3,8}\b/i.test(code.slice(style.start, tag.end)))
-      report(style.start, "Use a --ct-* token or a tone instead of a hex colour.");
+    for (const prop of tag.props)
+      if (prop.name === "className" || prop.name === "style")
+        report(
+          prop.start,
+          `Leave out ${prop.name}. Use the component's own props, and Stack, Grid or Text for layout.`,
+        );
 
     const name = hasImports ? ours.get(local) : local;
     if (!name || !isComponent(name)) continue;

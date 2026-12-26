@@ -25,7 +25,7 @@ export interface BarChartProps<D> {
   layout?: "grouped" | "stacked";
   /** A line over the bars, in the same unit */
   line?: ChartSeries<D>;
-  /** Draw the line as a level across each category, for limits such as a budget */
+  /** Draws `line` as a separate level across each category, for a budget that changes. Leave it off for one continuous line. */
   isStepped?: boolean;
   /** The category to mark as selected */
   selectedKey?: string;
@@ -39,6 +39,8 @@ export interface BarChartProps<D> {
   /** Category in the readout. Defaults to `formatX`. */
   formatTitle?: (v: string) => string;
   numTicksY?: number;
+  /** Blurs the amounts while `UIProvider` has `isPrivate` */
+  isSensitive?: boolean;
 }
 
 /**
@@ -62,6 +64,7 @@ export interface BarChartProps<D> {
 export function BarChart<D>({
   data,
   label,
+  isSensitive,
   x,
   y,
   series,
@@ -112,6 +115,7 @@ export function BarChart<D>({
 
   return (
     <ChartShell
+      isSensitive={isSensitive}
       label={label}
       height={height}
       count={data.length}

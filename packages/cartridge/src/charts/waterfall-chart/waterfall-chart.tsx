@@ -20,6 +20,8 @@ export interface WaterfallChartProps {
   /** Exact value in the readout. Defaults to `formatY`. */
   formatValue?: (v: number) => string;
   numTicksY?: number;
+  /** Blurs the amounts while `UIProvider` has `isPrivate` */
+  isSensitive?: boolean;
 }
 
 const COLORS = {
@@ -48,6 +50,7 @@ export function WaterfallChart({
   data,
   height = 280,
   label,
+  isSensitive,
   formatY = String,
   formatValue = formatY,
   numTicksY = 4,
@@ -68,6 +71,7 @@ export function WaterfallChart({
 
   return (
     <ChartShell
+      isSensitive={isSensitive}
       label={label}
       height={height}
       margin={{ top: 24 }}

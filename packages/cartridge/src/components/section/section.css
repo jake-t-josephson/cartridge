@@ -24,6 +24,19 @@
     font-size: var(--ct-text-2xl);
   }
 
+  .ct-heading[data-level="page"] {
+    flex-wrap: wrap;
+  }
+
+  .ct-heading[data-level="page"] .ct-heading__text {
+    flex: 1 1 240px;
+  }
+
+  .ct-heading[data-level="page"] .ct-heading__actions {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+  }
+
   .ct-heading[data-level="card"] {
     align-items: center;
   }

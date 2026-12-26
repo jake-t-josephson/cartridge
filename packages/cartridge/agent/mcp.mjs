@@ -65,7 +65,7 @@ const TOOLS = [
   {
     name: "check_code",
     description:
-      "Checks JSX against the real components: wrong names, props and values, missing required props, and plain HTML that has a component. Run it on every file you write.",
+      "Checks JSX against the real components: wrong names, props and values, missing required props, className and style, and plain HTML that has a component. Run it on every file you write.",
     inputSchema: {
       type: "object",
       properties: { code: text("A whole .tsx file, with its imports") },

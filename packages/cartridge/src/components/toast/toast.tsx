@@ -47,6 +47,8 @@ function subscribe(listener: () => void) {
 /**
  * Shows a short message that goes away by itself, from anywhere in the app. Needs one
  * `ToastRegion` on the page. If people must act on it, use `Alert` or `AlertDialog`.
+ * `toastQueue.add(message, { tone, duration })` returns an id for `toastQueue.remove(id)`.
+ * It stays 4 seconds, and has no action such as Undo.
  *
  * @example
  * <Button onPress={() => { toastQueue.add("Budget saved", { tone: "success" }); }}>Save</Button>

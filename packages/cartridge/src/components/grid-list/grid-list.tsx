@@ -65,6 +65,20 @@ export interface GridListItemProps
  * <GridList aria-label="Rules">
  *   <GridListItem id="coffee">Coffee</GridListItem>
  * </GridList>
+ *
+ * @example
+ * <GridList aria-label="Bills" isDivided>
+ *   <GridListItem id="netflix" textValue="Netflix">
+ *     <Stack orientation="horizontal" align="center">
+ *       <Stack gap="none" isGrowing>
+ *         <Text isStrong>Netflix</Text>
+ *         <Text size="sm" isMuted>Every month, day 28</Text>
+ *       </Stack>
+ *       <Badge tone="success">Paid</Badge>
+ *       <Text isStrong isNumeric isSensitive>$22.99</Text>
+ *     </Stack>
+ *   </GridListItem>
+ * </GridList>
  */
 export function GridListItem({
   className,

@@ -48,12 +48,25 @@
     white-space: nowrap;
   }
 
-  [data-private] .ct-sensitive {
-    filter: blur(8px);
+  :where([data-private]) .ct-sensitive,
+  :where([data-private] [data-sensitive])
+    :is(
+      .visx-axis-left text,
+      .ct-bar-list__text,
+      .ct-calendar-heatmap__value,
+      .ct-chart-tooltip__value,
+      .ct-chart-value,
+      .ct-donut__total,
+      .ct-donut__value,
+      .ct-field__input:not(:focus),
+      .ct-meter__value,
+      .ct-treemap-text__detail
+    ) {
+    filter: blur(max(8px, 0.5em));
     user-select: none;
   }
 
-  [data-private] .ct-sensitive:hover {
-    filter: blur(4px);
+  :where([data-private]) .ct-sensitive:hover {
+    filter: blur(max(4px, 0.15em));
   }
 }

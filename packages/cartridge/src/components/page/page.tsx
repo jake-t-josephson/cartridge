@@ -5,7 +5,7 @@ import { HeadingRow, type HeadingProps } from "../section/section";
 export interface PageProps extends Omit<ComponentProps<"main">, "title">, HeadingProps {
   /** `narrow` for one form, `standard` for settings, `wide` for most pages, `full` for dense ones */
   width?: "narrow" | "standard" | "wide" | "full";
-  /** Search and filters that stay in view while the page scrolls */
+  /** Search and filters that stay visible at the top while the page scrolls. Keep it to one line. */
   toolbar?: ReactNode;
   /** In the middle of the screen, such as sign-in or an error */
   isCentered?: boolean;
@@ -18,6 +18,11 @@ export interface PageProps extends Omit<ComponentProps<"main">, "title">, Headin
  * @example
  * <Page title="Rules" description="Applied to new transactions on every sync." actions={<Button>New rule</Button>}>
  *   <Card>Contains “trader joe”</Card>
+ * </Page>
+ *
+ * @example
+ * <Page title="Bills" toolbar={<><SearchField aria-label="Search bills" /><Button variant="outline">Filters</Button></>}>
+ *   <Card>Netflix</Card>
  * </Page>
  */
 export function Page({

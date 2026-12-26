@@ -17,6 +17,8 @@ export interface TreemapProps {
   formatValue?: (v: number) => string;
   /** The change that gets the strongest colour */
   changeLimit?: number;
+  /** Blurs the amounts while `UIProvider` has `isPrivate` */
+  isSensitive?: boolean;
 }
 
 const NO_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -47,6 +49,7 @@ export function Treemap({
   data,
   height = 280,
   label,
+  isSensitive,
   formatValue = String,
   changeLimit = 0.25,
 }: TreemapProps) {
@@ -61,6 +64,7 @@ export function Treemap({
 
   return (
     <ChartShell
+      isSensitive={isSensitive}
       label={label}
       height={height}
       margin={NO_MARGIN}

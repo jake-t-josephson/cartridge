@@ -31,6 +31,8 @@ export interface LineChartProps<D> {
   formatTitle?: (v: Date) => string;
   numTicksY?: number;
   numTicksX?: number;
+  /** Blurs the amounts while `UIProvider` has `isPrivate` */
+  isSensitive?: boolean;
 }
 
 /**
@@ -57,6 +59,7 @@ export function LineChart<D>({
   showArea = false,
   height = 240,
   label,
+  isSensitive,
   formatX,
   formatY,
   formatValue = formatY ?? String,
@@ -87,6 +90,7 @@ export function LineChart<D>({
 
   return (
     <ChartShell
+      isSensitive={isSensitive}
       label={label}
       height={height}
       count={list.length ? data.length : 0}

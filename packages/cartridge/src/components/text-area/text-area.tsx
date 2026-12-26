@@ -9,7 +9,10 @@ import { cx } from "../../utils/cx";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
 export interface TextAreaProps
-  extends RACTextFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
+  extends
+    Omit<RACTextFieldProps, "type" | "pattern">,
+    FieldProps,
+    RefAttributes<HTMLDivElement> {
   rows?: number;
   resize?: "none" | "vertical" | "both";
   placeholder?: string;

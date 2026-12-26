@@ -3,7 +3,7 @@
     "name": "UIProvider",
     "group": "provider",
     "from": "@longplay/cartridge",
-    "description": "Sets theme, density, cartridge and language for everything inside it. Render it once,\nat the root. Pass `navigate` and `useHref` together to use your router for links.",
+    "description": "Sets theme, density, cartridge and language for everything inside it. Render it once,\nat the root. To change something later, such as `isPrivate`, keep it in state there. One\ninside another is fine and only changes what you set. Pass `navigate` and `useHref` together to use your router for links.",
     "example": "<UIProvider theme=\"dark\" density=\"compact\" cartridge=\"modern\">\n  <Button>Save</Button>\n</UIProvider>",
     "moreExamples": [],
     "props": [
@@ -56,7 +56,7 @@
         "name": "isPrivate",
         "type": "boolean",
         "isRequired": false,
-        "description": "Blurs what is marked `isSensitive`, such as amounts, for when someone is looking on"
+        "description": "Privacy mode: hides amounts by blurring everything marked `isSensitive`"
       },
       {
         "name": "strings",
@@ -1667,15 +1667,30 @@
     "name": "Dialog",
     "group": "dialog",
     "from": "@longplay/cartridge",
-    "description": "A task or detail that needs the whole attention, over the page. Set `placement`\nto an edge for a drawer. To confirm one action, use `AlertDialog`; for something\nsmall beside its button, use `Popover`.",
+    "description": "A task or detail that needs the whole attention, over the page. Set `placement`\nto an edge for a drawer. To confirm one action, use `AlertDialog`; for something\nsmall beside its button, use `Popover`. It has its own close button, and Escape or a\npress outside closes it too. End the content with the buttons, in a\n`Stack orientation=\"horizontal\" justify=\"end\"`. When a row opens it, keep `isOpen` apart\nfrom the row that was picked, so the content doesn't vanish while it closes.",
     "example": "<DialogTrigger>\n  <Button variant=\"outline\">Filters</Button>\n  <Dialog title=\"Filters\" placement=\"right\">\n    {({ close }) => <Button onPress={close}>Done</Button>}\n  </Dialog>\n</DialogTrigger>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<Dialog title=\"Edit bill\" placement=\"right\" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)}>\n  <form onSubmit={(e) => { e.preventDefault(); }}>\n    <Stack>\n      <TextField label=\"Name\" name=\"name\" isRequired />\n      <Stack orientation=\"horizontal\" gap=\"sm\" justify=\"end\">\n        <Button variant=\"outline\">Cancel</Button>\n        <Button type=\"submit\">Save</Button>\n      </Stack>\n    </Stack>\n  </form>\n</Dialog>"
+    ],
     "props": [
       {
         "name": "title",
         "type": "ReactNode",
         "isRequired": true,
         "description": "Heading, and the name screen readers announce"
+      },
+      {
+        "name": "children",
+        "type": "RACDialogProps[\"children\"]",
+        "isRequired": false,
+        "description": "The content, or a function that gets `close`"
+      },
+      {
+        "name": "isDismissable",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Closes on a press outside. On unless you turn it off.",
+        "default": "true"
       },
       {
         "name": "placement",
@@ -1721,13 +1736,6 @@
         "type": "(isOpen: boolean) => void",
         "isRequired": false,
         "description": "Handler that is called when the overlay's open state changes."
-      },
-      {
-        "name": "isDismissable",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether to close the modal when the user interacts outside it.",
-        "default": "true"
       },
       {
         "name": "isKeyboardDismissDisabled",
@@ -2028,7 +2036,9 @@
     "from": "@longplay/cartridge",
     "description": "One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and buttons\ninside still work. Pass `textValue` when the content is not plain text.",
     "example": "<GridList aria-label=\"Rules\">\n  <GridListItem id=\"coffee\">Coffee</GridListItem>\n</GridList>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<GridList aria-label=\"Bills\" isDivided>\n  <GridListItem id=\"netflix\" textValue=\"Netflix\">\n    <Stack orientation=\"horizontal\" align=\"center\">\n      <Stack gap=\"none\" isGrowing>\n        <Text isStrong>Netflix</Text>\n        <Text size=\"sm\" isMuted>Every month, day 28</Text>\n      </Stack>\n      <Badge tone=\"success\">Paid</Badge>\n      <Text isStrong isNumeric isSensitive>$22.99</Text>\n    </Stack>\n  </GridListItem>\n</GridList>"
+    ],
     "props": [
       {
         "name": "value",
@@ -2860,6 +2870,12 @@
         "default": "neutral"
       },
       {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the value while `UIProvider` has `isPrivate`"
+      },
+      {
         "name": "value",
         "type": "number",
         "isRequired": false,
@@ -3043,6 +3059,12 @@
         "default": "true"
       },
       {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the number while `UIProvider` has `isPrivate`, until the field is focused"
+      },
+      {
         "name": "defaultValue",
         "type": "number",
         "isRequired": false,
@@ -3184,7 +3206,9 @@
     "from": "@longplay/cartridge",
     "description": "The main content of a page, with its title. Use one per page. The bars around it belong\nto `AppShell`.",
     "example": "<Page title=\"Rules\" description=\"Applied to new transactions on every sync.\" actions={<Button>New rule</Button>}>\n  <Card>Contains “trader joe”</Card>\n</Page>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<Page title=\"Bills\" toolbar={<><SearchField aria-label=\"Search bills\" /><Button variant=\"outline\">Filters</Button></>}>\n  <Card>Netflix</Card>\n</Page>"
+    ],
     "props": [
       {
         "name": "width",
@@ -3197,7 +3221,7 @@
         "name": "toolbar",
         "type": "ReactNode",
         "isRequired": false,
-        "description": "Search and filters that stay in view while the page scrolls"
+        "description": "Search and filters that stay visible at the top while the page scrolls. Keep it to one line."
       },
       {
         "name": "isCentered",
@@ -3678,7 +3702,7 @@
     "group": "scroll-area",
     "from": "@longplay/cartridge",
     "description": "Scrolls its content inside a fixed size. Give it an `aria-label`.",
-    "example": "<ScrollArea maxHeight={96} aria-label=\"Activity\">\n  <p>Coffee Bar, $4.50</p>\n  <p>City Water, $60.00</p>\n  <p>Trader Joes, $84.12</p>\n  <p>Netflix, $22.99</p>\n  <p>Paycheck, $2,400.00</p>\n  <p>Rent, $1,850.00</p>\n</ScrollArea>",
+    "example": "<ScrollArea maxHeight={96} aria-label=\"Activity\">\n  <Text>Coffee Bar, $4.50</Text>\n  <Text>City Water, $60.00</Text>\n  <Text>Trader Joes, $84.12</Text>\n  <Text>Netflix, $22.99</Text>\n  <Text>Paycheck, $2,400.00</Text>\n  <Text>Rent, $1,850.00</Text>\n</ScrollArea>",
     "moreExamples": [],
     "props": [
       {
@@ -4356,7 +4380,7 @@
         "name": "isSensitive",
         "type": "boolean",
         "isRequired": false,
-        "description": "Blurred while `UIProvider` has `isPrivate`"
+        "description": "Blurs the value while `UIProvider` has `isPrivate`. Wrap an amount in the description in `Text isInline isSensitive`."
       },
       {
         "name": "children",
@@ -5037,7 +5061,7 @@
     "name": "TagGroup",
     "group": "tag",
     "from": "@longplay/cartridge",
-    "description": "Labels people can pick (`selectionMode`) or remove (`onRemove`). Put `Tag`s directly inside.",
+    "description": "Labels people can pick, such as categories to filter a list by (`selectionMode`), or remove\n(`onRemove`). Put `Tag`s directly inside.",
     "example": "<TagGroup label=\"Show\" selectionMode=\"multiple\" items={[{ id: \"food\", name: \"Food\" }]}>\n  {(tag) => <Tag>{tag.name}</Tag>}\n</TagGroup>",
     "moreExamples": [],
     "props": [
@@ -5240,18 +5264,6 @@
         "description": ""
       },
       {
-        "name": "isInvalid",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the value is invalid."
-      },
-      {
-        "name": "pattern",
-        "type": "string",
-        "isRequired": false,
-        "description": "Regex pattern that the value of the input must match to be valid. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdefpattern)."
-      },
-      {
         "name": "defaultValue",
         "type": "string",
         "isRequired": false,
@@ -5300,13 +5312,6 @@
         "description": "Whether the input is disabled."
       },
       {
-        "name": "type",
-        "type": "\"search\" | \"text\" | (string & {}) | \"tel\" | \"url\" | \"email\" | \"password\"",
-        "isRequired": false,
-        "description": "The type of input to render. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdeftype).",
-        "default": "text"
-      },
-      {
         "name": "name",
         "type": "string",
         "isRequired": false,
@@ -5323,6 +5328,19 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the input can be selected but not changed by the user."
+      },
+      {
+        "name": "isInvalid",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the value is invalid."
+      },
+      {
+        "name": "validationBehavior",
+        "type": "\"native\" | \"aria\"",
+        "isRequired": false,
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "isRequired",
@@ -5353,13 +5371,6 @@
         "type": "number",
         "isRequired": false,
         "description": "The minimum number of characters required by the input. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdefminlength)."
-      },
-      {
-        "name": "validationBehavior",
-        "type": "\"native\" | \"aria\"",
-        "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
-        "default": "native"
       },
       {
         "name": "label",
@@ -5565,7 +5576,7 @@
     "name": "toastQueue",
     "group": "toast",
     "from": "@longplay/cartridge",
-    "description": "Shows a short message that goes away by itself, from anywhere in the app. Needs one\n`ToastRegion` on the page. If people must act on it, use `Alert` or `AlertDialog`.",
+    "description": "Shows a short message that goes away by itself, from anywhere in the app. Needs one\n`ToastRegion` on the page. If people must act on it, use `Alert` or `AlertDialog`.\n`toastQueue.add(message, { tone, duration })` returns an id for `toastQueue.remove(id)`.\nIt stays 4 seconds, and has no action such as Undo.",
     "example": "<Button onPress={() => { toastQueue.add(\"Budget saved\", { tone: \"success\" }); }}>Save</Button>",
     "moreExamples": [],
     "props": []
@@ -6149,6 +6160,12 @@
         "isRequired": false,
         "description": "",
         "default": "5"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the amounts while `UIProvider` has `isPrivate`"
       }
     ]
   },
@@ -6207,7 +6224,7 @@
         "name": "isStepped",
         "type": "boolean",
         "isRequired": false,
-        "description": "Draw the line as a level across each category, for limits such as a budget",
+        "description": "Draws `line` as a separate level across each category, for a budget that changes. Leave it off for one continuous line.",
         "default": "false"
       },
       {
@@ -6259,6 +6276,12 @@
         "isRequired": false,
         "description": "",
         "default": "4"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the amounts while `UIProvider` has `isPrivate`"
       }
     ]
   },
@@ -6368,6 +6391,12 @@
         "isRequired": false,
         "description": "",
         "default": "180"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the amounts while `UIProvider` has `isPrivate`"
       }
     ]
   },
@@ -6414,6 +6443,12 @@
         "type": "number",
         "isRequired": false,
         "description": "The value of a full-width bar. Defaults to the biggest value or target."
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the amounts while `UIProvider` has `isPrivate`"
       }
     ]
   },
@@ -6462,6 +6497,12 @@
         "isRequired": false,
         "description": "",
         "default": "4"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the amounts while `UIProvider` has `isPrivate`"
       }
     ]
   },
@@ -6504,6 +6545,12 @@
         "isRequired": false,
         "description": "The change that gets the strongest colour",
         "default": "0.25"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the amounts while `UIProvider` has `isPrivate`"
       }
     ]
   },
@@ -6557,6 +6604,12 @@
         "type": "string",
         "isRequired": false,
         "description": "\"YYYY-MM-DD\" to outline"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the amounts while `UIProvider` has `isPrivate`"
       }
     ]
   },
