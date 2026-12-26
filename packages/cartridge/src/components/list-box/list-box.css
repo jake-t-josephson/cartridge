@@ -2,20 +2,20 @@
   .ct-listbox {
     display: flex;
     flex-direction: column;
-    padding-block: var(--ct-space-1);
+    outline: none;
     border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
     background-color: var(--ct-surface);
+    padding-block: var(--ct-space-1);
     overflow-y: auto;
-    outline: none;
   }
 
   .ct-listbox__item {
     display: flex;
     align-items: center;
     gap: var(--ct-space-2);
-    padding-block: var(--ct-space-2);
-    padding-inline: var(--ct-control-px);
     margin-inline: var(--ct-space-1);
+    padding-inline: var(--ct-control-px);
+    padding-block: var(--ct-space-2);
   }
 }

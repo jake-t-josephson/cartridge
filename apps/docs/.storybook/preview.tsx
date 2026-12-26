@@ -10,8 +10,22 @@ const withProvider: Decorator = (Story, context) => {
     colors: string;
   };
   return (
-    <UIProvider theme={theme as "light" | "dark"} density={density as "default" | "compact" | "touch"} cartridge={cartridge} isColorBlindSafe={colors === "color-blind"}>
-      <div style={{ background: "var(--ct-surface)", color: "var(--ct-fg)", padding: 16, minHeight: "100vh" }}><Story /></div>
+    <UIProvider
+      theme={theme as "light" | "dark"}
+      density={density as "default" | "compact" | "touch"}
+      cartridge={cartridge}
+      isColorBlindSafe={colors === "color-blind"}
+    >
+      <div
+        style={{
+          background: "var(--ct-surface)",
+          color: "var(--ct-fg)",
+          padding: 16,
+          minHeight: "100vh",
+        }}
+      >
+        <Story />
+      </div>
     </UIProvider>
   );
 };
@@ -48,12 +62,22 @@ const preview: Preview = {
     },
     cartridge: {
       description: "Style",
-      toolbar: { title: "Cartridge", icon: "paintbrush", items: ["classic", "modern", "handheld"], dynamicTitle: true },
+      toolbar: {
+        title: "Cartridge",
+        icon: "paintbrush",
+        items: ["classic", "modern", "handheld"],
+        dynamicTitle: true,
+      },
       defaultValue: "classic",
     },
     colors: {
       description: "Colours",
-      toolbar: { title: "Colours", icon: "eye", items: ["default", "color-blind"], dynamicTitle: true },
+      toolbar: {
+        title: "Colours",
+        icon: "eye",
+        items: ["default", "color-blind"],
+        dynamicTitle: true,
+      },
       defaultValue: "default",
     },
   },

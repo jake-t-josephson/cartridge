@@ -2,7 +2,9 @@
   "name": "@longplay/cartridge",
   "version": "0.0.1",
   "type": "module",
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
@@ -18,8 +20,16 @@
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css"
   },
-  "bin": { "cartridge": "./agent/cli.mjs" },
-  "files": ["dist", "agent", "llms.txt", "components.json", "props.json"],
+  "bin": {
+    "cartridge": "./agent/cli.mjs"
+  },
+  "files": [
+    "dist",
+    "agent",
+    "llms.txt",
+    "components.json",
+    "props.json"
+  ],
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
@@ -58,15 +68,33 @@
     "d3-time-format": ">=4.0.0"
   },
   "peerDependenciesMeta": {
-    "@visx/axis": { "optional": true },
-    "@visx/curve": { "optional": true },
-    "@visx/grid": { "optional": true },
-    "@visx/group": { "optional": true },
-    "@visx/scale": { "optional": true },
-    "@visx/shape": { "optional": true },
-    "@visx/tooltip": { "optional": true },
-    "d3-format": { "optional": true },
-    "d3-time-format": { "optional": true }
+    "@visx/axis": {
+      "optional": true
+    },
+    "@visx/curve": {
+      "optional": true
+    },
+    "@visx/grid": {
+      "optional": true
+    },
+    "@visx/group": {
+      "optional": true
+    },
+    "@visx/scale": {
+      "optional": true
+    },
+    "@visx/shape": {
+      "optional": true
+    },
+    "@visx/tooltip": {
+      "optional": true
+    },
+    "d3-format": {
+      "optional": true
+    },
+    "d3-time-format": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@fontsource/dela-gothic-one": "*",

@@ -2,16 +2,18 @@
   .ct-field--number .ct-field__group {
     display: flex;
     align-items: stretch;
+    transition:
+      box-shadow var(--ct-dur-fast) var(--ct-ease),
+      border-color var(--ct-dur-fast) var(--ct-ease);
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     overflow: hidden;
-    transition: box-shadow var(--ct-dur-fast) var(--ct-ease),
-                border-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field--number[data-focused] .ct-field__group {
+    box-shadow: 0 0 0 var(--ct-focus-w)
+      color-mix(in srgb, var(--ct-focus) 25%, transparent);
     border-color: var(--ct-focus);
-    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
   }
 
   .ct-field--number[data-invalid] .ct-field__group {
@@ -20,42 +22,43 @@
 
   .ct-field--number .ct-field__input {
     flex: 1;
-    min-inline-size: 0;
-    block-size: var(--ct-control-h);
-    padding-inline: var(--ct-space-2);
+    outline: none;
     border: none;
     border-inline: var(--ct-outline-w) solid var(--ct-outline);
-    outline: none;
-    text-align: center;
+    background-color: var(--ct-field);
+    padding-inline: var(--ct-space-2);
+    min-inline-size: 0;
+    block-size: var(--ct-control-h);
+    color: var(--ct-fg);
+    font-size: var(--ct-text-md);
 
     font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
     font-variant-numeric: tabular-nums;
-    color: var(--ct-fg);
-    background-color: var(--ct-field);
+    text-align: center;
   }
 
   .ct-field--number .ct-field__input:only-child {
     border-inline: none;
-    text-align: end;
     padding-inline: var(--ct-space-3);
+    text-align: end;
   }
 
   .ct-field--number .ct-field__stepper {
     display: flex;
-    align-items: center;
+    flex-shrink: 0;
     justify-content: center;
-    block-size: var(--ct-control-h);
+    align-items: center;
+
+    transition:
+      background-color var(--ct-dur-fast) var(--ct-ease),
+      filter var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
+    border: none;
     inline-size: var(--ct-control-h);
+    block-size: var(--ct-control-h);
+    font-weight: var(--ct-weight-heavy);
 
     font-size: var(--ct-text-lg);
-    font-weight: var(--ct-weight-heavy);
-    border: none;
-    cursor: pointer;
-    flex-shrink: 0;
-
-    transition: background-color var(--ct-dur-fast) var(--ct-ease),
-                filter var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field--number .ct-field__stepper--dec {

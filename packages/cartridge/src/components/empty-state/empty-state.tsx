@@ -16,7 +16,13 @@ export interface EmptyStateProps extends Omit<ComponentProps<"div">, "title"> {
  * @example
  * <EmptyState title="No tags yet" description="Tags group transactions across categories." actions={<Button size="sm">New tag</Button>} />
  */
-export function EmptyState({ title, description, actions, className, ...props }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  actions,
+  className,
+  ...props
+}: EmptyStateProps) {
   return (
     <div {...props} className={cx("ct-empty", className)}>
       <p className="ct-empty__title">{title}</p>

@@ -16,7 +16,8 @@ import type { Size } from "../../vocabulary";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
 export interface SelectProps<T extends object>
-  extends Omit<RACSelectProps<T>, "children">,
+  extends
+    Omit<RACSelectProps<T>, "children">,
     FieldProps,
     Pick<ListBoxProps<T>, "items" | "children">,
     RefAttributes<HTMLDivElement> {
@@ -48,21 +49,29 @@ export function Select<T extends object>({
   return (
     <RACSelect
       {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-field", "ct-field--select", cls))}
+      className={composeRenderProps(className, (cls) =>
+        cx("ct-field", "ct-field--select", cls),
+      )}
       data-size={size}
     >
       <FieldLabel>{label}</FieldLabel>
       <Button className="ct-field__trigger">
         <SelectValue className="ct-field__trigger-value">
           {({ isPlaceholder, selectedText }) =>
-            isPlaceholder ? <span className="ct-field__placeholder">{placeholder}</span> : selectedText
+            isPlaceholder ? (
+              <span className="ct-field__placeholder">{placeholder}</span>
+            ) : (
+              selectedText
+            )
           }
         </SelectValue>
         <ChevronDown className="ct-field__chevron" aria-hidden="true" />
       </Button>
       <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-menu">
-        <ListBox items={items} className="ct-menu__list">{children}</ListBox>
+        <ListBox items={items} className="ct-menu__list">
+          {children}
+        </ListBox>
       </Popover>
     </RACSelect>
   );

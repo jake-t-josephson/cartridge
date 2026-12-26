@@ -1,17 +1,17 @@
 @layer cartridge.components {
   .ct-table-wrap {
-    overflow-x: auto;
     border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
     background-color: var(--ct-surface);
+    overflow-x: auto;
   }
 
   .ct-table {
-    inline-size: 100%;
     border-collapse: collapse;
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
+    inline-size: 100%;
     color: var(--ct-fg);
+    font-size: var(--ct-text-md);
+    font-family: var(--ct-font-body);
   }
 
   .ct-table__head {
@@ -20,17 +20,17 @@
   }
 
   .ct-table__col {
-    padding-block: var(--ct-space-3);
-    padding-inline: var(--ct-space-4);
-    text-align: start;
-    font-weight: var(--ct-weight-strong);
-    font-size: var(--ct-text-sm);
-    color: var(--ct-fg-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--ct-label-tracking);
-    white-space: nowrap;
     cursor: default;
     outline: none;
+    padding-inline: var(--ct-space-4);
+    padding-block: var(--ct-space-3);
+    color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-sm);
+    letter-spacing: var(--ct-label-tracking);
+    text-align: start;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
 
   .ct-table__col[data-allows-sorting] {
@@ -43,16 +43,16 @@
 
   .ct-table__col--num,
   .ct-table__cell--num {
-    text-align: end;
     font-variant-numeric: tabular-nums;
+    text-align: end;
   }
 
   .ct-table__sort {
     display: inline-flex;
     vertical-align: middle;
     margin-inline-start: var(--ct-space-1);
-    font-size: var(--ct-text-xs);
     color: var(--ct-fg-muted);
+    font-size: var(--ct-text-xs);
   }
 
   .ct-table__col[data-sort-direction] .ct-table__sort {
@@ -60,9 +60,9 @@
   }
 
   .ct-table__row {
-    border-block-end: var(--ct-box-w) solid var(--ct-rule);
-    outline: none;
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    outline: none;
+    border-block-end: var(--ct-box-w) solid var(--ct-rule);
   }
 
   .ct-table__row:last-child {
@@ -91,15 +91,15 @@
   }
 
   .ct-table__cell {
-    padding-block: var(--ct-space-3);
-    padding-inline: var(--ct-space-4);
     vertical-align: middle;
+    padding-inline: var(--ct-space-4);
+    padding-block: var(--ct-space-3);
   }
 
   .ct-table__control {
+    vertical-align: middle;
     padding-inline: var(--ct-space-3);
     inline-size: 0;
-    vertical-align: middle;
     line-height: 0;
   }
 }

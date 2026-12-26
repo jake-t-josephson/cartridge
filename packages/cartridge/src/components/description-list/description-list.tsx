@@ -15,7 +15,12 @@ export interface DescriptionListProps extends Omit<ComponentProps<"dl">, "childr
 export function DescriptionList({ items, className, ...props }: DescriptionListProps) {
   return (
     <dl {...props} className={cx("ct-description-list", className)}>
-      {items.map(({ label, value }, i) => <div key={i}><dt>{label}</dt><dd>{value}</dd></div>)}
+      {items.map(({ label, value }, i) => (
+        <div key={i}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

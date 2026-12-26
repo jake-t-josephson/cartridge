@@ -31,7 +31,6 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-
 export const ProgressBars: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 400 }}>
@@ -42,17 +41,29 @@ export const ProgressBars: Story = {
   ),
 };
 
-
 export const Meters: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 400 }}>
       <Meter label="CPU" value={40} minValue={0} maxValue={100} showValue />
-      <Meter label="Memory" value={68} tone="warning" minValue={0} maxValue={100} showValue />
-      <Meter label="Disk" value={91} tone="danger" minValue={0} maxValue={100} showValue />
+      <Meter
+        label="Memory"
+        value={68}
+        tone="warning"
+        minValue={0}
+        maxValue={100}
+        showValue
+      />
+      <Meter
+        label="Disk"
+        value={91}
+        tone="danger"
+        minValue={0}
+        maxValue={100}
+        showValue
+      />
     </div>
   ),
 };
-
 
 export const Sliders: Story = {
   render: () => (
@@ -64,11 +75,14 @@ export const Sliders: Story = {
   ),
 };
 
-
 export const ListBoxes: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 24 }}>
-      <ListBox aria-label="Accounts" selectionMode="single" style={{ width: 200, maxHeight: 200 }}>
+      <ListBox
+        aria-label="Accounts"
+        selectionMode="single"
+        style={{ width: 200, maxHeight: 200 }}
+      >
         <ListBoxSection title="Checking">
           <ListBoxItem id="c1">Main Checking</ListBoxItem>
           <ListBoxItem id="c2">Joint Checking</ListBoxItem>
@@ -78,16 +92,21 @@ export const ListBoxes: Story = {
           <ListBoxItem id="s2">Vacation</ListBoxItem>
         </ListBoxSection>
       </ListBox>
-      <ListBox aria-label="Multi-select" selectionMode="multiple" style={{ width: 200, maxHeight: 200 }}>
+      <ListBox
+        aria-label="Multi-select"
+        selectionMode="multiple"
+        style={{ width: 200, maxHeight: 200 }}
+      >
         <ListBoxItem id="a">Apple</ListBoxItem>
         <ListBoxItem id="b">Banana</ListBoxItem>
         <ListBoxItem id="c">Cherry</ListBoxItem>
-        <ListBoxItem id="d" isDisabled>Durian (unavailable)</ListBoxItem>
+        <ListBoxItem id="d" isDisabled>
+          Durian (unavailable)
+        </ListBoxItem>
       </ListBox>
     </div>
   ),
 };
-
 
 export const GridLists: Story = {
   render: () => (
@@ -100,12 +119,35 @@ export const GridLists: Story = {
   ),
 };
 
-
 const transactions = [
-  { id: "1", date: "2026-08-01", merchant: "Whole Foods", amount: -84.32, category: "Groceries" },
-  { id: "2", date: "2026-08-03", merchant: "Shell Gas", amount: -52.00, category: "Transport" },
-  { id: "3", date: "2026-08-05", merchant: "Payroll", amount: 3200.00, category: "Income" },
-  { id: "4", date: "2026-08-07", merchant: "Netflix", amount: -17.99, category: "Entertainment" },
+  {
+    id: "1",
+    date: "2026-08-01",
+    merchant: "Whole Foods",
+    amount: -84.32,
+    category: "Groceries",
+  },
+  {
+    id: "2",
+    date: "2026-08-03",
+    merchant: "Shell Gas",
+    amount: -52.0,
+    category: "Transport",
+  },
+  {
+    id: "3",
+    date: "2026-08-05",
+    merchant: "Payroll",
+    amount: 3200.0,
+    category: "Income",
+  },
+  {
+    id: "4",
+    date: "2026-08-07",
+    merchant: "Netflix",
+    amount: -17.99,
+    category: "Entertainment",
+  },
 ];
 
 export const Tables: Story = {
@@ -115,7 +157,9 @@ export const Tables: Story = {
         <Column isRowHeader>Date</Column>
         <Column>Merchant</Column>
         <Column>Category</Column>
-        <Column allowsSorting isNumeric>Amount</Column>
+        <Column allowsSorting isNumeric>
+          Amount
+        </Column>
       </TableHeader>
       <TableBody items={transactions}>
         {(item) => (
@@ -123,7 +167,12 @@ export const Tables: Story = {
             <Cell>{item.date}</Cell>
             <Cell>{item.merchant}</Cell>
             <Cell>{item.category}</Cell>
-            <Cell isNumeric style={{ color: item.amount < 0 ? "var(--ct-danger-text)" : "var(--ct-delta-good)" }}>
+            <Cell
+              isNumeric
+              style={{
+                color: item.amount < 0 ? "var(--ct-danger-text)" : "var(--ct-delta-good)",
+              }}
+            >
               {item.amount < 0 ? "-" : "+"}${Math.abs(item.amount).toFixed(2)}
             </Cell>
           </Row>
@@ -143,15 +192,30 @@ export const TableStriped: Story = {
         <Column isNumeric>Balance</Column>
       </TableHeader>
       <TableBody>
-        <Row id="1"><Cell>Alice</Cell><Cell>Admin</Cell><Cell isNumeric>$12,400</Cell></Row>
-        <Row id="2"><Cell>Bob</Cell><Cell>Member</Cell><Cell isNumeric>$4,200</Cell></Row>
-        <Row id="3"><Cell>Carol</Cell><Cell>Member</Cell><Cell isNumeric>$8,900</Cell></Row>
-        <Row id="4"><Cell>Dave</Cell><Cell>Viewer</Cell><Cell isNumeric>$0</Cell></Row>
+        <Row id="1">
+          <Cell>Alice</Cell>
+          <Cell>Admin</Cell>
+          <Cell isNumeric>$12,400</Cell>
+        </Row>
+        <Row id="2">
+          <Cell>Bob</Cell>
+          <Cell>Member</Cell>
+          <Cell isNumeric>$4,200</Cell>
+        </Row>
+        <Row id="3">
+          <Cell>Carol</Cell>
+          <Cell>Member</Cell>
+          <Cell isNumeric>$8,900</Cell>
+        </Row>
+        <Row id="4">
+          <Cell>Dave</Cell>
+          <Cell>Viewer</Cell>
+          <Cell isNumeric>$0</Cell>
+        </Row>
       </TableBody>
     </Table>
   ),
 };
-
 
 export const Calendars: Story = {
   render: () => (
@@ -167,7 +231,6 @@ export const Calendars: Story = {
   ),
 };
 
-
 export const DatePickers: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 320 }}>
@@ -178,16 +241,17 @@ export const DatePickers: Story = {
   ),
 };
 
-
 export const DateRangePickers: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 400 }}>
       <DateRangePicker label="Trip dates" />
-      <DateRangePicker label="Fiscal quarter" description="Select the reporting period." />
+      <DateRangePicker
+        label="Fiscal quarter"
+        description="Select the reporting period."
+      />
     </div>
   ),
 };
-
 
 export const PaginationStory: Story = {
   name: "Pagination",
@@ -203,7 +267,6 @@ export const PaginationStory: Story = {
   },
 };
 
-
 export const Trees: Story = {
   render: () => (
     <Tree aria-label="File system" style={{ maxWidth: 280 }}>
@@ -211,16 +274,26 @@ export const Trees: Story = {
         src
         <TreeItem id="components" textValue="components">
           components
-          <TreeItem id="button" textValue="button">button</TreeItem>
-          <TreeItem id="card" textValue="card">card</TreeItem>
+          <TreeItem id="button" textValue="button">
+            button
+          </TreeItem>
+          <TreeItem id="card" textValue="card">
+            card
+          </TreeItem>
         </TreeItem>
         <TreeItem id="styles" textValue="styles">
           styles
-          <TreeItem id="tokens" textValue="tokens.css">tokens.css</TreeItem>
+          <TreeItem id="tokens" textValue="tokens.css">
+            tokens.css
+          </TreeItem>
         </TreeItem>
-        <TreeItem id="index" textValue="index.ts">index.ts</TreeItem>
+        <TreeItem id="index" textValue="index.ts">
+          index.ts
+        </TreeItem>
       </TreeItem>
-      <TreeItem id="package" textValue="package.json">package.json</TreeItem>
+      <TreeItem id="package" textValue="package.json">
+        package.json
+      </TreeItem>
     </Tree>
   ),
 };

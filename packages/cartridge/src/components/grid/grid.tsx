@@ -28,7 +28,14 @@ export interface GridProps extends ComponentProps<"div"> {
  *   <Card>Accounts</Card>
  * </Grid>
  */
-export function Grid({ columns = 2, gap = "md", isStretched, className, style, ...props }: GridProps) {
+export function Grid({
+  columns = 2,
+  gap = "md",
+  isStretched,
+  className,
+  style,
+  ...props
+}: GridProps) {
   return (
     <div
       {...props}

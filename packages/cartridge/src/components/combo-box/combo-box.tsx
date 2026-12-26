@@ -16,7 +16,8 @@ import type { Size } from "../../vocabulary";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
 export interface ComboBoxProps<T extends object>
-  extends Omit<RACComboBoxProps<T>, "children">,
+  extends
+    Omit<RACComboBoxProps<T>, "children">,
     FieldProps,
     Pick<ListBoxProps<T>, "children">,
     RefAttributes<HTMLDivElement> {
@@ -47,7 +48,9 @@ export function ComboBox<T extends object>({
   return (
     <RACComboBox
       {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-field", "ct-field--combo", cls))}
+      className={composeRenderProps(className, (cls) =>
+        cx("ct-field", "ct-field--combo", cls),
+      )}
       data-size={size}
     >
       <FieldLabel>{label}</FieldLabel>

@@ -11,15 +11,27 @@ const sources = [
   {
     pkg: "@fontsource/dela-gothic-one",
     files: [
-      { src: "files/dela-gothic-one-latin-400-normal.woff2", dest: "dela-gothic-one-latin.woff2" },
+      {
+        src: "files/dela-gothic-one-latin-400-normal.woff2",
+        dest: "dela-gothic-one-latin.woff2",
+      },
     ],
   },
   {
     pkg: "@fontsource/m-plus-rounded-1c",
     files: [
-      { src: "files/m-plus-rounded-1c-latin-500-normal.woff2", dest: "m-plus-rounded-1c-500-latin.woff2" },
-      { src: "files/m-plus-rounded-1c-latin-700-normal.woff2", dest: "m-plus-rounded-1c-700-latin.woff2" },
-      { src: "files/m-plus-rounded-1c-latin-800-normal.woff2", dest: "m-plus-rounded-1c-800-latin.woff2" },
+      {
+        src: "files/m-plus-rounded-1c-latin-500-normal.woff2",
+        dest: "m-plus-rounded-1c-500-latin.woff2",
+      },
+      {
+        src: "files/m-plus-rounded-1c-latin-700-normal.woff2",
+        dest: "m-plus-rounded-1c-700-latin.woff2",
+      },
+      {
+        src: "files/m-plus-rounded-1c-latin-800-normal.woff2",
+        dest: "m-plus-rounded-1c-800-latin.woff2",
+      },
     ],
   },
 ];

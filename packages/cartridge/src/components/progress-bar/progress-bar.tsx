@@ -8,7 +8,8 @@ import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 
-export interface ProgressBarProps extends RACProgressBarProps, RefAttributes<HTMLDivElement> {
+export interface ProgressBarProps
+  extends RACProgressBarProps, RefAttributes<HTMLDivElement> {
   /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
   showValue?: boolean;
@@ -22,7 +23,13 @@ export interface ProgressBarProps extends RACProgressBarProps, RefAttributes<HTM
  * @example
  * <ProgressBar label="Importing" value={40} />
  */
-export function ProgressBar({ label, showValue = true, size = "md", className, ...props }: ProgressBarProps) {
+export function ProgressBar({
+  label,
+  showValue = true,
+  size = "md",
+  className,
+  ...props
+}: ProgressBarProps) {
   return (
     <RACProgressBar
       {...props}
@@ -36,7 +43,11 @@ export function ProgressBar({ label, showValue = true, size = "md", className, .
               {showValue && <span className="ct-progress__value">{valueText}</span>}
             </div>
           )}
-          <div className="ct-progress__track" data-size={size} data-indeterminate={percentage === undefined || undefined}>
+          <div
+            className="ct-progress__track"
+            data-size={size}
+            data-indeterminate={percentage === undefined || undefined}
+          >
             <div
               className="ct-progress__fill"
               style={percentage !== undefined ? { width: `${percentage}%` } : undefined}

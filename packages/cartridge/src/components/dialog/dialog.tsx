@@ -36,8 +36,16 @@ export function DialogTrigger(props: DialogTriggerProps) {
 }
 
 export interface DialogProps
-  extends RACDialogProps,
-    Pick<ModalOverlayProps, "isOpen" | "defaultOpen" | "onOpenChange" | "isDismissable" | "isKeyboardDismissDisabled">,
+  extends
+    RACDialogProps,
+    Pick<
+      ModalOverlayProps,
+      | "isOpen"
+      | "defaultOpen"
+      | "onOpenChange"
+      | "isDismissable"
+      | "isKeyboardDismissDisabled"
+    >,
     RefAttributes<HTMLElement> {
   /** Heading, and the name screen readers announce */
   title: ReactNode;
@@ -90,22 +98,30 @@ export function Dialog({
     >
       <Modal className="ct-dialog-panel" data-placement={placement}>
         <ButtonLookContext value={{}}>
-        <RACDialog {...props} className={cx("ct-dialog", className)}>
-          {composeRenderProps(children, (content) => (
-            <>
-              {showStripe && <div className="ct-stripe" data-stripe aria-hidden="true" />}
-              <div className="ct-dialog__header">
-                <Heading slot="title" className="ct-dialog__title">{title}</Heading>
-                {showClose && (
-                  <Button slot="close" aria-label={strings.closeLabel} className="ct-dialog__close">
-                    <X size={16} aria-hidden="true" />
-                  </Button>
+          <RACDialog {...props} className={cx("ct-dialog", className)}>
+            {composeRenderProps(children, (content) => (
+              <>
+                {showStripe && (
+                  <div className="ct-stripe" data-stripe aria-hidden="true" />
                 )}
-              </div>
-              <div className="ct-dialog__body">{content}</div>
-            </>
-          ))}
-        </RACDialog>
+                <div className="ct-dialog__header">
+                  <Heading slot="title" className="ct-dialog__title">
+                    {title}
+                  </Heading>
+                  {showClose && (
+                    <Button
+                      slot="close"
+                      aria-label={strings.closeLabel}
+                      className="ct-dialog__close"
+                    >
+                      <X size={16} aria-hidden="true" />
+                    </Button>
+                  )}
+                </div>
+                <div className="ct-dialog__body">{content}</div>
+              </>
+            ))}
+          </RACDialog>
         </ButtonLookContext>
       </Modal>
     </ModalOverlay>

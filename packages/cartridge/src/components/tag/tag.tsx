@@ -46,7 +46,8 @@ export function Tag({ className, children, textValue, ...props }: TagProps) {
 }
 
 export interface TagGroupProps<T extends object>
-  extends Omit<RACTagGroupProps, "children">,
+  extends
+    Omit<RACTagGroupProps, "children">,
     Pick<TagListProps<T>, "items" | "children" | "renderEmptyState">,
     RefAttributes<HTMLDivElement> {
   /** Visible name. Without one, pass `aria-label`. */
@@ -65,11 +66,27 @@ export interface TagGroupProps<T extends object>
  *   {(tag) => <Tag>{tag.name}</Tag>}
  * </TagGroup>
  */
-export function TagGroup<T extends object>({ label, variant = "outline", isWrapped = true, items, children, renderEmptyState, className, ...props }: TagGroupProps<T>) {
+export function TagGroup<T extends object>({
+  label,
+  variant = "outline",
+  isWrapped = true,
+  items,
+  children,
+  renderEmptyState,
+  className,
+  ...props
+}: TagGroupProps<T>) {
   return (
-    <RACTagGroup {...props} className={cx("ct-tag-group", className)} data-variant={variant} data-wrapped={isWrapped || undefined}>
+    <RACTagGroup
+      {...props}
+      className={cx("ct-tag-group", className)}
+      data-variant={variant}
+      data-wrapped={isWrapped || undefined}
+    >
       {label && <Label className="ct-tag-group__label">{label}</Label>}
-      <TagList items={items} renderEmptyState={renderEmptyState} className="ct-tag-list">{children}</TagList>
+      <TagList items={items} renderEmptyState={renderEmptyState} className="ct-tag-list">
+        {children}
+      </TagList>
     </RACTagGroup>
   );
 }

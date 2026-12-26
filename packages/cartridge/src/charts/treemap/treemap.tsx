@@ -22,7 +22,8 @@ export interface TreemapProps {
 const NO_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
 const GAP = 3;
 
-const formatChange = (c: number) => `${c < 0 ? "−" : "+"}${Math.abs(c * 100).toFixed(1)}%`;
+const formatChange = (c: number) =>
+  `${c < 0 ? "−" : "+"}${Math.abs(c * 100).toFixed(1)}%`;
 
 /** Tints stay light enough for text in the normal foreground colour. */
 function tint(change: number | null | undefined, limit: number): string {
@@ -42,10 +43,21 @@ function tint(change: number | null | undefined, limit: number): string {
  *   formatValue={(v) => `$${v}`}
  * />
  */
-export function Treemap({ data, height = 280, label, formatValue = String, changeLimit = 0.25 }: TreemapProps) {
+export function Treemap({
+  data,
+  height = 280,
+  label,
+  formatValue = String,
+  changeLimit = 0.25,
+}: TreemapProps) {
   const items = data.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
   const total = items.reduce((s, d) => s + d.value, 0);
-  const layout = (width: number) => squarify(items.map((d) => d.value), width, height);
+  const layout = (width: number) =>
+    squarify(
+      items.map((d) => d.value),
+      width,
+      height,
+    );
 
   return (
     <ChartShell
@@ -60,7 +72,9 @@ export function Treemap({ data, height = 280, label, formatValue = String, chang
           rows: [
             { label: "Value", value: formatValue(d.value) },
             { label: "Share", value: `${((d.value / total) * 100).toFixed(1)}%` },
-            ...(d.change == null ? [] : [{ label: "Change", value: formatChange(d.change) }]),
+            ...(d.change == null
+              ? []
+              : [{ label: "Change", value: formatChange(d.change) }]),
           ],
         };
       }}
@@ -75,7 +89,11 @@ export function Treemap({ data, height = 280, label, formatValue = String, chang
           const w = Math.max(0, t.width - GAP);
           const h = Math.max(0, t.height - GAP);
           return (
-            <g key={t.index} transform={`translate(${t.x},${t.y})`} onMouseEnter={() => setActive(t.index)}>
+            <g
+              key={t.index}
+              transform={`translate(${t.x},${t.y})`}
+              onMouseEnter={() => setActive(t.index)}
+            >
               <rect
                 width={w}
                 height={h}
@@ -88,7 +106,11 @@ export function Treemap({ data, height = 280, label, formatValue = String, chang
                 <foreignObject width={w} height={h} className="ct-treemap-overlay">
                   <div className="ct-treemap-text">
                     <span className="ct-treemap-text__label">{d.label}</span>
-                    {h > 44 && <span className="ct-treemap-text__detail">{d.change == null ? formatValue(d.value) : formatChange(d.change)}</span>}
+                    {h > 44 && (
+                      <span className="ct-treemap-text__detail">
+                        {d.change == null ? formatValue(d.value) : formatChange(d.change)}
+                      </span>
+                    )}
                   </div>
                 </foreignObject>
               )}

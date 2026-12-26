@@ -1,10 +1,10 @@
 @layer cartridge.components {
   .ct-popover {
-    border-radius: var(--ct-radius-menu);
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    box-shadow: var(--ct-shadow);
-    background-color: var(--ct-surface);
     outline: none;
+    box-shadow: var(--ct-shadow);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-menu);
+    background-color: var(--ct-surface);
   }
 
   .ct-popover[data-entering] {
@@ -16,37 +16,57 @@
   }
 
   @keyframes ct-popover-in {
-    from { opacity: 0; scale: 0.97; }
-    to   { opacity: 1; scale: 1; }
+    from {
+      scale: 0.97;
+      opacity: 0;
+    }
+    to {
+      scale: 1;
+      opacity: 1;
+    }
   }
 
   .ct-popover__content {
-    padding: var(--ct-space-4);
     outline: none;
+    padding: var(--ct-space-4);
   }
 
   .ct-popover__arrow {
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
   }
 
   .ct-popover__arrow svg {
     display: block;
-    inline-size: 14px;
-    block-size: 7px;
-    overflow: visible;
     fill: var(--ct-surface);
     stroke: var(--ct-outline);
     stroke-width: var(--ct-outline-w);
+    inline-size: 14px;
+    block-size: 7px;
+    overflow: visible;
   }
 
-  .ct-popover__arrow[data-placement="bottom"] svg { rotate: 180deg; }
-  .ct-popover__arrow[data-placement="left"] svg { rotate: -90deg; }
-  .ct-popover__arrow[data-placement="right"] svg { rotate: 90deg; }
+  .ct-popover__arrow[data-placement="bottom"] svg {
+    rotate: 180deg;
+  }
+  .ct-popover__arrow[data-placement="left"] svg {
+    rotate: -90deg;
+  }
+  .ct-popover__arrow[data-placement="right"] svg {
+    rotate: 90deg;
+  }
 
-  .ct-popover[data-placement="top"] .ct-popover__arrow { translate: 0 calc(-1 * var(--ct-outline-w)); }
-  .ct-popover[data-placement="bottom"] .ct-popover__arrow { translate: 0 var(--ct-outline-w); }
-  .ct-popover[data-placement="left"] .ct-popover__arrow { translate: calc(-1 * var(--ct-outline-w)) 0; }
-  .ct-popover[data-placement="right"] .ct-popover__arrow { translate: var(--ct-outline-w) 0; }
+  .ct-popover[data-placement="top"] .ct-popover__arrow {
+    translate: 0 calc(-1 * var(--ct-outline-w));
+  }
+  .ct-popover[data-placement="bottom"] .ct-popover__arrow {
+    translate: 0 var(--ct-outline-w);
+  }
+  .ct-popover[data-placement="left"] .ct-popover__arrow {
+    translate: calc(-1 * var(--ct-outline-w)) 0;
+  }
+  .ct-popover[data-placement="right"] .ct-popover__arrow {
+    translate: var(--ct-outline-w) 0;
+  }
 }

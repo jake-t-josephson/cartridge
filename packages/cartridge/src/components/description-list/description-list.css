@@ -1,5 +1,7 @@
 @layer cartridge.components {
-  .ct-description-list { font-size: var(--ct-text-sm); }
+  .ct-description-list {
+    font-size: var(--ct-text-sm);
+  }
 
   .ct-description-list > div {
     display: flex;
@@ -8,9 +10,13 @@
     padding-block: var(--ct-space-2);
   }
 
-  .ct-description-list > div + div { border-block-start: var(--ct-box-w) solid var(--ct-rule); }
+  .ct-description-list > div + div {
+    border-block-start: var(--ct-box-w) solid var(--ct-rule);
+  }
 
-  .ct-description-list dt { color: var(--ct-fg-muted); }
+  .ct-description-list dt {
+    color: var(--ct-fg-muted);
+  }
 
   .ct-description-list dd {
     font-weight: var(--ct-weight-strong);

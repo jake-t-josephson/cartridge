@@ -18,15 +18,23 @@ export interface AvatarProps extends ComponentProps<"div"> {
  * @example
  * <Avatar alt="Sam Lee" src="/avatars/sam.png" size="lg" />
  */
-export function Avatar({ src, alt = "", fallback, size = "md", className, ...props }: AvatarProps) {
+export function Avatar({
+  src,
+  alt = "",
+  fallback,
+  size = "md",
+  className,
+  ...props
+}: AvatarProps) {
   const [imgError, setImgError] = useState(false);
 
-  const initials = (fallback ?? alt)
-    .split(" ")
-    .map((w) => w[0] ?? "")
-    .join("")
-    .slice(0, 2)
-    .toUpperCase() || "?";
+  const initials =
+    (fallback ?? alt)
+      .split(" ")
+      .map((w) => w[0] ?? "")
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "?";
 
   const showImg = src && !imgError;
 

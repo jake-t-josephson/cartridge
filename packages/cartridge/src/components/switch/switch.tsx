@@ -18,9 +18,7 @@ export function Switch({ className, children, ...props }: SwitchProps) {
   return (
     <RACSwitch
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-switch", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-switch", cls))}
     >
       {composeRenderProps(children, (content) => (
         <>

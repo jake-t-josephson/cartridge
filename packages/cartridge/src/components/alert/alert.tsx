@@ -14,7 +14,13 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
   onDismiss?: () => void;
 }
 
-const ICONS = { neutral: Info, info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleX };
+const ICONS = {
+  neutral: Info,
+  info: Info,
+  success: CircleCheck,
+  warning: TriangleAlert,
+  danger: CircleX,
+};
 
 /**
  * A message that stays on the page, next to what it is about. For a confirmation that
@@ -23,7 +29,14 @@ const ICONS = { neutral: Info, info: Info, success: CircleCheck, warning: Triang
  * @example
  * <Alert tone="danger" title="Sync failed">Your bank needs you to sign in again.</Alert>
  */
-export function Alert({ tone = "info", title, children, onDismiss, className, ...props }: AlertProps) {
+export function Alert({
+  tone = "info",
+  title,
+  children,
+  onDismiss,
+  className,
+  ...props
+}: AlertProps) {
   const strings = useContext(StringsContext);
   const Icon = ICONS[tone];
   return (
@@ -39,7 +52,11 @@ export function Alert({ tone = "info", title, children, onDismiss, className, ..
         {children && <div className="ct-alert__content">{children}</div>}
       </div>
       {onDismiss && (
-        <Button className="ct-alert__dismiss" onPress={onDismiss} aria-label={strings.closeLabel}>
+        <Button
+          className="ct-alert__dismiss"
+          onPress={onDismiss}
+          aria-label={strings.closeLabel}
+        >
           <X size={16} aria-hidden="true" />
         </Button>
       )}

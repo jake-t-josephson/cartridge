@@ -45,7 +45,8 @@ export function MenuTrigger(props: MenuTriggerProps) {
   return <RACMenuTrigger {...props} />;
 }
 
-export interface MenuProps<T extends object> extends RACMenuProps<T>, RefAttributes<HTMLDivElement> {
+export interface MenuProps<T extends object>
+  extends RACMenuProps<T>, RefAttributes<HTMLDivElement> {
   /** Which side it opens on */
   placement?: Placement;
 }
@@ -79,7 +80,10 @@ export function Menu<T extends object>({ className, placement, ...props }: MenuP
   const scopeAttrs = useScopeAttrs();
   return (
     <Popover {...scopeAttrs} {...(placement && { placement })} className="ct-menu">
-      <RACMenu {...props} className={composeRenderProps(className, (cls) => cx("ct-menu__list", cls))} />
+      <RACMenu
+        {...props}
+        className={composeRenderProps(className, (cls) => cx("ct-menu__list", cls))}
+      />
     </Popover>
   );
 }
@@ -103,28 +107,46 @@ export interface MenuItemProps extends RACMenuItemProps, RefAttributes<HTMLDivEl
  *   </Menu>
  * </MenuTrigger>
  */
-export function MenuItem({ className, tone = "neutral", shortcut, children, ...props }: MenuItemProps) {
+export function MenuItem({
+  className,
+  tone = "neutral",
+  shortcut,
+  children,
+  ...props
+}: MenuItemProps) {
   return (
     <RACMenuItem
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-menu__item", cls))}
       data-tone={tone}
     >
-      {composeRenderProps(children, (content, { hasSubmenu, isSelected, selectionMode }) => (
-        <>
-          {selectionMode !== "none" && (
-            <span className="ct-item-check">{isSelected && <Check size={14} aria-hidden="true" />}</span>
-          )}
-          <span className="ct-menu__item-label">{content}</span>
-          {shortcut && <kbd className="ct-menu__item-shortcut">{shortcut}</kbd>}
-          {hasSubmenu && <ChevronRight size={14} className="ct-menu__submenu-arrow" aria-hidden="true" />}
-        </>
-      ))}
+      {composeRenderProps(
+        children,
+        (content, { hasSubmenu, isSelected, selectionMode }) => (
+          <>
+            {selectionMode !== "none" && (
+              <span className="ct-item-check">
+                {isSelected && <Check size={14} aria-hidden="true" />}
+              </span>
+            )}
+            <span className="ct-menu__item-label">{content}</span>
+            {shortcut && <kbd className="ct-menu__item-shortcut">{shortcut}</kbd>}
+            {hasSubmenu && (
+              <ChevronRight
+                size={14}
+                className="ct-menu__submenu-arrow"
+                aria-hidden="true"
+              />
+            )}
+          </>
+        ),
+      )}
     </RACMenuItem>
   );
 }
 
-export interface MenuSectionProps<T extends object> extends RACMenuSectionProps<T>, RefAttributes<HTMLElement> {
+export interface MenuSectionProps<T extends object>
+  extends RACMenuSectionProps<T>, RefAttributes<HTMLElement> {
   title?: ReactNode;
 }
 
@@ -143,7 +165,13 @@ export interface MenuSectionProps<T extends object> extends RACMenuSectionProps<
  *   </Menu>
  * </MenuTrigger>
  */
-export function MenuSection<T extends object>({ title, children, items, className, ...props }: MenuSectionProps<T>) {
+export function MenuSection<T extends object>({
+  title,
+  children,
+  items,
+  className,
+  ...props
+}: MenuSectionProps<T>) {
   return (
     <RACMenuSection {...props} className={cx("ct-menu__section", className)}>
       {title && <Header className="ct-menu__section-label">{title}</Header>}

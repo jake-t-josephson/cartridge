@@ -5,28 +5,44 @@
     --ct-press-edge: var(--ct-outline);
     --ct-press-depth: var(--ct-shadow-offset);
     position: relative;
-    background-color: var(--ct-press-bg);
-    box-shadow: 0 var(--ct-press-depth) 0 var(--ct-press-edge);
-    cursor: pointer;
     transition:
       translate var(--ct-dur-fast) var(--ct-ease),
       box-shadow var(--ct-dur-fast) var(--ct-ease),
       background-color var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
+    box-shadow: 0 var(--ct-press-depth) 0 var(--ct-press-edge);
+    background-color: var(--ct-press-bg);
   }
 
-  :where(.ct-button, .ct-pagination__btn, .ct-calendar__nav, .ct-field__trigger)[data-hovered] {
+  :where(
+    .ct-button,
+    .ct-pagination__btn,
+    .ct-calendar__nav,
+    .ct-field__trigger
+  )[data-hovered] {
     background-color: color-mix(in srgb, var(--ct-press-bg), var(--ct-press-ink) 10%);
   }
 
-  :where(.ct-button, .ct-pagination__btn, .ct-calendar__nav, .ct-field__trigger)[data-pressed] {
-    background-color: color-mix(in srgb, var(--ct-press-bg), var(--ct-press-ink) 18%);
-    box-shadow: 0 0 0 var(--ct-press-edge);
+  :where(
+    .ct-button,
+    .ct-pagination__btn,
+    .ct-calendar__nav,
+    .ct-field__trigger
+  )[data-pressed] {
     translate: 0 var(--ct-press-depth);
+    box-shadow: 0 0 0 var(--ct-press-edge);
+    background-color: color-mix(in srgb, var(--ct-press-bg), var(--ct-press-ink) 18%);
   }
 
-  :where(.ct-button, .ct-pagination__btn, .ct-calendar__nav, .ct-field__trigger)[data-pressed]::before {
-    content: "";
+  :where(
+      .ct-button,
+      .ct-pagination__btn,
+      .ct-calendar__nav,
+      .ct-field__trigger
+    )[data-pressed]::before {
     position: absolute;
-    inset: calc(-1 * var(--ct-press-depth) - var(--ct-outline-w)) calc(-1 * var(--ct-outline-w)) 0;
+    inset: calc(-1 * var(--ct-press-depth) - var(--ct-outline-w))
+      calc(-1 * var(--ct-outline-w)) 0;
+    content: "";
   }
 }

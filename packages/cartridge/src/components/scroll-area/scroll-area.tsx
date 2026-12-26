@@ -20,7 +20,14 @@ export interface ScrollAreaProps extends ComponentProps<"div"> {
  *   <p>Rent, $1,850.00</p>
  * </ScrollArea>
  */
-export function ScrollArea({ orientation = "vertical", maxHeight, maxWidth, className, style, ...props }: ScrollAreaProps) {
+export function ScrollArea({
+  orientation = "vertical",
+  maxHeight,
+  maxWidth,
+  className,
+  style,
+  ...props
+}: ScrollAreaProps) {
   return (
     <div
       tabIndex={0}

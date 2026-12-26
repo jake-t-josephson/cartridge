@@ -7,5 +7,7 @@ export function monthGrid(month: string): (string | null)[][] {
     const day = i - lead + 1;
     return day >= 1 && day <= days ? `${month}-${String(day).padStart(2, "0")}` : null;
   });
-  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+  return Array.from({ length: cells.length / 7 }, (_, i) =>
+    cells.slice(i * 7, i * 7 + 7),
+  );
 }

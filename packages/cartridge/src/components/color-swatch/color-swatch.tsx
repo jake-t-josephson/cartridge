@@ -17,5 +17,12 @@ export interface ColorSwatchProps extends ComponentProps<"span"> {
  * </Stack>
  */
 export function ColorSwatch({ value, className, style, ...props }: ColorSwatchProps) {
-  return <span aria-hidden="true" {...props} className={cx("ct-color-swatch", className)} style={{ "--ct-swatch": value, ...style } as CSSProperties} />;
+  return (
+    <span
+      aria-hidden="true"
+      {...props}
+      className={cx("ct-color-swatch", className)}
+      style={{ "--ct-swatch": value, ...style } as CSSProperties}
+    />
+  );
 }

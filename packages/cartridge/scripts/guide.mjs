@@ -9,54 +9,120 @@ const ENTRIES = {
   "@longplay/cartridge": path.join(src, "index.ts"),
   "@longplay/cartridge/charts": path.join(src, "charts/index.ts"),
 };
-const NOISE = /^(aria-|data-|on(?!(Press|Change|Action|Submit|Clear|SelectionChange|OpenChange|SortChange|ExpandedChange|InputChange|Remove|RowAction|ChangeEnd)$)|form(Action|EncType|Method|NoValidate|Target)?$|slot$|translate$|render$|dir$|lang$|hidden$|inert$|key$|ref$|style$|className$|children$|id$|dangerously|inputRef$|preventFocusOnPress|routerOptions|ping|referrerPolicy|UNSTABLE|suppressHydration|excludeFromTabOrder)/;
+const NOISE =
+  /^(aria-|data-|on(?!(Press|Change|Action|Submit|Clear|SelectionChange|OpenChange|SortChange|ExpandedChange|InputChange|Remove|RowAction|ChangeEnd)$)|form(Action|EncType|Method|NoValidate|Target)?$|slot$|translate$|render$|dir$|lang$|hidden$|inert$|key$|ref$|style$|className$|children$|id$|dangerously|inputRef$|preventFocusOnPress|routerOptions|ping|referrerPolicy|UNSTABLE|suppressHydration|excludeFromTabOrder)/;
 
 const config = ts.parseJsonConfigFileContent(
-  ts.readConfigFile(path.join(root, "tsconfig.json"), ts.sys.readFile).config, ts.sys, root,
+  ts.readConfigFile(path.join(root, "tsconfig.json"), ts.sys.readFile).config,
+  ts.sys,
+  root,
 );
-const program = ts.createProgram(Object.values(ENTRIES), { ...config.options, noEmit: true });
+const program = ts.createProgram(Object.values(ENTRIES), {
+  ...config.options,
+  noEmit: true,
+});
 const checker = program.getTypeChecker();
 const text = (parts) => ts.displayPartsToString(parts).trim();
-const flags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope | ts.TypeFormatFlags.WriteArrowStyleSignature;
+const flags =
+  ts.TypeFormatFlags.NoTruncation |
+  ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope |
+  ts.TypeFormatFlags.WriteArrowStyleSignature;
 
 function printType(prop, declared, type, at) {
   const written = declared?.type?.getText().replace(/\s+/g, " ");
-  if (declared && declared.getSourceFile().fileName.startsWith(src) && written) return written;
-  const names = [...new Set((type.isUnion() ? type.types : [type]).map((t) => t.aliasSymbol?.name ?? t.symbol?.name))];
+  if (declared && declared.getSourceFile().fileName.startsWith(src) && written)
+    return written;
+  const names = [
+    ...new Set(
+      (type.isUnion() ? type.types : [type]).map(
+        (t) => t.aliasSymbol?.name ?? t.symbol?.name,
+      ),
+    ),
+  ];
   const whole = checker.getTypeOfSymbolAtLocation(prop, at);
-  if (names.includes("ReactPortal") || whole.aliasSymbol?.name === "ReactNode") return "ReactNode";
-  return checker.typeToString(type, at, flags).replace(/import\("[^"]*"\)\./g, "").replace(/\bReact\./g, "").replace(/\s+/g, " ");
+  if (names.includes("ReactPortal") || whole.aliasSymbol?.name === "ReactNode")
+    return "ReactNode";
+  return checker
+    .typeToString(type, at, flags)
+    .replace(/import\("[^"]*"\)\./g, "")
+    .replace(/\bReact\./g, "")
+    .replace(/\s+/g, " ");
 }
 
 function readDefault(prop, declaration) {
   const names = declaration.parameters?.[0]?.name;
-  const own = names && ts.isObjectBindingPattern(names) && names.elements.find((e) => (e.propertyName ?? e.name).getText() === prop.name)?.initializer?.getText();
-  const said = own || text(prop.getJsDocTags(checker).find((t) => t.name === "default")?.text);
-  return /^(["'].*["']|true|false|-?\d+(\.\d+)?)$/.test(said) ? said.replaceAll(/^["']|["']$/g, "") : undefined;
+  const own =
+    names &&
+    ts.isObjectBindingPattern(names) &&
+    names.elements
+      .find((e) => (e.propertyName ?? e.name).getText() === prop.name)
+      ?.initializer?.getText();
+  const said =
+    own || text(prop.getJsDocTags(checker).find((t) => t.name === "default")?.text);
+  return /^(["'].*["']|true|false|-?\d+(\.\d+)?)$/.test(said)
+    ? said.replaceAll(/^["']|["']$/g, "")
+    : undefined;
 }
 
-const ORDER = ["none", "xs", "sm", "md", "lg", "xl", "solid", "outline", "ghost", "link", "neutral", "info", "success", "warning", "danger"];
-const inOrder = (values) => values.every((v) => ORDER.includes(v)) ? values.toSorted((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)) : values;
+const ORDER = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "solid",
+  "outline",
+  "ghost",
+  "link",
+  "neutral",
+  "info",
+  "success",
+  "warning",
+  "danger",
+];
+const inOrder = (values) =>
+  values.every((v) => ORDER.includes(v))
+    ? values.toSorted((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))
+    : values;
 
 function readProps(symbol, declaration) {
-  const parameter = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures()[0]?.parameters[0];
+  const parameter = checker
+    .getTypeOfSymbolAtLocation(symbol, declaration)
+    .getCallSignatures()[0]?.parameters[0];
   if (!parameter) return [];
   const type = checker.getTypeOfSymbolAtLocation(parameter, declaration);
   const forms = type.isUnion() ? type.types : [type];
-  const isUsed = (p) => !(checker.getTypeOfSymbolAtLocation(p, declaration).flags & ts.TypeFlags.Undefined);
+  const isUsed = (p) =>
+    !(checker.getTypeOfSymbolAtLocation(p, declaration).flags & ts.TypeFlags.Undefined);
   const byName = new Map();
-  for (const p of forms.flatMap((f) => checker.getPropertiesOfType(f)).filter(isUsed)) byName.set(p.name, [...(byName.get(p.name) ?? []), p]);
+  for (const p of forms.flatMap((f) => checker.getPropertiesOfType(f)).filter(isUsed))
+    byName.set(p.name, [...(byName.get(p.name) ?? []), p]);
   return [...byName.values()].map((same) => {
     const p = same.find((s) => s.getDocumentationComment(checker).length) ?? same[0];
     const d = p.declarations?.[0];
     let of = checker.getTypeOfSymbolAtLocation(p, declaration);
     if (p.flags & ts.SymbolFlags.Optional) of = checker.getNonNullableType(of);
-    const isOnOff = same.every((s) => /^(true|false|boolean)$/.test(checker.typeToString(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(s, declaration)))));
+    const isOnOff = same.every((s) =>
+      /^(true|false|boolean)$/.test(
+        checker.typeToString(
+          checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(s, declaration)),
+        ),
+      ),
+    );
     const isWords = of.isUnion() && of.types.every((t) => t.isStringLiteral());
     return {
       name: p.name,
-      type: isWords ? inOrder(of.types.map((t) => t.value)).map((v) => JSON.stringify(v)).join(" | ") : isOnOff ? "boolean" : printType(p, d, of, declaration),
-      isRequired: same.length === forms.length && same.every((s) => !(s.flags & ts.SymbolFlags.Optional)),
+      type: isWords
+        ? inOrder(of.types.map((t) => t.value))
+            .map((v) => JSON.stringify(v))
+            .join(" | ")
+        : isOnOff
+          ? "boolean"
+          : printType(p, d, of, declaration),
+      isRequired:
+        same.length === forms.length &&
+        same.every((s) => !(s.flags & ts.SymbolFlags.Optional)),
       isOwn: Boolean(d?.getSourceFile().fileName.startsWith(src)),
       isHtml: Boolean(d?.getSourceFile().fileName.includes("@types/react")),
       description: text(p.getDocumentationComment(checker)),
@@ -67,60 +133,123 @@ function readProps(symbol, declaration) {
 
 export function readComponents() {
   return Object.entries(ENTRIES).flatMap(([from, file]) =>
-    checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(file))).flatMap((exported) => {
-      const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
-      if (!(symbol.flags & ts.SymbolFlags.Value)) return [];
-      const declaration = symbol.valueDeclaration;
-      const isComponent = /^[A-Z][a-z]|^UI/.test(exported.name);
-      const [example = "", ...moreExamples] = symbol.getJsDocTags(checker).filter((t) => t.name === "example").map((t) => text(t.text));
-      return [{
-        name: exported.name,
-        group: declaration.getSourceFile().fileName.slice(src.length).split("/").at(-2),
-        from,
-        isComponent,
-        description: text(symbol.getDocumentationComment(checker)),
-        example,
-        moreExamples,
-        props: isComponent ? readProps(symbol, declaration) : [],
-      }];
-    }),
+    checker
+      .getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(file)))
+      .flatMap((exported) => {
+        const symbol =
+          exported.flags & ts.SymbolFlags.Alias
+            ? checker.getAliasedSymbol(exported)
+            : exported;
+        if (!(symbol.flags & ts.SymbolFlags.Value)) return [];
+        const declaration = symbol.valueDeclaration;
+        const isComponent = /^[A-Z][a-z]|^UI/.test(exported.name);
+        const [example = "", ...moreExamples] = symbol
+          .getJsDocTags(checker)
+          .filter((t) => t.name === "example")
+          .map((t) => text(t.text));
+        return [
+          {
+            name: exported.name,
+            group: declaration
+              .getSourceFile()
+              .fileName.slice(src.length)
+              .split("/")
+              .at(-2),
+            from,
+            isComponent,
+            description: text(symbol.getDocumentationComment(checker)),
+            example,
+            moreExamples,
+            props: isComponent ? readProps(symbol, declaration) : [],
+          },
+        ];
+      }),
   );
 }
 
 export function readShapes() {
   return Object.entries(ENTRIES).flatMap(([from, file]) =>
-    checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(file))).flatMap((exported) => {
-      const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
-      if (!(symbol.flags & ts.SymbolFlags.Interface) || /Props$/.test(exported.name)) return [];
-      const fields = checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(symbol)).map((f) => {
-        const about = text(f.getDocumentationComment(checker));
-        return `- \`${f.declarations[0].getText().replace(/;$/, "")}\`${about ? ` — ${about}` : ""}`;
-      });
-      return [{ from, text: `### ${exported.name} (type)\n\n${text(symbol.getDocumentationComment(checker))}\n\n${fields.join("\n")}`.replace(/\n{3,}/g, "\n\n") }];
-    }),
+    checker
+      .getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(file)))
+      .flatMap((exported) => {
+        const symbol =
+          exported.flags & ts.SymbolFlags.Alias
+            ? checker.getAliasedSymbol(exported)
+            : exported;
+        if (!(symbol.flags & ts.SymbolFlags.Interface) || /Props$/.test(exported.name))
+          return [];
+        const fields = checker
+          .getPropertiesOfType(checker.getDeclaredTypeOfSymbol(symbol))
+          .map((f) => {
+            const about = text(f.getDocumentationComment(checker));
+            return `- \`${f.declarations[0].getText().replace(/;$/, "")}\`${about ? ` — ${about}` : ""}`;
+          });
+        return [
+          {
+            from,
+            text: `### ${exported.name} (type)\n\n${text(symbol.getDocumentationComment(checker))}\n\n${fields.join("\n")}`.replace(
+              /\n{3,}/g,
+              "\n\n",
+            ),
+          },
+        ];
+      }),
   );
 }
 
 export function exampleFiles(components) {
-  return components.flatMap((c) => [c.example, ...c.moreExamples].filter(Boolean).map((example, i) => ({ name: `${c.name}${i || ""}`, example }))).map((c) => {
-    const imports = Object.keys(ENTRIES).flatMap((from) => {
-      const names = components.filter((o) => o.from === from && new RegExp(`\\b${o.name}\\b`).test(c.example.replace(/"[^"]*"/g, ""))).map((o) => o.name);
-      return names.length ? [`import { ${names.join(", ")} } from "${ENTRIES[from].replace(/\.ts$/, "")}";`] : [];
+  return components
+    .flatMap((c) =>
+      [c.example, ...c.moreExamples]
+        .filter(Boolean)
+        .map((example, i) => ({ name: `${c.name}${i || ""}`, example })),
+    )
+    .map((c) => {
+      const imports = Object.keys(ENTRIES).flatMap((from) => {
+        const names = components
+          .filter(
+            (o) =>
+              o.from === from &&
+              new RegExp(`\\b${o.name}\\b`).test(c.example.replace(/"[^"]*"/g, "")),
+          )
+          .map((o) => o.name);
+        return names.length
+          ? [
+              `import { ${names.join(", ")} } from "${ENTRIES[from].replace(/\.ts$/, "")}";`,
+            ]
+          : [];
+      });
+      return {
+        name: c.name,
+        code: `${imports.join("\n")}\nexport const example = (\n${c.example}\n);\n`,
+      };
     });
-    return { name: c.name, code: `${imports.join("\n")}\nexport const example = (\n${c.example}\n);\n` };
-  });
 }
 
-const tokens = [...new Set(readFileSync(path.join(src, "styles/tokens.css"), "utf8").match(/^\s*--ct-[\w-]+(?=:)/gm).map((t) => t.trim()))];
+const tokens = [
+  ...new Set(
+    readFileSync(path.join(src, "styles/tokens.css"), "utf8")
+      .match(/^\s*--ct-[\w-]+(?=:)/gm)
+      .map((t) => t.trim()),
+  ),
+];
 const TOKEN_GROUPS = {
-  "Colour": /^--ct-(bg|surface|raised|field|box$|fg|rule|outline|link|primary|on-primary|danger|accent|success|delta)/,
-  "Space": /^--ct-space/,
-  "Text": /^--ct-(text|font|weight|leading|label)/,
-  "Shape": /^--ct-(radius|shadow$)/,
-  "Charts": /^--ct-chart-\d$/,
+  Colour:
+    /^--ct-(bg|surface|raised|field|box$|fg|rule|outline|link|primary|on-primary|danger|accent|success|delta)/,
+  Space: /^--ct-space/,
+  Text: /^--ct-(text|font|weight|leading|label)/,
+  Shape: /^--ct-(radius|shadow$)/,
+  Charts: /^--ct-chart-\d$/,
 };
 const TOKENS = Object.entries(TOKEN_GROUPS)
-  .map(([name, match]) => `- ${name}: ${tokens.filter((t) => match.test(t)).map((t) => `\`${t}\``).join(", ")}`).join("\n");
+  .map(
+    ([name, match]) =>
+      `- ${name}: ${tokens
+        .filter((t) => match.test(t))
+        .map((t) => `\`${t}\``)
+        .join(", ")}`,
+  )
+  .join("\n");
 
 const RULES = `# Cartridge
 
@@ -225,32 +354,72 @@ ${TOKENS}
 | Per month / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |
 `;
 
-const isListed = (p) => p.isOwn ? !["children", "className", "style", "ref"].includes(p.name) || (p.description && p.name === "children") : !p.isHtml && !NOISE.test(p.name);
+const isListed = (p) =>
+  p.isOwn
+    ? !["children", "className", "style", "ref"].includes(p.name) ||
+      (p.description && p.name === "children")
+    : !p.isHtml && !NOISE.test(p.name);
 
 export function buildGuide(components) {
   const section = (from, title) => {
     const list = components.filter((c) => c.from === from);
-    const parts = list.filter((c) => c.isComponent || c.example).map((c) => {
-      const listed = c.props.filter(isListed);
-      const own = listed.filter((p) => p.isOwn || p.isRequired).map((p) =>
-        `- \`${p.name}${p.isRequired ? "" : "?"}\`: \`${p.type.replace(/\s+/g, " ")}\`${p.default ? `, default \`${p.default}\`` : ""}${p.description ? ` — ${p.description.replace(/\s+/g, " ")}` : ""}`);
-      const rest = listed.filter((p) => !p.isOwn && !p.isRequired)
-        .map((p) => `\`${p.name}${p.type.length < 90 && p.type !== "boolean" ? `: ${p.type}` : ""}\``);
-      return [`### ${c.name}`, c.description, own.join("\n"), rest.length ? `Also: ${rest.join(", ")}` : "", `\`\`\`tsx\n${[c.example, ...c.moreExamples].join("\n\n")}\n\`\`\``].filter(Boolean).join("\n\n");
-    });
-    const helpers = list.filter((c) => !c.isComponent && !c.example).map((c) => `- \`${c.name}\`: ${c.description.replace(/\s+/g, " ")}`);
-    const shapes = readShapes().filter((t) => t.from === from).map((t) => t.text);
+    const parts = list
+      .filter((c) => c.isComponent || c.example)
+      .map((c) => {
+        const listed = c.props.filter(isListed);
+        const own = listed
+          .filter((p) => p.isOwn || p.isRequired)
+          .map(
+            (p) =>
+              `- \`${p.name}${p.isRequired ? "" : "?"}\`: \`${p.type.replace(/\s+/g, " ")}\`${p.default ? `, default \`${p.default}\`` : ""}${p.description ? ` — ${p.description.replace(/\s+/g, " ")}` : ""}`,
+          );
+        const rest = listed
+          .filter((p) => !p.isOwn && !p.isRequired)
+          .map(
+            (p) =>
+              `\`${p.name}${p.type.length < 90 && p.type !== "boolean" ? `: ${p.type}` : ""}\``,
+          );
+        return [
+          `### ${c.name}`,
+          c.description,
+          own.join("\n"),
+          rest.length ? `Also: ${rest.join(", ")}` : "",
+          `\`\`\`tsx\n${[c.example, ...c.moreExamples].join("\n\n")}\n\`\`\``,
+        ]
+          .filter(Boolean)
+          .join("\n\n");
+      });
+    const helpers = list
+      .filter((c) => !c.isComponent && !c.example)
+      .map((c) => `- \`${c.name}\`: ${c.description.replace(/\s+/g, " ")}`);
+    const shapes = readShapes()
+      .filter((t) => t.from === from)
+      .map((t) => t.text);
     if (shapes.length) parts.push(...shapes);
     return `## ${title}\n\nImport from \`${from}\`.\n\n${parts.join("\n\n")}\n\n### Helpers\n\n${helpers.join("\n")}\n`;
   };
   const json = components.map(({ isComponent, props, ...c }) => ({
-    ...c, props: props.filter(isListed).map(({ isOwn, isHtml, ...p }) => p),
+    ...c,
+    props: props.filter(isListed).map(({ isOwn, isHtml, ...p }) => p),
   }));
-  const html = [...new Set(components.flatMap((c) => c.props.filter((p) => p.isHtml).map((p) => p.name)))].sort();
+  const html = [
+    ...new Set(
+      components.flatMap((c) => c.props.filter((p) => p.isHtml).map((p) => p.name)),
+    ),
+  ].sort();
   const accepted = {
     html,
-    takesHtml: components.filter((c) => c.props.some((p) => p.isHtml && p.name === "tabIndex")).map((c) => c.name),
-    components: Object.fromEntries(components.filter((c) => c.isComponent).map((c) => [c.name, c.props.filter((p) => !p.isHtml || p.isOwn).map((p) => p.name)])),
+    takesHtml: components
+      .filter((c) => c.props.some((p) => p.isHtml && p.name === "tabIndex"))
+      .map((c) => c.name),
+    components: Object.fromEntries(
+      components
+        .filter((c) => c.isComponent)
+        .map((c) => [
+          c.name,
+          c.props.filter((p) => !p.isHtml || p.isOwn).map((p) => p.name),
+        ]),
+    ),
   };
   return {
     "props.json": `${JSON.stringify(accepted)}\n`,
@@ -260,7 +429,8 @@ export function buildGuide(components) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  for (const [name, content] of Object.entries(buildGuide(readComponents()))) writeFileSync(path.join(root, name), content);
+  for (const [name, content] of Object.entries(buildGuide(readComponents())))
+    writeFileSync(path.join(root, name), content);
 }
 
 export const readGuide = (name) => readFileSync(path.join(root, name), "utf8");

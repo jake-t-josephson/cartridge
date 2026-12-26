@@ -1,7 +1,13 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import {
-  BarChart, BarList, CalendarHeatmap, DonutChart, LineChart, Treemap, WaterfallChart,
+  BarChart,
+  BarList,
+  CalendarHeatmap,
+  DonutChart,
+  LineChart,
+  Treemap,
+  WaterfallChart,
 } from "@longplay/cartridge/charts";
 
 const meta: Meta = {
@@ -11,10 +17,21 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-const usd = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const cents = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD" });
-const monthName = (m: string) => new Date(`${m}-01T00:00`).toLocaleDateString("en-US", { month: "short" });
-const monthTitle = (m: string) => new Date(`${m}-01T00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+const usd = (v: number) =>
+  v.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  });
+const cents = (v: number) =>
+  v.toLocaleString("en-US", { style: "currency", currency: "USD" });
+const monthName = (m: string) =>
+  new Date(`${m}-01T00:00`).toLocaleDateString("en-US", { month: "short" });
+const monthTitle = (m: string) =>
+  new Date(`${m}-01T00:00`).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
 
 const flow = Array.from({ length: 12 }, (_, i) => ({
   month: `2026-${String(i + 1).padStart(2, "0")}`,
@@ -38,7 +55,13 @@ export const LineCompared: Story = {
       label="Spending so far"
       series={[
         { key: "now", label: "This month", y: (d) => d.now },
-        { key: "last", label: "Last month", y: (d) => d.last, isDashed: true, color: "var(--ct-fg-muted)" },
+        {
+          key: "last",
+          label: "Last month",
+          y: (d) => d.last,
+          isDashed: true,
+          color: "var(--ct-fg-muted)",
+        },
       ]}
       formatX={(d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
       formatY={usd}
@@ -84,7 +107,10 @@ function Budget() {
     />
   );
 }
-export const ComboBudget: Story = { name: "BarChart / Selectable, with budget steps", render: () => <Budget /> };
+export const ComboBudget: Story = {
+  name: "BarChart / Selectable, with budget steps",
+  render: () => <Budget />,
+};
 
 export const Donut: Story = {
   name: "DonutChart / Spending by category",
@@ -94,9 +120,14 @@ export const Donut: Story = {
       centerLabel="Spent"
       formatValue={usd}
       data={[
-        { label: "Rent & utilities", value: 1850 }, { label: "Food & drink", value: 940 },
-        { label: "Shopping", value: 610 }, { label: "Travel", value: 420 }, { label: "Transport", value: 260 },
-        { label: "Health", value: 180 }, { label: "Entertainment", value: 90 }, { label: "Fees", value: 22 },
+        { label: "Rent & utilities", value: 1850 },
+        { label: "Food & drink", value: 940 },
+        { label: "Shopping", value: 610 },
+        { label: "Travel", value: 420 },
+        { label: "Transport", value: 260 },
+        { label: "Health", value: 180 },
+        { label: "Entertainment", value: 90 },
+        { label: "Fees", value: 22 },
         { label: "Gifts", value: 15 },
       ]}
     />
@@ -111,8 +142,10 @@ export const BarListBudgets: Story = {
         label="Budgets"
         formatValue={usd}
         data={[
-          { label: "Food & drink", value: 940, target: 800 }, { label: "Shopping", value: 310, target: 500 },
-          { label: "Transport", value: 260, target: 260 }, { label: "Entertainment", value: 90, target: 200 },
+          { label: "Food & drink", value: 940, target: 800 },
+          { label: "Shopping", value: 310, target: 500 },
+          { label: "Transport", value: 260, target: 260 },
+          { label: "Entertainment", value: 90, target: 200 },
         ]}
       />
     </div>
@@ -126,9 +159,12 @@ export const Waterfall: Story = {
       label="Where income went"
       formatY={usd}
       data={[
-        { label: "Income", value: 6600 }, { label: "Rent & utilities", value: -1850 },
-        { label: "Food & drink", value: -940 }, { label: "Shopping", value: -610 },
-        { label: "Everything else", value: -987 }, { label: "Left over", isTotal: true },
+        { label: "Income", value: 6600 },
+        { label: "Rent & utilities", value: -1850 },
+        { label: "Food & drink", value: -940 },
+        { label: "Shopping", value: -610 },
+        { label: "Everything else", value: -987 },
+        { label: "Left over", isTotal: true },
       ]}
     />
   ),
@@ -141,9 +177,12 @@ export const TreemapHoldings: Story = {
       label="Holdings by value and gain"
       formatValue={usd}
       data={[
-        { label: "VTI", value: 42000, change: 0.18 }, { label: "VXUS", value: 18000, change: 0.06 },
-        { label: "BND", value: 12000, change: -0.03 }, { label: "AAPL", value: 8200, change: 0.41 },
-        { label: "TSLA", value: 3100, change: -0.22 }, { label: "Cash", value: 2400, change: null },
+        { label: "VTI", value: 42000, change: 0.18 },
+        { label: "VXUS", value: 18000, change: 0.06 },
+        { label: "BND", value: 12000, change: -0.03 },
+        { label: "AAPL", value: 8200, change: 0.41 },
+        { label: "TSLA", value: 3100, change: -0.22 },
+        { label: "Cash", value: 2400, change: null },
         { label: "XYZ", value: 300, change: 0 },
       ]}
     />
@@ -160,7 +199,10 @@ export const Calendar: Story = {
         label="Spending by day in December 2026"
         formatValue={usd}
         values={Object.fromEntries(
-          Array.from({ length: 25 }, (_, i) => [`2026-12-${String(i + 1).padStart(2, "0")}`, i === 0 ? 1850 : (i * 37) % 210]),
+          Array.from({ length: 25 }, (_, i) => [
+            `2026-12-${String(i + 1).padStart(2, "0")}`,
+            i === 0 ? 1850 : (i * 37) % 210,
+          ]),
         )}
       />
     </div>

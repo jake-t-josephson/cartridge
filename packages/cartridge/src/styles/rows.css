@@ -3,13 +3,13 @@
   .ct-menu__item,
   .ct-grid-list__item,
   .ct-tree__content {
-    border-radius: var(--ct-radius-item);
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
-    color: var(--ct-fg);
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
     cursor: default;
     outline: none;
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    border-radius: var(--ct-radius-item);
+    color: var(--ct-fg);
+    font-size: var(--ct-text-md);
+    font-family: var(--ct-font-body);
   }
 
   .ct-grid-list__item[data-hovered],
@@ -54,32 +54,32 @@
 
   .ct-item-check {
     display: inline-block;
-    inline-size: 14px;
     flex-shrink: 0;
+    inline-size: 14px;
   }
 
   .ct-listbox__section,
   .ct-menu__section {
-    border-block-start: var(--ct-box-w) solid var(--ct-rule);
     margin-block-start: var(--ct-space-1);
+    border-block-start: var(--ct-box-w) solid var(--ct-rule);
     padding-block-start: var(--ct-space-1);
   }
 
   .ct-listbox__section:first-child,
   .ct-menu__section:first-child {
-    border-block-start: none;
     margin-block-start: 0;
+    border-block-start: none;
     padding-block-start: 0;
   }
 
   .ct-listbox__section-label,
   .ct-menu__section-label {
-    padding-block: var(--ct-space-1);
     padding-inline: calc(var(--ct-control-px) + var(--ct-space-1));
-    font-size: var(--ct-text-xs);
-    font-weight: var(--ct-weight-strong);
+    padding-block: var(--ct-space-1);
     color: var(--ct-fg-muted);
-    text-transform: uppercase;
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-xs);
     letter-spacing: var(--ct-label-tracking);
+    text-transform: uppercase;
   }
 }

@@ -14,8 +14,8 @@
   .ct-field__date-sep {
     display: flex;
     align-items: center;
+    padding-inline: 2px;
     color: var(--ct-fg-muted);
     font-size: var(--ct-text-sm);
-    padding-inline: 2px;
   }
 }

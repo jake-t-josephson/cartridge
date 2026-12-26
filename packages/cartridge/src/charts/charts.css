@@ -11,9 +11,9 @@
   }
 
   .ct-chart-axis text {
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-xs);
     fill: var(--ct-fg-muted);
+    font-size: var(--ct-text-xs);
+    font-family: var(--ct-font-body);
   }
 
   .ct-chart-axis line,
@@ -27,23 +27,23 @@
 
   .ct-chart-tooltip {
     position: absolute;
-    padding: var(--ct-space-2) var(--ct-space-3);
-    border-radius: var(--ct-radius-sm);
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    box-shadow: var(--ct-shadow);
-    background-color: var(--ct-surface);
-    color: var(--ct-fg);
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-xs);
-    pointer-events: none;
-    white-space: nowrap;
     z-index: 10;
+    box-shadow: var(--ct-shadow);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-sm);
+    background-color: var(--ct-surface);
+    padding: var(--ct-space-2) var(--ct-space-3);
+    pointer-events: none;
+    color: var(--ct-fg);
+    font-size: var(--ct-text-xs);
+    font-family: var(--ct-font-body);
+    white-space: nowrap;
   }
 
   .ct-chart-tooltip__label {
-    font-weight: var(--ct-weight-strong);
-    color: var(--ct-fg-muted);
     margin-block-end: 2px;
+    color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-strong);
   }
 
   .ct-chart-tooltip__row {
@@ -54,23 +54,23 @@
 
   .ct-chart-tooltip__swatch {
     display: inline-block;
-    inline-size: 8px;
-    block-size: 8px;
+    flex-shrink: 0;
     border-radius: 50%;
     background-color: var(--ct-swatch);
-    flex-shrink: 0;
+    inline-size: 8px;
+    block-size: 8px;
   }
 
   .ct-chart-tooltip__value {
-    font-variant-numeric: tabular-nums;
     font-weight: var(--ct-weight-strong);
+    font-variant-numeric: tabular-nums;
   }
 
   .ct-line {
     fill: none;
-    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    stroke-width: 2;
   }
 
   .ct-area {
@@ -83,8 +83,8 @@
 
   .ct-crosshair {
     stroke: var(--ct-chart-axis);
-    stroke-width: 1;
     stroke-dasharray: 4 2;
+    stroke-width: 1;
     pointer-events: none;
   }
 
@@ -107,26 +107,30 @@
     display: flex;
     align-items: center;
     gap: var(--ct-space-1);
-    font-size: var(--ct-text-xs);
     color: var(--ct-fg-muted);
+    font-size: var(--ct-text-xs);
   }
 
   .ct-chart-legend__swatch {
     display: inline-block;
-    inline-size: 10px;
-    block-size: 3px;
+    flex-shrink: 0;
     border-radius: 2px;
     background-color: var(--ct-swatch);
-    flex-shrink: 0;
+    inline-size: 10px;
+    block-size: 3px;
   }
 
   .ct-chart-legend__swatch[data-dashed] {
-    background: repeating-linear-gradient(90deg, var(--ct-swatch) 0 4px, transparent 4px 6px);
+    background: repeating-linear-gradient(
+      90deg,
+      var(--ct-swatch) 0 4px,
+      transparent 4px 6px
+    );
   }
 
   .ct-chart {
-    border-radius: var(--ct-radius-sm);
     outline: none;
+    border-radius: var(--ct-radius-sm);
   }
 
   .ct-chart:focus-visible {
@@ -136,21 +140,25 @@
 
   .ct-visually-hidden {
     position: absolute;
+    clip-path: inset(50%);
     inline-size: 1px;
     block-size: 1px;
     overflow: hidden;
-    clip-path: inset(50%);
     white-space: nowrap;
   }
 
   .ct-chart-tooltip[data-anchored] {
+    inset-block-start: clamp(
+      0px,
+      var(--ct-y) - var(--ct-space-5),
+      100% - var(--ct-space-8) - var(--ct-space-5)
+    );
     inset-inline-start: calc(var(--ct-x) + var(--ct-space-3));
-    inset-block-start: clamp(0px, var(--ct-y) - var(--ct-space-5), 100% - var(--ct-space-8) - var(--ct-space-5));
   }
 
   .ct-chart-tooltip[data-flip] {
-    inset-inline-start: auto;
     inset-inline-end: calc(100% - var(--ct-x) + var(--ct-space-3));
+    inset-inline-start: auto;
   }
 
   .ct-chart-tooltip__value {
@@ -174,21 +182,21 @@
 
   .ct-chart-connector {
     stroke: var(--ct-fg-muted);
-    stroke-width: 1;
     stroke-dasharray: 2 2;
+    stroke-width: 1;
   }
 
   .ct-chart-value {
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-xs);
-    font-weight: var(--ct-weight-strong);
-    font-variant-numeric: tabular-nums;
     fill: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-xs);
+    font-family: var(--ct-font-body);
+    font-variant-numeric: tabular-nums;
   }
 
   .ct-chart-selected {
-    fill: var(--ct-chart-muted);
     opacity: 0.45;
+    fill: var(--ct-chart-muted);
   }
 
   .ct-chart-target[data-selectable] {
@@ -204,30 +212,30 @@
 
   .ct-donut__ring {
     position: relative;
-    inline-size: var(--ct-donut-size);
     flex-shrink: 0;
+    inline-size: var(--ct-donut-size);
   }
 
   .ct-donut__center {
-    position: absolute;
-    inset: 0;
     display: flex;
+    position: absolute;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+    inset: 0;
     pointer-events: none;
   }
 
   .ct-donut__total {
-    font-size: var(--ct-text-xl);
-    font-weight: var(--ct-weight-heavy);
     color: var(--ct-fg);
+    font-weight: var(--ct-weight-heavy);
+    font-size: var(--ct-text-xl);
     font-variant-numeric: tabular-nums;
   }
 
   .ct-donut__caption {
-    font-size: var(--ct-text-xs);
     color: var(--ct-fg-muted);
+    font-size: var(--ct-text-xs);
   }
 
   .ct-donut__list,
@@ -236,9 +244,9 @@
     gap: var(--ct-space-2);
     margin: 0;
     padding: 0;
-    list-style: none;
-    font-size: var(--ct-text-sm);
     color: var(--ct-fg);
+    font-size: var(--ct-text-sm);
+    list-style: none;
   }
 
   .ct-donut__list {
@@ -253,11 +261,11 @@
   }
 
   .ct-donut__swatch {
-    inline-size: var(--ct-space-3);
-    block-size: var(--ct-space-3);
+    flex-shrink: 0;
     border-radius: var(--ct-space-1);
     background-color: var(--ct-swatch);
-    flex-shrink: 0;
+    inline-size: var(--ct-space-3);
+    block-size: var(--ct-space-3);
   }
 
   .ct-donut__label,
@@ -271,16 +279,16 @@
 
   .ct-donut__value,
   .ct-bar-list__value {
+    color: var(--ct-fg);
     font-weight: var(--ct-weight-strong);
     font-variant-numeric: tabular-nums;
-    color: var(--ct-fg);
   }
 
   .ct-donut__share {
     min-inline-size: 4ch;
-    text-align: end;
-    font-variant-numeric: tabular-nums;
     color: var(--ct-fg-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
   }
 
   .ct-bar-list {
@@ -300,12 +308,12 @@
   }
 
   .ct-bar-list__track {
-    grid-column: 1 / -1;
-    position: relative;
     display: flex;
-    block-size: var(--ct-space-3);
+    position: relative;
+    grid-column: 1 / -1;
     border-radius: var(--ct-space-1);
     background-color: var(--ct-chart-grid);
+    block-size: var(--ct-space-3);
   }
 
   .ct-bar-list__fill,
@@ -314,25 +322,25 @@
   }
 
   .ct-bar-list__fill {
-    inline-size: var(--ct-fill);
     background-color: var(--ct-swatch);
+    inline-size: var(--ct-fill);
   }
 
   .ct-bar-list__over {
-    inline-size: var(--ct-over);
     background: repeating-linear-gradient(
       135deg,
       var(--ct-delta-bad) 0 4px,
       color-mix(in oklab, var(--ct-delta-bad) 45%, var(--ct-surface)) 4px 8px
     );
+    inline-size: var(--ct-over);
   }
 
   .ct-bar-list__target {
     position: absolute;
     inset-block: -3px;
     inset-inline-start: calc(var(--ct-target) - 1px);
-    inline-size: 2px;
     background-color: var(--ct-fg);
+    inline-size: 2px;
   }
 
   .ct-treemap-tile[data-active] {
@@ -348,16 +356,16 @@
     display: flex;
     flex-direction: column;
     padding: var(--ct-space-1) var(--ct-space-2);
+    color: var(--ct-fg);
     font-size: var(--ct-text-xs);
     line-height: var(--ct-line-height-label);
-    color: var(--ct-fg);
   }
 
   .ct-treemap-text__label {
     overflow: hidden;
+    font-weight: var(--ct-weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: var(--ct-weight-strong);
   }
 
   .ct-treemap-text__detail {
@@ -365,33 +373,37 @@
   }
 
   .ct-calendar-heatmap {
-    inline-size: 100%;
-    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 3px;
+    inline-size: 100%;
+    table-layout: fixed;
     color: var(--ct-fg);
   }
 
   .ct-calendar-heatmap th {
     padding-block-end: var(--ct-space-1);
-    font-size: var(--ct-text-xs);
-    font-weight: var(--ct-weight-strong);
-    text-align: start;
     color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-xs);
+    text-align: start;
   }
 
   .ct-calendar-heatmap td {
-    block-size: var(--ct-space-7);
-    padding: var(--ct-space-1) var(--ct-space-2);
     vertical-align: top;
-    border-radius: var(--ct-radius-sm);
-    background-color: color-mix(in oklab, var(--ct-swatch) var(--ct-strength, 0%), var(--ct-surface));
     box-shadow: inset 0 0 0 1px var(--ct-chart-grid);
+    border-radius: var(--ct-radius-sm);
+    background-color: color-mix(
+      in oklab,
+      var(--ct-swatch) var(--ct-strength, 0%),
+      var(--ct-surface)
+    );
+    padding: var(--ct-space-1) var(--ct-space-2);
+    block-size: var(--ct-space-7);
   }
 
   .ct-calendar-heatmap td[data-outside] {
-    background-color: transparent;
     box-shadow: none;
+    background-color: transparent;
   }
 
   .ct-calendar-heatmap td[data-today] {
@@ -407,8 +419,8 @@
 
   .ct-calendar-heatmap__value {
     overflow: hidden;
+    font-weight: var(--ct-weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: var(--ct-weight-strong);
   }
 }

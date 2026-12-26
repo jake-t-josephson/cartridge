@@ -1,4 +1,9 @@
-import { Label, Meter as RACMeter, type MeterProps as RACMeterProps, composeRenderProps } from "react-aria-components";
+import {
+  Label,
+  Meter as RACMeter,
+  type MeterProps as RACMeterProps,
+  composeRenderProps,
+} from "react-aria-components";
 import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { Tone } from "../../vocabulary";
@@ -18,7 +23,13 @@ export interface MeterProps extends RACMeterProps, RefAttributes<HTMLDivElement>
  * @example
  * <Meter label="Groceries" value={92} valueLabel="$460 of $500" tone="warning" />
  */
-export function Meter({ label, showValue = true, tone = "neutral", className, ...props }: MeterProps) {
+export function Meter({
+  label,
+  showValue = true,
+  tone = "neutral",
+  className,
+  ...props
+}: MeterProps) {
   return (
     <RACMeter
       {...props}

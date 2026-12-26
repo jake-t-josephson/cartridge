@@ -15,7 +15,10 @@ import { cx } from "../../utils/cx";
 import { Checkbox } from "../checkbox/checkbox";
 import { Check, GripVertical } from "lucide-react";
 
-export interface GridListProps<T extends object> extends Omit<RACGridListProps<T>, "layout" | "orientation">, RefAttributes<HTMLDivElement> {
+export interface GridListProps<T extends object>
+  extends
+    Omit<RACGridListProps<T>, "layout" | "orientation">,
+    RefAttributes<HTMLDivElement> {
   /** A line between rows instead of space. For long lists. */
   isDivided?: boolean;
 }
@@ -37,19 +40,22 @@ export interface GridListProps<T extends object> extends Omit<RACGridListProps<T
  *   </GridListSection>
  * </GridList>
  */
-export function GridList<T extends object>({ isDivided, className, ...props }: GridListProps<T>) {
+export function GridList<T extends object>({
+  isDivided,
+  className,
+  ...props
+}: GridListProps<T>) {
   return (
     <RACGridList
       data-divided={isDivided || undefined}
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-grid-list", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-grid-list", cls))}
     />
   );
 }
 
-export interface GridListItemProps extends RACGridListItemProps, RefAttributes<HTMLDivElement> {}
+export interface GridListItemProps
+  extends RACGridListItemProps, RefAttributes<HTMLDivElement> {}
 
 /**
  * One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and buttons
@@ -60,32 +66,45 @@ export interface GridListItemProps extends RACGridListItemProps, RefAttributes<H
  *   <GridListItem id="coffee">Coffee</GridListItem>
  * </GridList>
  */
-export function GridListItem({ className, children, textValue, ...props }: GridListItemProps) {
+export function GridListItem({
+  className,
+  children,
+  textValue,
+  ...props
+}: GridListItemProps) {
   return (
     <RACGridListItem
       {...props}
       textValue={textValue ?? (typeof children === "string" ? children : undefined)}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-grid-list__item", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-grid-list__item", cls))}
     >
-      {composeRenderProps(children, (ch, { allowsDragging, isSelected, selectionMode, selectionBehavior }) => (
-        <>
-          {allowsDragging && (
-            <Button slot="drag" className="ct-grid-list__drag" aria-label="Drag">
-              <GripVertical size={16} aria-hidden="true" />
-            </Button>
-          )}
-          {selectionMode === "multiple" && selectionBehavior === "toggle" && <Checkbox slot="selection" />}
-          {selectionMode === "single" && selectionBehavior === "toggle" && <span className="ct-item-check">{isSelected && <Check size={14} aria-hidden="true" />}</span>}
-          <div className="ct-grid-list__content">{ch}</div>
-        </>
-      ))}
+      {composeRenderProps(
+        children,
+        (ch, { allowsDragging, isSelected, selectionMode, selectionBehavior }) => (
+          <>
+            {allowsDragging && (
+              <Button slot="drag" className="ct-grid-list__drag" aria-label="Drag">
+                <GripVertical size={16} aria-hidden="true" />
+              </Button>
+            )}
+            {selectionMode === "multiple" && selectionBehavior === "toggle" && (
+              <Checkbox slot="selection" />
+            )}
+            {selectionMode === "single" && selectionBehavior === "toggle" && (
+              <span className="ct-item-check">
+                {isSelected && <Check size={14} aria-hidden="true" />}
+              </span>
+            )}
+            <div className="ct-grid-list__content">{ch}</div>
+          </>
+        ),
+      )}
     </RACGridListItem>
   );
 }
 
-export interface GridListSectionProps<T extends object> extends RACGridListSectionProps<T>, RefAttributes<HTMLDivElement> {
+export interface GridListSectionProps<T extends object>
+  extends RACGridListSectionProps<T>, RefAttributes<HTMLDivElement> {
   title?: ReactNode;
   /** On the right of the title, such as a total */
   detail?: ReactNode;
@@ -101,7 +120,14 @@ export interface GridListSectionProps<T extends object> extends RACGridListSecti
  *   </GridListSection>
  * </GridList>
  */
-export function GridListSection<T extends object>({ title, detail, items, children, className, ...props }: GridListSectionProps<T>) {
+export function GridListSection<T extends object>({
+  title,
+  detail,
+  items,
+  children,
+  className,
+  ...props
+}: GridListSectionProps<T>) {
   return (
     <RACGridListSection {...props} className={cx("ct-grid-list__section", className)}>
       {title && (

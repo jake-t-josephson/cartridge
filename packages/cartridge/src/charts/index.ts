@@ -27,4 +27,10 @@ export type { CalendarHeatmapProps } from "./calendar-heatmap";
 
 export type { ChartSeries } from "./_utils/series";
 
-export { CHART_COLORS, chartColor, CHART_GRID, CHART_AXIS, CHART_MUTED } from "./_utils/chart-colors";
+export {
+  CHART_COLORS,
+  chartColor,
+  CHART_GRID,
+  CHART_AXIS,
+  CHART_MUTED,
+} from "./_utils/chart-colors";

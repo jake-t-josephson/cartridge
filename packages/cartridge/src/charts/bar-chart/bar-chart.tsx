@@ -84,11 +84,16 @@ export function BarChart<D>({
   const isStacked = layout === "stacked";
   const spans = data.map((d) => {
     const values = bars.map((s) => s.y(d));
-    return isStacked ? stackValues(values) : values.map((v) => (v === null ? null : { start: 0, end: v }));
+    return isStacked
+      ? stackValues(values)
+      : values.map((v) => (v === null ? null : { start: 0, end: v }));
   });
 
   const scales = ({ innerWidth, innerHeight }: ChartFrameRenderProps) => {
-    const values = [...spans.flat().map((s) => s?.end ?? 0), ...(overlay ? data.map((d) => overlay.y(d) ?? 0) : [])];
+    const values = [
+      ...spans.flat().map((s) => s?.end ?? 0),
+      ...(overlay ? data.map((d) => overlay.y(d) ?? 0) : []),
+    ];
     const band = scaleBand({ domain: keys, range: [0, innerWidth], padding: 0.25 });
     return {
       band,
@@ -97,7 +102,11 @@ export function BarChart<D>({
         range: [0, band.bandwidth()],
         padding: isStacked || bars.length === 1 ? 0 : 0.08,
       }),
-      yScale: scaleLinear({ domain: domainWithZero(values), range: [innerHeight, 0], nice: true }),
+      yScale: scaleLinear({
+        domain: domainWithZero(values),
+        range: [innerHeight, 0],
+        nice: true,
+      }),
     };
   };
 
@@ -107,12 +116,21 @@ export function BarChart<D>({
       height={height}
       count={data.length}
       legend={all.length > 1 ? all : undefined}
-      onSelect={onSelectionChange && ((i) => { onSelectionChange(keys[i]!); })}
+      onSelect={
+        onSelectionChange &&
+        ((i) => {
+          onSelectionChange(keys[i]!);
+        })
+      }
       readout={(i) => ({
         title: formatTitle(keys[i]!),
         rows: all.map((s) => {
           const v = s.y(data[i]!);
-          return { label: s.label, value: v === null ? "—" : formatValue(v), color: s.color };
+          return {
+            label: s.label,
+            value: v === null ? "—" : formatValue(v),
+            color: s.color,
+          };
         }),
       })}
       anchor={(i, frame) => {
@@ -130,7 +148,13 @@ export function BarChart<D>({
 
         return (
           <Group left={margin.left} top={margin.top}>
-            <GridRows scale={yScale} width={innerWidth} numTicks={numTicksY} className="ct-chart-grid" stroke={CHART_GRID} />
+            <GridRows
+              scale={yScale}
+              width={innerWidth}
+              numTicks={numTicksY}
+              className="ct-chart-grid"
+              stroke={CHART_GRID}
+            />
             <AxisLeft
               scale={yScale}
               numTicks={numTicksY}
@@ -182,23 +206,27 @@ export function BarChart<D>({
                 </Fragment>
               );
             })}
-            {yScale.domain()[0]! < 0 && <line x2={innerWidth} y1={zero} y2={zero} className="ct-chart-zero" />}
+            {yScale.domain()[0]! < 0 && (
+              <line x2={innerWidth} y1={zero} y2={zero} className="ct-chart-zero" />
+            )}
 
-            {overlay && isStepped && data.map((d, i) => {
-              const v = overlay.y(d);
-              const left = band(keys[i]!) ?? 0;
-              return v === null ? null : (
-                <line
-                  key={keys[i]}
-                  x1={left - band.bandwidth() * 0.1}
-                  x2={left + band.bandwidth() * 1.1}
-                  y1={yScale(v)}
-                  y2={yScale(v)}
-                  stroke={overlay.color}
-                  className="ct-line"
-                />
-              );
-            })}
+            {overlay &&
+              isStepped &&
+              data.map((d, i) => {
+                const v = overlay.y(d);
+                const left = band(keys[i]!) ?? 0;
+                return v === null ? null : (
+                  <line
+                    key={keys[i]}
+                    x1={left - band.bandwidth() * 0.1}
+                    x2={left + band.bandwidth() * 1.1}
+                    y1={yScale(v)}
+                    y2={yScale(v)}
+                    stroke={overlay.color}
+                    className="ct-line"
+                  />
+                );
+              })}
             {overlay && !isStepped && (
               <LinePath
                 data={data}
@@ -220,8 +248,15 @@ export function BarChart<D>({
                 fill="transparent"
                 className="ct-chart-target"
                 data-selectable={onSelectionChange ? "" : undefined}
-                onMouseEnter={() => { setActive(i); }}
-                onClick={onSelectionChange && (() => { onSelectionChange(k); })}
+                onMouseEnter={() => {
+                  setActive(i);
+                }}
+                onClick={
+                  onSelectionChange &&
+                  (() => {
+                    onSelectionChange(k);
+                  })
+                }
               />
             ))}
           </Group>

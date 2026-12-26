@@ -13,7 +13,10 @@ import type { ReactNode, RefAttributes } from "react";
 import { Check } from "lucide-react";
 import { cx } from "../../utils/cx";
 
-export interface ListBoxProps<T extends object> extends Omit<RACListBoxProps<T>, "layout" | "orientation">, RefAttributes<HTMLDivElement> {}
+export interface ListBoxProps<T extends object>
+  extends
+    Omit<RACListBoxProps<T>, "layout" | "orientation">,
+    RefAttributes<HTMLDivElement> {}
 
 /**
  * Options that stay visible, to pick one or several. When space is tight use `Select`;
@@ -26,10 +29,16 @@ export interface ListBoxProps<T extends object> extends Omit<RACListBoxProps<T>,
  * </ListBox>
  */
 export function ListBox<T extends object>({ className, ...props }: ListBoxProps<T>) {
-  return <RACListBox {...props} className={composeRenderProps(className, (cls) => cx("ct-listbox", cls))} />;
+  return (
+    <RACListBox
+      {...props}
+      className={composeRenderProps(className, (cls) => cx("ct-listbox", cls))}
+    />
+  );
 }
 
-export interface ListBoxItemProps extends RACListBoxItemProps, RefAttributes<HTMLDivElement> {}
+export interface ListBoxItemProps
+  extends RACListBoxItemProps, RefAttributes<HTMLDivElement> {}
 
 /**
  * One option in a `ListBox`, `Select` or `ComboBox`. `id` is the value you get back.
@@ -40,7 +49,12 @@ export interface ListBoxItemProps extends RACListBoxItemProps, RefAttributes<HTM
  *   <ListBoxItem id="2026-12">December</ListBoxItem>
  * </Select>
  */
-export function ListBoxItem({ className, children, textValue, ...props }: ListBoxItemProps) {
+export function ListBoxItem({
+  className,
+  children,
+  textValue,
+  ...props
+}: ListBoxItemProps) {
   return (
     <RACListBoxItem
       {...props}
@@ -49,7 +63,9 @@ export function ListBoxItem({ className, children, textValue, ...props }: ListBo
     >
       {composeRenderProps(children, (content, { isSelected }) => (
         <>
-          <span className="ct-item-check">{isSelected && <Check size={14} aria-hidden="true" />}</span>
+          <span className="ct-item-check">
+            {isSelected && <Check size={14} aria-hidden="true" />}
+          </span>
           {content}
         </>
       ))}
@@ -57,7 +73,8 @@ export function ListBoxItem({ className, children, textValue, ...props }: ListBo
   );
 }
 
-export interface ListBoxSectionProps<T extends object> extends RACListBoxSectionProps<T>, RefAttributes<HTMLElement> {
+export interface ListBoxSectionProps<T extends object>
+  extends RACListBoxSectionProps<T>, RefAttributes<HTMLElement> {
   title?: ReactNode;
 }
 
@@ -71,7 +88,13 @@ export interface ListBoxSectionProps<T extends object> extends RACListBoxSection
  *   </ListBoxSection>
  * </ListBox>
  */
-export function ListBoxSection<T extends object>({ title, children, items, className, ...props }: ListBoxSectionProps<T>) {
+export function ListBoxSection<T extends object>({
+  title,
+  children,
+  items,
+  className,
+  ...props
+}: ListBoxSectionProps<T>) {
   return (
     <RACListBoxSection {...props} className={cx("ct-listbox__section", className)}>
       {title && <Header className="ct-listbox__section-label">{title}</Header>}

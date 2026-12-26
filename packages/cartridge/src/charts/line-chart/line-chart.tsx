@@ -73,8 +73,15 @@ export function LineChart<D>({
     const yMax = Math.max(...allY);
     const yPad = (yMax - yMin) * 0.08;
     return {
-      xScale: scaleTime({ domain: [Math.min(...times), Math.max(...times)], range: [0, innerWidth] }),
-      yScale: scaleLinear({ domain: [yMin - yPad, yMax + yPad], range: [innerHeight, 0], nice: true }),
+      xScale: scaleTime({
+        domain: [Math.min(...times), Math.max(...times)],
+        range: [0, innerWidth],
+      }),
+      yScale: scaleLinear({
+        domain: [yMin - yPad, yMax + yPad],
+        range: [innerHeight, 0],
+        nice: true,
+      }),
     };
   };
 
@@ -88,12 +95,19 @@ export function LineChart<D>({
         title: formatTitle(x(data[i]!)),
         rows: list.map((s) => {
           const v = s.y(data[i]!);
-          return { label: s.label, value: v === null ? "—" : formatValue(v), color: s.color };
+          return {
+            label: s.label,
+            value: v === null ? "—" : formatValue(v),
+            color: s.color,
+          };
         }),
       })}
       anchor={(i, frame) => {
         const { xScale, yScale } = scales(frame);
-        return { x: xScale(times[i]!), y: Math.min(...list.map((s) => yScale(s.y(data[i]!) ?? 0))) };
+        return {
+          x: xScale(times[i]!),
+          y: Math.min(...list.map((s) => yScale(s.y(data[i]!) ?? 0))),
+        };
       }}
     >
       {({ active, setActive, ...frame }) => {
@@ -103,7 +117,13 @@ export function LineChart<D>({
 
         return (
           <Group left={margin.left} top={margin.top}>
-            <GridRows scale={yScale} width={innerWidth} numTicks={numTicksY} className="ct-chart-grid" stroke={CHART_GRID} />
+            <GridRows
+              scale={yScale}
+              width={innerWidth}
+              numTicks={numTicksY}
+              className="ct-chart-grid"
+              stroke={CHART_GRID}
+            />
             <AxisLeft
               scale={yScale}
               numTicks={numTicksY}
@@ -153,11 +173,24 @@ export function LineChart<D>({
 
             {active !== null && (
               <>
-                <line x1={activeX} x2={activeX} y1={0} y2={innerHeight} className="ct-crosshair" />
+                <line
+                  x1={activeX}
+                  x2={activeX}
+                  y1={0}
+                  y2={innerHeight}
+                  className="ct-crosshair"
+                />
                 {list.map((s) => {
                   const v = s.y(data[active]!);
                   return v === null ? null : (
-                    <circle key={s.key} cx={activeX} cy={yScale(v)} r={4} fill={s.color} className="ct-line-dot" />
+                    <circle
+                      key={s.key}
+                      cx={activeX}
+                      cy={yScale(v)}
+                      r={4}
+                      fill={s.color}
+                      className="ct-line-dot"
+                    />
                   );
                 })}
               </>
@@ -169,7 +202,12 @@ export function LineChart<D>({
               fill="transparent"
               onMouseMove={(e) => {
                 const left = e.clientX - e.currentTarget.getBoundingClientRect().left;
-                setActive(nearestIndex(times.map((t) => xScale(t)), left));
+                setActive(
+                  nearestIndex(
+                    times.map((t) => xScale(t)),
+                    left,
+                  ),
+                );
               }}
             />
           </Group>

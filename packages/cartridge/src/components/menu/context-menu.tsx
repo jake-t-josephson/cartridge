@@ -1,5 +1,12 @@
 import { MenuContext, PopoverContext, Provider } from "react-aria-components";
-import { useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import {
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { cx } from "../../utils/cx";
 
 export interface ContextMenuProps extends ComponentProps<"div"> {
@@ -20,7 +27,13 @@ export interface ContextMenuProps extends ComponentProps<"div"> {
  *   <Button variant="ghost">Coffee, $4.50</Button>
  * </ContextMenu>
  */
-export function ContextMenu({ children, menu, className, onContextMenu, ...props }: ContextMenuProps) {
+export function ContextMenu({
+  children,
+  menu,
+  className,
+  onContextMenu,
+  ...props
+}: ContextMenuProps) {
   const [isOpen, setOpen] = useState(false);
   const [point, setPoint] = useState({ x: 0, y: 0 });
   const anchorRef = useRef<HTMLSpanElement>(null);
@@ -34,7 +47,11 @@ export function ContextMenu({ children, menu, className, onContextMenu, ...props
   }
 
   return (
-    <div {...props} className={cx("ct-context-menu", className)} onContextMenu={handleContextMenu}>
+    <div
+      {...props}
+      className={cx("ct-context-menu", className)}
+      onContextMenu={handleContextMenu}
+    >
       {children}
       <span
         ref={anchorRef}
@@ -44,7 +61,17 @@ export function ContextMenu({ children, menu, className, onContextMenu, ...props
       />
       <Provider
         values={[
-          [PopoverContext, { trigger: "MenuTrigger", triggerRef: anchorRef, isOpen, onOpenChange: setOpen, placement: "bottom start", offset: 0 }],
+          [
+            PopoverContext,
+            {
+              trigger: "MenuTrigger",
+              triggerRef: anchorRef,
+              isOpen,
+              onOpenChange: setOpen,
+              placement: "bottom start",
+              offset: 0,
+            },
+          ],
           [MenuContext, { onClose: () => setOpen(false), autoFocus: "first" }],
         ]}
       >

@@ -45,7 +45,15 @@ interface ChartShellProps {
  * pointer or the arrow keys. Internal, so not exported from the package.
  */
 export function ChartShell({
-  label, height, margin, count, legend, readout, anchor, onSelect, children,
+  label,
+  height,
+  margin,
+  count,
+  legend,
+  readout,
+  anchor,
+  onSelect,
+  children,
 }: ChartShellProps) {
   const [position, setActive] = useState<number | null>(null);
   const active = position !== null && position < count ? position : null;
@@ -81,25 +89,30 @@ export function ChartShell({
       onBlur={() => setActive(null)}
       onMouseLeave={() => setActive(null)}
     >
-        <ChartFrame
-          height={height}
-          label={label}
-          margin={margin}
-          overlay={(frame) => {
-            if (active === null) return null;
-            const point = anchor(active, frame);
-            const left = frame.margin.left + point.x;
-            return (
-              <ReadoutBox {...readout(active)} x={left} y={frame.margin.top + point.y} flip={left > frame.width / 2} />
-            );
-          }}
-        >
-          {(frame) =>
-            frame.innerWidth > 0 && frame.innerHeight > 0 && count > 0
-              ? children({ ...frame, active, setActive })
-              : null
-          }
-        </ChartFrame>
+      <ChartFrame
+        height={height}
+        label={label}
+        margin={margin}
+        overlay={(frame) => {
+          if (active === null) return null;
+          const point = anchor(active, frame);
+          const left = frame.margin.left + point.x;
+          return (
+            <ReadoutBox
+              {...readout(active)}
+              x={left}
+              y={frame.margin.top + point.y}
+              flip={left > frame.width / 2}
+            />
+          );
+        }}
+      >
+        {(frame) =>
+          frame.innerWidth > 0 && frame.innerHeight > 0 && count > 0
+            ? children({ ...frame, active, setActive })
+            : null
+        }
+      </ChartFrame>
       {legend && legend.length > 0 && <Legend items={legend} />}
       <div role="status" className="ct-visually-hidden">
         {active !== null && spoken(readout(active))}
@@ -112,7 +125,13 @@ function spoken({ title, rows }: Readout) {
   return `${title}: ${rows.map((r) => `${r.label} ${r.value}`.trim()).join(", ")}`;
 }
 
-function ReadoutBox({ title, rows, x, y, flip }: Readout & { x: number; y: number; flip: boolean }) {
+function ReadoutBox({
+  title,
+  rows,
+  x,
+  y,
+  flip,
+}: Readout & { x: number; y: number; flip: boolean }) {
   return (
     <div
       className="ct-chart-tooltip"
@@ -124,7 +143,12 @@ function ReadoutBox({ title, rows, x, y, flip }: Readout & { x: number; y: numbe
       <div className="ct-chart-tooltip__label">{title}</div>
       {rows.map((r) => (
         <div key={r.label} className="ct-chart-tooltip__row">
-          {r.color && <span className="ct-chart-tooltip__swatch" style={{ "--ct-swatch": r.color } as CSSProperties} />}
+          {r.color && (
+            <span
+              className="ct-chart-tooltip__swatch"
+              style={{ "--ct-swatch": r.color } as CSSProperties}
+            />
+          )}
           {r.label && <span>{r.label}</span>}
           <span className="ct-chart-tooltip__value">{r.value}</span>
         </div>

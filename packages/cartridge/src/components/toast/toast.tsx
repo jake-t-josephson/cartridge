@@ -1,4 +1,12 @@
-import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { Button } from "react-aria-components";
 import { X } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
@@ -24,12 +32,16 @@ const listeners = new Set<() => void>();
 
 function update(next: Toast[]) {
   toasts = next;
-  listeners.forEach((listener) => { listener(); });
+  listeners.forEach((listener) => {
+    listener();
+  });
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /**
@@ -64,14 +76,26 @@ export interface ToastRegionProps {
  */
 export function ToastRegion({ placement = "bottom end" }: ToastRegionProps) {
   const scopeAttrs = useScopeAttrs();
-  const all = useSyncExternalStore(subscribe, () => toasts, () => toasts);
+  const all = useSyncExternalStore(
+    subscribe,
+    () => toasts,
+    () => toasts,
+  );
   const urgent = all.filter((t) => t.tone === "danger");
   const polite = all.filter((t) => t.tone !== "danger");
 
   return (
     <div {...scopeAttrs} className="ct-toast-region" data-placement={placement}>
-      <div role="status" className="ct-toast-list">{polite.map((t) => <ToastItem key={t.id} toast={t} />)}</div>
-      <div role="alert" className="ct-toast-list">{urgent.map((t) => <ToastItem key={t.id} toast={t} />)}</div>
+      <div role="status" className="ct-toast-list">
+        {polite.map((t) => (
+          <ToastItem key={t.id} toast={t} />
+        ))}
+      </div>
+      <div role="alert" className="ct-toast-list">
+        {urgent.map((t) => (
+          <ToastItem key={t.id} toast={t} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -85,19 +109,29 @@ function ToastItem({ toast }: { toast: Toast }) {
   const dismiss = useCallback(() => {
     const el = ref.current;
     if (el) el.dataset.exiting = "";
-    const ms = el ? parseFloat(getComputedStyle(el).getPropertyValue("--ct-dur-base")) || 0 : 0;
-    setTimeout(() => { toastQueue.remove(id); }, ms);
+    const ms = el
+      ? parseFloat(getComputedStyle(el).getPropertyValue("--ct-dur-base")) || 0
+      : 0;
+    setTimeout(() => {
+      toastQueue.remove(id);
+    }, ms);
   }, [id]);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => { if (ref.current) ref.current.dataset.visible = ""; });
-    return () => { cancelAnimationFrame(frame); };
+    const frame = requestAnimationFrame(() => {
+      if (ref.current) ref.current.dataset.visible = "";
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
     if (duration <= 0 || isPaused) return;
     const timer = setTimeout(dismiss, duration);
-    return () => { clearTimeout(timer); };
+    return () => {
+      clearTimeout(timer);
+    };
   }, [duration, isPaused, dismiss]);
 
   return (
@@ -105,13 +139,25 @@ function ToastItem({ toast }: { toast: Toast }) {
       ref={ref}
       className="ct-toast"
       data-tone={toast.tone}
-      onMouseEnter={() => { setPaused(true); }}
-      onMouseLeave={() => { setPaused(false); }}
-      onFocus={() => { setPaused(true); }}
-      onBlur={() => { setPaused(false); }}
+      onMouseEnter={() => {
+        setPaused(true);
+      }}
+      onMouseLeave={() => {
+        setPaused(false);
+      }}
+      onFocus={() => {
+        setPaused(true);
+      }}
+      onBlur={() => {
+        setPaused(false);
+      }}
     >
       <span className="ct-toast__message">{toast.message}</span>
-      <Button className="ct-toast__close" aria-label={strings.closeLabel} onPress={dismiss}>
+      <Button
+        className="ct-toast__close"
+        aria-label={strings.closeLabel}
+        onPress={dismiss}
+      >
         <X size={16} aria-hidden="true" />
       </Button>
     </div>

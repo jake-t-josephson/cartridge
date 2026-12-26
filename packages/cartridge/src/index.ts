@@ -1,4 +1,3 @@
-
 export { UIProvider, useScopeAttrs } from "./provider/ui-provider";
 export type { Cartridge, UIProviderProps } from "./provider/ui-provider";
 
@@ -70,7 +69,11 @@ export { Grid } from "./components/grid";
 export type { GridProps } from "./components/grid";
 
 export { GridList, GridListItem, GridListSection } from "./components/grid-list";
-export type { GridListProps, GridListItemProps, GridListSectionProps } from "./components/grid-list";
+export type {
+  GridListProps,
+  GridListItemProps,
+  GridListSectionProps,
+} from "./components/grid-list";
 
 export { InputGroup, InputAddon } from "./components/input-group";
 export type { InputGroupProps, InputAddonProps } from "./components/input-group";
@@ -82,10 +85,26 @@ export { Link } from "./components/link";
 export type { LinkProps } from "./components/link";
 
 export { ListBox, ListBoxItem, ListBoxSection } from "./components/list-box";
-export type { ListBoxProps, ListBoxItemProps, ListBoxSectionProps } from "./components/list-box";
+export type {
+  ListBoxProps,
+  ListBoxItemProps,
+  ListBoxSectionProps,
+} from "./components/list-box";
 
-export { MenuTrigger, Menu, MenuItem, MenuSection, SubmenuTrigger } from "./components/menu";
-export type { MenuTriggerProps, MenuProps, MenuItemProps, MenuSectionProps, SubmenuTriggerProps } from "./components/menu";
+export {
+  MenuTrigger,
+  Menu,
+  MenuItem,
+  MenuSection,
+  SubmenuTrigger,
+} from "./components/menu";
+export type {
+  MenuTriggerProps,
+  MenuProps,
+  MenuItemProps,
+  MenuSectionProps,
+  SubmenuTriggerProps,
+} from "./components/menu";
 
 export { Menubar, MenubarMenu } from "./components/menu";
 export type { MenubarProps, MenubarMenuProps } from "./components/menu";
@@ -160,7 +179,14 @@ export { Switch } from "./components/switch";
 export type { SwitchProps } from "./components/switch";
 
 export { Table, TableHeader, Column, TableBody, Row, Cell } from "./components/table";
-export type { TableProps, TableHeaderProps, ColumnProps, TableBodyProps, RowProps, CellProps } from "./components/table";
+export type {
+  TableProps,
+  TableHeaderProps,
+  ColumnProps,
+  TableBodyProps,
+  RowProps,
+  CellProps,
+} from "./components/table";
 
 export { Tabs, TabList, Tab, TabPanel } from "./components/tabs";
 export type { TabsProps, TabListProps, TabProps, TabPanelProps } from "./components/tabs";

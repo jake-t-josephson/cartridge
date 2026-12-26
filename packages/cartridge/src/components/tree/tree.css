@@ -14,24 +14,26 @@
     display: flex;
     align-items: center;
     gap: var(--ct-space-2);
-    padding-block: var(--ct-space-2);
     padding-inline: var(--ct-space-2);
-    padding-inline-start: calc(var(--ct-space-2) + (var(--tree-item-level, 1) - 1) * var(--ct-space-5));
+    padding-inline-start: calc(
+      var(--ct-space-2) + (var(--tree-item-level, 1) - 1) * var(--ct-space-5)
+    );
+    padding-block: var(--ct-space-2);
   }
 
   .ct-tree__chevron {
-    flex-shrink: 0;
     display: inline-flex;
-    align-items: center;
+    flex-shrink: 0;
     justify-content: center;
-    inline-size: 20px;
-    block-size: 20px;
-    padding: 0;
+    align-items: center;
+    transition: rotate var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
     border: none;
     background: none;
+    padding: 0;
+    inline-size: 20px;
+    block-size: 20px;
     color: var(--ct-fg-muted);
-    cursor: pointer;
-    transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-tree__chevron svg {

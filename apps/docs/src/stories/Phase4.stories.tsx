@@ -1,11 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Card, Grid, Stat } from "@longplay/cartridge";
-import {
-  ChartFrame,
-  LineChart,
-  BarChart,
-  Sparkline,
-} from "@longplay/cartridge/charts";
+import { ChartFrame, LineChart, BarChart, Sparkline } from "@longplay/cartridge/charts";
 
 const meta: Meta = {
   title: "Phase 4 / Charts",
@@ -13,7 +8,6 @@ const meta: Meta = {
 };
 export default meta;
 type Story = StoryObj;
-
 
 const lineData = Array.from({ length: 12 }, (_, i) => ({
   date: new Date(2024, i, 1),
@@ -41,7 +35,6 @@ const sparkData = Array.from({ length: 24 }, (_, i) => ({
   date: new Date(2024, 0, i + 1),
   v: 100 + Math.sin(i * 0.4) * 20 + i * 2,
 }));
-
 
 export const LineChartSingleSeries: Story = {
   name: "LineChart / Single series",
@@ -151,8 +144,20 @@ export const StatBasic: Story = {
   render: () => (
     <Card>
       <Grid columns={3}>
-        <Stat label="Revenue" value="$42,800" delta="12% this month" direction="up" tone="success" />
-        <Stat label="Expenses" value="$18,200" delta="3% this month" direction="down" tone="danger" />
+        <Stat
+          label="Revenue"
+          value="$42,800"
+          delta="12% this month"
+          direction="up"
+          tone="success"
+        />
+        <Stat
+          label="Expenses"
+          value="$18,200"
+          delta="3% this month"
+          direction="down"
+          tone="danger"
+        />
         <Stat label="Users" value="1,284" description="No change" />
       </Grid>
     </Card>
@@ -163,8 +168,20 @@ export const StatWithSparkline: Story = {
   name: "Stat / With a sparkline",
   render: () => (
     <Card>
-      <Stat label="Net worth" value="$142,300" delta="4% this year" direction="up" tone="success">
-        <Sparkline label="Net worth" data={sparkData} x={(d) => d.date} y={(d) => d.v} showArea />
+      <Stat
+        label="Net worth"
+        value="$142,300"
+        delta="4% this year"
+        direction="up"
+        tone="success"
+      >
+        <Sparkline
+          label="Net worth"
+          data={sparkData}
+          x={(d) => d.date}
+          y={(d) => d.v}
+          showArea
+        />
       </Stat>
     </Card>
   ),

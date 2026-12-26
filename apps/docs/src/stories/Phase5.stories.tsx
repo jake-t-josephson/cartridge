@@ -37,22 +37,28 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-
 export const AlertVariants: Story = {
   name: "Alert / All variants",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 480 }}>
-      <Alert tone="info" title="Info">Something you should know.</Alert>
-      <Alert tone="success" title="Success">Your changes were saved.</Alert>
-      <Alert tone="warning" title="Warning">This action is irreversible.</Alert>
-      <Alert tone="danger" title="Error">Failed to connect to the server.</Alert>
+      <Alert tone="info" title="Info">
+        Something you should know.
+      </Alert>
+      <Alert tone="success" title="Success">
+        Your changes were saved.
+      </Alert>
+      <Alert tone="warning" title="Warning">
+        This action is irreversible.
+      </Alert>
+      <Alert tone="danger" title="Error">
+        Failed to connect to the server.
+      </Alert>
       <Alert tone="info" title="Dismissible" onDismiss={() => {}}>
         Click ✕ to dismiss.
       </Alert>
     </div>
   ),
 };
-
 
 export const AlertDialogDefault: Story = {
   name: "AlertDialog / Default",
@@ -64,11 +70,14 @@ export const AlertDialogDefault: Story = {
       confirmLabel="Delete"
       cancelLabel="Cancel"
       tone="danger"
-      onConfirm={() => new Promise((_, reject) => setTimeout(() => reject(new Error("Example failure")), 600))}
+      onConfirm={() =>
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Example failure")), 600),
+        )
+      }
     />
   ),
 };
-
 
 export const AvatarSizes: Story = {
   name: "Avatar / Sizes + fallback",
@@ -83,7 +92,6 @@ export const AvatarSizes: Story = {
     </div>
   ),
 };
-
 
 export const BreadcrumbsDefault: Story = {
   name: "Breadcrumbs / Default",
@@ -100,7 +108,6 @@ export const BreadcrumbsDefault: Story = {
   ),
 };
 
-
 export const Separators: Story = {
   name: "Separator / Horizontal + vertical",
   render: () => (
@@ -114,7 +121,6 @@ export const Separators: Story = {
     </div>
   ),
 };
-
 
 export const SkeletonDefault: Story = {
   name: "Skeleton / Loading state",
@@ -134,14 +140,15 @@ export const SkeletonDefault: Story = {
   ),
 };
 
-
 export const KbdDefault: Story = {
   name: "Kbd / Keyboard shortcuts",
   render: () => (
     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
       <Kbd>⌘</Kbd>
       <Kbd>K</Kbd>
-      <span style={{ color: "var(--ct-fg-muted)", fontSize: 13 }}>Open command palette</span>
+      <span style={{ color: "var(--ct-fg-muted)", fontSize: 13 }}>
+        Open command palette
+      </span>
       <span style={{ margin: "0 8px" }} />
       <Kbd>Ctrl</Kbd>
       <span>+</span>
@@ -151,7 +158,6 @@ export const KbdDefault: Story = {
     </div>
   ),
 };
-
 
 export const ButtonGroups: Story = {
   name: "ButtonGroup / Horizontal + vertical",
@@ -170,7 +176,6 @@ export const ButtonGroups: Story = {
   ),
 };
 
-
 export const ToggleGroupDefault: Story = {
   name: "ToggleGroup / Single + multiple",
   render: () => (
@@ -181,14 +186,19 @@ export const ToggleGroupDefault: Story = {
         <ToggleButton id="table">Table</ToggleButton>
       </ToggleGroup>
       <ToggleGroup selectionMode="multiple" aria-label="Formatting">
-        <ToggleButton id="bold"><strong>B</strong></ToggleButton>
-        <ToggleButton id="italic"><em>I</em></ToggleButton>
-        <ToggleButton id="underline"><u>U</u></ToggleButton>
+        <ToggleButton id="bold">
+          <strong>B</strong>
+        </ToggleButton>
+        <ToggleButton id="italic">
+          <em>I</em>
+        </ToggleButton>
+        <ToggleButton id="underline">
+          <u>U</u>
+        </ToggleButton>
       </ToggleGroup>
     </div>
   ),
 };
-
 
 export const InputGroupDefault: Story = {
   name: "InputGroup / Prefix + suffix",
@@ -210,7 +220,6 @@ export const InputGroupDefault: Story = {
     </div>
   ),
 };
-
 
 export const ContextMenuDefault: Story = {
   name: "ContextMenu / Right-click",
@@ -240,7 +249,6 @@ export const ContextMenuDefault: Story = {
   ),
 };
 
-
 export const Drawers: Story = {
   name: "Dialog / From each edge",
   render: () => (
@@ -257,13 +265,27 @@ export const Drawers: Story = {
   ),
 };
 
-
 export const ScrollAreaDefault: Story = {
   name: "ScrollArea / Vertical scroll",
   render: () => (
-    <ScrollArea maxHeight={200} style={{ maxWidth: 320, border: "2px solid var(--ct-rule)", borderRadius: 10, padding: 12 }}>
+    <ScrollArea
+      maxHeight={200}
+      style={{
+        maxWidth: 320,
+        border: "2px solid var(--ct-rule)",
+        borderRadius: 10,
+        padding: 12,
+      }}
+    >
       {Array.from({ length: 20 }, (_, i) => (
-        <div key={i} style={{ padding: "6px 0", borderBottom: "1px solid var(--ct-rule)", fontSize: 13 }}>
+        <div
+          key={i}
+          style={{
+            padding: "6px 0",
+            borderBottom: "1px solid var(--ct-rule)",
+            fontSize: 13,
+          }}
+        >
           Item {i + 1}
         </div>
       ))}
@@ -271,34 +293,52 @@ export const ScrollAreaDefault: Story = {
   ),
 };
 
-
 export const MenubarDefault: Story = {
   name: "Menubar / File / Edit / View",
   render: () => (
     <Menubar aria-label="Application menu">
       <MenubarMenu label="File">
-        <MenuItem id="new" shortcut="⌘N">New</MenuItem>
-        <MenuItem id="open" shortcut="⌘O">Open</MenuItem>
+        <MenuItem id="new" shortcut="⌘N">
+          New
+        </MenuItem>
+        <MenuItem id="open" shortcut="⌘O">
+          Open
+        </MenuItem>
         <Separator />
-        <MenuItem id="save" shortcut="⌘S">Save</MenuItem>
-        <MenuItem id="saveas" shortcut="⇧⌘S">Save as…</MenuItem>
+        <MenuItem id="save" shortcut="⌘S">
+          Save
+        </MenuItem>
+        <MenuItem id="saveas" shortcut="⇧⌘S">
+          Save as…
+        </MenuItem>
       </MenubarMenu>
       <MenubarMenu label="Edit">
-        <MenuItem id="undo" shortcut="⌘Z">Undo</MenuItem>
-        <MenuItem id="redo" shortcut="⌘Y">Redo</MenuItem>
+        <MenuItem id="undo" shortcut="⌘Z">
+          Undo
+        </MenuItem>
+        <MenuItem id="redo" shortcut="⌘Y">
+          Redo
+        </MenuItem>
         <Separator />
-        <MenuItem id="cut" shortcut="⌘X">Cut</MenuItem>
-        <MenuItem id="copy" shortcut="⌘C">Copy</MenuItem>
-        <MenuItem id="paste" shortcut="⌘V">Paste</MenuItem>
+        <MenuItem id="cut" shortcut="⌘X">
+          Cut
+        </MenuItem>
+        <MenuItem id="copy" shortcut="⌘C">
+          Copy
+        </MenuItem>
+        <MenuItem id="paste" shortcut="⌘V">
+          Paste
+        </MenuItem>
       </MenubarMenu>
       <MenubarMenu label="View">
         <MenuItem id="sidebar">Toggle Sidebar</MenuItem>
-        <MenuItem id="fullscreen" shortcut="F11">Full Screen</MenuItem>
+        <MenuItem id="fullscreen" shortcut="F11">
+          Full Screen
+        </MenuItem>
       </MenubarMenu>
     </Menubar>
   ),
 };
-
 
 export const NavigationMenuDefault: Story = {
   name: "NavigationMenu / With dropdown",

@@ -29,13 +29,7 @@ export function Spinner({ label, size = "md", className, ...props }: SpinnerProp
       aria-label={ariaLabel}
       role="img"
     >
-      <circle
-        className="ct-spinner__track"
-        cx="12"
-        cy="12"
-        r="9"
-        strokeWidth="2.5"
-      />
+      <circle className="ct-spinner__track" cx="12" cy="12" r="9" strokeWidth="2.5" />
       <circle
         className="ct-spinner__arc"
         cx="12"

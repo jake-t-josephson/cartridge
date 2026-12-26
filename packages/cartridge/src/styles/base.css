@@ -6,21 +6,21 @@
   }
 
   :where(html) {
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
-    font-weight: var(--ct-weight-regular);
-    line-height: var(--ct-line-height-normal);
-    color: var(--ct-fg);
     background-color: var(--ct-bg);
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-regular);
+    font-size: var(--ct-text-md);
+    line-height: var(--ct-line-height-normal);
+    font-family: var(--ct-font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
   :where([data-cartridge], [data-theme]) {
-    font-family: var(--ct-font-body);
-    font-weight: var(--ct-weight-regular);
     color: var(--ct-fg);
+    font-weight: var(--ct-weight-regular);
+    font-family: var(--ct-font-body);
   }
 
   :where([data-focus-visible]) {

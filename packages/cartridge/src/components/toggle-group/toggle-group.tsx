@@ -8,7 +8,8 @@ import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 import { ButtonLookContext } from "../button/button";
 
-export interface ToggleGroupProps extends ToggleButtonGroupProps, RefAttributes<HTMLDivElement> {
+export interface ToggleGroupProps
+  extends ToggleButtonGroupProps, RefAttributes<HTMLDivElement> {
   /** For every button inside */
   size?: Size;
 }
@@ -26,7 +27,10 @@ export function ToggleGroup({ size = "md", className, ...props }: ToggleGroupPro
   const look = useMemo(() => ({ size }), [size]);
   return (
     <ButtonLookContext value={look}>
-      <ToggleButtonGroup {...props} className={composeRenderProps(className, (cls) => cx("ct-button-group", cls))} />
+      <ToggleButtonGroup
+        {...props}
+        className={composeRenderProps(className, (cls) => cx("ct-button-group", cls))}
+      />
     </ButtonLookContext>
   );
 }

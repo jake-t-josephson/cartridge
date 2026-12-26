@@ -1,4 +1,12 @@
-import { createContext, useContext, useState, useRef, useId, type ComponentProps, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useRef,
+  useId,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { Popover, Button, composeRenderProps } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Link } from "../link";
@@ -64,10 +72,17 @@ export interface NavigationMenuItemProps extends Omit<LinkProps, "href"> {
  *   <NavigationMenuItem href="/" aria-current="page">Home</NavigationMenuItem>
  * </NavigationMenu>
  */
-export function NavigationMenuItem({ children, className, ...props }: NavigationMenuItemProps) {
+export function NavigationMenuItem({
+  children,
+  className,
+  ...props
+}: NavigationMenuItemProps) {
   return (
     <li className="ct-nav-menu__item">
-      <Link {...(props as LinkProps)} className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}>
+      <Link
+        {...(props as LinkProps)}
+        className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}
+      >
         {children}
       </Link>
     </li>
@@ -121,7 +136,9 @@ export function NavigationMenuTrigger({
         <ChevronDown className="ct-nav-menu__chevron" aria-hidden="true" />
       </Button>
       {isVertical ? (
-        <div id={panelId} hidden={!isOpen}>{children}</div>
+        <div id={panelId} hidden={!isOpen}>
+          {children}
+        </div>
       ) : (
         <Popover
           {...scopeAttrs}
@@ -153,8 +170,9 @@ export interface NavigationMenuContentProps extends ComponentProps<"ul"> {}
  *   </NavigationMenuTrigger>
  * </NavigationMenu>
  */
-export function NavigationMenuContent({ className, ...props }: NavigationMenuContentProps) {
-  return (
-    <ul role="list" {...props} className={cx("ct-nav-menu__content", className)} />
-  );
+export function NavigationMenuContent({
+  className,
+  ...props
+}: NavigationMenuContentProps) {
+  return <ul role="list" {...props} className={cx("ct-nav-menu__content", className)} />;
 }

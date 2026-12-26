@@ -1,8 +1,32 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import {
-  AppShell, Badge, Button, Card, Checkbox, ColorSwatch, DescriptionList, Disclosure, DisclosureGroup, EmptyState, Grid, GridList,
-  GridListItem, GridListSection, Link, Meter, NavigationMenu, NavigationMenuItem, Page, Section, Sidebar, Stack, Stat, Tag, TagGroup,
-  Text, UIProvider,
+  AppShell,
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  ColorSwatch,
+  DescriptionList,
+  Disclosure,
+  DisclosureGroup,
+  EmptyState,
+  Grid,
+  GridList,
+  GridListItem,
+  GridListSection,
+  Link,
+  Meter,
+  NavigationMenu,
+  NavigationMenuItem,
+  Page,
+  Section,
+  Sidebar,
+  Stack,
+  Stat,
+  Tag,
+  TagGroup,
+  Text,
+  UIProvider,
 } from "@longplay/cartridge";
 
 const meta: Meta = { title: "Layout", parameters: { layout: "fullscreen" } };
@@ -10,45 +34,97 @@ export default meta;
 type Story = StoryObj;
 
 const days = [
-  { id: "today", title: "Today", total: "−$82.45", rows: [{ id: "a", name: "Trader Joe's", category: "Groceries", amount: "−$82.45" }] },
-  { id: "yesterday", title: "Yesterday", total: "+$2,377.01", rows: [
-    { id: "b", name: "Paycheck", category: "Income", amount: "+$2,400.00" },
-    { id: "c", name: "Netflix", category: "Subscriptions", amount: "−$22.99" },
-  ] },
+  {
+    id: "today",
+    title: "Today",
+    total: "−$82.45",
+    rows: [{ id: "a", name: "Trader Joe's", category: "Groceries", amount: "−$82.45" }],
+  },
+  {
+    id: "yesterday",
+    title: "Yesterday",
+    total: "+$2,377.01",
+    rows: [
+      { id: "b", name: "Paycheck", category: "Income", amount: "+$2,400.00" },
+      { id: "c", name: "Netflix", category: "Subscriptions", amount: "−$22.99" },
+    ],
+  },
 ];
 
 const sidebar = (isCollapsed?: boolean) => (
-  <Sidebar title="Loot" isCollapsed={isCollapsed} footer={isCollapsed ? undefined : <Text isMuted size="sm" isTruncated>sam@example.com</Text>}>
+  <Sidebar
+    title="Loot"
+    isCollapsed={isCollapsed}
+    footer={
+      isCollapsed ? undefined : (
+        <Text isMuted size="sm" isTruncated>
+          sam@example.com
+        </Text>
+      )
+    }
+  >
     <NavigationMenu orientation="vertical" aria-label="Pages">
-      <NavigationMenuItem href="#dashboard" aria-current="page">Dashboard</NavigationMenuItem>
+      <NavigationMenuItem href="#dashboard" aria-current="page">
+        Dashboard
+      </NavigationMenuItem>
       <NavigationMenuItem href="#transactions">Transactions</NavigationMenuItem>
     </NavigationMenu>
   </Sidebar>
 );
 
 const page = (
-  <Page title="Dashboard" description="December 2026" actions={<Button>Add account</Button>}>
+  <Page
+    title="Dashboard"
+    description="December 2026"
+    actions={<Button>Add account</Button>}
+  >
     <Card>
       <Grid columns={3}>
-        <Stat label="Spent this month" value="$1,284.10" description="of $3,000 budgeted" isSensitive />
+        <Stat
+          label="Spent this month"
+          value="$1,284.10"
+          description="of $3,000 budgeted"
+          isSensitive
+        />
         <Stat label="Left to spend" value="$1,715.90" tone="success" isSensitive />
-        <Stat label="To review" value="12" description={<Link href="#review">Review them</Link>} />
+        <Stat
+          label="To review"
+          value="12"
+          description={<Link href="#review">Review them</Link>}
+        />
       </Grid>
     </Card>
     <Grid columns="main-side">
-      <Card title="To review" actions={<Link href="#all" isQuiet>See all</Link>} isPadded={false}>
+      <Card
+        title="To review"
+        actions={
+          <Link href="#all" isQuiet>
+            See all
+          </Link>
+        }
+        isPadded={false}
+      >
         <GridList aria-label="To review" isDivided>
           {days.map((day) => (
             <GridListSection key={day.id} title={day.title} detail={day.total}>
               {day.rows.map((row) => (
-                <GridListItem key={row.id} id={row.id} textValue={row.name} onAction={() => undefined}>
+                <GridListItem
+                  key={row.id}
+                  id={row.id}
+                  textValue={row.name}
+                  onAction={() => undefined}
+                >
                   <Stack orientation="horizontal" align="center">
                     <Stack gap="xs" isGrowing>
                       <Text isStrong>{row.name}</Text>
-                      <div><Badge size="sm">{row.category}</Badge></div>
+                      <div>
+                        <Badge size="sm">{row.category}</Badge>
+                      </div>
                     </Stack>
                     <Checkbox>Reviewed</Checkbox>
-                    <Text isStrong isNumeric isSensitive>{row.amount}</Text>
+                    <Text isStrong isNumeric isSensitive>
+                      {row.amount}
+                    </Text>
                   </Stack>
                 </GridListItem>
               ))}
@@ -66,9 +142,18 @@ const page = (
   </Page>
 );
 
-export const App: Story = { name: "AppShell / Expanded", render: () => <AppShell sidebar={sidebar()}>{page}</AppShell> };
-export const Collapsed: Story = { name: "AppShell / Collapsed", render: () => <AppShell sidebar={sidebar(true)}>{page}</AppShell> };
-export const Private: Story = { name: "UIProvider / Amounts hidden", render: () => <UIProvider isPrivate>{page}</UIProvider> };
+export const App: Story = {
+  name: "AppShell / Expanded",
+  render: () => <AppShell sidebar={sidebar()}>{page}</AppShell>,
+};
+export const Collapsed: Story = {
+  name: "AppShell / Collapsed",
+  render: () => <AppShell sidebar={sidebar(true)}>{page}</AppShell>,
+};
+export const Private: Story = {
+  name: "UIProvider / Amounts hidden",
+  render: () => <UIProvider isPrivate>{page}</UIProvider>,
+};
 
 export const Centered: Story = {
   name: "Page / Centered",
@@ -90,14 +175,29 @@ export const SideAndMain: Story = {
       <Grid columns="side-main">
         <DisclosureGroup allowsMultipleExpanded defaultExpandedKeys={["food"]}>
           <Disclosure id="food" title="Food" detail="$490 of $700" isPadded={false}>
-            <GridList aria-label="Food" isDivided selectionMode="single" selectionBehavior="replace" defaultSelectedKeys={["groceries"]}>
+            <GridList
+              aria-label="Food"
+              isDivided
+              selectionMode="single"
+              selectionBehavior="replace"
+              defaultSelectedKeys={["groceries"]}
+            >
               <GridListItem id="groceries">Groceries</GridListItem>
               <GridListItem id="dining">Dining</GridListItem>
             </GridList>
           </Disclosure>
         </DisclosureGroup>
-        <Section title="Groceries" description="Food" actions={<Button variant="outline">Edit</Button>}>
-          <DescriptionList items={[{ label: "Transactions", value: 12 }, { label: "Budget", value: "$500.00" }]} />
+        <Section
+          title="Groceries"
+          description="Food"
+          actions={<Button variant="outline">Edit</Button>}
+        >
+          <DescriptionList
+            items={[
+              { label: "Transactions", value: 12 },
+              { label: "Budget", value: "$500.00" },
+            ]}
+          />
         </Section>
       </Grid>
     </Page>
@@ -110,11 +210,21 @@ export const TextLooks: Story = {
   render: () => (
     <Grid columns={2}>
       <Stack gap="sm">
-        {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => <Text key={size} size={size}>Size {size}</Text>)}
-        <Text isCode size="xl">AB3XK9PQ</Text>
+        {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
+          <Text key={size} size={size}>
+            Size {size}
+          </Text>
+        ))}
+        <Text isCode size="xl">
+          AB3XK9PQ
+        </Text>
       </Stack>
       <Stack gap="sm">
-        {(["neutral", "info", "success", "warning", "danger"] as const).map((tone) => <Text key={tone} tone={tone} isStrong>{tone}</Text>)}
+        {(["neutral", "info", "success", "warning", "danger"] as const).map((tone) => (
+          <Text key={tone} tone={tone} isStrong>
+            {tone}
+          </Text>
+        ))}
         <Text isMuted>Muted</Text>
       </Stack>
     </Grid>
@@ -126,9 +236,25 @@ export const Small: Story = {
   parameters: { layout: "padded" },
   render: () => (
     <Stack>
-      <Card><EmptyState title="No tags yet" description="Tags group transactions." actions={<Button size="sm">New tag</Button>} /></Card>
-      <Stack orientation="horizontal" gap="sm" align="center"><ColorSwatch value="#059669" /><Text>Groceries</Text></Stack>
-      <TagGroup aria-label="Open pages" variant="ghost" isWrapped={false} selectionMode="single" defaultSelectedKeys={["a"]} onRemove={() => undefined}>
+      <Card>
+        <EmptyState
+          title="No tags yet"
+          description="Tags group transactions."
+          actions={<Button size="sm">New tag</Button>}
+        />
+      </Card>
+      <Stack orientation="horizontal" gap="sm" align="center">
+        <ColorSwatch value="#059669" />
+        <Text>Groceries</Text>
+      </Stack>
+      <TagGroup
+        aria-label="Open pages"
+        variant="ghost"
+        isWrapped={false}
+        selectionMode="single"
+        defaultSelectedKeys={["a"]}
+        onRemove={() => undefined}
+      >
         <Tag id="a">Dashboard</Tag>
         <Tag id="b">Transactions</Tag>
       </TagGroup>

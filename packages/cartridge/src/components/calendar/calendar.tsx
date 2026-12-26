@@ -15,7 +15,8 @@ import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-export interface CalendarProps<T extends DateValue> extends RACCalendarProps<T>, RefAttributes<HTMLDivElement> {
+export interface CalendarProps<T extends DateValue>
+  extends RACCalendarProps<T>, RefAttributes<HTMLDivElement> {
   errorMessage?: ReactNode;
 }
 
@@ -26,13 +27,15 @@ export interface CalendarProps<T extends DateValue> extends RACCalendarProps<T>,
  * @example
  * <Calendar aria-label="Payment date" onChange={(date) => console.log(date.toString())} />
  */
-export function Calendar<T extends DateValue>({ errorMessage, className, ...props }: CalendarProps<T>) {
+export function Calendar<T extends DateValue>({
+  errorMessage,
+  className,
+  ...props
+}: CalendarProps<T>) {
   return (
     <RACCalendar
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-calendar", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-calendar", cls))}
     >
       <div className="ct-calendar__header">
         <Button slot="previous" className="ct-calendar__nav" aria-label="Previous month">
@@ -46,13 +49,13 @@ export function Calendar<T extends DateValue>({ errorMessage, className, ...prop
       <CalendarGrid className="ct-calendar__grid">
         <CalendarGridHeader className="ct-calendar__grid-head">
           {(day) => (
-            <CalendarHeaderCell className="ct-calendar__weekday">{day}</CalendarHeaderCell>
+            <CalendarHeaderCell className="ct-calendar__weekday">
+              {day}
+            </CalendarHeaderCell>
           )}
         </CalendarGridHeader>
         <CalendarGridBody className="ct-calendar__grid-body">
-          {(date) => (
-            <CalendarCell date={date} className="ct-calendar__cell" />
-          )}
+          {(date) => <CalendarCell date={date} className="ct-calendar__cell" />}
         </CalendarGridBody>
       </CalendarGrid>
       {errorMessage && <p className="ct-field__error">{errorMessage}</p>}

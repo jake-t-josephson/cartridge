@@ -30,7 +30,10 @@ export function donutSlices(data: DonutSlice[], maxSlices: number): DonutSlice[]
   const sorted = data.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
   if (sorted.length <= maxSlices + 1 && sorted.length <= 8) return sorted;
   const rest = sorted.slice(maxSlices).reduce((s, d) => s + d.value, 0);
-  return [...sorted.slice(0, maxSlices), { label: "Other", value: rest, color: CHART_MUTED }];
+  return [
+    ...sorted.slice(0, maxSlices),
+    { label: "Other", value: rest, color: CHART_MUTED },
+  ];
 }
 
 /**
@@ -53,7 +56,10 @@ export function DonutChart({
   maxSlices = 6,
   size = 180,
 }: DonutChartProps) {
-  const slices = donutSlices(data, Math.min(8, maxSlices)).map((d, i) => ({ ...d, color: d.color ?? chartColor(i) }));
+  const slices = donutSlices(data, Math.min(8, maxSlices)).map((d, i) => ({
+    ...d,
+    color: d.color ?? chartColor(i),
+  }));
   const total = slices.reduce((s, d) => s + d.value, 0);
   const radius = size / 2;
   let angle = 0;
@@ -64,7 +70,15 @@ export function DonutChart({
         <ChartFrame height={size} label={label} margin={NO_MARGIN}>
           {() => (
             <Group left={radius} top={radius}>
-              {total === 0 && <Arc startAngle={0} endAngle={Math.PI * 2} innerRadius={radius * 0.64} outerRadius={radius} fill={CHART_MUTED} />}
+              {total === 0 && (
+                <Arc
+                  startAngle={0}
+                  endAngle={Math.PI * 2}
+                  innerRadius={radius * 0.64}
+                  outerRadius={radius}
+                  fill={CHART_MUTED}
+                />
+              )}
               {slices.map((d) => {
                 const startAngle = angle;
                 angle += (d.value / total) * Math.PI * 2;
@@ -92,7 +106,10 @@ export function DonutChart({
       <ul className="ct-donut__list">
         {slices.map((d) => (
           <li key={d.label} className="ct-donut__item">
-            <span className="ct-donut__swatch" style={{ "--ct-swatch": d.color } as CSSProperties} />
+            <span
+              className="ct-donut__swatch"
+              style={{ "--ct-swatch": d.color } as CSSProperties}
+            />
             <span className="ct-donut__label">{d.label}</span>
             <span className="ct-donut__value">{formatValue(d.value)}</span>
             <span className="ct-donut__share">{share(d.value / total)}</span>

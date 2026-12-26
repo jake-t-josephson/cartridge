@@ -1,14 +1,39 @@
 import { accepts, closest, isComponent, names, propsOf } from "./library.mjs";
 
 const INSTEAD = {
-  button: "Button", input: "TextField, NumberField, Checkbox or SearchField", select: "Select", textarea: "TextArea",
-  dialog: "Dialog", table: "Table", a: "Link", hr: "Separator", progress: "ProgressBar", meter: "Meter", dl: "DescriptionList",
+  button: "Button",
+  input: "TextField, NumberField, Checkbox or SearchField",
+  select: "Select",
+  textarea: "TextArea",
+  dialog: "Dialog",
+  table: "Table",
+  a: "Link",
+  hr: "Separator",
+  progress: "ProgressBar",
+  meter: "Meter",
+  dl: "DescriptionList",
 };
 const RENAMED = {
-  onClick: "onPress", disabled: "isDisabled", loading: "isPending", isLoading: "isPending", required: "isRequired",
-  readOnly: "isReadOnly", checked: "isSelected", open: "isOpen", helperText: "description", hint: "description",
-  error: "errorMessage", side: "placement", position: "placement", color: "tone", intent: "tone", subtitle: "description",
-  onOpen: "onOpenChange", onClose: "onOpenChange", onValueChange: "onChange", defaultChecked: "defaultSelected",
+  onClick: "onPress",
+  disabled: "isDisabled",
+  loading: "isPending",
+  isLoading: "isPending",
+  required: "isRequired",
+  readOnly: "isReadOnly",
+  checked: "isSelected",
+  open: "isOpen",
+  helperText: "description",
+  hint: "description",
+  error: "errorMessage",
+  side: "placement",
+  position: "placement",
+  color: "tone",
+  intent: "tone",
+  subtitle: "description",
+  onOpen: "onOpenChange",
+  onClose: "onOpenChange",
+  onValueChange: "onChange",
+  defaultChecked: "defaultSelected",
 };
 
 const lineOf = (code, at) => code.slice(0, at).split("\n").length;
@@ -30,9 +55,20 @@ function readTag(code, at) {
   let hasSpread = false;
   let i = at;
   while (i < code.length) {
-    if (/\s/.test(code[i])) { i++; continue; }
-    if (code[i] === ">" || code.startsWith("/>", i)) return { props, hasSpread, isClosed: code[i] === "/", end: i };
-    if (code[i] === "{") { hasSpread ||= code.slice(i + 1).trimStart().startsWith("..."); i = skipBalanced(code, i); continue; }
+    if (/\s/.test(code[i])) {
+      i++;
+      continue;
+    }
+    if (code[i] === ">" || code.startsWith("/>", i))
+      return { props, hasSpread, isClosed: code[i] === "/", end: i };
+    if (code[i] === "{") {
+      hasSpread ||= code
+        .slice(i + 1)
+        .trimStart()
+        .startsWith("...");
+      i = skipBalanced(code, i);
+      continue;
+    }
     const name = /^[\w-]+/.exec(code.slice(i))?.[0];
     if (!name) return null;
     const start = i;
@@ -59,9 +95,14 @@ function readTag(code, at) {
 
 function readImports(code) {
   const ours = new Map();
-  for (const [, list, from] of code.matchAll(/import\s+(?:type\s+)?([\s\S]*?)\s+from\s+["']([^"']+)["']/g)) {
+  for (const [, list, from] of code.matchAll(
+    /import\s+(?:type\s+)?([\s\S]*?)\s+from\s+["']([^"']+)["']/g,
+  )) {
     for (const part of list.replace(/[{}]/g, ",").split(",")) {
-      const [name, local = name] = part.trim().replace(/^type\s+/, "").split(/\s+as\s+/);
+      const [name, local = name] = part
+        .trim()
+        .replace(/^type\s+/, "")
+        .split(/\s+as\s+/);
       if (!name) continue;
       if (/^@longplay\/cartridge(\/charts)?$/.test(from)) ours.set(local, name);
     }
@@ -77,9 +118,19 @@ export function checkCode(code) {
   const hasImports = /^\s*import\s/m.test(code);
 
   for (const [local, name] of ours) {
-    if (/^[A-Z]/.test(name) && !isComponent(name) && !/Props$|^(ActionTone|Cartridge|Placement|Size|Space|Tone|Variant|ToastOptions)$/.test(name) && new RegExp(`<${local}[\\s/>]`).test(code)) {
+    if (
+      /^[A-Z]/.test(name) &&
+      !isComponent(name) &&
+      !/Props$|^(ActionTone|Cartridge|Placement|Size|Space|Tone|Variant|ToastOptions)$/.test(
+        name,
+      ) &&
+      new RegExp(`<${local}[\\s/>]`).test(code)
+    ) {
       const near = closest(name, names);
-      report(code.indexOf(name), `Cartridge has no ${name}.${near ? ` Did you mean ${near}?` : ""}`);
+      report(
+        code.indexOf(name),
+        `Cartridge has no ${name}.${near ? ` Did you mean ${near}?` : ""}`,
+      );
     }
   }
 
@@ -89,12 +140,16 @@ export function checkCode(code) {
     if (!tag) continue;
 
     if (/^[a-z]/.test(local)) {
-      const isHidden = tag.props.some((p) => p.name === "type" && ["hidden", "file"].includes(p.value));
-      if (Object.hasOwn(INSTEAD, local) && !isHidden) report(match.index, `Use ${INSTEAD[local]} instead of <${local}>.`);
+      const isHidden = tag.props.some(
+        (p) => p.name === "type" && ["hidden", "file"].includes(p.value),
+      );
+      if (Object.hasOwn(INSTEAD, local) && !isHidden)
+        report(match.index, `Use ${INSTEAD[local]} instead of <${local}>.`);
     }
 
     const style = tag.props.find((p) => p.name === "style");
-    if (style && /#[0-9a-f]{3,8}\b/i.test(code.slice(style.start, tag.end))) report(style.start, "Use a --ct-* token or a tone instead of a hex colour.");
+    if (style && /#[0-9a-f]{3,8}\b/i.test(code.slice(style.start, tag.end)))
+      report(style.start, "Use a --ct-* token or a tone instead of a hex colour.");
 
     const name = hasImports ? ours.get(local) : local;
     if (!name || !isComponent(name)) continue;
@@ -104,21 +159,44 @@ export function checkCode(code) {
       const about = known.find((p) => p.name === prop.name);
       if (!about && !accepts(name, prop.name)) {
         const renamed = RENAMED[prop.name];
-        const near = renamed && accepts(name, renamed) ? renamed : closest(prop.name, known.map((p) => p.name));
+        const near =
+          renamed && accepts(name, renamed)
+            ? renamed
+            : closest(
+                prop.name,
+                known.map((p) => p.name),
+              );
         report(prop.start, `${name} has no ${prop.name}.${near ? ` Use ${near}.` : ""}`);
         continue;
       }
-      if (prop.name === "onClick" && accepts(name, "onPress")) report(prop.start, `Use onPress on ${name}, not onClick.`);
-      const allowed = about && /^("[^"]*"( \| )?)+$/.test(about.type) ? [...about.type.matchAll(/"([^"]*)"/g)].map((m) => m[1]) : null;
+      if (prop.name === "onClick" && accepts(name, "onPress"))
+        report(prop.start, `Use onPress on ${name}, not onClick.`);
+      const allowed =
+        about && /^("[^"]*"( \| )?)+$/.test(about.type)
+          ? [...about.type.matchAll(/"([^"]*)"/g)].map((m) => m[1])
+          : null;
       if (allowed && prop.value !== undefined && !allowed.includes(prop.value)) {
-        report(prop.start, `${name} ${prop.name} can't be "${prop.value}". Use ${allowed.join(", ")}.`);
+        report(
+          prop.start,
+          `${name} ${prop.name} can't be "${prop.value}". Use ${allowed.join(", ")}.`,
+        );
       }
     }
 
     if (!tag.hasSpread) {
-      const missing = known.filter((p) => p.isRequired && p.name !== "children" && !tag.props.some((q) => q.name === p.name)).map((p) => p.name);
+      const missing = known
+        .filter(
+          (p) =>
+            p.isRequired &&
+            p.name !== "children" &&
+            !tag.props.some((q) => q.name === p.name),
+        )
+        .map((p) => p.name);
       if (missing.length) report(match.index, `${name} needs ${missing.join(", ")}.`);
-      if (tag.props.some((p) => p.name === "isIconOnly") && !tag.props.some((p) => /^aria-label/.test(p.name))) {
+      if (
+        tag.props.some((p) => p.name === "isIconOnly") &&
+        !tag.props.some((p) => /^aria-label/.test(p.name))
+      ) {
         report(match.index, `${name} with only an icon needs aria-label.`);
       }
     }

@@ -6,7 +6,10 @@ import { Alert } from "../alert";
 import { Button } from "../button";
 import { Dialog, DialogTrigger } from "../dialog";
 
-export interface AlertDialogProps extends Pick<DialogTriggerProps, "isOpen" | "defaultOpen" | "onOpenChange"> {
+export interface AlertDialogProps extends Pick<
+  DialogTriggerProps,
+  "isOpen" | "defaultOpen" | "onOpenChange"
+> {
   /** The button that opens it. Leave out when you control `isOpen`. */
   trigger?: ReactNode;
   /** The question, such as "Delete this account?" */
@@ -95,16 +98,29 @@ export function AlertDialog({
     >
       {({ close }) => (
         <div className="ct-alert-dialog">
-          {description && <div className="ct-alert-dialog__description">{description}</div>}
+          {description && (
+            <div className="ct-alert-dialog__description">{description}</div>
+          )}
           {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
           <div className="ct-alert-dialog__actions">
-            <Button variant="ghost" isDisabled={isPending} onPress={close}>{cancelLabel}</Button>
-            <Button tone={tone} isPending={isPending} onPress={() => void confirm(close)}>{confirmLabel}</Button>
+            <Button variant="ghost" isDisabled={isPending} onPress={close}>
+              {cancelLabel}
+            </Button>
+            <Button tone={tone} isPending={isPending} onPress={() => void confirm(close)}>
+              {confirmLabel}
+            </Button>
           </div>
         </div>
       )}
     </Dialog>
   );
 
-  return trigger ? <DialogTrigger {...openState}>{trigger}{dialog}</DialogTrigger> : dialog;
+  return trigger ? (
+    <DialogTrigger {...openState}>
+      {trigger}
+      {dialog}
+    </DialogTrigger>
+  ) : (
+    dialog
+  );
 }

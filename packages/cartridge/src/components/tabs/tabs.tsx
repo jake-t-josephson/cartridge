@@ -32,14 +32,13 @@ export function Tabs({ className, ...props }: TabsProps) {
   return (
     <RACTabs
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-tabs", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-tabs", cls))}
     />
   );
 }
 
-export interface TabListProps<T extends object> extends RACTabListProps<T>, RefAttributes<HTMLDivElement> {}
+export interface TabListProps<T extends object>
+  extends RACTabListProps<T>, RefAttributes<HTMLDivElement> {}
 
 /**
  * The row of `Tab`s. Needs an `aria-label`.
@@ -56,9 +55,7 @@ export function TabList<T extends object>({ className, ...props }: TabListProps<
   return (
     <RACTabList
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-tabs__list", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-tabs__list", cls))}
     />
   );
 }
@@ -80,9 +77,7 @@ export function Tab({ className, ...props }: TabProps) {
   return (
     <RACTab
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-tabs__tab", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-tabs__tab", cls))}
     />
   );
 }
@@ -104,9 +99,7 @@ export function TabPanel({ className, ...props }: TabPanelProps) {
   return (
     <RACTabPanel
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-tabs__panel", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-tabs__panel", cls))}
     />
   );
 }

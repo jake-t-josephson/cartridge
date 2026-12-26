@@ -6,9 +6,9 @@
   }
 
   .ct-tag-group__label {
-    font-size: var(--ct-text-sm);
-    font-weight: var(--ct-weight-strong);
     color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-sm);
   }
 
   .ct-tag-list {
@@ -21,33 +21,33 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ct-space-1);
-
-    padding-block: 3px;
-    padding-inline: var(--ct-space-2);
-    border-radius: var(--ct-radius-pill);
-
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-sm);
-    font-weight: var(--ct-weight-regular);
-    line-height: var(--ct-line-height-label);
-    white-space: nowrap;
-
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-surface);
-    color: var(--ct-fg);
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
 
     cursor: default;
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-pill);
+    background-color: var(--ct-surface);
+    padding-inline: var(--ct-space-2);
+
+    padding-block: 3px;
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-regular);
+    font-size: var(--ct-text-sm);
+    line-height: var(--ct-line-height-label);
+
+    font-family: var(--ct-font-body);
+    white-space: nowrap;
   }
 
   .ct-tag__remove {
     display: inline-flex;
-    padding: 2px;
+    cursor: pointer;
     border: none;
     border-radius: var(--ct-radius-pill);
     background: none;
+    padding: 2px;
     color: inherit;
-    cursor: pointer;
   }
 
   .ct-tag__remove[data-hovered] {
@@ -59,9 +59,9 @@
   }
 
   .ct-tag[data-selected] {
+    border-color: var(--ct-fg);
     background-color: var(--ct-fg);
     color: var(--ct-bg);
-    border-color: var(--ct-fg);
   }
 
   .ct-tag-group[data-variant="ghost"] .ct-tag {
@@ -88,7 +88,9 @@
     scrollbar-width: none;
   }
 
-  .ct-tag-group:not([data-wrapped]) .ct-tag-list { flex-wrap: nowrap; }
+  .ct-tag-group:not([data-wrapped]) .ct-tag-list {
+    flex-wrap: nowrap;
+  }
 
   .ct-tag[data-disabled] {
     opacity: 0.4;

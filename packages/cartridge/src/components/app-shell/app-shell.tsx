@@ -26,17 +26,37 @@ export interface AppShellProps extends ComponentProps<"div"> {
  *   <Page title="Dashboard">Content</Page>
  * </AppShell>
  */
-export function AppShell({ sidebar, topBar, header, footer, className, children, ...props }: AppShellProps) {
+export function AppShell({
+  sidebar,
+  topBar,
+  header,
+  footer,
+  className,
+  children,
+  ...props
+}: AppShellProps) {
   return (
     <div {...props} className={cx("ct-app-shell", className)}>
       {sidebar}
       <div className="ct-app-shell__main">
-        {topBar && <header className="ct-app-shell__bar" data-bar="top">{topBar}</header>}
+        {topBar && (
+          <header className="ct-app-shell__bar" data-bar="top">
+            {topBar}
+          </header>
+        )}
         <div className="ct-app-shell__panel">
-          {header && <div className="ct-app-shell__bar" data-bar="header">{header}</div>}
+          {header && (
+            <div className="ct-app-shell__bar" data-bar="header">
+              {header}
+            </div>
+          )}
           <div className="ct-app-shell__page">{children}</div>
         </div>
-        {footer && <footer className="ct-app-shell__bar" data-bar="footer">{footer}</footer>}
+        {footer && (
+          <footer className="ct-app-shell__bar" data-bar="footer">
+            {footer}
+          </footer>
+        )}
       </div>
     </div>
   );
@@ -66,9 +86,21 @@ export interface SidebarProps extends Omit<ComponentProps<"aside">, "title"> {
  *   </NavigationMenu>
  * </Sidebar>
  */
-export function Sidebar({ title, logo, footer, isCollapsed, className, children, ...props }: SidebarProps) {
+export function Sidebar({
+  title,
+  logo,
+  footer,
+  isCollapsed,
+  className,
+  children,
+  ...props
+}: SidebarProps) {
   return (
-    <aside {...props} className={cx("ct-sidebar", className)} data-collapsed={isCollapsed || undefined}>
+    <aside
+      {...props}
+      className={cx("ct-sidebar", className)}
+      data-collapsed={isCollapsed || undefined}
+    >
       <div className="ct-sidebar__header">
         {logo}
         {!isCollapsed && title && <span className="ct-sidebar__title">{title}</span>}

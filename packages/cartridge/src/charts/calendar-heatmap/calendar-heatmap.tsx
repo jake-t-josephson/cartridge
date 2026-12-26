@@ -16,7 +16,15 @@ export interface CalendarHeatmapProps {
   today?: string;
 }
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 
 /**
  * One month, darker on bigger days, with each amount printed. For a trend across months
@@ -40,15 +48,21 @@ export function CalendarHeatmap({
   today,
 }: CalendarHeatmapProps) {
   const weeks = monthGrid(month);
-  const biggest = max ?? Math.max(0, ...weeks.flat().map((d) => (d ? (values[d] ?? 0) : 0)));
+  const biggest =
+    max ?? Math.max(0, ...weeks.flat().map((d) => (d ? (values[d] ?? 0) : 0)));
 
   return (
-    <table className="ct-calendar-heatmap" style={{ "--ct-swatch": color } as CSSProperties}>
+    <table
+      className="ct-calendar-heatmap"
+      style={{ "--ct-swatch": color } as CSSProperties}
+    >
       <caption className="ct-visually-hidden">{label}</caption>
       <thead>
         <tr>
           {WEEKDAYS.map((d) => (
-            <th key={d} scope="col" abbr={d}>{d.slice(0, 3)}</th>
+            <th key={d} scope="col" abbr={d}>
+              {d.slice(0, 3)}
+            </th>
           ))}
         </tr>
       </thead>
@@ -58,15 +72,26 @@ export function CalendarHeatmap({
             {week.map((date, i) => {
               if (!date) return <td key={i} data-outside="" />;
               const value = values[date];
-              const strength = biggest > 0 ? Math.sqrt(Math.min(1, Math.max(0, value ?? 0) / biggest)) : 0;
+              const strength =
+                biggest > 0
+                  ? Math.sqrt(Math.min(1, Math.max(0, value ?? 0) / biggest))
+                  : 0;
               return (
                 <td
                   key={i}
                   data-today={date === today ? "" : undefined}
-                  style={{ "--ct-strength": `${strength > 0 ? Math.round(8 + strength * 27) : 0}%` } as CSSProperties}
+                  style={
+                    {
+                      "--ct-strength": `${strength > 0 ? Math.round(8 + strength * 27) : 0}%`,
+                    } as CSSProperties
+                  }
                 >
-                  <span className="ct-calendar-heatmap__day">{Number(date.slice(8))}</span>
-                  <span className="ct-calendar-heatmap__value">{value ? formatValue(value) : ""}</span>
+                  <span className="ct-calendar-heatmap__day">
+                    {Number(date.slice(8))}
+                  </span>
+                  <span className="ct-calendar-heatmap__value">
+                    {value ? formatValue(value) : ""}
+                  </span>
                 </td>
               );
             })}

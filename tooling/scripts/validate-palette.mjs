@@ -4,10 +4,7 @@ import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const tokensPath = join(
-  __dirname,
-  "../../packages/cartridge/src/styles/tokens.css",
-);
+const tokensPath = join(__dirname, "../../packages/cartridge/src/styles/tokens.css");
 
 const css = readFileSync(tokensPath, "utf8");
 
@@ -77,11 +74,15 @@ for (const { name, oklch } of parsed) {
   const contrastLight = contrast(oklch.l, BG_LIGHT_L);
   const contrastDark = contrast(oklch.l, BG_DARK_L);
   if (contrastLight < 3.0) {
-    console.warn(`  WARN ${name}: contrast on light bg = ${contrastLight.toFixed(2)} (< 3:1)`);
+    console.warn(
+      `  WARN ${name}: contrast on light bg = ${contrastLight.toFixed(2)} (< 3:1)`,
+    );
     warnings++;
   }
   if (contrastDark < 3.0) {
-    console.warn(`  WARN ${name}: contrast on dark bg = ${contrastDark.toFixed(2)} (< 3:1)`);
+    console.warn(
+      `  WARN ${name}: contrast on dark bg = ${contrastDark.toFixed(2)} (< 3:1)`,
+    );
     warnings++;
   }
 }

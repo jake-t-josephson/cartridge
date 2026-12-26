@@ -24,11 +24,17 @@ export interface MenubarProps extends ToolbarProps, RefAttributes<HTMLDivElement
  * </Menubar>
  */
 export function Menubar({ className, ...props }: MenubarProps) {
-  return <Toolbar {...props} className={composeRenderProps(className, (cls) => cx("ct-menubar", cls))} />;
+  return (
+    <Toolbar
+      {...props}
+      className={composeRenderProps(className, (cls) => cx("ct-menubar", cls))}
+    />
+  );
 }
 
 export interface MenubarMenuProps
-  extends Pick<MenuTriggerProps, "isOpen" | "defaultOpen" | "onOpenChange">,
+  extends
+    Pick<MenuTriggerProps, "isOpen" | "defaultOpen" | "onOpenChange">,
     Pick<MenuProps<object>, "onAction"> {
   label: ReactNode;
   /** `MenuItem`, `MenuSection` and `Separator` */
@@ -45,10 +51,17 @@ export interface MenubarMenuProps
  *   </MenubarMenu>
  * </Menubar>
  */
-export function MenubarMenu({ label, children, onAction, ...triggerProps }: MenubarMenuProps) {
+export function MenubarMenu({
+  label,
+  children,
+  onAction,
+  ...triggerProps
+}: MenubarMenuProps) {
   return (
     <MenuTrigger {...triggerProps}>
-      <Button variant="ghost" size="sm">{label}</Button>
+      <Button variant="ghost" size="sm">
+        {label}
+      </Button>
       <Menu onAction={onAction}>{children}</Menu>
     </MenuTrigger>
   );

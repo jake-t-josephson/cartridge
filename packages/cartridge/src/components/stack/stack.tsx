@@ -35,7 +35,17 @@ export interface StackProps extends ComponentProps<"div"> {
  *   <Text>Savings</Text>
  * </Stack>
  */
-export function Stack({ orientation = "vertical", gap = "md", align, justify, isWrapped, isGrowing, isDivided, className, ...props }: StackProps) {
+export function Stack({
+  orientation = "vertical",
+  gap = "md",
+  align,
+  justify,
+  isWrapped,
+  isGrowing,
+  isDivided,
+  className,
+  ...props
+}: StackProps) {
   return (
     <div
       {...props}

@@ -31,7 +31,19 @@ export interface TextProps extends ComponentProps<"p"> {
  * @example
  * <Text isStrong isNumeric tone="success">+$2,400.00</Text>
  */
-export function Text({ size = "md", tone = "neutral", isStrong, isMuted, isNumeric, isCode, isTruncated, isInline, isSensitive, className, ...props }: TextProps) {
+export function Text({
+  size = "md",
+  tone = "neutral",
+  isStrong,
+  isMuted,
+  isNumeric,
+  isCode,
+  isTruncated,
+  isInline,
+  isSensitive,
+  className,
+  ...props
+}: TextProps) {
   const look = {
     className: cx("ct-text", isSensitive && "ct-sensitive", className),
     "data-size": size,
@@ -42,5 +54,9 @@ export function Text({ size = "md", tone = "neutral", isStrong, isMuted, isNumer
     "data-code": isCode || undefined,
     "data-truncated": isTruncated || undefined,
   };
-  return isInline ? <span {...(props as ComponentProps<"span">)} {...look} /> : <p {...props} {...look} />;
+  return isInline ? (
+    <span {...(props as ComponentProps<"span">)} {...look} />
+  ) : (
+    <p {...props} {...look} />
+  );
 }

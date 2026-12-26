@@ -26,11 +26,23 @@ const config: StorybookConfig = {
 
     viteConfig.resolve ??= {};
     viteConfig.resolve.alias = [
-      { find: "@longplay/cartridge/styles.css", replacement: path.join(pkgSrc, "styles/index.css") },
-      { find: "@longplay/cartridge/tokens.css", replacement: path.join(pkgSrc, "styles/tokens.css") },
-      { find: "@longplay/cartridge/fonts.css",  replacement: path.join(pkgSrc, "styles/fonts.css") },
-      { find: "@longplay/cartridge/charts",     replacement: path.join(pkgSrc, "charts/index.ts") },
-      { find: "@longplay/cartridge",            replacement: path.join(pkgSrc, "index.ts") },
+      {
+        find: "@longplay/cartridge/styles.css",
+        replacement: path.join(pkgSrc, "styles/index.css"),
+      },
+      {
+        find: "@longplay/cartridge/tokens.css",
+        replacement: path.join(pkgSrc, "styles/tokens.css"),
+      },
+      {
+        find: "@longplay/cartridge/fonts.css",
+        replacement: path.join(pkgSrc, "styles/fonts.css"),
+      },
+      {
+        find: "@longplay/cartridge/charts",
+        replacement: path.join(pkgSrc, "charts/index.ts"),
+      },
+      { find: "@longplay/cartridge", replacement: path.join(pkgSrc, "index.ts") },
       ...existing,
     ];
 

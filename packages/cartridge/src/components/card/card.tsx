@@ -18,12 +18,26 @@ export interface CardProps extends Omit<ComponentProps<"div">, "title">, Heading
  *   <Meter label="Groceries" value={40} valueLabel="$200 of $500" tone="success" />
  * </Card>
  */
-export function Card({ showStripe = false, isPadded = true, title, description, actions, className, children, ...props }: CardProps) {
+export function Card({
+  showStripe = false,
+  isPadded = true,
+  title,
+  description,
+  actions,
+  className,
+  children,
+  ...props
+}: CardProps) {
   const cls = cx("ct-card", className);
   return (
     <div {...props} className={cls} data-padded={isPadded || undefined}>
       {showStripe && <Stripe />}
-      <HeadingRow title={title} description={description} actions={actions} level="card" />
+      <HeadingRow
+        title={title}
+        description={description}
+        actions={actions}
+        level="card"
+      />
       {children}
     </div>
   );

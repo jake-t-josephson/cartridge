@@ -11,7 +11,8 @@ import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { Placement } from "../../vocabulary";
 
-export interface TooltipProps extends Omit<RACTooltipProps, "placement">, RefAttributes<HTMLDivElement> {
+export interface TooltipProps
+  extends Omit<RACTooltipProps, "placement">, RefAttributes<HTMLDivElement> {
   /** Which side it opens on */
   placement?: Placement;
 }
@@ -32,9 +33,7 @@ export function Tooltip({ className, children, ...props }: TooltipProps) {
     <RACTooltip
       {...props}
       {...scopeAttrs}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-tooltip", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-tooltip", cls))}
     >
       {composeRenderProps(children, (content) => (
         <>

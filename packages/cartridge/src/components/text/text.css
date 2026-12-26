@@ -1,19 +1,34 @@
 @layer cartridge.components {
   .ct-text {
-    font-family: var(--ct-font-body);
     font-size: var(--ct-text-md);
     line-height: var(--ct-line-height-normal);
+    font-family: var(--ct-font-body);
     overflow-wrap: anywhere;
   }
 
-  .ct-text[data-size="xs"] { font-size: var(--ct-text-xs); }
-  .ct-text[data-size="sm"] { font-size: var(--ct-text-sm); }
-  .ct-text[data-size="lg"] { font-size: var(--ct-text-lg); }
-  .ct-text[data-size="xl"] { font-size: var(--ct-text-xl); line-height: var(--ct-line-height-tight); }
+  .ct-text[data-size="xs"] {
+    font-size: var(--ct-text-xs);
+  }
+  .ct-text[data-size="sm"] {
+    font-size: var(--ct-text-sm);
+  }
+  .ct-text[data-size="lg"] {
+    font-size: var(--ct-text-lg);
+  }
+  .ct-text[data-size="xl"] {
+    font-size: var(--ct-text-xl);
+    line-height: var(--ct-line-height-tight);
+  }
 
-  .ct-text[data-strong] { font-weight: var(--ct-weight-strong); }
-  .ct-text[data-muted] { color: var(--ct-fg-muted); }
-  .ct-text:not([data-tone="neutral"]) { color: var(--ct-tone-text); }
+  .ct-text[data-strong] {
+    font-weight: var(--ct-weight-strong);
+  }
+  .ct-text[data-muted] {
+    color: var(--ct-fg-muted);
+  }
+  .ct-text:not([data-tone="neutral"]) {
+    color: var(--ct-tone-text);
+  }
 
   .ct-text[data-numeric] {
     font-variant-numeric: tabular-nums;
@@ -21,8 +36,8 @@
   }
 
   .ct-text[data-code] {
-    font-family: var(--ct-font-mono);
     font-weight: var(--ct-weight-strong);
+    font-family: var(--ct-font-mono);
     letter-spacing: 0.1em;
   }
 
@@ -38,5 +53,7 @@
     user-select: none;
   }
 
-  [data-private] .ct-sensitive:hover { filter: blur(4px); }
+  [data-private] .ct-sensitive:hover {
+    filter: blur(4px);
+  }
 }

@@ -2,17 +2,19 @@
   .ct-field--combo .ct-field__group {
     display: flex;
     align-items: stretch;
+    transition:
+      box-shadow var(--ct-dur-fast) var(--ct-ease),
+      border-color var(--ct-dur-fast) var(--ct-ease);
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     overflow: hidden;
-    transition: box-shadow var(--ct-dur-fast) var(--ct-ease),
-                border-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field--combo[data-focused] .ct-field__group,
   .ct-field--combo[data-open] .ct-field__group {
+    box-shadow: 0 0 0 var(--ct-focus-w)
+      color-mix(in srgb, var(--ct-primary) 25%, transparent);
     border-color: var(--ct-primary);
-    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-primary) 25%, transparent);
   }
 
   .ct-field--combo[data-invalid] .ct-field__group {
@@ -26,15 +28,15 @@
 
   .ct-field--combo .ct-field__input {
     flex: 1;
-    block-size: var(--ct-control-h);
-    padding-inline: var(--ct-control-px);
-    border: none;
     outline: none;
+    border: none;
+    background-color: var(--ct-field);
+    padding-inline: var(--ct-control-px);
+    block-size: var(--ct-control-h);
+    color: var(--ct-fg);
+    font-size: var(--ct-text-md);
 
     font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
-    color: var(--ct-fg);
-    background-color: var(--ct-field);
   }
 
   .ct-field--combo .ct-field__input::placeholder {
@@ -43,16 +45,16 @@
 
   .ct-field--combo .ct-field__combo-btn {
     display: flex;
-    align-items: center;
     justify-content: center;
-    block-size: var(--ct-control-h);
-    padding-inline: var(--ct-space-3);
+    align-items: center;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
     border: none;
     border-inline-start: var(--ct-outline-w) solid var(--ct-outline);
     background-color: var(--ct-raised);
+    padding-inline: var(--ct-space-3);
+    block-size: var(--ct-control-h);
     color: var(--ct-fg);
-    cursor: pointer;
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field--combo .ct-field__combo-btn[data-hovered] {
@@ -60,10 +62,10 @@
   }
 
   .ct-field--combo .ct-field__combo-btn .ct-field__chevron {
+    transition: rotate var(--ct-dur-fast) var(--ct-ease);
     inline-size: 16px;
     block-size: 16px;
     color: var(--ct-fg-muted);
-    transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field--combo[data-open] .ct-field__chevron {

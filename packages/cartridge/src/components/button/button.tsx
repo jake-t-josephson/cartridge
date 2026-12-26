@@ -36,11 +36,19 @@ type ButtonLabel =
     }
   | { isIconOnly: true; "aria-label": string };
 
-interface PressProps extends Omit<RACButtonProps, "aria-label">, ButtonLook, RefAttributes<HTMLButtonElement> {
+interface PressProps
+  extends
+    Omit<RACButtonProps, "aria-label">,
+    ButtonLook,
+    RefAttributes<HTMLButtonElement> {
   href?: undefined;
 }
 
-interface GoProps extends Omit<RACLinkProps, "aria-label" | "href">, ButtonLook, RefAttributes<HTMLAnchorElement> {
+interface GoProps
+  extends
+    Omit<RACLinkProps, "aria-label" | "href">,
+    ButtonLook,
+    RefAttributes<HTMLAnchorElement> {
   /** Where it goes. Makes it a real link, which can't be `isPending`. */
   href: string;
 }
@@ -64,10 +72,18 @@ export type ButtonProps = (PressProps | GoProps) & ButtonLabel;
  * @example
  * <Button isIconOnly aria-label="Close" variant="ghost">✕</Button>
  */
-export function Button({ variant, tone = "neutral", size, isIconOnly, ...props }: ButtonProps) {
+export function Button({
+  variant,
+  tone = "neutral",
+  size,
+  isIconOnly,
+  ...props
+}: ButtonProps) {
   const group = useContext(ButtonLookContext);
   const look = {
-    className: composeRenderProps(props.className as string, (cls) => cx("ct-button", cls)),
+    className: composeRenderProps(props.className as string, (cls) =>
+      cx("ct-button", cls),
+    ),
     "data-variant": variant ?? group.variant ?? "solid",
     "data-tone": tone,
     "data-size": size ?? group.size ?? "md",
@@ -91,7 +107,8 @@ export function Button({ variant, tone = "neutral", size, isIconOnly, ...props }
   );
 }
 
-interface ToggleProps extends Omit<RACToggleButtonProps, "aria-label">, RefAttributes<HTMLButtonElement> {
+interface ToggleProps
+  extends Omit<RACToggleButtonProps, "aria-label">, RefAttributes<HTMLButtonElement> {
   /**
    * `ghost` in a toolbar
    * @default "outline"
@@ -110,12 +127,20 @@ export type ToggleButtonProps = ToggleProps & ButtonLabel;
  * @example
  * <ToggleButton onChange={(isSelected) => console.log(isSelected)}>Show hidden</ToggleButton>
  */
-export function ToggleButton({ variant = "outline", size, isIconOnly, className, ...props }: ToggleButtonProps) {
+export function ToggleButton({
+  variant = "outline",
+  size,
+  isIconOnly,
+  className,
+  ...props
+}: ToggleButtonProps) {
   const group = useContext(ButtonLookContext);
   return (
     <RACToggleButton
       {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-button", "ct-button--toggle", cls))}
+      className={composeRenderProps(className, (cls) =>
+        cx("ct-button", "ct-button--toggle", cls),
+      )}
       data-variant={variant}
       data-tone="neutral"
       data-size={size ?? group.size ?? "md"}

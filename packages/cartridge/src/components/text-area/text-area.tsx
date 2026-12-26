@@ -8,7 +8,8 @@ import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
-export interface TextAreaProps extends RACTextFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
+export interface TextAreaProps
+  extends RACTextFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
   rows?: number;
   resize?: "none" | "vertical" | "both";
   placeholder?: string;
@@ -37,11 +38,7 @@ export function TextArea({
       )}
     >
       <FieldLabel>{label}</FieldLabel>
-      <RACTextArea
-        className="ct-field__textarea"
-        rows={rows}
-        style={{ resize }}
-      />
+      <RACTextArea className="ct-field__textarea" rows={rows} style={{ resize }} />
       <FieldHelp description={description} errorMessage={errorMessage} />
     </RACTextField>
   );

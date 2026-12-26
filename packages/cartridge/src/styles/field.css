@@ -10,18 +10,18 @@
   }
 
   .ct-field__label {
-    font-size: var(--ct-text-sm);
-    font-weight: var(--ct-weight-strong);
     color: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-sm);
   }
 
   .ct-field__description {
-    font-size: var(--ct-text-xs);
     color: var(--ct-fg-muted);
+    font-size: var(--ct-text-xs);
   }
 
   .ct-field__error {
-    font-size: var(--ct-text-xs);
     color: var(--ct-danger-text);
+    font-size: var(--ct-text-xs);
   }
 }

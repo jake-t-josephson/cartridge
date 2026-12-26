@@ -2,17 +2,19 @@
   .ct-field--date .ct-field__date-group {
     display: flex;
     align-items: stretch;
+    transition:
+      border-color var(--ct-dur-fast) var(--ct-ease),
+      box-shadow var(--ct-dur-fast) var(--ct-ease);
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     overflow: hidden;
-    transition: border-color var(--ct-dur-fast) var(--ct-ease),
-                box-shadow var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field--date[data-focused] .ct-field__date-group,
   .ct-field--date[data-open] .ct-field__date-group {
+    box-shadow: 0 0 0 var(--ct-focus-w)
+      color-mix(in srgb, var(--ct-focus) 25%, transparent);
     border-color: var(--ct-focus);
-    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
   }
 
   .ct-field--date[data-invalid] .ct-field__date-group {
@@ -25,30 +27,30 @@
   }
 
   .ct-field__date-input {
-    flex: 1;
     display: flex;
+    flex: 1;
     align-items: center;
+    outline: none;
+    background-color: var(--ct-field);
     padding-inline: var(--ct-control-px);
     block-size: var(--ct-control-h);
-    background-color: var(--ct-field);
-    outline: none;
   }
 
   .ct-field__date-segment {
     display: inline-block;
-    padding-inline: 2px;
-    border-radius: 3px;
-    color: var(--ct-fg);
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
-    font-variant-numeric: tabular-nums;
     outline: none;
+    border-radius: 3px;
+    padding-inline: 2px;
+    color: var(--ct-fg);
     caret-color: transparent;
+    font-size: var(--ct-text-md);
+    font-family: var(--ct-font-body);
+    font-variant-numeric: tabular-nums;
   }
 
   .ct-field__date-segment[data-type="literal"] {
-    color: var(--ct-fg-muted);
     padding-inline: 1px;
+    color: var(--ct-fg-muted);
   }
 
   .ct-field__date-segment[data-focused] {
@@ -62,16 +64,16 @@
 
   .ct-field__date-btn {
     display: flex;
-    align-items: center;
     justify-content: center;
-    block-size: var(--ct-control-h);
-    padding-inline: var(--ct-space-2);
+    align-items: center;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
     border: none;
     border-inline-start: var(--ct-outline-w) solid var(--ct-outline);
     background-color: var(--ct-raised);
+    padding-inline: var(--ct-space-2);
+    block-size: var(--ct-control-h);
     color: var(--ct-fg-muted);
-    cursor: pointer;
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field__date-btn[data-hovered] {

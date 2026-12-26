@@ -14,11 +14,11 @@
   .ct-swatches__item {
     display: grid;
     place-items: center;
-    inline-size: 28px;
-    block-size: 28px;
+    cursor: pointer;
     border: var(--ct-outline-w) solid transparent;
     border-radius: var(--ct-radius-pill);
-    cursor: pointer;
+    inline-size: 28px;
+    block-size: 28px;
   }
 
   .ct-swatches__item > * {
@@ -26,15 +26,15 @@
   }
 
   .ct-swatches__color {
+    border-radius: var(--ct-radius-pill);
     inline-size: 20px;
     block-size: 20px;
-    border-radius: var(--ct-radius-pill);
   }
 
   .ct-swatches__check {
     display: none;
-    color: white;
     filter: drop-shadow(0 0 1px black);
+    color: white;
   }
 
   .ct-swatches__item[data-hovered] {

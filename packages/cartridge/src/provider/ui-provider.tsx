@@ -1,7 +1,4 @@
-import {
-  I18nProvider,
-  RouterProvider,
-} from "react-aria-components";
+import { I18nProvider, RouterProvider } from "react-aria-components";
 import { createContext, useContext, type ReactNode } from "react";
 
 type Theme = "light" | "dark" | "system";
@@ -93,7 +90,9 @@ export function UIProvider({
     ...(resolvedTheme && { "data-theme": resolvedTheme }),
     ...(resolvedDensity && { "data-density": resolvedDensity }),
     ...(cartridge && { "data-cartridge": cartridge }),
-    ...(isColorBlindSafe !== undefined && { "data-color-blind": isColorBlindSafe ? "" : undefined }),
+    ...(isColorBlindSafe !== undefined && {
+      "data-color-blind": isColorBlindSafe ? "" : undefined,
+    }),
     ...(isPrivate !== undefined && { "data-private": isPrivate ? "" : undefined }),
   };
 
@@ -102,10 +101,7 @@ export function UIProvider({
   const inner = (
     <StringsContext value={mergedStrings}>
       <ScopeContext value={scopeAttrs}>
-        <div
-          {...scopeAttrs}
-          style={{ display: "contents" }}
-        >
+        <div {...scopeAttrs} style={{ display: "contents" }}>
           <I18nProvider locale={locale}>{children}</I18nProvider>
         </div>
       </ScopeContext>

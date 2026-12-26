@@ -20,6 +20,11 @@ export type Space = "none" | "xs" | "sm" | "md" | "lg" | "xl";
 
 /** Where something opens, beside what opened it. It flips over when there is no room. */
 export type Placement =
-  | "top" | "top start" | "top end"
-  | "bottom" | "bottom start" | "bottom end"
-  | "left" | "right";
+  | "top"
+  | "top start"
+  | "top end"
+  | "bottom"
+  | "bottom start"
+  | "bottom end"
+  | "left"
+  | "right";

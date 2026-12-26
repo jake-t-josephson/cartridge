@@ -9,7 +9,8 @@ import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
-export interface TextFieldProps extends RACTextFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
+export interface TextFieldProps
+  extends RACTextFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
   size?: Size;
   placeholder?: string;
 }
@@ -31,9 +32,7 @@ export function TextField({
   return (
     <RACTextField
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-field", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-field", cls))}
       data-size={size}
     >
       <FieldLabel>{label}</FieldLabel>

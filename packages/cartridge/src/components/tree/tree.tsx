@@ -12,7 +12,8 @@ import { cx } from "../../utils/cx";
 import { Checkbox } from "../checkbox/checkbox";
 import { ChevronRight } from "lucide-react";
 
-export interface TreeProps<T extends object> extends RACTreeProps<T>, RefAttributes<HTMLDivElement> {}
+export interface TreeProps<T extends object>
+  extends RACTreeProps<T>, RefAttributes<HTMLDivElement> {}
 
 /**
  * Nested items that open and close. For one level use `GridList`.
@@ -29,9 +30,7 @@ export function Tree<T extends object>({ className, ...props }: TreeProps<T>) {
   return (
     <RACTree
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-tree", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-tree", cls))}
     />
   );
 }
@@ -60,9 +59,7 @@ export function TreeItem({ className, children, ...props }: TreeItemProps) {
   return (
     <RACTreeItem
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-tree__item", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-tree__item", cls))}
     >
       <RACTreeItemContent>
         <div className="ct-tree__content">

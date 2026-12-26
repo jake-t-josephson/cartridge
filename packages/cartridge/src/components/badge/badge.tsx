@@ -15,6 +15,18 @@ export interface BadgeProps extends ComponentProps<"span"> {
  * @example
  * <Badge tone="warning">Due soon</Badge>
  */
-export function Badge({ tone = "neutral", size = "md", className, ...props }: BadgeProps) {
-  return <span {...props} className={cx("ct-badge", className)} data-tone={tone} data-size={size} />;
+export function Badge({
+  tone = "neutral",
+  size = "md",
+  className,
+  ...props
+}: BadgeProps) {
+  return (
+    <span
+      {...props}
+      className={cx("ct-badge", className)}
+      data-tone={tone}
+      data-size={size}
+    />
+  );
 }

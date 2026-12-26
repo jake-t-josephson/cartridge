@@ -31,7 +31,9 @@ Types live in `src/vocabulary.ts`. `src/guide.test.ts` enforces this list.
 - Spread the rest of the props and accept `ref` and `className` on anything with an element.
 - Every export has TSDoc: when to use it, what to use instead, and an `@example` that type-checks.
 
-After changing a component, run `pnpm guide` to rewrite `llms.txt` and `components.json`, and commit what it writes.
+After changing a component, run `pnpm guide` to rewrite `llms.txt`, `components.json` and `props.json`, and commit what it writes. Run `pnpm format` before committing.
+
+No comments besides TSDoc on exports and props. Reasons go in `docs/how-it-works.md`.
 
 `agent/` holds the MCP server, the checker and the `cartridge` command. They read the generated files, so a new prop shows up there by itself. Keep them free of dependencies.
 

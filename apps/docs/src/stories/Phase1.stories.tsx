@@ -23,14 +23,12 @@ import {
   TextField,
 } from "@longplay/cartridge";
 
-
 const meta: Meta = {
   title: "Phase 1",
   parameters: { layout: "padded" },
 };
 export default meta;
 type Story = StoryObj;
-
 
 export const Spinners: Story = {
   render: () => (
@@ -41,7 +39,6 @@ export const Spinners: Story = {
     </div>
   ),
 };
-
 
 export const Badges: Story = {
   render: () => (
@@ -56,7 +53,6 @@ export const Badges: Story = {
   ),
 };
 
-
 export const Buttons: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -68,9 +64,15 @@ export const Buttons: Story = {
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <Button tone="danger">Solid</Button>
-        <Button tone="danger" variant="outline">Outline</Button>
-        <Button tone="danger" variant="ghost">Ghost</Button>
-        <Button tone="danger" variant="link">Link</Button>
+        <Button tone="danger" variant="outline">
+          Outline
+        </Button>
+        <Button tone="danger" variant="ghost">
+          Ghost
+        </Button>
+        <Button tone="danger" variant="link">
+          Link
+        </Button>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <Button size="sm">Small</Button>
@@ -80,8 +82,12 @@ export const Buttons: Story = {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <Button isDisabled>Disabled</Button>
         <Button isPending>Loading</Button>
-        <Button isIconOnly aria-label="Settings" variant="outline">⚙</Button>
-        <Button isIconOnly aria-label="Syncing" variant="outline" isPending>⚙</Button>
+        <Button isIconOnly aria-label="Settings" variant="outline">
+          ⚙
+        </Button>
+        <Button isIconOnly aria-label="Syncing" variant="outline" isPending>
+          ⚙
+        </Button>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <ToggleButton>Toggle me</ToggleButton>
@@ -91,10 +97,11 @@ export const Buttons: Story = {
   ),
 };
 
-
 export const Cards: Story = {
   render: () => (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, maxWidth: 640 }}>
+    <div
+      style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, maxWidth: 640 }}
+    >
       <Card>
         <p>Plain card</p>
       </Card>
@@ -109,31 +116,41 @@ export const Cards: Story = {
   ),
 };
 
-
 export const Links: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <Link href="#">Default link</Link>
-      <Link href="#" isQuiet>Quiet link</Link>
-      <Link href="#" isDisabled>Disabled link</Link>
+      <Link href="#" isQuiet>
+        Quiet link
+      </Link>
+      <Link href="#" isDisabled>
+        Disabled link
+      </Link>
     </div>
   ),
 };
-
 
 export const TextFields: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 320 }}>
       <TextField label="Email" placeholder="you@example.com" />
-      <TextField label="With description" description="We'll never share this." placeholder="Name" />
-      <TextField label="With error" isInvalid defaultValue="bad" errorMessage="Invalid value" />
+      <TextField
+        label="With description"
+        description="We'll never share this."
+        placeholder="Name"
+      />
+      <TextField
+        label="With error"
+        isInvalid
+        defaultValue="bad"
+        errorMessage="Invalid value"
+      />
       <TextField label="Disabled" isDisabled defaultValue="Readonly" />
       <TextField label="Small" size="sm" placeholder="Compact" />
       <TextField label="Large" size="lg" placeholder="Large" />
     </div>
   ),
 };
-
 
 export const TextAreas: Story = {
   render: () => (
@@ -144,16 +161,18 @@ export const TextAreas: Story = {
   ),
 };
 
-
 export const NumberFields: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 240 }}>
       <NumberField label="Quantity" defaultValue={1} minValue={0} />
-      <NumberField label="Price" defaultValue={9.99} formatOptions={{ style: "currency", currency: "USD" }} />
+      <NumberField
+        label="Price"
+        defaultValue={9.99}
+        formatOptions={{ style: "currency", currency: "USD" }}
+      />
     </div>
   ),
 };
-
 
 export const SearchFields: Story = {
   render: () => (
@@ -163,7 +182,6 @@ export const SearchFields: Story = {
     </div>
   ),
 };
-
 
 export const Checkboxes: Story = {
   render: () => (
@@ -183,7 +201,6 @@ export const Checkboxes: Story = {
   ),
 };
 
-
 export const Radios: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 32 }}>
@@ -200,7 +217,6 @@ export const Radios: Story = {
   ),
 };
 
-
 export const Switches: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -210,7 +226,6 @@ export const Switches: Story = {
     </div>
   ),
 };
-
 
 export const Selects: Story = {
   render: () => (
@@ -228,7 +243,6 @@ export const Selects: Story = {
   ),
 };
 
-
 export const ComboBoxes: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 280 }}>
@@ -242,7 +256,6 @@ export const ComboBoxes: Story = {
   ),
 };
 
-
 export const Tags: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -251,10 +264,10 @@ export const Tags: Story = {
         <Tag id="work">Work</Tag>
       </TagGroup>
       <TagGroup label="Technologies" selectionMode="multiple">
-          <Tag id="react">React</Tag>
-          <Tag id="ts">TypeScript</Tag>
-          <Tag id="css">CSS</Tag>
-          <Tag id="node">Node.js</Tag>
+        <Tag id="react">React</Tag>
+        <Tag id="ts">TypeScript</Tag>
+        <Tag id="css">CSS</Tag>
+        <Tag id="node">Node.js</Tag>
       </TagGroup>
     </div>
   ),

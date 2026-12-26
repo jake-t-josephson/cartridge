@@ -20,16 +20,22 @@ export function squarify(values: number[], width: number, height: number): Tile[
   const total = items.reduce((s, d) => s + d.value, 0);
   if (total <= 0 || width <= 0 || height <= 0) return [];
 
-  const areas = items.map((d) => ({ index: d.index, area: (d.value / total) * width * height }));
+  const areas = items.map((d) => ({
+    index: d.index,
+    area: (d.value / total) * width * height,
+  }));
   const tiles: Tile[] = [];
   let box = { x: 0, y: 0, width, height };
 
   const worst = (row: number[], side: number) => {
     const sum = row.reduce((a, b) => a + b, 0);
-    return Math.max((side ** 2 * Math.max(...row)) / sum ** 2, sum ** 2 / (side ** 2 * Math.min(...row)));
+    return Math.max(
+      (side ** 2 * Math.max(...row)) / sum ** 2,
+      sum ** 2 / (side ** 2 * Math.min(...row)),
+    );
   };
 
-  for (let i = 0; i < areas.length; ) {
+  for (let i = 0; i < areas.length;) {
     const side = Math.min(box.width, box.height);
     const row = [areas[i]!];
     while (i + row.length < areas.length) {

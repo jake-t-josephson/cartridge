@@ -12,7 +12,8 @@ import { cx } from "../../utils/cx";
 import type { Placement } from "../../vocabulary";
 import { ButtonLookContext } from "../button/button";
 
-export interface PopoverProps extends Omit<RACPopoverProps, "children" | "placement">, RefAttributes<HTMLElement> {
+export interface PopoverProps
+  extends Omit<RACPopoverProps, "children" | "placement">, RefAttributes<HTMLElement> {
   /** Which side it opens on */
   placement?: Placement;
   children: DialogProps["children"];
@@ -32,7 +33,13 @@ export interface PopoverProps extends Omit<RACPopoverProps, "children" | "placem
  *   <Popover aria-label="Details" placement="bottom">Last synced today</Popover>
  * </DialogTrigger>
  */
-export function Popover({ showArrow = false, className, children, "aria-label": ariaLabel, ...props }: PopoverProps) {
+export function Popover({
+  showArrow = false,
+  className,
+  children,
+  "aria-label": ariaLabel,
+  ...props
+}: PopoverProps) {
   const scopeAttrs = useScopeAttrs();
   return (
     <RACPopover
@@ -48,7 +55,9 @@ export function Popover({ showArrow = false, className, children, "aria-label": 
         </OverlayArrow>
       )}
       <ButtonLookContext value={{}}>
-        <Dialog aria-label={ariaLabel} className="ct-popover__content">{children}</Dialog>
+        <Dialog aria-label={ariaLabel} className="ct-popover__content">
+          {children}
+        </Dialog>
       </ButtonLookContext>
     </RACPopover>
   );

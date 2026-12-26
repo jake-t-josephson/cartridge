@@ -7,8 +7,8 @@
 
   .ct-pagination__ellipsis {
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
     min-inline-size: var(--ct-space-5);
     block-size: var(--ct-control-h);
     color: var(--ct-fg-muted);

@@ -18,7 +18,11 @@ export function FieldLabel({ children }: { children: ReactNode }) {
 export function FieldHelp({ description, errorMessage }: Omit<FieldProps, "label">) {
   return (
     <>
-      {description && <Text slot="description" className="ct-field__description">{description}</Text>}
+      {description && (
+        <Text slot="description" className="ct-field__description">
+          {description}
+        </Text>
+      )}
       <FieldError className="ct-field__error">{errorMessage}</FieldError>
     </>
   );

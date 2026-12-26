@@ -59,10 +59,14 @@ export function Table({ className, isStriped, isBorderless, ...props }: TablePro
 /** Whether rows start with a drag handle or a checkbox. The header needs matching columns. */
 function useControlColumns() {
   const { selectionMode, selectionBehavior, allowsDragging } = useTableOptions();
-  return { allowsDragging, allowsSelecting: selectionMode === "multiple" && selectionBehavior === "toggle" };
+  return {
+    allowsDragging,
+    allowsSelecting: selectionMode === "multiple" && selectionBehavior === "toggle",
+  };
 }
 
-export interface TableHeaderProps<T extends object> extends RACTableHeaderProps<T>, RefAttributes<HTMLTableSectionElement> {}
+export interface TableHeaderProps<T extends object>
+  extends RACTableHeaderProps<T>, RefAttributes<HTMLTableSectionElement> {}
 
 /**
  * The `Column`s of a `Table`.
@@ -73,10 +77,18 @@ export interface TableHeaderProps<T extends object> extends RACTableHeaderProps<
  *   <TableBody><Row><Cell>Checking</Cell></Row></TableBody>
  * </Table>
  */
-export function TableHeader<T extends object>({ className, columns, children, ...props }: TableHeaderProps<T>) {
+export function TableHeader<T extends object>({
+  className,
+  columns,
+  children,
+  ...props
+}: TableHeaderProps<T>) {
   const { allowsDragging, allowsSelecting } = useControlColumns();
   return (
-    <RACTableHeader {...props} className={composeRenderProps(className, (cls) => cx("ct-table__head", cls))}>
+    <RACTableHeader
+      {...props}
+      className={composeRenderProps(className, (cls) => cx("ct-table__head", cls))}
+    >
       {allowsDragging && <RACColumn className="ct-table__col ct-table__control" />}
       {allowsSelecting && (
         <RACColumn className="ct-table__col ct-table__control">
@@ -107,16 +119,22 @@ export function Column({ className, isNumeric, children, ...props }: ColumnProps
   return (
     <RACColumn
       {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-table__col", isNumeric && "ct-table__col--num", cls))}
+      className={composeRenderProps(className, (cls) =>
+        cx("ct-table__col", isNumeric && "ct-table__col--num", cls),
+      )}
     >
       {composeRenderProps(children, (content, { allowsSorting, sortDirection }) => (
         <>
           {content}
           {allowsSorting && (
             <span className="ct-table__sort" aria-hidden="true">
-              {sortDirection === "ascending" ? <ArrowUp size={12} />
-                : sortDirection === "descending" ? <ArrowDown size={12} />
-                : <ArrowUpDown size={12} />}
+              {sortDirection === "ascending" ? (
+                <ArrowUp size={12} />
+              ) : sortDirection === "descending" ? (
+                <ArrowDown size={12} />
+              ) : (
+                <ArrowUpDown size={12} />
+              )}
             </span>
           )}
         </>
@@ -125,7 +143,8 @@ export function Column({ className, isNumeric, children, ...props }: ColumnProps
   );
 }
 
-export interface TableBodyProps<T extends object> extends RACTableBodyProps<T>, RefAttributes<HTMLTableSectionElement> {}
+export interface TableBodyProps<T extends object>
+  extends RACTableBodyProps<T>, RefAttributes<HTMLTableSectionElement> {}
 
 /**
  * The `Row`s of a `Table`. Pass `renderEmptyState` for when there are none.
@@ -137,10 +156,16 @@ export interface TableBodyProps<T extends object> extends RACTableBodyProps<T>, 
  * </Table>
  */
 export function TableBody<T extends object>({ className, ...props }: TableBodyProps<T>) {
-  return <RACTableBody {...props} className={composeRenderProps(className, (cls) => cx("ct-table__body", cls))} />;
+  return (
+    <RACTableBody
+      {...props}
+      className={composeRenderProps(className, (cls) => cx("ct-table__body", cls))}
+    />
+  );
 }
 
-export interface RowProps<T extends object> extends RACRowProps<T>, RefAttributes<HTMLTableRowElement> {}
+export interface RowProps<T extends object>
+  extends RACRowProps<T>, RefAttributes<HTMLTableRowElement> {}
 
 /**
  * One row, with one `Cell` per `Column`. `id` is what selection gives you back.
@@ -151,13 +176,23 @@ export interface RowProps<T extends object> extends RACRowProps<T>, RefAttribute
  *   <TableBody><Row id="checking"><Cell>Checking</Cell></Row></TableBody>
  * </Table>
  */
-export function Row<T extends object>({ className, columns, children, ...props }: RowProps<T>) {
+export function Row<T extends object>({
+  className,
+  columns,
+  children,
+  ...props
+}: RowProps<T>) {
   const { allowsDragging, allowsSelecting } = useControlColumns();
   return (
-    <RACRow {...props} className={composeRenderProps(className, (cls) => cx("ct-table__row", cls))}>
+    <RACRow
+      {...props}
+      className={composeRenderProps(className, (cls) => cx("ct-table__row", cls))}
+    >
       {allowsDragging && (
         <RACCell className="ct-table__cell ct-table__control">
-          <Button slot="drag" className="ct-grid-list__drag"><GripVertical size={16} aria-hidden="true" /></Button>
+          <Button slot="drag" className="ct-grid-list__drag">
+            <GripVertical size={16} aria-hidden="true" />
+          </Button>
         </RACCell>
       )}
       {allowsSelecting && (
@@ -188,7 +223,9 @@ export function Cell({ className, isNumeric, ...props }: CellProps) {
   return (
     <RACCell
       {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-table__cell", isNumeric && "ct-table__cell--num", cls))}
+      className={composeRenderProps(className, (cls) =>
+        cx("ct-table__cell", isNumeric && "ct-table__cell--num", cls),
+      )}
     />
   );
 }

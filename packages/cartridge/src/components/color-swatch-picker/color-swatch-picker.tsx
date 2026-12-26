@@ -9,7 +9,11 @@ import { Check } from "lucide-react";
 import { cx } from "../../utils/cx";
 
 export interface ColorSwatchPickerProps
-  extends Omit<RACColorSwatchPickerProps, "children" | "className" | "value" | "defaultValue" | "onChange" | "layout">,
+  extends
+    Omit<
+      RACColorSwatchPickerProps,
+      "children" | "className" | "value" | "defaultValue" | "onChange" | "layout"
+    >,
     RefAttributes<HTMLDivElement> {
   /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
@@ -48,7 +52,11 @@ export function ColorSwatchPicker({
   const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
   return (
     <div className={cx("ct-swatches", className)}>
-      {label && <span id={labelId} className="ct-field__label">{label}</span>}
+      {label && (
+        <span id={labelId} className="ct-field__label">
+          {label}
+        </span>
+      )}
       <RACColorSwatchPicker
         {...(label && { "aria-labelledby": labelId })}
         {...props}
@@ -67,7 +75,12 @@ export function ColorSwatchPicker({
             className="ct-swatches__item"
           >
             <ColorSwatch className="ct-swatches__color" />
-            <Check className="ct-swatches__check" size={14} strokeWidth={3} aria-hidden="true" />
+            <Check
+              className="ct-swatches__check"
+              size={14}
+              strokeWidth={3}
+              aria-hidden="true"
+            />
           </ColorSwatchPickerItem>
         ))}
       </RACColorSwatchPicker>

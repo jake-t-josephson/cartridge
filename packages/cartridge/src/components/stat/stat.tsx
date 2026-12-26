@@ -36,14 +36,31 @@ const ARROWS = { up: "▲", down: "▼", flat: "●" };
  *   <Sparkline label="Net worth" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />
  * </Stat>
  */
-export function Stat({ label, value, description, delta, direction, tone = "neutral", isSensitive, className, children, ...props }: StatProps) {
+export function Stat({
+  label,
+  value,
+  description,
+  delta,
+  direction,
+  tone = "neutral",
+  isSensitive,
+  className,
+  children,
+  ...props
+}: StatProps) {
   return (
     <div {...props} className={cx("ct-stat", className)}>
       <p className="ct-stat__label">{label}</p>
-      <p className={cx("ct-stat__value", isSensitive && "ct-sensitive")} data-tone={delta ? "neutral" : tone}>{value}</p>
+      <p
+        className={cx("ct-stat__value", isSensitive && "ct-sensitive")}
+        data-tone={delta ? "neutral" : tone}
+      >
+        {value}
+      </p>
       {delta && (
         <p className="ct-stat__delta" data-tone={tone}>
-          {direction && <span aria-hidden="true">{ARROWS[direction]} </span>}{delta}
+          {direction && <span aria-hidden="true">{ARROWS[direction]} </span>}
+          {delta}
         </p>
       )}
       {description && <div className="ct-stat__description">{description}</div>}

@@ -21,11 +21,22 @@ export interface ButtonGroupProps extends ComponentProps<"div"> {
  *   <Button>Next</Button>
  * </ButtonGroup>
  */
-export function ButtonGroup({ orientation = "horizontal", variant = "outline", size = "md", className, ...props }: ButtonGroupProps) {
+export function ButtonGroup({
+  orientation = "horizontal",
+  variant = "outline",
+  size = "md",
+  className,
+  ...props
+}: ButtonGroupProps) {
   const look = useMemo(() => ({ variant, size }), [variant, size]);
   return (
     <ButtonLookContext value={look}>
-      <div role="group" {...props} className={cx("ct-button-group", className)} data-orientation={orientation} />
+      <div
+        role="group"
+        {...props}
+        className={cx("ct-button-group", className)}
+        data-orientation={orientation}
+      />
     </ButtonLookContext>
   );
 }

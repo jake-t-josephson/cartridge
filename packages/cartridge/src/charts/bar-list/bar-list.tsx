@@ -31,16 +31,31 @@ export interface BarListProps {
  *   formatValue={(v) => `$${v}`}
  * />
  */
-export function BarList({ data, label, color = chartColor(0), formatValue = String, detail, max }: BarListProps) {
+export function BarList({
+  data,
+  label,
+  color = chartColor(0),
+  formatValue = String,
+  detail,
+  max,
+}: BarListProps) {
   const full = max ?? Math.max(0, ...data.map((d) => Math.max(d.value, d.target ?? 0)));
-  const pct = (v: number) => `${full > 0 ? Math.min(100, Math.max(0, (v / full) * 100)) : 0}%`;
+  const pct = (v: number) =>
+    `${full > 0 ? Math.min(100, Math.max(0, (v / full) * 100)) : 0}%`;
 
   return (
-    <ul className="ct-bar-list" aria-label={label} style={{ "--ct-swatch": color } as CSSProperties}>
+    <ul
+      className="ct-bar-list"
+      aria-label={label}
+      style={{ "--ct-swatch": color } as CSSProperties}
+    >
       {data.map((d) => {
         const target = d.target ?? 0;
         const over = target > 0 ? d.value - target : 0;
-        const text = target > 0 ? `of ${formatValue(target)}${over > 0 ? `, ${formatValue(over)} over` : ""}` : detail?.(d);
+        const text =
+          target > 0
+            ? `of ${formatValue(target)}${over > 0 ? `, ${formatValue(over)} over` : ""}`
+            : detail?.(d);
         return (
           <li key={d.label} className="ct-bar-list__row">
             <span className="ct-bar-list__label">{d.label}</span>
@@ -50,7 +65,13 @@ export function BarList({ data, label, color = chartColor(0), formatValue = Stri
             <span
               className="ct-bar-list__track"
               aria-hidden="true"
-              style={{ "--ct-fill": pct(over > 0 ? target : d.value), "--ct-over": pct(Math.max(0, over)), "--ct-target": pct(target) } as CSSProperties}
+              style={
+                {
+                  "--ct-fill": pct(over > 0 ? target : d.value),
+                  "--ct-over": pct(Math.max(0, over)),
+                  "--ct-target": pct(target),
+                } as CSSProperties
+              }
             >
               <span className="ct-bar-list__fill" />
               {over > 0 && <span className="ct-bar-list__over" />}

@@ -1,14 +1,14 @@
 @layer cartridge.components {
   .ct-dialog-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
     display: flex;
-    align-items: center;
+    position: fixed;
     justify-content: center;
-    padding: var(--ct-space-5);
-    background-color: var(--ct-scrim);
+    align-items: center;
+    z-index: 100;
     backdrop-filter: blur(2px);
+    inset: 0;
+    background-color: var(--ct-scrim);
+    padding: var(--ct-space-5);
   }
 
   .ct-dialog-overlay[data-entering] {
@@ -20,20 +20,24 @@
   }
 
   @keyframes ct-overlay-in {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   .ct-dialog-panel {
-    border-radius: var(--ct-radius-dialog);
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    box-shadow: var(--ct-shadow);
-    background-color: var(--ct-surface);
-    overflow: auto;
-    max-block-size: 100%;
-    max-inline-size: min(640px, 100%);
-    inline-size: 100%;
     outline: none;
+    box-shadow: var(--ct-shadow);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-dialog);
+    background-color: var(--ct-surface);
+    inline-size: 100%;
+    max-inline-size: min(640px, 100%);
+    max-block-size: 100%;
+    overflow: auto;
   }
 
   .ct-dialog-panel[data-entering] {
@@ -45,8 +49,14 @@
   }
 
   @keyframes ct-dialog-in {
-    from { opacity: 0; translate: 0 8px; }
-    to   { opacity: 1; translate: 0 0; }
+    from {
+      translate: 0 8px;
+      opacity: 0;
+    }
+    to {
+      translate: 0 0;
+      opacity: 1;
+    }
   }
 
   .ct-dialog-overlay:not([data-placement="center"]) {
@@ -108,8 +118,12 @@
   }
 
   @keyframes ct-drawer-in {
-    from { translate: var(--ct-from); }
-    to   { translate: 0 0; }
+    from {
+      translate: var(--ct-from);
+    }
+    to {
+      translate: 0 0;
+    }
   }
 
   .ct-dialog {
@@ -118,37 +132,38 @@
 
   .ct-dialog__header {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: var(--ct-space-3);
+    border-block-end: var(--ct-outline-w) solid var(--ct-rule);
     padding: var(--ct-space-5);
     padding-block-end: var(--ct-space-4);
-    border-block-end: var(--ct-outline-w) solid var(--ct-rule);
   }
 
   .ct-dialog__title {
-    font-family: var(--ct-font-display);
-    font-size: var(--ct-text-xl);
-    font-weight: var(--ct-weight-display);
     color: var(--ct-fg);
+    font-weight: var(--ct-weight-display);
+    font-size: var(--ct-text-xl);
     line-height: var(--ct-line-height-tight);
+    font-family: var(--ct-font-display);
   }
 
   .ct-dialog__close {
     display: flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    transition:
+      background-color var(--ct-dur-fast) var(--ct-ease),
+      color var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
+    border: none;
+    border-radius: var(--ct-radius-sm);
+    background: none;
     inline-size: var(--ct-icon-btn);
     block-size: var(--ct-icon-btn);
-    border-radius: var(--ct-radius-sm);
-    border: none;
-    background: none;
     color: var(--ct-fg-muted);
     font-size: var(--ct-text-md);
-    cursor: pointer;
-    transition: background-color var(--ct-dur-fast) var(--ct-ease),
-                color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-dialog__close[data-hovered] {

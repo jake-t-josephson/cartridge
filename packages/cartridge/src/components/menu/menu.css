@@ -1,13 +1,13 @@
 @layer cartridge.components {
   .ct-menu {
-    min-inline-size: var(--trigger-width, 160px);
-    border-radius: var(--ct-radius-menu);
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    box-shadow: var(--ct-shadow);
-    background-color: var(--ct-surface);
-    overflow: auto;
-    max-block-size: 360px;
     outline: none;
+    box-shadow: var(--ct-shadow);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-menu);
+    background-color: var(--ct-surface);
+    min-inline-size: var(--trigger-width, 160px);
+    max-block-size: 360px;
+    overflow: auto;
   }
 
   .ct-menu[data-entering] {
@@ -19,22 +19,28 @@
   }
 
   @keyframes ct-menu-in {
-    from { opacity: 0; translate: 0 -4px; }
-    to   { opacity: 1; translate: 0 0; }
+    from {
+      translate: 0 -4px;
+      opacity: 0;
+    }
+    to {
+      translate: 0 0;
+      opacity: 1;
+    }
   }
 
   .ct-menu__list {
-    padding-block: var(--ct-space-1);
     outline: none;
+    padding-block: var(--ct-space-1);
   }
 
   .ct-menu__item {
     display: flex;
     align-items: center;
     gap: var(--ct-space-2);
-    padding-block: var(--ct-space-2);
-    padding-inline: var(--ct-control-px);
     margin-inline: var(--ct-space-1);
+    padding-inline: var(--ct-control-px);
+    padding-block: var(--ct-space-2);
   }
 
   .ct-menu__item-label {
@@ -54,9 +60,9 @@
   }
 
   .ct-menu__item-shortcut {
-    font-family: var(--ct-font-mono);
-    font-size: var(--ct-text-xs);
     color: var(--ct-fg-muted);
+    font-size: var(--ct-text-xs);
+    font-family: var(--ct-font-mono);
   }
 
   .ct-menu__submenu-arrow {
@@ -65,14 +71,14 @@
   }
 
   .ct-menu__list > .ct-separator {
-    margin-block: var(--ct-space-1);
     margin-inline: var(--ct-space-2);
+    margin-block: var(--ct-space-1);
   }
 
   .ct-context-menu__anchor {
     position: fixed;
-    inset-block-start: var(--ct-y);
     left: var(--ct-x);
+    inset-block-start: var(--ct-y);
     pointer-events: none;
   }
 
@@ -80,9 +86,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ct-space-1);
-    padding: 3px;
-    background: var(--ct-surface);
     border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-md);
+    background: var(--ct-surface);
+    padding: 3px;
   }
 }

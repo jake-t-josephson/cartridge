@@ -14,7 +14,14 @@ export interface SkeletonProps extends ComponentProps<"div"> {
  * @example
  * <Skeleton width="60%" height={16} />
  */
-export function Skeleton({ width, height, radius, className, style, ...props }: SkeletonProps) {
+export function Skeleton({
+  width,
+  height,
+  radius,
+  className,
+  style,
+  ...props
+}: SkeletonProps) {
   return (
     <div
       aria-hidden="true"

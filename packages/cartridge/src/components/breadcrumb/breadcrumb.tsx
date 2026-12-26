@@ -8,7 +8,8 @@ import {
 import type { RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 
-export interface BreadcrumbsProps<T extends object> extends RACBreadcrumbsProps<T>, RefAttributes<HTMLOListElement> {}
+export interface BreadcrumbsProps<T extends object>
+  extends RACBreadcrumbsProps<T>, RefAttributes<HTMLOListElement> {}
 
 /**
  * Where this page sits, from the top down. The last item is the current page.
@@ -19,11 +20,15 @@ export interface BreadcrumbsProps<T extends object> extends RACBreadcrumbsProps<
  *   <BreadcrumbItem>Categories</BreadcrumbItem>
  * </Breadcrumbs>
  */
-export function Breadcrumbs<T extends object>({ className, ...props }: BreadcrumbsProps<T>) {
+export function Breadcrumbs<T extends object>({
+  className,
+  ...props
+}: BreadcrumbsProps<T>) {
   return <RACBreadcrumbs {...props} className={cx("ct-breadcrumbs", className)} />;
 }
 
-export interface BreadcrumbItemProps extends BreadcrumbProps, RefAttributes<HTMLLIElement> {}
+export interface BreadcrumbItemProps
+  extends BreadcrumbProps, RefAttributes<HTMLLIElement> {}
 
 /**
  * One step in `Breadcrumbs`. Put a `Link` in all but the last.
@@ -36,11 +41,18 @@ export interface BreadcrumbItemProps extends BreadcrumbProps, RefAttributes<HTML
  */
 export function BreadcrumbItem({ className, children, ...props }: BreadcrumbItemProps) {
   return (
-    <RACBreadcrumb {...props} className={composeRenderProps(className, (cls) => cx("ct-breadcrumb__item", cls))}>
+    <RACBreadcrumb
+      {...props}
+      className={composeRenderProps(className, (cls) => cx("ct-breadcrumb__item", cls))}
+    >
       {composeRenderProps(children, (content, { isCurrent }) => (
         <>
           {content}
-          {!isCurrent && <span className="ct-breadcrumb__sep" aria-hidden="true">/</span>}
+          {!isCurrent && (
+            <span className="ct-breadcrumb__sep" aria-hidden="true">
+              /
+            </span>
+          )}
         </>
       ))}
     </RACBreadcrumb>

@@ -13,18 +13,19 @@
   }
 
   .ct-checkbox__box {
-    position: relative;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    transition:
+      background-color var(--ct-dur-fast) var(--ct-ease),
+      border-color var(--ct-dur-fast) var(--ct-ease);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-check);
+    background-color: var(--ct-field);
     inline-size: var(--ct-check-size);
     block-size: var(--ct-check-size);
-    border-radius: var(--ct-radius-check);
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-field);
-    transition: background-color var(--ct-dur-fast) var(--ct-ease),
-                border-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-checkbox[data-hovered] .ct-checkbox__box {
@@ -32,13 +33,13 @@
   }
 
   .ct-checkbox[data-selected] .ct-checkbox__box {
-    background-color: var(--ct-success);
     border-color: var(--ct-success);
+    background-color: var(--ct-success);
   }
 
   .ct-checkbox[data-indeterminate] .ct-checkbox__box {
-    background-color: var(--ct-primary);
     border-color: var(--ct-primary);
+    background-color: var(--ct-primary);
   }
 
   .ct-checkbox__check {
@@ -54,10 +55,10 @@
 
   .ct-checkbox__dash {
     display: none;
+    border-radius: 1px;
+    background-color: var(--ct-on-primary);
     inline-size: var(--ct-check-inner);
     block-size: 2px;
-    background-color: var(--ct-on-primary);
-    border-radius: 1px;
   }
 
   .ct-checkbox[data-indeterminate] .ct-checkbox__dash {
@@ -65,8 +66,8 @@
   }
 
   .ct-checkbox__label {
-    font-size: var(--ct-text-md);
     color: var(--ct-fg);
+    font-size: var(--ct-text-md);
     line-height: var(--ct-line-height-label);
   }
 
@@ -79,8 +80,8 @@
   @media (forced-colors: active) {
     .ct-checkbox[data-selected] .ct-checkbox__box,
     .ct-checkbox[data-indeterminate] .ct-checkbox__box {
-      background-color: Highlight;
       border-color: Highlight;
+      background-color: Highlight;
       forced-color-adjust: none;
     }
   }

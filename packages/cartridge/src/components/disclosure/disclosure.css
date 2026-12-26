@@ -19,19 +19,19 @@
     display: flex;
     align-items: center;
     gap: var(--ct-space-3);
-    inline-size: 100%;
-    padding: var(--ct-space-4) var(--ct-space-5);
-
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
-    font-weight: var(--ct-weight-strong);
-    color: var(--ct-fg);
-    text-align: start;
-    background: none;
-    border: none;
-    cursor: pointer;
 
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: var(--ct-space-4) var(--ct-space-5);
+    inline-size: 100%;
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-md);
+
+    font-family: var(--ct-font-body);
+    text-align: start;
   }
 
   .ct-disclosure__trigger[data-hovered] {
@@ -44,10 +44,10 @@
 
   .ct-disclosure__chevron {
     flex-shrink: 0;
+    transition: rotate var(--ct-dur-fast) var(--ct-ease);
     inline-size: 16px;
     block-size: 16px;
     color: var(--ct-fg-muted);
-    transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-disclosure[data-expanded] .ct-disclosure__chevron {
@@ -59,10 +59,10 @@
   }
 
   .ct-disclosure__detail {
-    font-size: var(--ct-text-sm);
-    font-weight: var(--ct-weight-regular);
-    font-variant-numeric: tabular-nums;
     color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-regular);
+    font-size: var(--ct-text-sm);
+    font-variant-numeric: tabular-nums;
   }
 
   .ct-disclosure-group > .ct-grid-list {
@@ -77,12 +77,14 @@
     color: var(--ct-fg-muted);
   }
 
-  .ct-disclosure-group > .ct-grid-list:not(:first-child) { border-block-start: var(--ct-box-w) solid var(--ct-box); }
+  .ct-disclosure-group > .ct-grid-list:not(:first-child) {
+    border-block-start: var(--ct-box-w) solid var(--ct-box);
+  }
 
   .ct-disclosure__panel > .ct-grid-list {
     border: none;
-    border-block-start: var(--ct-box-w) solid var(--ct-rule);
     border-radius: 0;
+    border-block-start: var(--ct-box-w) solid var(--ct-rule);
     background: none;
   }
 

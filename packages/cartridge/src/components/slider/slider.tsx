@@ -11,7 +11,8 @@ import {
 import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 
-export interface SliderProps<T extends number | number[]> extends RACSliderProps<T>, RefAttributes<HTMLDivElement> {
+export interface SliderProps<T extends number | number[]>
+  extends RACSliderProps<T>, RefAttributes<HTMLDivElement> {
   /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
   description?: ReactNode;
@@ -25,15 +26,26 @@ export interface SliderProps<T extends number | number[]> extends RACSliderProps
  * @example
  * <Slider label="Amount" defaultValue={[20, 80]} maxValue={200} onChange={(range) => console.log(range)} />
  */
-export function Slider<T extends number | number[]>({ label, description, showValue = true, className, ...props }: SliderProps<T>) {
+export function Slider<T extends number | number[]>({
+  label,
+  description,
+  showValue = true,
+  className,
+  ...props
+}: SliderProps<T>) {
   return (
-    <RACSlider {...props} className={composeRenderProps(className, (cls) => cx("ct-slider", cls))}>
+    <RACSlider
+      {...props}
+      className={composeRenderProps(className, (cls) => cx("ct-slider", cls))}
+    >
       {(label || showValue) && (
         <div className="ct-slider__header">
           {label && <Label className="ct-slider__label">{label}</Label>}
           {showValue && (
             <SliderOutput className="ct-slider__output">
-              {({ state }) => state.values.map((_, i) => state.getThumbValueLabel(i)).join(" – ")}
+              {({ state }) =>
+                state.values.map((_, i) => state.getThumbValueLabel(i)).join(" – ")
+              }
             </SliderOutput>
           )}
         </div>
@@ -44,13 +56,22 @@ export function Slider<T extends number | number[]>({ label, description, showVa
           const first = state.values.length > 1 ? state.getThumbPercent(0) * 100 : 0;
           return (
             <>
-              <div className="ct-slider__fill" style={{ insetInlineStart: `${first}%`, width: `${last - first}%` }} />
-              {state.values.map((_, i) => <SliderThumb key={i} index={i} className="ct-slider__thumb" />)}
+              <div
+                className="ct-slider__fill"
+                style={{ insetInlineStart: `${first}%`, width: `${last - first}%` }}
+              />
+              {state.values.map((_, i) => (
+                <SliderThumb key={i} index={i} className="ct-slider__thumb" />
+              ))}
             </>
           );
         }}
       </SliderTrack>
-      {description && <Text slot="description" className="ct-field__description">{description}</Text>}
+      {description && (
+        <Text slot="description" className="ct-field__description">
+          {description}
+        </Text>
+      )}
     </RACSlider>
   );
 }

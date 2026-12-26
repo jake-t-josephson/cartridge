@@ -23,9 +23,7 @@ export function Radio({ className, children, ...props }: RadioProps) {
   return (
     <RACRadio
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-radio", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-radio", cls))}
     >
       {composeRenderProps(children, (content) => (
         <>
@@ -37,8 +35,8 @@ export function Radio({ className, children, ...props }: RadioProps) {
   );
 }
 
-export interface RadioGroupProps extends RACRadioGroupProps, FieldProps, RefAttributes<HTMLDivElement> {
-}
+export interface RadioGroupProps
+  extends RACRadioGroupProps, FieldProps, RefAttributes<HTMLDivElement> {}
 
 /**
  * Pick one from a few choices that should all be visible. For many, use `Select`.
@@ -62,14 +60,14 @@ export function RadioGroup({
     <RACRadioGroup
       {...props}
       orientation={orientation}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-radio-group", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-radio-group", cls))}
     >
       {composeRenderProps(children, (content) => (
         <>
           <FieldLabel>{label}</FieldLabel>
-          <div className="ct-radio-group__list" data-orientation={orientation}>{content}</div>
+          <div className="ct-radio-group__list" data-orientation={orientation}>
+            {content}
+          </div>
           <FieldHelp description={description} errorMessage={errorMessage} />
         </>
       ))}

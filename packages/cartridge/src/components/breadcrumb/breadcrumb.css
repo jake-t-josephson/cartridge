@@ -4,11 +4,11 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--ct-space-2);
-    list-style: none;
     margin: 0;
     padding: 0;
-    font-size: var(--ct-text-sm);
     color: var(--ct-fg-muted);
+    font-size: var(--ct-text-sm);
+    list-style: none;
   }
 
   .ct-breadcrumb__item {
@@ -36,9 +36,9 @@
 
   .ct-breadcrumb__item[data-current] a,
   .ct-breadcrumb__item[data-current] [role="link"] {
-    color: var(--ct-fg);
     opacity: 1;
     pointer-events: none;
+    color: var(--ct-fg);
     text-decoration: none;
   }
 

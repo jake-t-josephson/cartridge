@@ -29,7 +29,6 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-
 export const Tooltips: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 24, padding: 48 }}>
@@ -45,7 +44,6 @@ export const Tooltips: Story = {
   ),
 };
 
-
 export const Popovers: Story = {
   render: () => (
     <div style={{ padding: 64 }}>
@@ -59,7 +57,6 @@ export const Popovers: Story = {
     </div>
   ),
 };
-
 
 export const Menus: Story = {
   render: () => (
@@ -75,31 +72,31 @@ export const Menus: Story = {
             <MenuItem id="paste">Paste</MenuItem>
           </MenuSection>
           <Separator />
-          <MenuItem id="delete" tone="danger">Delete</MenuItem>
+          <MenuItem id="delete" tone="danger">
+            Delete
+          </MenuItem>
         </Menu>
       </MenuTrigger>
     </div>
   ),
 };
 
-
 export const Dialogs: Story = {
   render: () => (
     <div style={{ padding: 24 }}>
       <DialogTrigger>
         <Button>Open dialog</Button>
-          <Dialog title="Confirm action" showStripe>
-            <p>Are you sure you want to do this? This action cannot be undone.</p>
-            <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-              <Button tone="danger">Delete</Button>
-              <Button variant="outline">Cancel</Button>
-            </div>
-          </Dialog>
+        <Dialog title="Confirm action" showStripe>
+          <p>Are you sure you want to do this? This action cannot be undone.</p>
+          <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
+            <Button tone="danger">Delete</Button>
+            <Button variant="outline">Cancel</Button>
+          </div>
+        </Dialog>
       </DialogTrigger>
     </div>
   ),
 };
-
 
 export const TabsStory: Story = {
   name: "Tabs",
@@ -110,7 +107,9 @@ export const TabsStory: Story = {
           <Tab id="overview">Overview</Tab>
           <Tab id="transactions">Transactions</Tab>
           <Tab id="settings">Settings</Tab>
-          <Tab id="disabled" isDisabled>Disabled</Tab>
+          <Tab id="disabled" isDisabled>
+            Disabled
+          </Tab>
         </TabList>
         <TabPanel id="overview">
           <p>Overview content goes here.</p>
@@ -126,7 +125,6 @@ export const TabsStory: Story = {
   ),
 };
 
-
 export const Disclosures: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 480 }}>
@@ -135,24 +133,30 @@ export const Disclosures: Story = {
       </Disclosure>
       <DisclosureGroup allowsMultipleExpanded>
         <Disclosure title="What is Cartridge?">
-          <p>A React Aria + CSS component library with a 90s Japanese console aesthetic.</p>
+          <p>
+            A React Aria + CSS component library with a 90s Japanese console aesthetic.
+          </p>
         </Disclosure>
         <Disclosure title="How do I install it?">
           <code>npm install @longplay/cartridge</code>
         </Disclosure>
         <Disclosure title="Does it support dark mode?">
-          <p>Yes — all tokens use <code>light-dark()</code> and respond to <code>data-theme</code>.</p>
+          <p>
+            Yes — all tokens use <code>light-dark()</code> and respond to{" "}
+            <code>data-theme</code>.
+          </p>
         </Disclosure>
       </DisclosureGroup>
     </div>
   ),
 };
 
-
 export const Toasts: Story = {
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-      <Button onPress={() => toastQueue.add("Default notification")}>Default toast</Button>
+      <Button onPress={() => toastQueue.add("Default notification")}>
+        Default toast
+      </Button>
       <Button
         variant="outline"
         onPress={() => toastQueue.add("Changes saved successfully!", { tone: "success" })}
@@ -161,13 +165,17 @@ export const Toasts: Story = {
       </Button>
       <Button
         variant="outline"
-        onPress={() => toastQueue.add("Your session expires in 5 minutes.", { tone: "warning" })}
+        onPress={() =>
+          toastQueue.add("Your session expires in 5 minutes.", { tone: "warning" })
+        }
       >
         Warning toast
       </Button>
       <Button
         tone="danger"
-        onPress={() => toastQueue.add("Something went wrong. Please try again.", { tone: "danger" })}
+        onPress={() =>
+          toastQueue.add("Something went wrong. Please try again.", { tone: "danger" })
+        }
       >
         Critical toast
       </Button>

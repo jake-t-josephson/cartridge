@@ -1,9 +1,9 @@
 @layer cartridge.components {
   .ct-link {
-    color: var(--ct-link);
-    text-underline-offset: 3px;
     transition: color var(--ct-dur-fast) var(--ct-ease);
     cursor: pointer;
+    color: var(--ct-link);
+    text-underline-offset: 3px;
   }
 
   .ct-link[data-hovered] {

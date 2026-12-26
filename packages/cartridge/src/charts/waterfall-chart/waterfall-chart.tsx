@@ -22,7 +22,11 @@ export interface WaterfallChartProps {
   numTicksY?: number;
 }
 
-const COLORS = { total: chartColor(0), up: "var(--ct-delta-good)", down: "var(--ct-delta-bad)" };
+const COLORS = {
+  total: chartColor(0),
+  up: "var(--ct-delta-good)",
+  down: "var(--ct-delta-bad)",
+};
 const CHAR_WIDTH = 7;
 
 /**
@@ -55,7 +59,11 @@ export function WaterfallChart({
 
   const scales = ({ innerWidth, innerHeight }: ChartFrameRenderProps) => ({
     band: scaleBand({ domain: ids, range: [0, innerWidth], padding: 0.25 }),
-    yScale: scaleLinear({ domain: domainWithZero(bars.flatMap((b) => [b.start, b.end])), range: [innerHeight, 0], nice: true }),
+    yScale: scaleLinear({
+      domain: domainWithZero(bars.flatMap((b) => [b.start, b.end])),
+      range: [innerHeight, 0],
+      nice: true,
+    }),
   });
 
   return (
@@ -69,25 +77,41 @@ export function WaterfallChart({
         return {
           title: b.label,
           rows: [
-            { label: "", value: signed(b.kind, b.amount, formatValue), color: COLORS[b.kind] },
-            ...(b.kind === "total" ? [] : [{ label: "Leaves", value: formatValue(b.end) }]),
+            {
+              label: "",
+              value: signed(b.kind, b.amount, formatValue),
+              color: COLORS[b.kind],
+            },
+            ...(b.kind === "total"
+              ? []
+              : [{ label: "Leaves", value: formatValue(b.end) }]),
           ],
         };
       }}
       anchor={(i, frame) => {
         const { band, yScale } = scales(frame);
-        return { x: (band(ids[i]!) ?? 0) + band.bandwidth() / 2, y: yScale(Math.max(bars[i]!.start, bars[i]!.end)) };
+        return {
+          x: (band(ids[i]!) ?? 0) + band.bandwidth() / 2,
+          y: yScale(Math.max(bars[i]!.start, bars[i]!.end)),
+        };
       }}
     >
       {({ active, setActive, ...frame }) => {
         const { innerWidth, innerHeight, margin } = frame;
         const { band, yScale } = scales(frame);
         const room = Math.floor(band.step() / CHAR_WIDTH);
-        const short = (s: string) => (s.length <= room ? s : `${s.slice(0, Math.max(1, room - 1)).trimEnd()}…`);
+        const short = (s: string) =>
+          s.length <= room ? s : `${s.slice(0, Math.max(1, room - 1)).trimEnd()}…`;
 
         return (
           <Group left={margin.left} top={margin.top}>
-            <GridRows scale={yScale} width={innerWidth} numTicks={numTicksY} className="ct-chart-grid" stroke={CHART_GRID} />
+            <GridRows
+              scale={yScale}
+              width={innerWidth}
+              numTicks={numTicksY}
+              className="ct-chart-grid"
+              stroke={CHART_GRID}
+            />
             <AxisLeft
               scale={yScale}
               numTicks={numTicksY}
@@ -131,14 +155,26 @@ export function WaterfallChart({
                     />
                   )}
                   {text.length <= room && (
-                    <text x={left + band.bandwidth() / 2} y={top - 6} textAnchor="middle" className="ct-chart-value">
+                    <text
+                      x={left + band.bandwidth() / 2}
+                      y={top - 6}
+                      textAnchor="middle"
+                      className="ct-chart-value"
+                    >
                       {text}
                     </text>
                   )}
                 </g>
               );
             })}
-            {yScale.domain()[0]! < 0 && <line x2={innerWidth} y1={yScale(0)} y2={yScale(0)} className="ct-chart-zero" />}
+            {yScale.domain()[0]! < 0 && (
+              <line
+                x2={innerWidth}
+                y1={yScale(0)}
+                y2={yScale(0)}
+                className="ct-chart-zero"
+              />
+            )}
             {ids.map((id, i) => (
               <rect
                 key={id}

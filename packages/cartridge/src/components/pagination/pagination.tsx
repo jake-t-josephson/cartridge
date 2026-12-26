@@ -13,7 +13,11 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "onChange">
 }
 
 /** The first, the last and a run around the current page. Null marks a gap. */
-export function pageRange(page: number, totalPages: number, maxPages: number): (number | null)[] {
+export function pageRange(
+  page: number,
+  totalPages: number,
+  maxPages: number,
+): (number | null)[] {
   const max = Math.max(5, maxPages);
   if (totalPages <= max) return Array.from({ length: totalPages }, (_, i) => i + 1);
   const run = max - 2;
@@ -33,15 +37,32 @@ export function pageRange(page: number, totalPages: number, maxPages: number): (
  * @example
  * <Pagination page={3} totalPages={12} onChange={(page) => console.log(page)} />
  */
-export function Pagination({ page, totalPages, onChange, maxPages = 7, className, ...props }: PaginationProps) {
+export function Pagination({
+  page,
+  totalPages,
+  onChange,
+  maxPages = 7,
+  className,
+  ...props
+}: PaginationProps) {
   return (
     <nav aria-label="Pagination" {...props} className={cx("ct-pagination", className)}>
-      <Button variant="outline" isIconOnly aria-label="Previous page" isDisabled={page <= 1} onPress={() => { onChange(page - 1); }}>
+      <Button
+        variant="outline"
+        isIconOnly
+        aria-label="Previous page"
+        isDisabled={page <= 1}
+        onPress={() => {
+          onChange(page - 1);
+        }}
+      >
         <ChevronLeft size={16} aria-hidden="true" />
       </Button>
       {pageRange(page, totalPages, maxPages).map((p, i) =>
         p === null ? (
-          <span key={`gap-${i}`} className="ct-pagination__ellipsis" aria-hidden="true">…</span>
+          <span key={`gap-${i}`} className="ct-pagination__ellipsis" aria-hidden="true">
+            …
+          </span>
         ) : (
           <Button
             key={p}
@@ -49,13 +70,23 @@ export function Pagination({ page, totalPages, onChange, maxPages = 7, className
             variant={p === page ? "solid" : "outline"}
             aria-label={`Page ${p}`}
             aria-current={p === page ? "page" : undefined}
-            onPress={() => { onChange(p); }}
+            onPress={() => {
+              onChange(p);
+            }}
           >
             {p}
           </Button>
         ),
       )}
-      <Button variant="outline" isIconOnly aria-label="Next page" isDisabled={page >= totalPages} onPress={() => { onChange(page + 1); }}>
+      <Button
+        variant="outline"
+        isIconOnly
+        aria-label="Next page"
+        isDisabled={page >= totalPages}
+        onPress={() => {
+          onChange(page + 1);
+        }}
+      >
         <ChevronRight size={16} aria-hidden="true" />
       </Button>
     </nav>

@@ -27,9 +27,7 @@ export function Link({ isQuiet, className, ...props }: LinkProps) {
   return (
     <RACLink
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-link", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-link", cls))}
       data-quiet={isQuiet || undefined}
     />
   );

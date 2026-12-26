@@ -20,10 +20,30 @@ export interface PageProps extends Omit<ComponentProps<"main">, "title">, Headin
  *   <Card>Contains “trader joe”</Card>
  * </Page>
  */
-export function Page({ title, description, actions, width = "wide", toolbar, isCentered, className, children, ...props }: PageProps) {
+export function Page({
+  title,
+  description,
+  actions,
+  width = "wide",
+  toolbar,
+  isCentered,
+  className,
+  children,
+  ...props
+}: PageProps) {
   return (
-    <main {...props} className={cx("ct-page", className)} data-width={width} data-centered={isCentered || undefined}>
-      <HeadingRow title={title} description={description} actions={actions} level="page" />
+    <main
+      {...props}
+      className={cx("ct-page", className)}
+      data-width={width}
+      data-centered={isCentered || undefined}
+    >
+      <HeadingRow
+        title={title}
+        description={description}
+        actions={actions}
+        level="page"
+      />
       {toolbar && <div className="ct-page__toolbar">{toolbar}</div>}
       {children}
     </main>

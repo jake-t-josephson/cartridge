@@ -7,31 +7,33 @@
   }
 
   .ct-stat__label {
-    font-size: var(--ct-text-xs);
-    font-weight: var(--ct-weight-strong);
-    text-transform: uppercase;
-    letter-spacing: var(--ct-label-tracking);
     color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-xs);
+    letter-spacing: var(--ct-label-tracking);
+    text-transform: uppercase;
   }
 
   .ct-stat__value {
-    font-size: var(--ct-text-3xl);
+    color: var(--ct-fg);
     font-weight: var(--ct-weight-heavy);
+    font-size: var(--ct-text-3xl);
     line-height: var(--ct-line-height-tight);
     font-variant-numeric: tabular-nums;
-    color: var(--ct-fg);
   }
 
   .ct-stat__delta {
-    font-size: var(--ct-text-sm);
-    font-weight: var(--ct-weight-strong);
     color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-sm);
   }
 
-  :is(.ct-stat__value, .ct-stat__delta):not([data-tone="neutral"]) { color: var(--ct-tone-text); }
+  :is(.ct-stat__value, .ct-stat__delta):not([data-tone="neutral"]) {
+    color: var(--ct-tone-text);
+  }
 
   .ct-stat__description {
-    font-size: var(--ct-text-sm);
     color: var(--ct-fg-muted);
+    font-size: var(--ct-text-sm);
   }
 }

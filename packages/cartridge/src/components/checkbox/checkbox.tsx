@@ -9,7 +9,8 @@ import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
-export interface CheckboxProps extends RACCheckboxProps, RefAttributes<HTMLLabelElement> {}
+export interface CheckboxProps
+  extends RACCheckboxProps, RefAttributes<HTMLLabelElement> {}
 
 /**
  * Yes or no, applied when the form is saved. For a setting that applies at once, use `Switch`.
@@ -21,9 +22,7 @@ export function Checkbox({ className, children, ...props }: CheckboxProps) {
   return (
     <RACCheckbox
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-checkbox", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-checkbox", cls))}
     >
       {composeRenderProps(children, (ch) => (
         <>
@@ -46,9 +45,8 @@ export function Checkbox({ className, children, ...props }: CheckboxProps) {
   );
 }
 
-
-export interface CheckboxGroupProps extends RACCheckboxGroupProps, FieldProps, RefAttributes<HTMLDivElement> {
-}
+export interface CheckboxGroupProps
+  extends RACCheckboxGroupProps, FieldProps, RefAttributes<HTMLDivElement> {}
 
 /**
  * Pick any number from a short list. For one choice use `RadioGroup`.
@@ -70,9 +68,7 @@ export function CheckboxGroup({
   return (
     <RACCheckboxGroup
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-checkbox-group", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-checkbox-group", cls))}
     >
       {composeRenderProps(children, (content) => (
         <>

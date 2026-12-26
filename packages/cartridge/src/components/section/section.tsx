@@ -10,7 +10,12 @@ export interface HeadingProps {
 }
 
 /** The title row that Page, Section and Card share. */
-export function HeadingRow({ title, description, actions, level }: HeadingProps & { level: "page" | "section" | "card" }) {
+export function HeadingRow({
+  title,
+  description,
+  actions,
+  level,
+}: HeadingProps & { level: "page" | "section" | "card" }) {
   if (!title && !description && !actions) return null;
   const Heading = level === "page" ? "h1" : "h2";
   return (
@@ -24,7 +29,8 @@ export function HeadingRow({ title, description, actions, level }: HeadingProps 
   );
 }
 
-export interface SectionProps extends Omit<ComponentProps<"section">, "title">, HeadingProps {}
+export interface SectionProps
+  extends Omit<ComponentProps<"section">, "title">, HeadingProps {}
 
 /**
  * A titled part of a page or card. For a box around it use `Card title`.
@@ -34,10 +40,22 @@ export interface SectionProps extends Omit<ComponentProps<"section">, "title">, 
  *   <Stat label="Next payment" value="$22.99" />
  * </Section>
  */
-export function Section({ title, description, actions, className, children, ...props }: SectionProps) {
+export function Section({
+  title,
+  description,
+  actions,
+  className,
+  children,
+  ...props
+}: SectionProps) {
   return (
     <section {...props} className={cx("ct-section", className)}>
-      <HeadingRow title={title} description={description} actions={actions} level="section" />
+      <HeadingRow
+        title={title}
+        description={description}
+        actions={actions}
+        level="section"
+      />
       {children}
     </section>
   );

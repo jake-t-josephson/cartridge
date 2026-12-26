@@ -17,7 +17,8 @@ import type { Size } from "../../vocabulary";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 import { Calendar as CalendarIcon } from "lucide-react";
 
-export interface DatePickerProps<T extends DateValue> extends RACDatePickerProps<T>, FieldProps, RefAttributes<HTMLDivElement> {
+export interface DatePickerProps<T extends DateValue>
+  extends RACDatePickerProps<T>, FieldProps, RefAttributes<HTMLDivElement> {
   size?: Size;
 }
 

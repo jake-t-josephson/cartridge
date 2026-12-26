@@ -1,6 +1,14 @@
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { BarChart, BarList, CalendarHeatmap, DonutChart, LineChart, Treemap, WaterfallChart } from ".";
+import {
+  BarChart,
+  BarList,
+  CalendarHeatmap,
+  DonutChart,
+  LineChart,
+  Treemap,
+  WaterfallChart,
+} from ".";
 import { donutSlices } from "./donut-chart/donut-chart";
 import { monthGrid } from "./_utils/month-grid";
 import { domainWithZero, nearestIndex, thinLabels } from "./_utils/scales";
@@ -46,8 +54,16 @@ describe("squarify", () => {
 });
 
 it("waterfall bars float from the running total", () => {
-  const bars = waterfallBars([{ label: "In", value: 100 }, { label: "Out", value: -130 }, { label: "Left", isTotal: true }]);
-  expect(bars.map((b) => [b.kind, b.start, b.end])).toEqual([["up", 0, 100], ["down", 100, -30], ["total", 0, -30]]);
+  const bars = waterfallBars([
+    { label: "In", value: 100 },
+    { label: "Out", value: -130 },
+    { label: "Left", isTotal: true },
+  ]);
+  expect(bars.map((b) => [b.kind, b.start, b.end])).toEqual([
+    ["up", 0, 100],
+    ["down", 100, -30],
+    ["total", 0, -30],
+  ]);
 });
 
 it("month grid pads whole weeks", () => {
@@ -67,36 +83,75 @@ describe("donutSlices", () => {
   });
   it("never folds a single slice, and drops refunds", () => {
     expect(donutSlices(nine.slice(0, 7), 6)).toHaveLength(7);
-    expect(donutSlices([{ label: "a", value: 1 }, { label: "b", value: -1 }], 6)).toHaveLength(1);
+    expect(
+      donutSlices(
+        [
+          { label: "a", value: 1 },
+          { label: "b", value: -1 },
+        ],
+        6,
+      ),
+    ).toHaveLength(1);
   });
 });
 
 describe("markup", () => {
-  const months = [{ m: "2026-11", a: 10, b: -5 }, { m: "2026-12", a: 20, b: 5 }];
+  const months = [
+    { m: "2026-11", a: 10, b: -5 },
+    { m: "2026-12", a: 20, b: 5 },
+  ];
   it("shows a legend only when there is something to tell apart", () => {
     const x = (d: (typeof months)[0]) => new Date(`${d.m}-01T00:00`);
-    expect(html(<LineChart label="Spending" data={months} x={x} y={(d) => d.a} />)).not.toContain("ct-chart-legend");
-    const two = [{ key: "a", label: "This year", y: () => 1 }, { key: "b", label: "Last year", y: () => 2, isDashed: true }];
-    expect(html(<LineChart label="Spending" data={months} x={x} series={two} />)).toContain("Last year");
+    expect(
+      html(<LineChart label="Spending" data={months} x={x} y={(d) => d.a} />),
+    ).not.toContain("ct-chart-legend");
+    const two = [
+      { key: "a", label: "This year", y: () => 1 },
+      { key: "b", label: "Last year", y: () => 2, isDashed: true },
+    ];
+    expect(
+      html(<LineChart label="Spending" data={months} x={x} series={two} />),
+    ).toContain("Last year");
   });
   it("draws negative bars with a positive height", () => {
-    const out = html(<BarChart label="Net" data={months} x={(d) => d.m} series={[{ key: "b", label: "Net", y: (d) => d.b }]} />);
+    const out = html(
+      <BarChart
+        label="Net"
+        data={months}
+        x={(d) => d.m}
+        series={[{ key: "b", label: "Net", y: (d) => d.b }]}
+      />,
+    );
     expect(out).not.toContain('height="-');
     expect(out).toContain("ct-chart-zero");
   });
   it("says how far over a target a row is", () => {
-    expect(html(<BarList label="Budgets" data={[{ label: "Food", value: 120, target: 100 }]} />)).toContain("of 100, 20 over");
+    expect(
+      html(
+        <BarList label="Budgets" data={[{ label: "Food", value: 120, target: 100 }]} />,
+      ),
+    ).toContain("of 100, 20 over");
   });
   it("renders with no data", () => {
     expect(html(<DonutChart label="Mix" data={[]} />)).not.toContain("NaN");
     expect(html(<Treemap label="x" data={[]} />)).not.toContain("NaN");
     expect(html(<WaterfallChart label="x" data={[]} />)).not.toContain("NaN");
-    expect(html(<BarChart label="x" data={[]} x={String} series={[]} />)).not.toContain("NaN");
-    expect(html(<LineChart label="x" data={[]} x={() => new Date()} y={() => 0} />)).not.toContain("NaN");
+    expect(html(<BarChart label="x" data={[]} x={String} series={[]} />)).not.toContain(
+      "NaN",
+    );
+    expect(
+      html(<LineChart label="x" data={[]} x={() => new Date()} y={() => 0} />),
+    ).not.toContain("NaN");
     expect(html(<BarList label="x" data={[]} />)).not.toContain("NaN");
   });
   it("names the calendar and prints amounts", () => {
-    const out = html(<CalendarHeatmap month="2026-12" label="Spending by day" values={{ "2026-12-25": 42 }} />);
+    const out = html(
+      <CalendarHeatmap
+        month="2026-12"
+        label="Spending by day"
+        values={{ "2026-12-25": 42 }}
+      />,
+    );
     expect(out).toContain("Spending by day");
     expect(out).toContain(">42<");
   });

@@ -1,18 +1,18 @@
 @layer cartridge.components {
   .ct-field--search .ct-field__inner {
-    position: relative;
     display: flex;
+    position: relative;
     align-items: center;
   }
 
   .ct-field--search .ct-field__search-icon {
     position: absolute;
+    flex-shrink: 0;
     inset-inline-start: var(--ct-space-3);
     inline-size: 16px;
     block-size: 16px;
-    color: var(--ct-fg-muted);
     pointer-events: none;
-    flex-shrink: 0;
+    color: var(--ct-fg-muted);
   }
 
   .ct-field--search .ct-field__input {
@@ -22,20 +22,20 @@
   }
 
   .ct-field--search .ct-field__clear {
-    position: absolute;
-    inset-inline-end: var(--ct-space-2);
     display: none;
-    align-items: center;
+    position: absolute;
     justify-content: center;
-    block-size: 24px;
-    inline-size: 24px;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--ct-fg-muted);
+    align-items: center;
     cursor: pointer;
-    font-size: var(--ct-text-xs);
+    inset-inline-end: var(--ct-space-2);
+    border: none;
     border-radius: var(--ct-radius-sm);
+    background: none;
+    padding: 0;
+    inline-size: 24px;
+    block-size: 24px;
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-xs);
   }
 
   .ct-field--search[data-empty="false"] .ct-field__clear {
@@ -43,8 +43,8 @@
   }
 
   .ct-field--search .ct-field__clear[data-hovered] {
-    color: var(--ct-fg);
     background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+    color: var(--ct-fg);
   }
 
   .ct-field--search[data-disabled] {
