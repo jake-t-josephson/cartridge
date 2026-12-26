@@ -11,8 +11,8 @@ export type { AlertProps } from "./components/alert";
 export { AlertDialog } from "./components/alert-dialog";
 export type { AlertDialogProps } from "./components/alert-dialog";
 
-export { AppShell, Sidebar } from "./components/app-shell";
-export type { AppShellProps, SidebarProps } from "./components/app-shell";
+export { AppShell, Sidebar, TitleBar } from "./components/app-shell";
+export type { AppShellProps, SidebarProps, TitleBarProps } from "./components/app-shell";
 
 export { Avatar } from "./components/avatar";
 export type { AvatarProps } from "./components/avatar";

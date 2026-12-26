@@ -179,7 +179,7 @@ The frame around every page of an app: a sidebar, bars, and a panel that scrolls
 it once, around your router. On a phone only the page, `topBar` and `bottomBar` show.
 
 - `sidebar?`: `ReactNode` — A `Sidebar`
-- `topBar?`: `ReactNode` — The bar above the page, such as open pages
+- `topBar?`: `ReactNode` — The bar above the page, such as open pages. On a phone, a `TitleBar`.
 - `header?`: `ReactNode` — The bar inside the page's panel, such as `Breadcrumbs`
 - `footer?`: `ReactNode` — The bar below the page
 - `bottomBar?`: `ReactNode` — Links along the bottom on a phone, in place of the sidebar. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest.
@@ -217,6 +217,23 @@ The side of an `AppShell`: a logo, the links, and a footer. The links scroll.
     <NavigationMenuItem href="/henge/transactions">Transactions</NavigationMenuItem>
   </NavigationMenu>
 </Sidebar>
+```
+
+### TitleBar
+
+The top bar on a phone, in place of `Breadcrumbs`: the page's title, and a way back up.
+Pass it to the `topBar` of an `AppShell`.
+
+- `title`: `ReactNode` — The page people are on. On a main page, the app's name.
+- `logo?`: `ReactNode` — An `img`, beside the title. For main pages.
+- `backHref?`: `string` — The page one level up. Leave out on a main page. With it the title is the page's heading, so leave out `Page title`.
+- `backLabel?`: `ReactNode`, default `Back` — The name of that page
+- `actions?`: `ReactNode` — One or two icon buttons, on the right
+
+```tsx
+<TitleBar title="Push" backHref="/vale/plans" backLabel="Plans" />
+
+<TitleBar title="Stamina" logo={<img src="/logo.svg" alt="" />} />
 ```
 
 ### Avatar

@@ -210,7 +210,7 @@
         "name": "topBar",
         "type": "ReactNode",
         "isRequired": false,
-        "description": "The bar above the page, such as open pages"
+        "description": "The bar above the page, such as open pages. On a phone, a `TitleBar`."
       },
       {
         "name": "header",
@@ -275,6 +275,49 @@
         "type": "ReactNode",
         "isRequired": true,
         "description": "`NavigationMenu orientation=\"vertical\"`"
+      }
+    ]
+  },
+  {
+    "name": "TitleBar",
+    "group": "app-shell",
+    "from": "@longplay/cartridge",
+    "description": "The top bar on a phone, in place of `Breadcrumbs`: the page's title, and a way back up.\nPass it to the `topBar` of an `AppShell`.",
+    "example": "<TitleBar title=\"Push\" backHref=\"/vale/plans\" backLabel=\"Plans\" />",
+    "moreExamples": [
+      "<TitleBar title=\"Stamina\" logo={<img src=\"/logo.svg\" alt=\"\" />} />"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "The page people are on. On a main page, the app's name."
+      },
+      {
+        "name": "logo",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "An `img`, beside the title. For main pages."
+      },
+      {
+        "name": "backHref",
+        "type": "string",
+        "isRequired": false,
+        "description": "The page one level up. Leave out on a main page. With it the title is the page's heading, so leave out `Page title`."
+      },
+      {
+        "name": "backLabel",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The name of that page",
+        "default": "Back"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "One or two icon buttons, on the right"
       }
     ]
   },

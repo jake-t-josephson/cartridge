@@ -1,10 +1,12 @@
 import type { ComponentProps, ReactNode } from "react";
+import { ChevronLeft } from "lucide-react";
 import { cx } from "../../utils/cx";
+import { Link } from "../link";
 
 export interface AppShellProps extends ComponentProps<"div"> {
   /** A `Sidebar` */
   sidebar?: ReactNode;
-  /** The bar above the page, such as open pages */
+  /** The bar above the page, such as open pages. On a phone, a `TitleBar`. */
   topBar?: ReactNode;
   /** The bar inside the page's panel, such as `Breadcrumbs` */
   header?: ReactNode;
@@ -123,5 +125,62 @@ export function Sidebar({
       <div className="ct-sidebar__body">{children}</div>
       {footer && <div className="ct-sidebar__footer">{footer}</div>}
     </aside>
+  );
+}
+
+export interface TitleBarProps extends Omit<ComponentProps<"div">, "title"> {
+  /** The page people are on. On a main page, the app's name. */
+  title: ReactNode;
+  /** An `img`, beside the title. For main pages. */
+  logo?: ReactNode;
+  /** The page one level up. Leave out on a main page. With it the title is the page's heading, so leave out `Page title`. */
+  backHref?: string;
+  /** The name of that page */
+  backLabel?: ReactNode;
+  /** One or two icon buttons, on the right */
+  actions?: ReactNode;
+}
+
+/**
+ * The top bar on a phone, in place of `Breadcrumbs`: the page's title, and a way back up.
+ * Pass it to the `topBar` of an `AppShell`.
+ *
+ * @example
+ * <TitleBar title="Push" backHref="/vale/plans" backLabel="Plans" />
+ *
+ * @example
+ * <TitleBar title="Stamina" logo={<img src="/logo.svg" alt="" />} />
+ */
+export function TitleBar({
+  title,
+  logo,
+  backHref,
+  backLabel = "Back",
+  actions,
+  className,
+  ...props
+}: TitleBarProps) {
+  return (
+    <div
+      {...props}
+      className={cx("ct-title-bar", className)}
+      data-inside={backHref ? true : undefined}
+    >
+      {backHref ? (
+        <>
+          <Link href={backHref} isQuiet className="ct-title-bar__back">
+            <ChevronLeft aria-hidden="true" />
+            <span className="ct-title-bar__text">{backLabel}</span>
+          </Link>
+          <h1 className="ct-title-bar__title ct-title-bar__text">{title}</h1>
+        </>
+      ) : (
+        <span className="ct-title-bar__title">
+          {logo}
+          <span className="ct-title-bar__text">{title}</span>
+        </span>
+      )}
+      <div className="ct-title-bar__actions">{actions}</div>
+    </div>
   );
 }

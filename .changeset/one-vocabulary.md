@@ -76,6 +76,7 @@ Shipped as one file per component, so an app only loads the ones a page uses.
 - A neutral `Badge` is a soft fill instead of a thick outline.
 
 - `AppShell` takes `bottomBar`: a `NavigationMenu` that replaces the sidebar on a phone. It keeps clear of the phone's own bars.
+- New: `TitleBar`, the top bar on a phone, with the page's title and a link one level up.
 - A `NavigationMenu` panel closes after a link in it is pressed.
 
 **For coding agents**
