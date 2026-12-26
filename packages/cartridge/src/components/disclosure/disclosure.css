@@ -15,8 +15,6 @@
     border-block-start: none;
   }
 
-  /* ── Trigger ─────────────────────────────────────────────────────── */
-
   .ct-disclosure__trigger {
     display: flex;
     align-items: center;
@@ -67,8 +65,6 @@
     color: var(--ct-fg-muted);
   }
 
-  /* ── Panel ───────────────────────────────────────────────────────── */
-
   .ct-disclosure-group > .ct-grid-list {
     border: none;
     border-radius: 0;
@@ -90,7 +86,6 @@
     background: none;
   }
 
-  /* Standalone disclosure (outside a group) */
   .ct-disclosure:not(.ct-disclosure-group .ct-disclosure) {
     border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);

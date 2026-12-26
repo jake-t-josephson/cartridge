@@ -77,7 +77,7 @@ export function AlertDialog({
       close();
     } catch (error) {
       setFailed(true);
-      reportError(error); // Still reaches the app's own error logging
+      reportError(error);
     } finally {
       running.current = false;
       setPending(false);

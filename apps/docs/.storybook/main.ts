@@ -16,10 +16,6 @@ const config: StorybookConfig = {
     autodocs: "tag",
   },
   viteFinal: async (viteConfig, { configDir }) => {
-    // Resolve cartridge from source — avoids needing a dist build in CI.
-    // configDir is .storybook/, cartridge src is ../../../packages/cartridge/src.
-    // Subpath aliases must come BEFORE the main entry alias or Vite will
-    // append the subpath suffix onto the aliased file path (e.g. index.ts/styles.css).
     const pkgSrc = path.resolve(configDir, "../../../packages/cartridge/src");
     const existing = Array.isArray(viteConfig.resolve?.alias)
       ? viteConfig.resolve.alias
@@ -38,7 +34,6 @@ const config: StorybookConfig = {
       ...existing,
     ];
 
-    // GitHub Pages serves from /cartridge/
     if (process.env.NODE_ENV === "production") {
       viteConfig.base = "/cartridge/";
     }

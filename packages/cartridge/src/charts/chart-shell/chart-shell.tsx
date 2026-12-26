@@ -48,7 +48,6 @@ export function ChartShell({
   label, height, margin, count, legend, readout, anchor, onSelect, children,
 }: ChartShellProps) {
   const [position, setActive] = useState<number | null>(null);
-  // Data can shrink while something is being read.
   const active = position !== null && position < count ? position : null;
 
   function handleKeyDown(e: KeyboardEvent) {
@@ -62,7 +61,6 @@ export function ChartShell({
       Escape: null,
     };
     if (e.key in moves) {
-      // Escape with nothing open belongs to the dialog around the chart.
       if (e.key === "Escape" && active === null) return;
       e.preventDefault();
       e.stopPropagation();
@@ -103,7 +101,6 @@ export function ChartShell({
           }
         </ChartFrame>
       {legend && legend.length > 0 && <Legend items={legend} />}
-      {/* Spoken as the arrow keys move. Always mounted, or the first value is missed. */}
       <div role="status" className="ct-visually-hidden">
         {active !== null && spoken(readout(active))}
       </div>

@@ -68,7 +68,6 @@ export function ToastRegion({ placement = "bottom end" }: ToastRegionProps) {
   const urgent = all.filter((t) => t.tone === "danger");
   const polite = all.filter((t) => t.tone !== "danger");
 
-  // Both live regions stay mounted: one that arrives with its message is often not read out.
   return (
     <div {...scopeAttrs} className="ct-toast-region" data-placement={placement}>
       <div role="status" className="ct-toast-list">{polite.map((t) => <ToastItem key={t.id} toast={t} />)}</div>

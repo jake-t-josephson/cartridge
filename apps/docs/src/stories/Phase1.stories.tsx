@@ -23,7 +23,6 @@ import {
   TextField,
 } from "@longplay/cartridge";
 
-// ── Meta ─────────────────────────────────────────────────────────────────────
 
 const meta: Meta = {
   title: "Phase 1",
@@ -32,7 +31,6 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-// ── Spinner ───────────────────────────────────────────────────────────────────
 
 export const Spinners: Story = {
   render: () => (
@@ -44,7 +42,6 @@ export const Spinners: Story = {
   ),
 };
 
-// ── Badge ─────────────────────────────────────────────────────────────────────
 
 export const Badges: Story = {
   render: () => (
@@ -59,7 +56,6 @@ export const Badges: Story = {
   ),
 };
 
-// ── Button ────────────────────────────────────────────────────────────────────
 
 export const Buttons: Story = {
   render: () => (
@@ -95,7 +91,6 @@ export const Buttons: Story = {
   ),
 };
 
-// ── Card + Stripe ─────────────────────────────────────────────────────────────
 
 export const Cards: Story = {
   render: () => (
@@ -114,7 +109,6 @@ export const Cards: Story = {
   ),
 };
 
-// ── Link ──────────────────────────────────────────────────────────────────────
 
 export const Links: Story = {
   render: () => (
@@ -126,7 +120,6 @@ export const Links: Story = {
   ),
 };
 
-// ── TextField ─────────────────────────────────────────────────────────────────
 
 export const TextFields: Story = {
   render: () => (
@@ -141,7 +134,6 @@ export const TextFields: Story = {
   ),
 };
 
-// ── TextArea ──────────────────────────────────────────────────────────────────
 
 export const TextAreas: Story = {
   render: () => (
@@ -152,7 +144,6 @@ export const TextAreas: Story = {
   ),
 };
 
-// ── NumberField ───────────────────────────────────────────────────────────────
 
 export const NumberFields: Story = {
   render: () => (
@@ -163,7 +154,6 @@ export const NumberFields: Story = {
   ),
 };
 
-// ── SearchField ───────────────────────────────────────────────────────────────
 
 export const SearchFields: Story = {
   render: () => (
@@ -174,7 +164,6 @@ export const SearchFields: Story = {
   ),
 };
 
-// ── Checkbox ──────────────────────────────────────────────────────────────────
 
 export const Checkboxes: Story = {
   render: () => (
@@ -194,7 +183,6 @@ export const Checkboxes: Story = {
   ),
 };
 
-// ── Radio ─────────────────────────────────────────────────────────────────────
 
 export const Radios: Story = {
   render: () => (
@@ -212,7 +200,6 @@ export const Radios: Story = {
   ),
 };
 
-// ── Switch ────────────────────────────────────────────────────────────────────
 
 export const Switches: Story = {
   render: () => (
@@ -224,7 +211,6 @@ export const Switches: Story = {
   ),
 };
 
-// ── Select ────────────────────────────────────────────────────────────────────
 
 export const Selects: Story = {
   render: () => (
@@ -242,7 +228,6 @@ export const Selects: Story = {
   ),
 };
 
-// ── ComboBox ──────────────────────────────────────────────────────────────────
 
 export const ComboBoxes: Story = {
   render: () => (
@@ -257,7 +242,6 @@ export const ComboBoxes: Story = {
   ),
 };
 
-// ── Tag ───────────────────────────────────────────────────────────────────────
 
 export const Tags: Story = {
   render: () => (

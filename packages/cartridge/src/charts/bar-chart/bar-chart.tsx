@@ -82,7 +82,6 @@ export function BarChart<D>({
   const all = overlay ? [...bars, overlay] : bars;
   const keys = data.map(x);
   const isStacked = layout === "stacked";
-  // Where each bar starts and ends, per category
   const spans = data.map((d) => {
     const values = bars.map((s) => s.y(d));
     return isStacked ? stackValues(values) : values.map((v) => (v === null ? null : { start: 0, end: v }));
@@ -172,7 +171,6 @@ export function BarChart<D>({
                         x={left + (group(isStacked ? "" : bars[si]!.key) ?? 0)}
                         y={top}
                         width={group.bandwidth()}
-                        // Stacked parts keep a sliver of surface between them.
                         height={isStacked ? Math.max(0, size - 2) : size}
                         rx={isStacked ? 2 : Math.min(4, group.bandwidth() / 2)}
                         fill={bars[si]!.color}
@@ -213,7 +211,6 @@ export function BarChart<D>({
               />
             )}
 
-            {/* Full-height targets, so a short bar is as easy to hit as a tall one. */}
             {keys.map((k, i) => (
               <rect
                 key={k}

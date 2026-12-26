@@ -46,12 +46,9 @@
     padding-inline-start: var(--ct-gap);
   }
 
-  /* ── Grid ───────────────────────────────────────────────────────── */
-
   .ct-grid {
     display: grid;
     align-items: start;
-    /* As many of the columns as fit, never narrower than 200px */
     grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, (100% - (var(--ct-columns) - 1) * var(--ct-gap)) / var(--ct-columns))), 1fr));
   }
 
@@ -66,7 +63,6 @@
     .ct-grid[data-columns="main-side"] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
     .ct-grid[data-columns="side-main"] { grid-template-columns: minmax(300px, 2fr) minmax(0, 4fr); }
 
-    /* The list stays in view while what you picked from it scrolls */
     .ct-grid[data-columns="side-main"] > :first-child {
       position: sticky;
       inset-block-start: var(--ct-space-5);

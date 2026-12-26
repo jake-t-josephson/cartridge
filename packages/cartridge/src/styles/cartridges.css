@@ -1,8 +1,3 @@
-/* Styles you can load, like games. A cartridge only changes tokens: never layout,
-   wording or behaviour. Each works in light and dark, and passes colors.test.ts. */
-
-/* ── Modern: thin lines, soft shadows, plain type ─────────────────────────── */
-
 [data-cartridge="modern"] {
   --ct-bg:            light-dark(#F6F6F8, #121215);
   --ct-surface:       light-dark(#FFFFFF, #1C1C21);
@@ -41,9 +36,6 @@
   --ct-weight-heavy:   700;
   --ct-weight-display: 700;
 }
-
-/* ── Handheld: a green screen, square corners. Red and amber stay, because
-      they carry meaning ──────────────────────────────────────────────────── */
 
 [data-cartridge="handheld"] {
   --ct-bg:            light-dark(#B9CB6E, #0A1C0D);
@@ -103,9 +95,6 @@
   --ct-font-display:   var(--ct-font-mono);
   --ct-weight-display: 700;
 }
-
-/* ── Colour-blind setting: green and red become blue-green and orange, which
-      stay apart for every common kind ────────────────────────────────────── */
 
 [data-color-blind] {
   --ct-success:            light-dark(#00808F, #1FA3B5);

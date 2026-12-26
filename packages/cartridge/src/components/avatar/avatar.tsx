@@ -35,7 +35,6 @@ export function Avatar({ src, alt = "", fallback, size = "md", className, ...pro
       {...props}
       className={cx("ct-avatar", className)}
       data-size={size}
-      /* When showing initials (no img), expose the label on the wrapper */
       role={!showImg && alt ? "img" : undefined}
       aria-label={!showImg && alt ? alt : undefined}
     >

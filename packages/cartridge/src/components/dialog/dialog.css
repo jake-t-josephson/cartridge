@@ -1,6 +1,4 @@
 @layer cartridge.components {
-  /* ── Overlay ─────────────────────────────────────────────────────── */
-
   .ct-dialog-overlay {
     position: fixed;
     inset: 0;
@@ -26,8 +24,6 @@
     to   { opacity: 1; }
   }
 
-  /* ── Panel ────────────────────────────────────────────────────── */
-
   .ct-dialog-panel {
     border-radius: var(--ct-radius-dialog);
     border: var(--ct-outline-w) solid var(--ct-outline);
@@ -52,8 +48,6 @@
     from { opacity: 0; translate: 0 8px; }
     to   { opacity: 1; translate: 0 0; }
   }
-
-  /* ── At an edge: a drawer ───────────────────────────────────────── */
 
   .ct-dialog-overlay:not([data-placement="center"]) {
     padding: 0;
@@ -117,8 +111,6 @@
     from { translate: var(--ct-from); }
     to   { translate: 0 0; }
   }
-
-  /* ── Dialog ─────────────────────────────────────────────────────── */
 
   .ct-dialog {
     outline: none;

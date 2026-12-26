@@ -1,4 +1,3 @@
-/* One look for a row in ListBox, Select, ComboBox, Menu, GridList and Tree. */
 @layer cartridge.components {
   .ct-listbox__item,
   .ct-menu__item,
@@ -29,7 +28,6 @@
     outline-offset: calc(-1 * var(--ct-focus-w));
   }
 
-  /* A tint, not a solid fill: badges, icons and muted text inside must stay readable */
   .ct-listbox__item[data-selected],
   .ct-menu__item[data-selected],
   .ct-grid-list__item[data-selected],
@@ -54,14 +52,12 @@
     pointer-events: none;
   }
 
-  /* Space for the tick, so labels line up whether or not one is showing */
   .ct-item-check {
     display: inline-block;
     inline-size: 14px;
     flex-shrink: 0;
   }
 
-  /* Titled groups */
   .ct-listbox__section,
   .ct-menu__section {
     border-block-start: var(--ct-box-w) solid var(--ct-rule);
@@ -79,7 +75,7 @@
   .ct-listbox__section-label,
   .ct-menu__section-label {
     padding-block: var(--ct-space-1);
-    padding-inline: calc(var(--ct-control-px) + var(--ct-space-1)); /* In line with the rows */
+    padding-inline: calc(var(--ct-control-px) + var(--ct-space-1));
     font-size: var(--ct-text-xs);
     font-weight: var(--ct-weight-strong);
     color: var(--ct-fg-muted);

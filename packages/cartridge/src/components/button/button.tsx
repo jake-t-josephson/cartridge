@@ -67,7 +67,6 @@ export type ButtonProps = (PressProps | GoProps) & ButtonLabel;
 export function Button({ variant, tone = "neutral", size, isIconOnly, ...props }: ButtonProps) {
   const group = useContext(ButtonLookContext);
   const look = {
-    // Both forms take a string or a function; the types just can't say so together.
     className: composeRenderProps(props.className as string, (cls) => cx("ct-button", cls)),
     "data-variant": variant ?? group.variant ?? "solid",
     "data-tone": tone,

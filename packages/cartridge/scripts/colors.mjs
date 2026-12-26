@@ -1,5 +1,3 @@
-// Works out every colour token for a style, theme and colour-blind setting, and checks them.
-// Used by src/styles/colors.test.ts. Run `node scripts/colors.mjs` for the full report.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -13,12 +11,10 @@ const rules = [...css.matchAll(/(?:^|[{}\n])\s*([^{}@;]+?)\s*\{([^{}]*)\}/g)].ma
 }));
 export const cartridges = [...new Set(["classic", ...[...css.matchAll(/data-cartridge="(\w+)"/g)].map((m) => m[1])])];
 
-/** Reads one combination, such as `{ cartridge: "modern", theme: "dark", isColorBlind: true }`. */
 export function palette({ cartridge = "classic", theme = "light", isColorBlind = false }) {
   const on = new Set([":root", "[data-cartridge]", `[data-cartridge="${cartridge}"]`]);
   if (isColorBlind) for (const s of [...on]) on.add(s === ":root" ? "[data-color-blind]" : `${s}[data-color-blind]`);
   const matched = rules.filter((r) => r.selectors.some((s) => on.has(s)));
-  // More attributes win, then the later rule, as in CSS
   const weight = (r) => Math.max(...r.selectors.filter((s) => on.has(s)).map((s) => s.split("[").length + (s === ":root" ? 1 : 0)));
   const tokens = new Map(matched.map((r, i) => [r, weight(r) * 1000 + i]).sort((a, b) => a[1] - b[1]).flatMap(([r]) => r.tokens));
   const read = (value) => {
@@ -48,7 +44,6 @@ export function contrast(a, b) {
 }
 export const mix = (a, b, share) => `#${rgb(a).map((v, i) => Math.round((v * (1 - share) + rgb(b)[i] * share) * 255).toString(16).padStart(2, "0")).join("")}`;
 
-// Machado, Oliveira and Fernandes (2009), full strength
 const SIGHT = {
   protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
   deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
@@ -58,7 +53,6 @@ function oklab([r, g, b]) {
   const [l, m, s] = [0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b, 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b, 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b].map(Math.cbrt);
   return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
 }
-/** How different two colours look, for the worst of the common kinds of colour blindness. 10 is easy to tell apart. */
 export function worstDifference(a, b, kinds = Object.keys(SIGHT)) {
   return Math.min(...kinds.map((kind) => {
     const see = (hex) => oklab(SIGHT[kind].map((row) => Math.min(1, Math.max(0, row.reduce((sum, k, i) => sum + k * linear(hex)[i], 0)))));
@@ -67,10 +61,8 @@ export function worstDifference(a, b, kinds = Object.keys(SIGHT)) {
   }));
 }
 
-/** The strongest tint in CalendarHeatmap */
 const HEAT = 0.35;
 const SURFACES = ["bg", "surface"];
-/** Every check for one combination: `{ name, value, min }`. */
 export function checks(options) {
   const t = palette(options);
   const out = [];

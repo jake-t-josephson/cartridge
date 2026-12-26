@@ -1,6 +1,4 @@
 @layer cartridge.components {
-  /* ── The title row of Page, Section and Card ─────────────────────── */
-
   .ct-heading {
     display: flex;
     align-items: flex-start;
@@ -56,8 +54,6 @@
     min-inline-size: 0;
   }
 
-  /* ── Page ───────────────────────────────────────────────────────── */
-
   .ct-page {
     display: flex;
     flex-direction: column;
@@ -96,8 +92,6 @@
     background: var(--ct-surface);
     border-block-end: var(--ct-box-w) solid var(--ct-rule);
   }
-
-  /* ── Empty state ────────────────────────────────────────────────── */
 
   .ct-empty {
     display: flex;

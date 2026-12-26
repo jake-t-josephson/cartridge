@@ -28,7 +28,6 @@ const NO_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
 /** Biggest first, with the tail added up as "Other". Drops zero and negative values. */
 export function donutSlices(data: DonutSlice[], maxSlices: number): DonutSlice[] {
   const sorted = data.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
-  // Folding a single slice into "Other" would only hide its name.
   if (sorted.length <= maxSlices + 1 && sorted.length <= 8) return sorted;
   const rest = sorted.slice(maxSlices).reduce((s, d) => s + d.value, 0);
   return [...sorted.slice(0, maxSlices), { label: "Other", value: rest, color: CHART_MUTED }];

@@ -31,7 +31,6 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-// ── ProgressBar ───────────────────────────────────────────────────────────────
 
 export const ProgressBars: Story = {
   render: () => (
@@ -43,7 +42,6 @@ export const ProgressBars: Story = {
   ),
 };
 
-// ── Meter ─────────────────────────────────────────────────────────────────────
 
 export const Meters: Story = {
   render: () => (
@@ -55,7 +53,6 @@ export const Meters: Story = {
   ),
 };
 
-// ── Slider ────────────────────────────────────────────────────────────────────
 
 export const Sliders: Story = {
   render: () => (
@@ -67,7 +64,6 @@ export const Sliders: Story = {
   ),
 };
 
-// ── ListBox ───────────────────────────────────────────────────────────────────
 
 export const ListBoxes: Story = {
   render: () => (
@@ -92,7 +88,6 @@ export const ListBoxes: Story = {
   ),
 };
 
-// ── GridList ──────────────────────────────────────────────────────────────────
 
 export const GridLists: Story = {
   render: () => (
@@ -105,7 +100,6 @@ export const GridLists: Story = {
   ),
 };
 
-// ── Table ─────────────────────────────────────────────────────────────────────
 
 const transactions = [
   { id: "1", date: "2026-08-01", merchant: "Whole Foods", amount: -84.32, category: "Groceries" },
@@ -158,7 +152,6 @@ export const TableStriped: Story = {
   ),
 };
 
-// ── Calendar ──────────────────────────────────────────────────────────────────
 
 export const Calendars: Story = {
   render: () => (
@@ -174,7 +167,6 @@ export const Calendars: Story = {
   ),
 };
 
-// ── DatePicker ────────────────────────────────────────────────────────────────
 
 export const DatePickers: Story = {
   render: () => (
@@ -186,7 +178,6 @@ export const DatePickers: Story = {
   ),
 };
 
-// ── DateRangePicker ───────────────────────────────────────────────────────────
 
 export const DateRangePickers: Story = {
   render: () => (
@@ -197,7 +188,6 @@ export const DateRangePickers: Story = {
   ),
 };
 
-// ── Pagination ────────────────────────────────────────────────────────────────
 
 export const PaginationStory: Story = {
   name: "Pagination",
@@ -213,7 +203,6 @@ export const PaginationStory: Story = {
   },
 };
 
-// ── Tree ──────────────────────────────────────────────────────────────────────
 
 export const Trees: Story = {
   render: () => (

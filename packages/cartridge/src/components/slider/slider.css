@@ -44,7 +44,6 @@
 
   .ct-slider__thumb {
     position: absolute;
-    /* React Aria centres it on this point */
     top: 50%;
     inline-size: 20px;
     block-size: 20px;

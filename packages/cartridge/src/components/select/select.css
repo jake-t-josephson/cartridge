@@ -17,12 +17,10 @@
     text-align: start;
   }
 
-  /* When open: blue border, keep the block shadow so trigger stays elevated */
   .ct-field--select[data-open] .ct-field__trigger {
     border-color: var(--ct-primary);
   }
 
-  /* When keyboard-focused but closed: blue ring */
   .ct-field--select[data-focused]:not([data-open]) .ct-field__trigger {
     border-color: var(--ct-primary);
     outline: var(--ct-focus-w) solid var(--ct-focus);

@@ -37,7 +37,6 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-// ── Alert ────────────────────────────────────────────────────────────────────
 
 export const AlertVariants: Story = {
   name: "Alert / All variants",
@@ -54,7 +53,6 @@ export const AlertVariants: Story = {
   ),
 };
 
-// ── AlertDialog ───────────────────────────────────────────────────────────────
 
 export const AlertDialogDefault: Story = {
   name: "AlertDialog / Default",
@@ -71,7 +69,6 @@ export const AlertDialogDefault: Story = {
   ),
 };
 
-// ── Avatar ───────────────────────────────────────────────────────────────────
 
 export const AvatarSizes: Story = {
   name: "Avatar / Sizes + fallback",
@@ -87,7 +84,6 @@ export const AvatarSizes: Story = {
   ),
 };
 
-// ── Breadcrumbs ───────────────────────────────────────────────────────────────
 
 export const BreadcrumbsDefault: Story = {
   name: "Breadcrumbs / Default",
@@ -104,7 +100,6 @@ export const BreadcrumbsDefault: Story = {
   ),
 };
 
-// ── Separator ─────────────────────────────────────────────────────────────────
 
 export const Separators: Story = {
   name: "Separator / Horizontal + vertical",
@@ -120,7 +115,6 @@ export const Separators: Story = {
   ),
 };
 
-// ── Skeleton ─────────────────────────────────────────────────────────────────
 
 export const SkeletonDefault: Story = {
   name: "Skeleton / Loading state",
@@ -140,7 +134,6 @@ export const SkeletonDefault: Story = {
   ),
 };
 
-// ── Kbd ───────────────────────────────────────────────────────────────────────
 
 export const KbdDefault: Story = {
   name: "Kbd / Keyboard shortcuts",
@@ -159,7 +152,6 @@ export const KbdDefault: Story = {
   ),
 };
 
-// ── ButtonGroup ───────────────────────────────────────────────────────────────
 
 export const ButtonGroups: Story = {
   name: "ButtonGroup / Horizontal + vertical",
@@ -178,7 +170,6 @@ export const ButtonGroups: Story = {
   ),
 };
 
-// ── ToggleGroup ───────────────────────────────────────────────────────────────
 
 export const ToggleGroupDefault: Story = {
   name: "ToggleGroup / Single + multiple",
@@ -198,7 +189,6 @@ export const ToggleGroupDefault: Story = {
   ),
 };
 
-// ── InputGroup ────────────────────────────────────────────────────────────────
 
 export const InputGroupDefault: Story = {
   name: "InputGroup / Prefix + suffix",
@@ -221,7 +211,6 @@ export const InputGroupDefault: Story = {
   ),
 };
 
-// ── ContextMenu ────────────────────────────────────────────────────────────────
 
 export const ContextMenuDefault: Story = {
   name: "ContextMenu / Right-click",
@@ -251,7 +240,6 @@ export const ContextMenuDefault: Story = {
   ),
 };
 
-// ── Dialog from an edge ──────────────────────────────────────────────────────
 
 export const Drawers: Story = {
   name: "Dialog / From each edge",
@@ -269,7 +257,6 @@ export const Drawers: Story = {
   ),
 };
 
-// ── ScrollArea ────────────────────────────────────────────────────────────────
 
 export const ScrollAreaDefault: Story = {
   name: "ScrollArea / Vertical scroll",
@@ -284,7 +271,6 @@ export const ScrollAreaDefault: Story = {
   ),
 };
 
-// ── Menubar ───────────────────────────────────────────────────────────────────
 
 export const MenubarDefault: Story = {
   name: "Menubar / File / Edit / View",
@@ -313,7 +299,6 @@ export const MenubarDefault: Story = {
   ),
 };
 
-// ── NavigationMenu ────────────────────────────────────────────────────────────
 
 export const NavigationMenuDefault: Story = {
   name: "NavigationMenu / With dropdown",

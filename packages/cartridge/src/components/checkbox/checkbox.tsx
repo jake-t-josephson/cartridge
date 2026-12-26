@@ -46,7 +46,6 @@ export function Checkbox({ className, children, ...props }: CheckboxProps) {
   );
 }
 
-// ── CheckboxGroup ─────────────────────────────────────────────────────────────
 
 export interface CheckboxGroupProps extends RACCheckboxGroupProps, FieldProps, RefAttributes<HTMLDivElement> {
 }

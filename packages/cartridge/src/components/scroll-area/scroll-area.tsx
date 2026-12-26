@@ -23,7 +23,6 @@ export interface ScrollAreaProps extends ComponentProps<"div"> {
 export function ScrollArea({ orientation = "vertical", maxHeight, maxWidth, className, style, ...props }: ScrollAreaProps) {
   return (
     <div
-      // Focusable, so the keyboard can scroll it
       tabIndex={0}
       {...props}
       className={cx("ct-scroll-area", className)}

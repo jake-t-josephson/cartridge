@@ -1,6 +1,4 @@
 @layer cartridge.components {
-  /* ── ChartFrame ──────────────────────────────────────────────────── */
-
   .ct-chart-frame {
     position: relative;
     inline-size: 100%;
@@ -11,8 +9,6 @@
     display: block;
     overflow: visible;
   }
-
-  /* ── Axis labels ─────────────────────────────────────────────────── */
 
   .ct-chart-axis text {
     font-family: var(--ct-font-body);
@@ -25,13 +21,9 @@
     stroke: var(--ct-chart-axis);
   }
 
-  /* ── Grid lines ──────────────────────────────────────────────────── */
-
   .ct-chart-grid line {
     stroke: var(--ct-chart-grid);
   }
-
-  /* ── Tooltip ─────────────────────────────────────────────────────── */
 
   .ct-chart-tooltip {
     position: absolute;
@@ -74,8 +66,6 @@
     font-weight: var(--ct-weight-strong);
   }
 
-  /* ── Line / Area ─────────────────────────────────────────────────── */
-
   .ct-line {
     fill: none;
     stroke-width: 2;
@@ -91,16 +81,12 @@
     transition: r var(--ct-dur-fast) var(--ct-ease);
   }
 
-  /* ── Crosshair ───────────────────────────────────────────────────── */
-
   .ct-crosshair {
     stroke: var(--ct-chart-axis);
     stroke-width: 1;
     stroke-dasharray: 4 2;
     pointer-events: none;
   }
-
-  /* ── Bar ─────────────────────────────────────────────────────────── */
 
   .ct-bar {
     transition: opacity var(--ct-dur-fast) var(--ct-ease);
@@ -109,9 +95,6 @@
   .ct-bar[data-dimmed] {
     opacity: 0.3;
   }
-
-
-  /* ── Legend ──────────────────────────────────────────────────────── */
 
   .ct-chart-legend {
     display: flex;
@@ -141,8 +124,6 @@
     background: repeating-linear-gradient(90deg, var(--ct-swatch) 0 4px, transparent 4px 6px);
   }
 
-  /* ── Interactive charts ──────────────────────────────────────────── */
-
   .ct-chart {
     border-radius: var(--ct-radius-sm);
     outline: none;
@@ -162,7 +143,6 @@
     white-space: nowrap;
   }
 
-  /* Beside the point being read, and never past the top or bottom edge. */
   .ct-chart-tooltip[data-anchored] {
     inset-inline-start: calc(var(--ct-x) + var(--ct-space-3));
     inset-block-start: clamp(0px, var(--ct-y) - var(--ct-space-5), 100% - var(--ct-space-8) - var(--ct-space-5));
@@ -214,8 +194,6 @@
   .ct-chart-target[data-selectable] {
     cursor: pointer;
   }
-
-  /* ── DonutChart ──────────────────────────────────────────────────── */
 
   .ct-donut {
     display: flex;
@@ -305,8 +283,6 @@
     color: var(--ct-fg-muted);
   }
 
-  /* ── BarList ─────────────────────────────────────────────────────── */
-
   .ct-bar-list {
     gap: var(--ct-space-4);
   }
@@ -342,7 +318,6 @@
     background-color: var(--ct-swatch);
   }
 
-  /* Striped, so going over reads without colour. */
   .ct-bar-list__over {
     inline-size: var(--ct-over);
     background: repeating-linear-gradient(
@@ -359,8 +334,6 @@
     inline-size: 2px;
     background-color: var(--ct-fg);
   }
-
-  /* ── Treemap ─────────────────────────────────────────────────────── */
 
   .ct-treemap-tile[data-active] {
     stroke: var(--ct-fg);
@@ -390,8 +363,6 @@
   .ct-treemap-text__detail {
     font-variant-numeric: tabular-nums;
   }
-
-  /* ── CalendarHeatmap ─────────────────────────────────────────────── */
 
   .ct-calendar-heatmap {
     inline-size: 100%;

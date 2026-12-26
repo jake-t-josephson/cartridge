@@ -14,8 +14,6 @@
     color: var(--ct-fg);
   }
 
-  /* ── Header ──────────────────────────────────────────────────────── */
-
   .ct-table__head {
     border-block-end: var(--ct-box-w) solid var(--ct-box);
     background-color: color-mix(in srgb, var(--ct-fg) 3%, transparent);
@@ -61,8 +59,6 @@
     color: var(--ct-primary);
   }
 
-  /* ── Body rows ───────────────────────────────────────────────────── */
-
   .ct-table__row {
     border-block-end: var(--ct-box-w) solid var(--ct-rule);
     outline: none;
@@ -93,8 +89,6 @@
   .ct-table[data-borderless] .ct-table__row {
     border-block-end: none;
   }
-
-  /* ── Cells ───────────────────────────────────────────────────────── */
 
   .ct-table__cell {
     padding-block: var(--ct-space-3);

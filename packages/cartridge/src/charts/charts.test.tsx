@@ -51,7 +51,7 @@ it("waterfall bars float from the running total", () => {
 });
 
 it("month grid pads whole weeks", () => {
-  const dec = monthGrid("2026-12"); // Starts on a Tuesday
+  const dec = monthGrid("2026-12");
   expect(dec[0]!.slice(0, 3)).toEqual([null, null, "2026-12-01"]);
   expect(dec.flat().filter(Boolean)).toHaveLength(31);
   expect(dec.every((w) => w.length === 7)).toBe(true);

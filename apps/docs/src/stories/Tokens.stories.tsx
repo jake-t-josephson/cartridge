@@ -62,7 +62,6 @@ function TokenGroup({ label, prefix }: { label: string; prefix: string }) {
   const styles = getComputedStyle(root);
   const tokens: { name: string; value: string }[] = [];
 
-  // Walk all custom properties on :root that match the prefix
   for (const prop of Array.from(document.styleSheets).flatMap((sheet) => {
     try {
       return Array.from(sheet.cssRules);

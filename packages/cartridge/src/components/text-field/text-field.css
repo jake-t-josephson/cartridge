@@ -40,7 +40,6 @@
     cursor: default;
   }
 
-  /* Sizes */
   .ct-field[data-size="sm"] {
     --ct-control-h: 28px;
     --ct-control-px: 10px;

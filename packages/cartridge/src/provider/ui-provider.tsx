@@ -88,7 +88,6 @@ export function UIProvider({
   const resolvedDensity = density === "default" ? undefined : density;
   const outer = useScopeAttrs();
 
-  // Keeps what an outer provider set
   const scopeAttrs: ScopeAttrs = {
     ...outer,
     ...(resolvedTheme && { "data-theme": resolvedTheme }),

@@ -1,0 +1,42 @@
+# How it works, and why
+
+The code has few comments. TSDoc on exported components and props stays, because `scripts/guide.mjs` turns it into the guide agents read. `tokens.css` keeps its notes, because it is the reference for every token. Everything else worth knowing is here.
+
+## Rules the tests enforce
+
+`guide.test.ts` and `colors.test.ts` keep Cartridge predictable. If one fails, fix the component or the colour, not the rule.
+
+- Only charts and `ColorSwatch` take a colour. Everything else takes a `tone`.
+- `scripts/colors.mjs` works out every colour for each cartridge, theme and colour-blind setting and checks the contrast. Run it for the full report.
+- The guide files are generated. Run `pnpm guide` after changing a component.
+
+## Styles
+
+- **Cartridges** (`cartridges.css`) only change tokens, never layout. Tokens built from other tokens are declared again for each one, so a provider inside another still works.
+- **Pressing** (`press.css`): a thick bottom edge means "press me". What you type in is sunk. The pointer stays on a button after it sinks, so a press on its top edge still counts.
+- **Tone** (`tone.css`): components set `data-tone` and read three variables.
+- **Rows** (`rows.css`) give ListBox, Select, ComboBox, Menu, GridList and Tree one look. A picked row is a tint, not a solid fill, so badges and muted text stay readable. Space for the tick is always there, so labels line up.
+- `index.css` imports in a fixed order. Don't reorder it.
+- Resets have no specificity, so apps can override them without `!important`.
+- Every state that uses colour also uses something else: an icon, a weight or a stripe.
+- Cards are flat. Rows in an unpadded card reach its edges, because the card is already the box.
+- `isPrivate` on the provider blurs `.ct-sensitive`. Pointing at an amount makes it a little clearer.
+
+## Components
+
+- **Alert dialog:** has to be answered with one of its own buttons. An error in `onAction` keeps it open and still reaches the app's error logging.
+- **Toast:** both live regions stay mounted. One that arrives with its message is often not read out.
+- **Context menu:** gives the menu the same contexts as `MenuTrigger`, anchored to the pointer.
+- **Scroll area:** can be focused, so the keyboard can scroll it.
+- **Arrows on popovers and tooltips** are drawn pointing down. Turn the svg, not its wrapper, which React Aria positions.
+- **Tree:** `--tree-item-level` starts at 1. `data-has-child-items` is only there when true.
+- **Breadcrumbs:** the current page's link is disabled but isn't faded, because it isn't unavailable.
+- **Nested providers** keep what the outer one set.
+
+## Charts
+
+- Targets are as tall as the plot, so a short bar is as easy to hit as a tall one.
+- What the arrow keys read out is always mounted, or the first value is missed. Escape with nothing open is left to the dialog around the chart.
+- The calendar heatmap uses a square root, so one rent payment doesn't wash out every other day. Colour is capped to keep the numbers readable.
+- The donut never folds a single slice into "Other", which would only hide its name.
+- Waterfall steps are told apart by position, because two may share a name.

@@ -69,7 +69,6 @@ function readImports(code) {
   return ours;
 }
 
-/** Finds what does not match Cartridge's real components and props. */
 export function checkCode(code) {
   const problems = [];
   const report = (at, message) => problems.push({ line: lineOf(code, at), message });

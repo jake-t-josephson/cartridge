@@ -75,7 +75,6 @@ export function Dialog({
 }: DialogProps) {
   const scopeAttrs = useScopeAttrs();
   const strings = useContext(StringsContext);
-  // An alert dialog has to be answered with one of its own buttons.
   const showClose = props.role !== "alertdialog";
 
   return (

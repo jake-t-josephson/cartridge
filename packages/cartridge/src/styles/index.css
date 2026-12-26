@@ -1,5 +1,3 @@
-/* Cartridge styles — imported in fixed order. Do not reorder. */
-
 @import "./tokens.css";
 @import "./cartridges.css";
 @import "./base.css";
@@ -9,7 +7,6 @@
 @import "./rows.css";
 @import "./fonts.css";
 
-/* Components (alphabetical) */
 @import "../components/app-shell/app-shell.css";
 @import "../components/badge/badge.css";
 @import "../components/button/button.css";
@@ -52,10 +49,8 @@
 @import "../components/tooltip/tooltip.css";
 @import "../components/tree/tree.css";
 
-/* Charts (opt-in via ./charts subpath, but styles are always bundled) */
 @import "../charts/charts.css";
 
-/* Phase 5 — shadcn parity */
 @import "../components/alert/alert.css";
 @import "../components/alert-dialog/alert-dialog.css";
 @import "../components/avatar/avatar.css";

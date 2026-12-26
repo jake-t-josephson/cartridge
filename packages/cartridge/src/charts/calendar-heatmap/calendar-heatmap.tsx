@@ -58,13 +58,11 @@ export function CalendarHeatmap({
             {week.map((date, i) => {
               if (!date) return <td key={i} data-outside="" />;
               const value = values[date];
-              // Square root, so one rent payment does not wash out every other day.
               const strength = biggest > 0 ? Math.sqrt(Math.min(1, Math.max(0, value ?? 0) / biggest)) : 0;
               return (
                 <td
                   key={i}
                   data-today={date === today ? "" : undefined}
-                  // Capped so the normal text colour stays readable on the darkest day.
                   style={{ "--ct-strength": `${strength > 0 ? Math.round(8 + strength * 27) : 0}%` } as CSSProperties}
                 >
                   <span className="ct-calendar-heatmap__day">{Number(date.slice(8))}</span>

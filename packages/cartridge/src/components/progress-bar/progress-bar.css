@@ -43,7 +43,6 @@
     transition: width var(--ct-dur-base) var(--ct-ease);
   }
 
-  /* Indeterminate */
   .ct-progress__track[data-indeterminate] .ct-progress__fill {
     width: 40%;
     animation: ct-progress-indeterminate 1.4s ease infinite;

@@ -6,7 +6,6 @@
     background-color: var(--ct-surface);
     overflow: hidden;
 
-    /* Cards are flat — no box-shadow per spec */
   }
 
   .ct-card[data-padded] {
@@ -24,7 +23,6 @@
     margin: calc(-1 * var(--ct-space-5)) calc(-1 * var(--ct-space-5)) var(--ct-space-4);
   }
 
-  /* Rows reach the edges of the card, and the card is already a box */
   .ct-card > .ct-grid-list {
     border: none;
     border-radius: 0;
@@ -33,15 +31,12 @@
 
   .ct-card > .ct-heading + .ct-grid-list { border-block-start: var(--ct-box-w) solid var(--ct-rule); }
 
-  /* ── Stripe ─────────────────────────────────────────────────────── */
-
   .ct-stripe {
     display: flex;
     block-size: 6px;
     overflow: hidden;
   }
 
-  /* Four-color N64 stripe segments */
   .ct-stripe::before {
     content: "";
     display: block;

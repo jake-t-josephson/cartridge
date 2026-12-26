@@ -1,10 +1,4 @@
 #!/usr/bin/env node
-/**
- * Copies WOFF2 font files from installed @fontsource packages
- * into dist/fonts/ so the fonts.css and fonts-ja.css imports resolve.
- *
- * Run as part of `pnpm build:fonts` in packages/cartridge.
- */
 import { cpSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
@@ -13,7 +7,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkgRoot = join(__dirname, "../../packages/cartridge");
 const distFonts = join(pkgRoot, "dist/fonts");
 
-// Output names must match the src: url() paths in fonts.css / fonts-ja.css
 const sources = [
   {
     pkg: "@fontsource/dela-gothic-one",
@@ -59,8 +52,6 @@ for (const { pkg, files } of sources) {
 
 console.log(`\nCopied ${copied} font file(s), ${missing} missing/skipped`);
 
-// Fix font url() paths in CSS output: lightningcss preserves source-relative
-// "../fonts/" paths, but the dist files need "./fonts/" relative to dist/.
 const cssFiles = ["dist/styles.css", "dist/fonts.css"].map((f) => join(pkgRoot, f));
 for (const cssPath of cssFiles) {
   if (!existsSync(cssPath)) continue;

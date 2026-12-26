@@ -37,7 +37,7 @@
   .ct-breadcrumb__item[data-current] a,
   .ct-breadcrumb__item[data-current] [role="link"] {
     color: var(--ct-fg);
-    opacity: 1; /* The current page's link is disabled, but it isn't unavailable */
+    opacity: 1;
     pointer-events: none;
     text-decoration: none;
   }

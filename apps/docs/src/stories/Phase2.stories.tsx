@@ -29,7 +29,6 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-// ── Tooltip ───────────────────────────────────────────────────────────────────
 
 export const Tooltips: Story = {
   render: () => (
@@ -46,7 +45,6 @@ export const Tooltips: Story = {
   ),
 };
 
-// ── Popover ───────────────────────────────────────────────────────────────────
 
 export const Popovers: Story = {
   render: () => (
@@ -62,7 +60,6 @@ export const Popovers: Story = {
   ),
 };
 
-// ── Menu ──────────────────────────────────────────────────────────────────────
 
 export const Menus: Story = {
   render: () => (
@@ -85,7 +82,6 @@ export const Menus: Story = {
   ),
 };
 
-// ── Dialog / Modal ────────────────────────────────────────────────────────────
 
 export const Dialogs: Story = {
   render: () => (
@@ -104,7 +100,6 @@ export const Dialogs: Story = {
   ),
 };
 
-// ── Tabs ──────────────────────────────────────────────────────────────────────
 
 export const TabsStory: Story = {
   name: "Tabs",
@@ -131,7 +126,6 @@ export const TabsStory: Story = {
   ),
 };
 
-// ── Disclosure ────────────────────────────────────────────────────────────────
 
 export const Disclosures: Story = {
   render: () => (
@@ -154,7 +148,6 @@ export const Disclosures: Story = {
   ),
 };
 
-// ── Toast ─────────────────────────────────────────────────────────────────────
 
 export const Toasts: Story = {
   render: () => (

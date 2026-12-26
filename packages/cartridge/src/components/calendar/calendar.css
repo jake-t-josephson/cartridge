@@ -9,8 +9,6 @@
     background-color: var(--ct-surface);
   }
 
-  /* ── Header ──────────────────────────────────────────────────────── */
-
   .ct-calendar__header {
     display: flex;
     align-items: center;
@@ -48,8 +46,6 @@
     outline-offset: var(--ct-focus-offset);
   }
 
-  /* ── Grid ────────────────────────────────────────────────────────── */
-
   .ct-calendar__grid {
     border-collapse: collapse;
   }
@@ -63,8 +59,6 @@
     text-transform: uppercase;
     letter-spacing: var(--ct-label-tracking);
   }
-
-  /* ── Cells ───────────────────────────────────────────────────────── */
 
   .ct-calendar__cell {
     display: flex;
@@ -103,7 +97,6 @@
     border-radius: var(--ct-radius-sm);
   }
 
-  /* Days between the two ends of a range */
   .ct-calendar__cell--range[data-selected] {
     background-color: color-mix(in srgb, var(--ct-primary) 20%, transparent);
     color: var(--ct-fg);

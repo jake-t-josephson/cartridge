@@ -31,13 +31,11 @@
     border-color: var(--ct-primary);
   }
 
-  /* Checked */
   .ct-checkbox[data-selected] .ct-checkbox__box {
     background-color: var(--ct-success);
     border-color: var(--ct-success);
   }
 
-  /* Indeterminate */
   .ct-checkbox[data-indeterminate] .ct-checkbox__box {
     background-color: var(--ct-primary);
     border-color: var(--ct-primary);
@@ -78,7 +76,6 @@
     gap: var(--ct-space-2);
   }
 
-  /* Forced colors */
   @media (forced-colors: active) {
     .ct-checkbox[data-selected] .ct-checkbox__box,
     .ct-checkbox[data-indeterminate] .ct-checkbox__box {

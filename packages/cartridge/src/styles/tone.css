@@ -1,4 +1,3 @@
-/* One meaning, one colour. Components set data-tone and read these three. */
 @layer cartridge.components {
   :where([data-tone="neutral"]) {
     --ct-tone-fill: var(--ct-surface);

@@ -14,7 +14,6 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-// ─── Sample data ────────────────────────────────────────────────────────────
 
 const lineData = Array.from({ length: 12 }, (_, i) => ({
   date: new Date(2024, i, 1),
@@ -43,7 +42,6 @@ const sparkData = Array.from({ length: 24 }, (_, i) => ({
   v: 100 + Math.sin(i * 0.4) * 20 + i * 2,
 }));
 
-// ─── Stories ────────────────────────────────────────────────────────────────
 
 export const LineChartSingleSeries: Story = {
   name: "LineChart / Single series",

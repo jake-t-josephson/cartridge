@@ -37,7 +37,6 @@
                 background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
-  /* On */
   .ct-switch[data-selected] .ct-switch__track {
     background-color: var(--ct-success);
     border-color: var(--ct-success);
@@ -48,7 +47,6 @@
     background-color: var(--ct-on-success);
   }
 
-  /* Hovered */
   .ct-switch[data-hovered] .ct-switch__track {
     border-color: var(--ct-primary);
   }

@@ -51,8 +51,6 @@
     block-size: var(--ct-icon);
   }
 
-  /* ── Sidebar ────────────────────────────────────────────────────── */
-
   .ct-sidebar {
     display: flex;
     flex-direction: column;

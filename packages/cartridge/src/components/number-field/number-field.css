@@ -20,7 +20,7 @@
 
   .ct-field--number .ct-field__input {
     flex: 1;
-    min-inline-size: 0; /* So the + button always fits */
+    min-inline-size: 0;
     block-size: var(--ct-control-h);
     padding-inline: var(--ct-space-2);
     border: none;
@@ -35,7 +35,6 @@
     background-color: var(--ct-field);
   }
 
-  /* Without the buttons it is a plain money field */
   .ct-field--number .ct-field__input:only-child {
     border-inline: none;
     text-align: end;

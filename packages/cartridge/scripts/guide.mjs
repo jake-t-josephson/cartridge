@@ -1,5 +1,3 @@
-// Writes llms.txt, components.json and props.json from the types and comments in src.
-// Run `pnpm guide` after changing a component; the tests fail when these are stale.
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +9,6 @@ const ENTRIES = {
   "@longplay/cartridge": path.join(src, "index.ts"),
   "@longplay/cartridge/charts": path.join(src, "charts/index.ts"),
 };
-// Inherited props that every component has, or that agents rarely need.
 const NOISE = /^(aria-|data-|on(?!(Press|Change|Action|Submit|Clear|SelectionChange|OpenChange|SortChange|ExpandedChange|InputChange|Remove|RowAction|ChangeEnd)$)|form(Action|EncType|Method|NoValidate|Target)?$|slot$|translate$|render$|dir$|lang$|hidden$|inert$|key$|ref$|style$|className$|children$|id$|dangerously|inputRef$|preventFocusOnPress|routerOptions|ping|referrerPolicy|UNSTABLE|suppressHydration|excludeFromTabOrder)/;
 
 const config = ts.parseJsonConfigFileContent(
@@ -22,7 +19,6 @@ const checker = program.getTypeChecker();
 const text = (parts) => ts.displayPartsToString(parts).trim();
 const flags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope | ts.TypeFormatFlags.WriteArrowStyleSignature;
 
-// Prefer what the author wrote: the checker spells ReactNode out in full.
 function printType(prop, declared, type, at) {
   const written = declared?.type?.getText().replace(/\s+/g, " ");
   if (declared && declared.getSourceFile().fileName.startsWith(src) && written) return written;
@@ -32,7 +28,6 @@ function printType(prop, declared, type, at) {
   return checker.typeToString(type, at, flags).replace(/import\("[^"]*"\)\./g, "").replace(/\bReact\./g, "").replace(/\s+/g, " ");
 }
 
-// What a prop is when left out: from the function's own defaults, or its @default comment.
 function readDefault(prop, declaration) {
   const names = declaration.parameters?.[0]?.name;
   const own = names && ts.isObjectBindingPattern(names) && names.elements.find((e) => (e.propertyName ?? e.name).getText() === prop.name)?.initializer?.getText();
@@ -40,7 +35,6 @@ function readDefault(prop, declaration) {
   return /^(["'].*["']|true|false|-?\d+(\.\d+)?)$/.test(said) ? said.replaceAll(/^["']|["']$/g, "") : undefined;
 }
 
-// TypeScript lists a union in the order it first met the words. Readers want smallest or strongest first.
 const ORDER = ["none", "xs", "sm", "md", "lg", "xl", "solid", "outline", "ghost", "link", "neutral", "info", "success", "warning", "danger"];
 const inOrder = (values) => values.every((v) => ORDER.includes(v)) ? values.toSorted((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)) : values;
 
@@ -48,7 +42,6 @@ function readProps(symbol, declaration) {
   const parameter = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures()[0]?.parameters[0];
   if (!parameter) return [];
   const type = checker.getTypeOfSymbolAtLocation(parameter, declaration);
-  // A union such as Button's: list every prop, and require only what all of its forms require.
   const forms = type.isUnion() ? type.types : [type];
   const isUsed = (p) => !(checker.getTypeOfSymbolAtLocation(p, declaration).flags & ts.TypeFlags.Undefined);
   const byName = new Map();
@@ -58,7 +51,6 @@ function readProps(symbol, declaration) {
     const d = p.declarations?.[0];
     let of = checker.getTypeOfSymbolAtLocation(p, declaration);
     if (p.flags & ts.SymbolFlags.Optional) of = checker.getNonNullableType(of);
-    // Spell out unions such as Tone, so nobody has to look them up.
     const isOnOff = same.every((s) => /^(true|false|boolean)$/.test(checker.typeToString(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(s, declaration)))));
     const isWords = of.isUnion() && of.types.every((t) => t.isStringLiteral());
     return {
@@ -83,7 +75,6 @@ export function readComponents() {
       const [example = "", ...moreExamples] = symbol.getJsDocTags(checker).filter((t) => t.name === "example").map((t) => text(t.text));
       return [{
         name: exported.name,
-        // Components that share a folder belong together, such as Tabs and Tab
         group: declaration.getSourceFile().fileName.slice(src.length).split("/").at(-2),
         from,
         isComponent,
@@ -96,7 +87,6 @@ export function readComponents() {
   );
 }
 
-/** The shapes that props refer to, such as ChartSeries. */
 export function readShapes() {
   return Object.entries(ENTRIES).flatMap(([from, file]) =>
     checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(file))).flatMap((exported) => {
@@ -111,7 +101,6 @@ export function readShapes() {
   );
 }
 
-/** One file per example, with its imports, so TypeScript can check them. */
 export function exampleFiles(components) {
   return components.flatMap((c) => [c.example, ...c.moreExamples].filter(Boolean).map((example, i) => ({ name: `${c.name}${i || ""}`, example }))).map((c) => {
     const imports = Object.keys(ENTRIES).flatMap((from) => {
@@ -257,7 +246,6 @@ export function buildGuide(components) {
   const json = components.map(({ isComponent, props, ...c }) => ({
     ...c, props: props.filter(isListed).map(({ isOwn, isHtml, ...p }) => p),
   }));
-  // Everything a component takes, for the checker in `agent`. HTML attributes are listed once.
   const html = [...new Set(components.flatMap((c) => c.props.filter((p) => p.isHtml).map((p) => p.name)))].sort();
   const accepted = {
     html,

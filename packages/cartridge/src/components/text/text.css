@@ -33,7 +33,6 @@
     white-space: nowrap;
   }
 
-  /* Amounts, while UIProvider has isPrivate. Pointing at one makes it a little clearer. */
   [data-private] .ct-sensitive {
     filter: blur(8px);
     user-select: none;

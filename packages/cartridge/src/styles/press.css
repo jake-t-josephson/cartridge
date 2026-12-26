@@ -1,10 +1,3 @@
-/* Everything you press, in one place. A thick bottom edge means "press me":
-   pointing at it tints it, pressing it sinks it by the height of the edge.
-   Components set these four:
-     --ct-press-bg     its colour
-     --ct-press-ink    what to tint it with
-     --ct-press-edge   the colour of the edge
-     --ct-press-depth  how far it sinks; 0px for flat ones */
 @layer cartridge.components {
   :where(.ct-button, .ct-pagination__btn, .ct-calendar__nav, .ct-field__trigger) {
     --ct-press-bg: var(--ct-raised);
@@ -31,7 +24,6 @@
     translate: 0 var(--ct-press-depth);
   }
 
-  /* Keeps the pointer on it after it sinks, so a press on the top edge still counts */
   :where(.ct-button, .ct-pagination__btn, .ct-calendar__nav, .ct-field__trigger)[data-pressed]::before {
     content: "";
     position: absolute;

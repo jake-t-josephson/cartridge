@@ -1,4 +1,3 @@
-// Cartridge — named exports only, no default exports, no export *
 
 export { UIProvider, useScopeAttrs } from "./provider/ui-provider";
 export type { Cartridge, UIProviderProps } from "./provider/ui-provider";

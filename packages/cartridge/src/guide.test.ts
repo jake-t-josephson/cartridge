@@ -1,4 +1,3 @@
-// The rules that keep Cartridge predictable. If one fails, fix the component, not the rule.
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error a plain script without types
@@ -20,7 +19,6 @@ describe("vocabulary", () => {
     expect(outside("variant", ["solid", "outline", "ghost", "link"])).toEqual([]);
     expect(outside("size", ["sm", "md", "lg", "xs", "xl"])).toEqual([]);
     expect(own.filter((p) => ["side", "position", "kind", "status", "level", "as", "icon"].includes(p.name)).map((p) => p.id)).toEqual([]);
-    // Only charts take a colour. Everything else takes a tone.
     expect(own.filter((p) => p.name === "color" && !p.isChart).map((p) => p.id)).toEqual([]);
   });
   it("names on/off options is…, show…, allows… or default…", () => {
@@ -32,7 +30,6 @@ describe("vocabulary", () => {
 });
 
 describe("every component", () => {
-  // Triggers and providers have no element of their own; charts size to the box around them.
   const noElement = /Trigger$|^(UIProvider|ToastRegion|AlertDialog|ContextMenu|MenubarMenu|TreeItemCheckbox)$/;
   it("accepts ref and className", () => {
     const missing = components.filter((c) => !noElement.test(c.name) && !c.from.endsWith("/charts"))

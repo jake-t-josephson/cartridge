@@ -42,7 +42,6 @@ export function ContextMenu({ children, menu, className, onContextMenu, ...props
         className="ct-context-menu__anchor"
         style={{ "--ct-x": `${point.x}px`, "--ct-y": `${point.y}px` } as CSSProperties}
       />
-      {/* The same contexts MenuTrigger provides, anchored to the pointer instead of a button. */}
       <Provider
         values={[
           [PopoverContext, { trigger: "MenuTrigger", triggerRef: anchorRef, isOpen, onOpenChange: setOpen, placement: "bottom start", offset: 0 }],

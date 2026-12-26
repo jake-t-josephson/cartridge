@@ -28,8 +28,6 @@
     to   { opacity: 1; }
   }
 
-  /* ── Arrow ──────────────────────────────────────────────────────── */
-
   .ct-tooltip__arrow {
     display: flex;
     align-items: center;
@@ -41,10 +39,8 @@
     width: var(--ct-tooltip-arrow-w);
     height: var(--ct-tooltip-arrow-h);
     fill: var(--ct-fg);
-    /* no stroke — tooltip bg == arrow fill */
   }
 
-  /* Drawn pointing down. Turn the svg, not its wrapper, which React Aria positions. */
   .ct-tooltip__arrow[data-placement="bottom"] svg { rotate: 180deg; }
   .ct-tooltip__arrow[data-placement="left"] svg { rotate: -90deg; }
   .ct-tooltip__arrow[data-placement="right"] svg { rotate: 90deg; }

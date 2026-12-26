@@ -20,8 +20,6 @@
 
   .ct-grid-list__item:is([data-href], [data-action]) { cursor: pointer; }
 
-  /* ── Divided ────────────────────────────────────────────────────── */
-
   .ct-grid-list[data-divided] {
     gap: 0;
     padding: 0;
@@ -37,8 +35,6 @@
   .ct-grid-list[data-divided] .ct-grid-list__section + .ct-grid-list__section {
     border-block-start: var(--ct-box-w) solid var(--ct-rule);
   }
-
-  /* ── Sections ───────────────────────────────────────────────────── */
 
   .ct-grid-list__header {
     display: flex;

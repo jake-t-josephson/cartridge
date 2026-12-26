@@ -1,6 +1,4 @@
 @layer cartridge.components {
-  /* ── Overlay list, shared by Menu, Select and ComboBox ─────────── */
-
   .ct-menu {
     min-inline-size: var(--trigger-width, 160px);
     border-radius: var(--ct-radius-menu);
@@ -71,16 +69,12 @@
     margin-inline: var(--ct-space-2);
   }
 
-  /* ── ContextMenu: opens at the pointer ──────────────────────────── */
-
   .ct-context-menu__anchor {
     position: fixed;
     inset-block-start: var(--ct-y);
     left: var(--ct-x);
     pointer-events: none;
   }
-
-  /* ── Menubar ────────────────────────────────────────────────────── */
 
   .ct-menubar {
     display: inline-flex;

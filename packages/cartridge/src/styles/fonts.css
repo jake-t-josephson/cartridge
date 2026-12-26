@@ -1,6 +1,3 @@
-/* Latin subsets only. Import fonts-ja.css separately for CJK subsets. */
-
-/* Dela Gothic One — display / headings (weight 400 only) */
 @font-face {
   font-family: "Dela Gothic One";
   font-style: normal;
@@ -12,7 +9,6 @@
     U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* M PLUS Rounded 1c — body text (500, 700, 800) */
 @font-face {
   font-family: "M PLUS Rounded 1c";
   font-style: normal;

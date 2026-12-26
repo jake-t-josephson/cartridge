@@ -14,7 +14,6 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
   onDismiss?: () => void;
 }
 
-// So the tone never depends on colour alone
 const ICONS = { neutral: Info, info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleX };
 
 /**

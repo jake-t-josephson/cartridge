@@ -23,7 +23,7 @@ export interface WaterfallChartProps {
 }
 
 const COLORS = { total: chartColor(0), up: "var(--ct-delta-good)", down: "var(--ct-delta-bad)" };
-const CHAR_WIDTH = 7; // Average at --ct-text-xs, close enough to know when to shorten
+const CHAR_WIDTH = 7;
 
 /**
  * How a total is reached: each change floats from where the last one ended. For parts
@@ -49,7 +49,6 @@ export function WaterfallChart({
   numTicksY = 4,
 }: WaterfallChartProps) {
   const bars = waterfallBars(data);
-  // Position, not label, is the identity: two steps may share a name.
   const ids = bars.map((_, i) => String(i));
   const signed = (kind: string, v: number, format: (v: number) => string) =>
     kind === "total" ? format(v) : `${v < 0 ? "−" : "+"}${format(Math.abs(v))}`;

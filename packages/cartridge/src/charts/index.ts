@@ -1,4 +1,3 @@
-// cartridge/charts — opt-in subpath export
 export { ChartFrame } from "./chart-frame/chart-frame";
 export type { ChartFrameProps, ChartFrameRenderProps } from "./chart-frame/chart-frame";
 

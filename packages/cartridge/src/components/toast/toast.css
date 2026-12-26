@@ -47,8 +47,6 @@
     display: contents;
   }
 
-  /* ── Toast ───────────────────────────────────────────────────────── */
-
   .ct-toast {
     display: flex;
     align-items: center;

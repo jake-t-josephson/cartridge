@@ -16,7 +16,6 @@
     gap: var(--ct-space-2);
     padding-block: var(--ct-space-2);
     padding-inline: var(--ct-space-2);
-    /* --tree-item-level starts at 1, so subtract 1 for root level = 0 indent */
     padding-inline-start: calc(var(--ct-space-2) + (var(--tree-item-level, 1) - 1) * var(--ct-space-5));
   }
 
@@ -44,7 +43,6 @@
     rotate: 90deg;
   }
 
-  /* RAC 1.22+ sets data-has-child-items only when true; absence = leaf node */
   .ct-tree__item:not([data-has-child-items]) .ct-tree__chevron {
     visibility: hidden;
   }
