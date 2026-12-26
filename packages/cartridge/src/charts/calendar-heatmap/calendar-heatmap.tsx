@@ -65,7 +65,7 @@ export function CalendarHeatmap({
                   key={i}
                   data-today={date === today ? "" : undefined}
                   // Capped so the normal text colour stays readable on the darkest day.
-                  style={{ "--ct-strength": `${strength > 0 ? Math.round(8 + strength * 40) : 0}%` } as CSSProperties}
+                  style={{ "--ct-strength": `${strength > 0 ? Math.round(8 + strength * 27) : 0}%` } as CSSProperties}
                 >
                   <span className="ct-calendar-heatmap__day">{Number(date.slice(8))}</span>
                   <span className="ct-calendar-heatmap__value">{value ? formatValue(value) : ""}</span>

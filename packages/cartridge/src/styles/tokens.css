@@ -4,8 +4,9 @@
 
 :root { color-scheme: light dark; }
 
-/* The classic cartridge, and the default. The others are in cartridges.css. */
-:root, [data-cartridge="classic"] {
+/* The classic cartridge. Every cartridge starts from these, so one inside another
+   never picks up its colours. The others are in cartridges.css. */
+:root, [data-cartridge] {
   /* ── Surfaces, ink, roles ──────────────────────────────────────────────── */
   --ct-bg:            light-dark(#F1EEE4, #1B1B20);
   --ct-surface:       light-dark(#FFFFFF,  #26262D);
@@ -39,7 +40,6 @@
 
   /* Success — checked / on states and graphics only */
   --ct-success:       light-dark(#2DA44E, #2DA44E);
-  --ct-success-strong: #05893E;
   --ct-on-success:    #FFFFFF;
 
   /* Selection — re-point to change globally */

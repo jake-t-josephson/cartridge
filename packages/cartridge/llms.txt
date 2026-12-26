@@ -43,7 +43,7 @@ Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name
 
 ## Tokens
 
-- Colour: `--ct-bg`, `--ct-surface`, `--ct-raised`, `--ct-field`, `--ct-fg`, `--ct-fg-muted`, `--ct-outline`, `--ct-rule`, `--ct-box`, `--ct-primary`, `--ct-on-primary`, `--ct-danger`, `--ct-danger-text`, `--ct-accent`, `--ct-success`, `--ct-success-strong`, `--ct-link`, `--ct-delta-good`, `--ct-delta-bad`, `--ct-outline-w`
+- Colour: `--ct-bg`, `--ct-surface`, `--ct-raised`, `--ct-field`, `--ct-fg`, `--ct-fg-muted`, `--ct-outline`, `--ct-rule`, `--ct-box`, `--ct-primary`, `--ct-on-primary`, `--ct-danger`, `--ct-danger-text`, `--ct-accent`, `--ct-success`, `--ct-link`, `--ct-delta-good`, `--ct-delta-bad`, `--ct-outline-w`
 - Space: `--ct-space-1`, `--ct-space-2`, `--ct-space-3`, `--ct-space-4`, `--ct-space-5`, `--ct-space-6`, `--ct-space-7`, `--ct-space-8`
 - Text: `--ct-font-body`, `--ct-font-display`, `--ct-font-mono`, `--ct-text-xs`, `--ct-text-sm`, `--ct-text-md`, `--ct-text-lg`, `--ct-text-xl`, `--ct-text-2xl`, `--ct-text-3xl`, `--ct-weight-regular`, `--ct-weight-strong`, `--ct-weight-heavy`, `--ct-weight-display`, `--ct-label-tracking`
 - Shape: `--ct-radius-sm`, `--ct-radius-md`, `--ct-radius-lg`, `--ct-radius-item`, `--ct-radius-menu`, `--ct-radius-card`, `--ct-radius-dialog`, `--ct-radius-check`, `--ct-radius-pill`, `--ct-shadow`
@@ -253,7 +253,7 @@ Also: `visibleDuration: DateDuration`, `createCalendar: (identifier: CalendarIde
 
 Groups related content on a flat surface. It is not pressable.
 
-- `showStripe?`: `boolean` — Colour stripe along the top. Only the classic cartridge shows it.
+- `showStripe?`: `boolean` — Colour stripe along the top.
 - `isPadded?`: `boolean` — Turn off when the content should reach the edges, such as a table
 
 ```tsx
@@ -387,7 +387,7 @@ small beside its button, use `Popover`.
 
 - `title`: `ReactNode` — Heading, and the name screen readers announce
 - `placement?`: `"center" | "left" | "right" | "top" | "bottom"` — `center` is a dialog. The edges make it a drawer.
-- `showStripe?`: `boolean` — Colour stripe along the top. Only the classic cartridge shows it.
+- `showStripe?`: `boolean` — Colour stripe along the top.
 
 Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDismissable`, `isKeyboardDismissDisabled`
 

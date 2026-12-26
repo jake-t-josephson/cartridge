@@ -67,6 +67,8 @@ export function worstDifference(a, b, kinds = Object.keys(SIGHT)) {
   }));
 }
 
+/** The strongest tint in CalendarHeatmap */
+const HEAT = 0.35;
 const SURFACES = ["bg", "surface"];
 /** Every check for one combination: `{ name, value, min }`. */
 export function checks(options) {
@@ -92,6 +94,7 @@ export function checks(options) {
   text("on-accent on accent", t("on-accent"), t("accent"));
   text("on-danger on danger", t("on-danger"), t("danger"));
   for (let i = 1; i <= 8; i++) shape(`chart-${i} on surface`, t(`chart-${i}`), t("surface"));
+  text("busiest heatmap day", t("fg"), mix(t("surface"), t("chart-1"), HEAT));
   if (options.isColorBlind) {
     const differ = (name, a, b) => out.push({ name: `${name} look different`, value: worstDifference(t(a), t(b)), min: 10 });
     differ("good and bad change", "delta-good", "delta-bad");

@@ -10,7 +10,7 @@
     block-size: var(--ct-avatar-size);
     border-radius: var(--ct-radius-pill);
     overflow: hidden;
-    background: var(--ct-rule);
+    background: var(--ct-raised);
     outline: var(--ct-outline-w) solid var(--ct-outline);
     flex-shrink: 0;
   }

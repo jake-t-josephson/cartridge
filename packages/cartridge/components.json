@@ -610,7 +610,7 @@
         "name": "showStripe",
         "type": "boolean",
         "isRequired": false,
-        "description": "Colour stripe along the top. Only the classic cartridge shows it."
+        "description": "Colour stripe along the top."
       },
       {
         "name": "isPadded",
@@ -1491,7 +1491,7 @@
         "name": "showStripe",
         "type": "boolean",
         "isRequired": false,
-        "description": "Colour stripe along the top. Only the classic cartridge shows it."
+        "description": "Colour stripe along the top."
       },
       {
         "name": "role",

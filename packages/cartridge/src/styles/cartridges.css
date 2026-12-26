@@ -104,12 +104,6 @@
   --ct-weight-display: 700;
 }
 
-/* The striped decoration belongs to classic */
-[data-cartridge="modern"] [data-stripe],
-[data-cartridge="handheld"] [data-stripe] {
-  display: none;
-}
-
 /* ── Colour-blind setting: green and red become blue-green and orange, which
       stay apart for every common kind ────────────────────────────────────── */
 

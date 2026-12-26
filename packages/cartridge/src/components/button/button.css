@@ -39,6 +39,11 @@
     cursor: wait;
   }
 
+  /* Before the variants, so flat ones stay flat */
+  .ct-button[data-size="sm"] {
+    --ct-press-depth: min(var(--ct-shadow-offset), 3px);
+  }
+
   /* ── Variants ──────────────────────────────────────────────────── */
 
   .ct-button[data-variant="outline"] {
@@ -104,7 +109,6 @@
   .ct-button[data-size="sm"] {
     --ct-control-h: 28px;
     --ct-control-px: 10px;
-    --ct-shadow-offset: 3px;
     --ct-control-radius: var(--ct-radius-sm);
     font-size: var(--ct-text-sm);
   }
