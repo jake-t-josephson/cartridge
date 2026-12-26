@@ -3,8 +3,8 @@
     "name": "UIProvider",
     "group": "provider",
     "from": "@longplay/cartridge",
-    "description": "Sets theme, density, intensity and language for everything inside it. Render it once,\nat the root. Pass `navigate` and `useHref` together to use your router for links.",
-    "example": "<UIProvider theme=\"dark\" density=\"compact\" intensity=\"calm\">\n  <Button>Save</Button>\n</UIProvider>",
+    "description": "Sets theme, density, cartridge and language for everything inside it. Render it once,\nat the root. Pass `navigate` and `useHref` together to use your router for links.",
+    "example": "<UIProvider theme=\"dark\" density=\"compact\" cartridge=\"modern\">\n  <Button>Save</Button>\n</UIProvider>",
     "moreExamples": [],
     "props": [
       {
@@ -38,10 +38,16 @@
         "description": "`touch` makes controls bigger, `compact` smaller"
       },
       {
-        "name": "intensity",
-        "type": "\"expressive\" | \"calm\"",
+        "name": "cartridge",
+        "type": "\"classic\" | \"modern\" | \"handheld\"",
         "isRequired": false,
-        "description": "`calm` hides the decoration"
+        "description": "The style: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen"
+      },
+      {
+        "name": "isColorBlindSafe",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Swaps green and red for blue-green and orange, which are easier to tell apart"
       },
       {
         "name": "strings",
@@ -55,7 +61,7 @@
     "name": "useScopeAttrs",
     "group": "provider",
     "from": "@longplay/cartridge",
-    "description": "The current theme, density and intensity as attributes. Spread them on anything you\nrender outside the page tree, so it looks the same. Cartridge does this for its own.",
+    "description": "The current theme, density, cartridge and colours as attributes. Spread them on anything you\nrender outside the page tree, so it looks the same. Cartridge does this for its own.",
     "example": "",
     "moreExamples": [],
     "props": []
@@ -604,7 +610,7 @@
         "name": "showStripe",
         "type": "boolean",
         "isRequired": false,
-        "description": "Colour stripe along the top. Hidden in calm intensity."
+        "description": "Colour stripe along the top. Only the classic cartridge shows it."
       },
       {
         "name": "isPadded",
@@ -1485,7 +1491,7 @@
         "name": "showStripe",
         "type": "boolean",
         "isRequired": false,
-        "description": "Colour stripe along the top. Hidden in calm intensity."
+        "description": "Colour stripe along the top. Only the classic cartridge shows it."
       },
       {
         "name": "role",

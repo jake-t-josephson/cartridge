@@ -2,7 +2,7 @@ import type { ReactNode, ComponentProps } from "react";
 import { cx } from "../../utils/cx";
 
 export interface CardProps extends ComponentProps<"div"> {
-  /** Colour stripe along the top. Hidden in calm intensity. */
+  /** Colour stripe along the top. Only the classic cartridge shows it. */
   showStripe?: boolean;
   /** Turn off when the content should reach the edges, such as a table */
   isPadded?: boolean;

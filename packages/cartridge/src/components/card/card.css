@@ -34,10 +34,4 @@
       var(--ct-chart-8) 75% 100%
     );
   }
-
-  /* Calm intensity hides the stripe via data-intensity on ancestor */
-  [data-intensity="calm"] .ct-stripe,
-  [data-intensity="calm"] [data-stripe] {
-    display: none;
-  }
 }

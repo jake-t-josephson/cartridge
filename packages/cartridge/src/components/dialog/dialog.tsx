@@ -42,7 +42,7 @@ export interface DialogProps
   title: ReactNode;
   /** `center` is a dialog. The edges make it a drawer. */
   placement?: "center" | "left" | "right" | "top" | "bottom";
-  /** Colour stripe along the top. Hidden in calm intensity. */
+  /** Colour stripe along the top. Only the classic cartridge shows it. */
   showStripe?: boolean;
 }
 

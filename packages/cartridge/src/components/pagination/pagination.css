@@ -23,7 +23,7 @@
 
   .ct-pagination__btn[data-current] {
     --ct-press-bg: var(--ct-primary);
-    --ct-press-ink: black;
+    --ct-press-ink: var(--ct-press-tint);
     color: var(--ct-on-primary);
     border-color: var(--ct-primary);
     font-weight: var(--ct-weight-strong);

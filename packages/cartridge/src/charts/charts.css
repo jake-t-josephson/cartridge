@@ -132,6 +132,7 @@
 
   .ct-stat-tile__value {
     font-family: var(--ct-font-display);
+    font-weight: var(--ct-weight-display);
     font-size: var(--ct-text-3xl);
     color: var(--ct-fg);
     line-height: 1;

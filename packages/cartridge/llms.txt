@@ -45,7 +45,7 @@ Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name
 
 - Colour: `--ct-bg`, `--ct-surface`, `--ct-raised`, `--ct-field`, `--ct-fg`, `--ct-fg-muted`, `--ct-outline`, `--ct-rule`, `--ct-box`, `--ct-primary`, `--ct-on-primary`, `--ct-danger`, `--ct-danger-text`, `--ct-accent`, `--ct-success`, `--ct-success-strong`, `--ct-link`, `--ct-delta-good`, `--ct-delta-bad`, `--ct-outline-w`
 - Space: `--ct-space-1`, `--ct-space-2`, `--ct-space-3`, `--ct-space-4`, `--ct-space-5`, `--ct-space-6`, `--ct-space-7`, `--ct-space-8`
-- Text: `--ct-font-body`, `--ct-font-display`, `--ct-font-mono`, `--ct-text-xs`, `--ct-text-sm`, `--ct-text-md`, `--ct-text-lg`, `--ct-text-xl`, `--ct-text-2xl`, `--ct-text-3xl`, `--ct-weight-regular`, `--ct-weight-strong`, `--ct-weight-heavy`, `--ct-label-tracking`
+- Text: `--ct-font-body`, `--ct-font-display`, `--ct-font-mono`, `--ct-text-xs`, `--ct-text-sm`, `--ct-text-md`, `--ct-text-lg`, `--ct-text-xl`, `--ct-text-2xl`, `--ct-text-3xl`, `--ct-weight-regular`, `--ct-weight-strong`, `--ct-weight-heavy`, `--ct-weight-display`, `--ct-label-tracking`
 - Shape: `--ct-radius-sm`, `--ct-radius-md`, `--ct-radius-lg`, `--ct-radius-item`, `--ct-radius-menu`, `--ct-radius-card`, `--ct-radius-dialog`, `--ct-radius-check`, `--ct-radius-pill`, `--ct-shadow`
 - Charts: `--ct-chart-1`, `--ct-chart-2`, `--ct-chart-3`, `--ct-chart-4`, `--ct-chart-5`, `--ct-chart-6`, `--ct-chart-7`, `--ct-chart-8`
 
@@ -78,7 +78,7 @@ Import from `@longplay/cartridge`.
 
 ### UIProvider
 
-Sets theme, density, intensity and language for everything inside it. Render it once,
+Sets theme, density, cartridge and language for everything inside it. Render it once,
 at the root. Pass `navigate` and `useHref` together to use your router for links.
 
 - `locale?`: `string` — For dates and numbers, such as "en-US"
@@ -86,11 +86,12 @@ at the root. Pass `navigate` and `useHref` together to use your router for links
 - `useHref?`: `(href: string) => string`
 - `theme?`: `"light" | "dark" | "system"`
 - `density?`: `"compact" | "default" | "touch"` — `touch` makes controls bigger, `compact` smaller
-- `intensity?`: `"expressive" | "calm"` — `calm` hides the decoration
+- `cartridge?`: `"classic" | "modern" | "handheld"` — The style: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen
+- `isColorBlindSafe?`: `boolean` — Swaps green and red for blue-green and orange, which are easier to tell apart
 - `strings?`: `Partial<CartridgeStrings>` — Override individual accessible strings Cartridge adds (e.g. spinner label).
 
 ```tsx
-<UIProvider theme="dark" density="compact" intensity="calm">
+<UIProvider theme="dark" density="compact" cartridge="modern">
   <Button>Save</Button>
 </UIProvider>
 ```
@@ -252,7 +253,7 @@ Also: `visibleDuration: DateDuration`, `createCalendar: (identifier: CalendarIde
 
 Groups related content on a flat surface. It is not pressable.
 
-- `showStripe?`: `boolean` — Colour stripe along the top. Hidden in calm intensity.
+- `showStripe?`: `boolean` — Colour stripe along the top. Only the classic cartridge shows it.
 - `isPadded?`: `boolean` — Turn off when the content should reach the edges, such as a table
 
 ```tsx
@@ -386,7 +387,7 @@ small beside its button, use `Popover`.
 
 - `title`: `ReactNode` — Heading, and the name screen readers announce
 - `placement?`: `"center" | "left" | "right" | "top" | "bottom"` — `center` is a dialog. The edges make it a drawer.
-- `showStripe?`: `boolean` — Colour stripe along the top. Hidden in calm intensity.
+- `showStripe?`: `boolean` — Colour stripe along the top. Only the classic cartridge shows it.
 
 Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDismissable`, `isKeyboardDismissDisabled`
 
@@ -1263,7 +1264,7 @@ The checkbox for a `TreeItem` when the `Tree` allows several selections.
 
 ### Helpers
 
-- `useScopeAttrs`: The current theme, density and intensity as attributes. Spread them on anything you render outside the page tree, so it looks the same. Cartridge does this for its own.
+- `useScopeAttrs`: The current theme, density, cartridge and colours as attributes. Spread them on anything you render outside the page tree, so it looks the same. Cartridge does this for its own.
 - `cx`: Joins class names, filtering falsy values.
 
 ## Charts

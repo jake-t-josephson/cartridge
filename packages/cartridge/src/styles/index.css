@@ -1,6 +1,7 @@
 /* Cartridge styles — imported in fixed order. Do not reorder. */
 
 @import "./tokens.css";
+@import "./cartridges.css";
 @import "./base.css";
 @import "./field.css";
 @import "./tone.css";

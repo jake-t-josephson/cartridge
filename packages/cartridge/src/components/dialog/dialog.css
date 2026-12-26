@@ -9,7 +9,7 @@
     align-items: center;
     justify-content: center;
     padding: var(--ct-space-5);
-    background-color: color-mix(in srgb, var(--ct-outline) 50%, transparent);
+    background-color: var(--ct-scrim);
     backdrop-filter: blur(2px);
   }
 
@@ -137,6 +137,7 @@
   .ct-dialog__title {
     font-family: var(--ct-font-display);
     font-size: var(--ct-text-xl);
+    font-weight: var(--ct-weight-display);
     color: var(--ct-fg);
     line-height: var(--ct-line-height-tight);
   }

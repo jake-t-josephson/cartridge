@@ -6,18 +6,20 @@ import { createContext, useContext, type ReactNode } from "react";
 
 type Theme = "light" | "dark" | "system";
 type Density = "compact" | "default" | "touch";
-type Intensity = "expressive" | "calm";
+/** The styles you can load. */
+export type Cartridge = "classic" | "modern" | "handheld";
 
 interface ScopeAttrs {
   "data-theme"?: "light" | "dark";
   "data-density"?: "compact" | "touch";
-  "data-intensity"?: "calm";
+  "data-cartridge"?: Cartridge;
+  "data-color-blind"?: "";
 }
 
 const ScopeContext = createContext<ScopeAttrs>({});
 
 /**
- * The current theme, density and intensity as attributes. Spread them on anything you
+ * The current theme, density, cartridge and colours as attributes. Spread them on anything you
  * render outside the page tree, so it looks the same. Cartridge does this for its own.
  */
 export function useScopeAttrs(): ScopeAttrs {
@@ -34,8 +36,10 @@ export interface UIProviderProps {
   theme?: Theme;
   /** `touch` makes controls bigger, `compact` smaller */
   density?: Density;
-  /** `calm` hides the decoration */
-  intensity?: Intensity;
+  /** The style: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen */
+  cartridge?: Cartridge;
+  /** Swaps green and red for blue-green and orange, which are easier to tell apart */
+  isColorBlindSafe?: boolean;
   /** Override individual accessible strings Cartridge adds (e.g. spinner label). */
   strings?: Partial<CartridgeStrings>;
 }
@@ -57,11 +61,11 @@ const defaultStrings: CartridgeStrings = {
 export const StringsContext = createContext<CartridgeStrings>(defaultStrings);
 
 /**
- * Sets theme, density, intensity and language for everything inside it. Render it once,
+ * Sets theme, density, cartridge and language for everything inside it. Render it once,
  * at the root. Pass `navigate` and `useHref` together to use your router for links.
  *
  * @example
- * <UIProvider theme="dark" density="compact" intensity="calm">
+ * <UIProvider theme="dark" density="compact" cartridge="modern">
  *   <Button>Save</Button>
  * </UIProvider>
  */
@@ -72,17 +76,21 @@ export function UIProvider({
   useHref,
   theme = "system",
   density = "default",
-  intensity = "expressive",
+  cartridge,
+  isColorBlindSafe,
   strings,
 }: UIProviderProps) {
   const resolvedTheme = theme === "system" ? undefined : theme;
   const resolvedDensity = density === "default" ? undefined : density;
-  const resolvedIntensity = intensity === "expressive" ? undefined : intensity;
+  const outer = useScopeAttrs();
 
+  // Keeps what an outer provider set
   const scopeAttrs: ScopeAttrs = {
+    ...outer,
     ...(resolvedTheme && { "data-theme": resolvedTheme }),
     ...(resolvedDensity && { "data-density": resolvedDensity }),
-    ...(resolvedIntensity && { "data-intensity": resolvedIntensity }),
+    ...(cartridge && { "data-cartridge": cartridge }),
+    ...(isColorBlindSafe !== undefined && { "data-color-blind": isColorBlindSafe ? "" : undefined }),
   };
 
   const mergedStrings = { ...defaultStrings, ...strings };
@@ -91,9 +99,7 @@ export function UIProvider({
     <StringsContext value={mergedStrings}>
       <ScopeContext value={scopeAttrs}>
         <div
-          {...(resolvedTheme && { "data-theme": resolvedTheme })}
-          {...(resolvedDensity && { "data-density": resolvedDensity })}
-          {...(resolvedIntensity && { "data-intensity": resolvedIntensity })}
+          {...scopeAttrs}
           style={{ display: "contents" }}
         >
           <I18nProvider locale={locale}>{children}</I18nProvider>

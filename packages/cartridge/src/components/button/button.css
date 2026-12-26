@@ -20,7 +20,7 @@
 
     /* solid — the default */
     --ct-press-bg: var(--ct-primary);
-    --ct-press-ink: black;
+    --ct-press-ink: var(--ct-press-tint);
     color: var(--ct-on-primary);
   }
 
@@ -74,6 +74,7 @@
 
   .ct-button[data-tone="danger"] {
     --ct-press-bg: var(--ct-tone-fill);
+    --ct-press-ink: black;
     color: var(--ct-tone-on-fill);
   }
 

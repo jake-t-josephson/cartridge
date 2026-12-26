@@ -41,6 +41,12 @@ One vocabulary for every component, and a guide for coding agents in `llms.txt` 
 
 Shipped as one file per component, so an app only loads the ones a page uses.
 
+**Cartridges**
+
+- `UIProvider` takes `cartridge`: classic, modern or handheld. It replaces `intensity`.
+- `isColorBlindSafe` swaps green and red for blue-green and orange.
+- Every colour pair is tested for contrast. Green text on the page colour and two chart colours are darker.
+
 **Easier to use**
 
 - Everything you press reacts when you point at it and sinks when you press it. The styles live in `press.css`.

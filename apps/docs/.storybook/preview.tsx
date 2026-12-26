@@ -1,15 +1,16 @@
 import type { Preview, Decorator } from "@storybook/react";
-import { UIProvider } from "@longplay/cartridge";
+import { type Cartridge, UIProvider } from "@longplay/cartridge";
 import "@longplay/cartridge/styles.css";
 
 const withProvider: Decorator = (Story, context) => {
-  const { theme, density, intensity } = context.globals as {
+  const { theme, density, cartridge, colors } = context.globals as {
     theme: string;
     density: string;
-    intensity: string;
+    cartridge: Cartridge;
+    colors: string;
   };
   return (
-    <UIProvider theme={theme as "light" | "dark"} density={density as "default" | "compact" | "touch"} intensity={intensity as "expressive" | "calm"}>
+    <UIProvider theme={theme as "light" | "dark"} density={density as "default" | "compact" | "touch"} cartridge={cartridge} isColorBlindSafe={colors === "color-blind"}>
       {/* Storybook's page stays white, so paint the surface components sit on in an app */}
       <div style={{ background: "var(--ct-surface)", color: "var(--ct-fg)", padding: 16, minHeight: "100vh" }}><Story /></div>
     </UIProvider>
@@ -46,18 +47,15 @@ const preview: Preview = {
       },
       defaultValue: "default",
     },
-    intensity: {
-      description: "Visual intensity",
-      toolbar: {
-        title: "Intensity",
-        icon: "paintbrush",
-        items: [
-          { value: "expressive", title: "Expressive" },
-          { value: "calm", title: "Calm" },
-        ],
-        dynamicTitle: true,
-      },
-      defaultValue: "expressive",
+    cartridge: {
+      description: "Style",
+      toolbar: { title: "Cartridge", icon: "paintbrush", items: ["classic", "modern", "handheld"], dynamicTitle: true },
+      defaultValue: "classic",
+    },
+    colors: {
+      description: "Colours",
+      toolbar: { title: "Colours", icon: "eye", items: ["default", "color-blind"], dynamicTitle: true },
+      defaultValue: "default",
     },
   },
   parameters: {

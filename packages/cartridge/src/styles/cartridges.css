@@ -1,0 +1,140 @@
+/* Styles you can load, like games. A cartridge only changes tokens: never layout,
+   wording or behaviour. Each works in light and dark, and passes colors.test.ts. */
+
+/* ── Modern: thin lines, soft shadows, plain type ─────────────────────────── */
+
+[data-cartridge="modern"] {
+  --ct-bg:            light-dark(#F6F6F8, #121215);
+  --ct-surface:       light-dark(#FFFFFF, #1C1C21);
+  --ct-raised:        light-dark(#ECECF0, #303038);
+  --ct-field:         light-dark(#FFFFFF, #121215);
+  --ct-fg:            light-dark(#18181B, #F4F4F6);
+  --ct-fg-muted:      light-dark(#5A5A65, #A9A9B4);
+  --ct-scrim:         light-dark(#18181B66, #00000099);
+  --ct-outline:       light-dark(#84848F, #787884);
+  --ct-rule:          light-dark(#E6E6EA, #2E2E36);
+  --ct-box:           light-dark(#DDDDE3, #34343D);
+  --ct-primary:       light-dark(#2458D8, #2F66E8);
+  --ct-focus:         light-dark(#2458D8, #7FA6FF);
+  --ct-link:          light-dark(#2458D8, #7FA6FF);
+  --ct-accent:        light-dark(#DCE7FF, #24396E);
+  --ct-on-accent:     light-dark(#18181B, #F4F4F6);
+
+  --ct-outline-w:     1px;
+  --ct-box-w:         1px;
+  --ct-focus-w:       2px;
+  --ct-shadow-offset: 0px;
+  --ct-shadow:        0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);
+  --ct-radius-sm:     6px;
+  --ct-radius-md:     8px;
+  --ct-radius-lg:     10px;
+  --ct-radius-item:   6px;
+  --ct-radius-menu:   10px;
+  --ct-radius-card:   12px;
+  --ct-radius-dialog: 14px;
+  --ct-radius-check:  4px;
+
+  --ct-font-body:      system-ui, sans-serif;
+  --ct-font-display:   system-ui, sans-serif;
+  --ct-weight-regular: 400;
+  --ct-weight-strong:  600;
+  --ct-weight-heavy:   700;
+  --ct-weight-display: 700;
+}
+
+/* ── Handheld: a green screen, square corners. Red and amber stay, because
+      they carry meaning ──────────────────────────────────────────────────── */
+
+[data-cartridge="handheld"] {
+  --ct-bg:            light-dark(#B9CB6E, #0A1C0D);
+  --ct-surface:       light-dark(#CDDC90, #11301A);
+  --ct-raised:        light-dark(#B9CB6E, #1F4A29);
+  --ct-field:         light-dark(#E1ECB4, #06140A);
+  --ct-fg:            light-dark(#0F2F10, #CBE58A);
+  --ct-fg-muted:      light-dark(#2F4F22, #9DBF62);
+  --ct-scrim:         light-dark(#0F2F1099, #06140ACC);
+  --ct-outline:       light-dark(#0F2F10, #A3C62B);
+  --ct-rule:          light-dark(#A5B963, #24502E);
+  --ct-box:           light-dark(#7F9845, #356B40);
+  --ct-primary:       light-dark(#28592A, #A3C62B);
+  --ct-on-primary:    light-dark(#F0F7D2, #0A1C0D);
+  --ct-press-tint:    light-dark(#000000, #FFFFFF);
+  --ct-focus:         light-dark(#0F2F10, #F2F7DC);
+  --ct-link:          light-dark(#1D4B20, #B9DB4A);
+  --ct-accent:        light-dark(#28592A, #A3C62B);
+  --ct-on-accent:     light-dark(#F0F7D2, #0A1C0D);
+  --ct-danger-text:   light-dark(#8A1610, #FF9A8C);
+  --ct-warning-text:  light-dark(#6B3600, #F2CB55);
+  --ct-delta-good:    light-dark(#004F5C, #5FD3C4);
+  --ct-delta-bad:     light-dark(#8A1610, #FF9A8C);
+  --ct-success:       light-dark(#28592A, #A3C62B);
+  --ct-on-success:    light-dark(#F0F7D2, #0A1C0D);
+  --ct-danger:        light-dark(#A3201A, #E0574B);
+  --ct-on-danger:     light-dark(#FFFFFF, #0A1C0D);
+  --ct-status-good-bg: light-dark(#28592A, #A3C62B);
+  --ct-status-good-fg: light-dark(#F0F7D2, #0A1C0D);
+
+  --ct-chart-1: light-dark(#28592A, #A3C62B);
+  --ct-chart-2: light-dark(#A3305F, #F08AB8);
+  --ct-chart-3: light-dark(#6E5A00, #E8C247);
+  --ct-chart-4: light-dark(#A3201A, #EE6A5E);
+  --ct-chart-5: light-dark(#006073, #4CC3DE);
+  --ct-chart-6: light-dark(#8F4300, #F09A45);
+  --ct-chart-7: light-dark(#5F2F96, #BE97EE);
+  --ct-chart-8: light-dark(#2A6B5E, #63C9AE);
+  --ct-chart-muted: light-dark(#A5B963, #24502E);
+  --ct-chart-grid:  light-dark(#B9CB6E, #1B4024);
+  --ct-chart-axis:  light-dark(#7F9845, #356B40);
+
+  --ct-outline-w:     2px;
+  --ct-box-w:         2px;
+  --ct-shadow-offset: 4px;
+  --ct-radius-sm:     0px;
+  --ct-radius-md:     0px;
+  --ct-radius-lg:     0px;
+  --ct-radius-item:   0px;
+  --ct-radius-menu:   0px;
+  --ct-radius-card:   0px;
+  --ct-radius-dialog: 0px;
+  --ct-radius-check:  0px;
+  --ct-radius-pill:   0px;
+
+  --ct-font-body:      var(--ct-font-mono);
+  --ct-font-display:   var(--ct-font-mono);
+  --ct-weight-display: 700;
+}
+
+/* The striped decoration belongs to classic */
+[data-cartridge="modern"] [data-stripe],
+[data-cartridge="handheld"] [data-stripe] {
+  display: none;
+}
+
+/* ── Colour-blind setting: green and red become blue-green and orange, which
+      stay apart for every common kind ────────────────────────────────────── */
+
+[data-color-blind] {
+  --ct-success:            light-dark(#00808F, #1FA3B5);
+  --ct-danger:             light-dark(#C2470A, #C2470A);
+  --ct-danger-text:        light-dark(#A63A00, #FF9356);
+  --ct-delta-good:         light-dark(#00656F, #4CC9DA);
+  --ct-delta-bad:          light-dark(#A63A00, #FF9356);
+  --ct-status-good-bg:     #006B78;
+  --ct-status-critical-bg: #B54104;
+}
+
+[data-cartridge="handheld"][data-color-blind] {
+  --ct-success:            light-dark(#005A6B, #4CC9DA);
+  --ct-danger:             light-dark(#9A4400, #F07A30);
+  --ct-danger-text:        light-dark(#7F2A00, #FFA36B);
+  --ct-delta-good:         light-dark(#004A55, #5BD3E2);
+  --ct-delta-bad:          light-dark(#7F2A00, #FFA36B);
+  --ct-status-good-bg:     light-dark(#005A6B, #4CC9DA);
+  --ct-status-critical-bg: #A83B02;
+
+  --ct-chart-2: light-dark(#B23A6E, #EE86B5);
+  --ct-chart-3: light-dark(#1F3F9A, #E8C247);
+  --ct-chart-4: light-dark(#A34A00, #EE6A5E);
+  --ct-chart-5: light-dark(#005A6B, #4CC3DE);
+  --ct-chart-6: light-dark(#7A5A00, #F09A45);
+}

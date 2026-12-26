@@ -11,9 +11,10 @@ React Aria Components library with plain CSS in cascade layers. How to use the c
 - All component CSS is inside `@layer cartridge.components`. Max specificity 0,2,0. No `!important`, no IDs, no inline styles except dynamic custom properties.
 - State comes from RAC data attributes: `data-hovered`, `data-pressed`, `data-focus-visible`, `data-selected`, `data-disabled`, `data-invalid`, `data-pending`.
 - Tones, variants and sizes are attributes: `data-tone`, `data-variant`, `data-size`. Colour a tone with `--ct-tone-fill`, `--ct-tone-on-fill` and `--ct-tone-text`. Controls read `--ct-control-h`, `--ct-control-px`, `--ct-control-radius`, `--ct-shadow-offset`, `--ct-icon`.
-- Block shadow (`--ct-shadow`) only on pressable or floating things: buttons, menus, popovers, tooltips, dialogs. Cards, tiles and tables are flat. Shadow colour equals outline colour.
+- A thick bottom edge means pressable: use `press.css`. `--ct-shadow` is only for floating things: menus, popovers, tooltips, dialogs. Cards, tiles and tables use `--ct-box`; what you type in uses `--ct-field`.
+- A cartridge (`cartridges.css`) is a style. It only changes tokens, never layout, wording or behaviour. After any colour change run `node scripts/colors.mjs`; `colors.test.ts` checks every cartridge in light, dark and colour-blind.
 - Colour roles: primary = blue, danger = red, accent = yellow (selection), success = green. Charts use `--ct-chart-*` in fixed order, never status or role colours.
-- Portalled UI (popover, modal, toast) must spread `useScopeAttrs()` so theme, density and intensity carry into the portal.
+- Portalled UI (popover, modal, toast) must spread `useScopeAttrs()` so theme, density, cartridge and colours carry into the portal.
 - Never rely on hover. Never use colour as the only signal.
 
 ## Vocabulary
@@ -33,7 +34,7 @@ After changing a component, run `pnpm guide` to rewrite `llms.txt` and `componen
 
 ## Definition of done
 
-Types with TSDoc; stories for every variant, size and state in light, dark, calm, compact, touch; keyboard and name tests; axe clean; visual baselines (light, dark, 390px); changeset added.
+Types with TSDoc; stories for every variant, size and state in light, dark, modern, handheld, colour-blind, compact, touch; keyboard and name tests; axe clean; visual baselines (light, dark, 390px); changeset added.
 
 ## Commands
 

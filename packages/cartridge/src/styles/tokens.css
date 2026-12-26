@@ -2,9 +2,10 @@
 
 @layer cartridge { @layer tokens, base, components; }
 
-:root {
-  color-scheme: light dark;
+:root { color-scheme: light dark; }
 
+/* The classic cartridge, and the default. The others are in cartridges.css. */
+:root, [data-cartridge="classic"] {
   /* ── Surfaces, ink, roles ──────────────────────────────────────────────── */
   --ct-bg:            light-dark(#F1EEE4, #1B1B20);
   --ct-surface:       light-dark(#FFFFFF,  #26262D);
@@ -13,6 +14,8 @@
   --ct-field:         light-dark(#FFFFFF, #131317);
   --ct-fg:            light-dark(#1D1D3B,  #F4F2EC);
   --ct-fg-muted:      light-dark(#55557A,  #B1B1BC);
+  /* Behind a dialog */
+  --ct-scrim:         light-dark(#1D1D3B80, #ECE9DF40);
   --ct-outline:       light-dark(#1D1D3B,  #ECE9DF);
   --ct-rule:          light-dark(#D4D0C2,  #3A3A44);
 
@@ -22,11 +25,13 @@
   /* Primary action */
   --ct-primary:       light-dark(#2D5BE0,  #3A6AF0);
   --ct-on-primary:    #FFFFFF;
+  /* What solid buttons mix in when pointed at or pressed */
+  --ct-press-tint:    black;
 
   /* Danger */
   --ct-danger:        light-dark(#DB3931,  #DB3931);
   --ct-on-danger:     #FFFFFF;
-  --ct-danger-text:   light-dark(#B8271F,  #E96256);
+  --ct-danger-text:   light-dark(#B8271F,  #EF7468);
 
   /* Accent — highlight and selection */
   --ct-accent:        #FFD21F;
@@ -38,8 +43,6 @@
   --ct-on-success:    #FFFFFF;
 
   /* Selection — re-point to change globally */
-  --ct-select-bg:     var(--ct-accent);
-  --ct-select-fg:     var(--ct-on-accent);
 
   /* Focus ring */
   --ct-focus:         light-dark(#2D5BE0, #FFD21F);
@@ -48,14 +51,15 @@
   --ct-link:          light-dark(#2D5BE0, #5B8CEA);
 
   /* Delta */
-  --ct-delta-good:    light-dark(#05893E, #49B567);
-  --ct-delta-bad:     light-dark(#B8271F, #E96256);
+  --ct-delta-good:    light-dark(#047A37, #49B567);
+  --ct-delta-bad:     light-dark(#B8271F, #EF7468);
 
   /* ── Status (fixed in both themes) ────────────────────────────────────── */
   --ct-status-good-bg:     #05893E;
   --ct-status-good-fg:     #FFFFFF;
   --ct-status-warning-bg:  #ECBD3A;
   --ct-status-warning-fg:  #0B0B0B;
+  --ct-warning-text:       light-dark(#A04C00, #ECBD3A);
   --ct-status-serious-bg:  #BC5B03;
   --ct-status-serious-fg:  #FFFFFF;
   --ct-status-critical-bg: #BE2323;
@@ -87,14 +91,12 @@
   --ct-focus-w:        3px;
   --ct-focus-offset:   2px;
   --ct-shadow-offset:  4px;
-  --ct-shadow:         0 var(--ct-shadow-offset) 0 var(--ct-outline);
   --ct-icon-btn-sm:    24px;
   --ct-icon-btn:       32px;
 
   /* ── Density — default (36px) ──────────────────────────────────────────── */
   --ct-control-h:      36px;
   --ct-control-px:     14px;
-  --ct-control-radius: var(--ct-radius-md);
   --ct-icon:           18px;
 
   /* ── Type ──────────────────────────────────────────────────────────────── */
@@ -113,6 +115,7 @@
   --ct-weight-regular: 500;
   --ct-weight-strong:  700;
   --ct-weight-heavy:   800;
+  --ct-weight-display: 400;
 
   --ct-line-height-tight:   1.2;
   --ct-line-height-label:   1.4;
@@ -142,9 +145,9 @@
   /* ── Charts — categorical (8 slots, fixed order) ──────────────────────── */
   --ct-chart-1: light-dark(#2961CE, #5088F2); /* Blue — single-series default */
   --ct-chart-2: light-dark(#CB478B, #E761A4); /* Magenta */
-  --ct-chart-3: light-dark(#D7B022, #BA9706); /* Yellow — label in light (2:1) */
+  --ct-chart-3: light-dark(#B08F00, #BA9706); /* Yellow */
   --ct-chart-4: light-dark(#CC2823, #D73337); /* Red */
-  --ct-chart-5: light-dark(#04A3C2, #19ADCC); /* Cyan — label in light (3:1) */
+  --ct-chart-5: light-dark(#0498B5, #19ADCC); /* Cyan */
   --ct-chart-6: light-dark(#D77500, #E37E14); /* Orange */
   --ct-chart-7: light-dark(#7945AB, #A36FD9); /* Violet */
   --ct-chart-8: light-dark(#319751, #49B567); /* Green */
@@ -186,6 +189,14 @@
   --ct-div-pos-5: light-dark(#A05000, #E37E14);
 }
 
+/* Built from other tokens, so each cartridge works them out again */
+:root, [data-cartridge] {
+  --ct-select-bg:     var(--ct-accent);
+  --ct-select-fg:     var(--ct-on-accent);
+  --ct-shadow:         0 var(--ct-shadow-offset) 0 var(--ct-outline);
+  --ct-control-radius: var(--ct-radius-md);
+}
+
 /* ── Density overrides ─────────────────────────────────────────────────────── */
 
 [data-density="compact"] {
@@ -204,27 +215,12 @@
 }
 
 @media (pointer: coarse) {
-  :root:not([data-density]) {
+  :root:not([data-density]), [data-cartridge]:not([data-density]) {
     --ct-control-h:      44px;
     --ct-control-px:     18px;
     --ct-control-radius: var(--ct-radius-lg);
     --ct-icon:           20px;
   }
-}
-
-/* ── Intensity: calm ──────────────────────────────────────────────────────── */
-
-[data-intensity="calm"] {
-  --ct-outline-w:    1.5px;
-  --ct-box-w:        1px;
-  --ct-shadow:       none;
-  --ct-shadow-offset: 0px;
-  --ct-radius-card:  10px;
-  --ct-radius-menu:  10px;
-}
-
-[data-intensity="calm"] [data-stripe] {
-  display: none;
 }
 
 /* ── Theme forcing ────────────────────────────────────────────────────────── */

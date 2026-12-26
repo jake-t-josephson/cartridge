@@ -21,7 +21,7 @@
   :where([data-tone="warning"]) {
     --ct-tone-fill: var(--ct-status-warning-bg);
     --ct-tone-on-fill: var(--ct-status-warning-fg);
-    --ct-tone-text: light-dark(var(--ct-status-serious-bg), var(--ct-status-warning-bg));
+    --ct-tone-text: var(--ct-warning-text);
   }
 
   :where([data-tone="danger"]) {
