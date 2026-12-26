@@ -25,3 +25,11 @@
     font-size: var(--ct-text-xs);
   }
 }
+
+@layer cartridge.components {
+  @media (pointer: coarse) {
+    :where([data-cartridge], .ct-app-shell) :is(input, textarea, select) {
+      font-size: 16px !important;
+    }
+  }
+}
