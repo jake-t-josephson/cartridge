@@ -5,11 +5,11 @@ import {
   type TreeProps as RACTreeProps,
   type TreeItemProps as RACTreeItemProps,
   Button,
-  Checkbox,
   composeRenderProps,
 } from "react-aria-components";
 import { Children, isValidElement, type ReactNode, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import { Checkbox } from "../checkbox/checkbox";
 import { ChevronRight } from "lucide-react";
 
 export interface TreeProps<T extends object> extends RACTreeProps<T>, RefAttributes<HTMLDivElement> {}
@@ -18,7 +18,7 @@ export interface TreeProps<T extends object> extends RACTreeProps<T>, RefAttribu
  * Nested items that open and close. For one level use `GridList`.
  *
  * @example
- * <Tree aria-label="Categories" selectionMode="single">
+ * <Tree aria-label="Categories" selectionMode="single" defaultExpandedKeys={["food"]}>
  *   <TreeItem id="food" textValue="Food">
  *     Food
  *     <TreeItem id="coffee" textValue="Coffee">Coffee</TreeItem>
@@ -90,5 +90,5 @@ export interface TreeItemCheckboxProps {
  * </Tree>
  */
 export function TreeItemCheckbox({ slot = "selection" }: TreeItemCheckboxProps) {
-  return <Checkbox slot={slot} className="ct-tree__checkbox" />;
+  return <Checkbox slot={slot} />;
 }

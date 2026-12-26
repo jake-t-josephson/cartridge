@@ -5,37 +5,6 @@
     gap: var(--ct-space-1);
   }
 
-  .ct-pagination__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-inline-size: var(--ct-control-h);
-    block-size: var(--ct-control-h);
-    padding-inline: var(--ct-space-2);
-    border-radius: var(--ct-control-radius);
-    border: var(--ct-outline-w) solid var(--ct-outline);
-
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-sm);
-    font-weight: var(--ct-weight-regular);
-    color: var(--ct-fg);
-  }
-
-  .ct-pagination__btn[data-current] {
-    --ct-press-bg: var(--ct-primary);
-    --ct-press-ink: var(--ct-press-tint);
-    color: var(--ct-on-primary);
-    border-color: var(--ct-primary);
-    font-weight: var(--ct-weight-strong);
-  }
-
-  .ct-pagination__btn[data-disabled] {
-    opacity: 0.4;
-    cursor: not-allowed;
-    pointer-events: none;
-    --ct-press-depth: 0px;
-  }
-
   .ct-pagination__ellipsis {
     display: flex;
     align-items: center;

@@ -8,7 +8,7 @@
     box-shadow: var(--ct-shadow);
     background-color: var(--ct-surface);
     overflow: auto;
-    max-block-size: 320px;
+    max-block-size: 360px;
     outline: none;
   }
 
@@ -36,16 +36,7 @@
     gap: var(--ct-space-2);
     padding-block: var(--ct-space-2);
     padding-inline: var(--ct-control-px);
-
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
-    color: var(--ct-fg);
-    cursor: default;
-    outline: none;
-    border-radius: var(--ct-radius-item);
     margin-inline: var(--ct-space-1);
-
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-menu__item-label {
@@ -53,33 +44,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .ct-menu__item[data-focused] {
-    background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
-  }
-
-  /* A tint, not a solid fill: badges, icons and muted text inside must stay readable */
-  .ct-menu__item[data-selected] {
-    background-color: color-mix(in srgb, var(--ct-primary) 16%, transparent);
-    font-weight: var(--ct-weight-strong);
-  }
-
-  .ct-menu__item[data-selected][data-focused] {
-    background-color: color-mix(in srgb, var(--ct-primary) 26%, transparent);
-  }
-
-  /* Space for the tick, so labels line up whether or not one is showing */
-  .ct-item-check {
-    display: inline-block;
-    inline-size: 14px;
-    flex-shrink: 0;
-  }
-
-  .ct-menu__item[data-disabled] {
-    opacity: 0.4;
-    cursor: not-allowed;
-    pointer-events: none;
   }
 
   .ct-menu__item[data-tone="danger"] {
@@ -102,32 +66,29 @@
     color: var(--ct-fg-muted);
   }
 
-  /* ── Sections ───────────────────────────────────────────────────── */
-
-  .ct-menu__section {
-    border-block-start: var(--ct-outline-w) solid var(--ct-rule);
-    margin-block-start: var(--ct-space-1);
-    padding-block-start: var(--ct-space-1);
-  }
-
-  .ct-menu__section:first-child {
-    border-block-start: none;
-    margin-block-start: 0;
-    padding-block-start: 0;
-  }
-
-  .ct-menu__section-label {
-    padding-block: var(--ct-space-1);
-    padding-inline: var(--ct-control-px);
-    font-size: var(--ct-text-xs);
-    font-weight: var(--ct-weight-strong);
-    color: var(--ct-fg-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--ct-label-tracking);
-  }
-
   .ct-menu__list > .ct-separator {
     margin-block: var(--ct-space-1);
     margin-inline: var(--ct-space-2);
+  }
+
+  /* ── ContextMenu: opens at the pointer ──────────────────────────── */
+
+  .ct-context-menu__anchor {
+    position: fixed;
+    inset-block-start: var(--ct-y);
+    left: var(--ct-x);
+    pointer-events: none;
+  }
+
+  /* ── Menubar ────────────────────────────────────────────────────── */
+
+  .ct-menubar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ct-space-1);
+    padding: 3px;
+    background: var(--ct-surface);
+    border: var(--ct-box-w) solid var(--ct-box);
+    border-radius: var(--ct-radius-md);
   }
 }

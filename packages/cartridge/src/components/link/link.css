@@ -7,7 +7,6 @@
   }
 
   .ct-link[data-hovered] {
-    color: var(--ct-primary);
     text-decoration-thickness: 2px;
   }
 

@@ -18,34 +18,6 @@
     padding-inline: var(--ct-space-2);
     /* --tree-item-level starts at 1, so subtract 1 for root level = 0 indent */
     padding-inline-start: calc(var(--ct-space-2) + (var(--tree-item-level, 1) - 1) * var(--ct-space-5));
-    border-radius: var(--ct-radius-item);
-    cursor: default;
-    color: var(--ct-fg);
-    font-size: var(--ct-text-md);
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
-  }
-
-  .ct-tree__item[data-hovered] .ct-tree__content {
-    background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
-  }
-
-  .ct-tree__item[data-focused] .ct-tree__content {
-    background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
-  }
-
-  .ct-tree__item[data-selected] .ct-tree__content {
-    background-color: var(--ct-primary);
-    color: var(--ct-on-primary);
-    font-weight: var(--ct-weight-strong);
-  }
-
-  .ct-tree__item[data-selected][data-focused] .ct-tree__content {
-    filter: brightness(1.1);
-  }
-
-  .ct-tree__item[data-disabled] .ct-tree__content {
-    opacity: 0.4;
-    pointer-events: none;
   }
 
   .ct-tree__chevron {
@@ -75,34 +47,5 @@
   /* RAC 1.22+ sets data-has-child-items only when true; absence = leaf node */
   .ct-tree__item:not([data-has-child-items]) .ct-tree__chevron {
     visibility: hidden;
-  }
-
-  .ct-tree__checkbox {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 16px;
-    block-size: 16px;
-    border-radius: var(--ct-radius-check);
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-bg);
-  }
-
-  .ct-tree__item[data-selected] .ct-tree__content .ct-tree__checkbox {
-    background-color: var(--ct-primary);
-    border-color: var(--ct-primary);
-  }
-
-  .ct-tree__item[data-selected] .ct-tree__content .ct-tree__checkbox::after {
-    content: "";
-    display: block;
-    inline-size: 4px;
-    block-size: 8px;
-    border: 2px solid var(--ct-on-primary);
-    border-block-start: none;
-    border-inline-start: none;
-    rotate: 45deg;
-    translate: 0 -1px;
   }
 }

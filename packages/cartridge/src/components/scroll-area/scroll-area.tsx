@@ -11,7 +11,14 @@ export interface ScrollAreaProps extends ComponentProps<"div"> {
  * Scrolls its content inside a fixed size. Give it an `aria-label`.
  *
  * @example
- * <ScrollArea maxHeight={240} aria-label="Activity">Long content</ScrollArea>
+ * <ScrollArea maxHeight={96} aria-label="Activity">
+ *   <p>Coffee Bar, $4.50</p>
+ *   <p>City Water, $60.00</p>
+ *   <p>Trader Joes, $84.12</p>
+ *   <p>Netflix, $22.99</p>
+ *   <p>Paycheck, $2,400.00</p>
+ *   <p>Rent, $1,850.00</p>
+ * </ScrollArea>
  */
 export function ScrollArea({ orientation = "vertical", maxHeight, maxWidth, className, style, ...props }: ScrollAreaProps) {
   return (

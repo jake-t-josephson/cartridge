@@ -7,18 +7,25 @@ import {
   type ToggleButtonProps as RACToggleButtonProps,
   composeRenderProps,
 } from "react-aria-components";
-import type { RefAttributes } from "react";
+import { createContext, useContext, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { ActionTone, Size, Variant } from "../../vocabulary";
 import { Spinner } from "../spinner";
 
 interface ButtonLook {
-  /** `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text */
+  /**
+   * `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
+   * @default "solid"
+   */
   variant?: Variant;
   /** `danger` when it destroys something. Works with every variant. */
   tone?: ActionTone;
+  /** @default "md" */
   size?: Size;
 }
+
+/** What a group sets for the buttons inside it. Overlays clear it for their own buttons. */
+export const ButtonLookContext = createContext<Pick<ButtonLook, "variant" | "size">>({});
 
 type ButtonLabel =
   | {
@@ -57,13 +64,14 @@ export type ButtonProps = (PressProps | GoProps) & ButtonLabel;
  * @example
  * <Button isIconOnly aria-label="Close" variant="ghost">✕</Button>
  */
-export function Button({ variant = "solid", tone = "neutral", size = "md", isIconOnly, ...props }: ButtonProps) {
+export function Button({ variant, tone = "neutral", size, isIconOnly, ...props }: ButtonProps) {
+  const group = useContext(ButtonLookContext);
   const look = {
     // Both forms take a string or a function; the types just can't say so together.
     className: composeRenderProps(props.className as string, (cls) => cx("ct-button", cls)),
-    "data-variant": variant,
+    "data-variant": variant ?? group.variant ?? "solid",
     "data-tone": tone,
-    "data-size": size,
+    "data-size": size ?? group.size ?? "md",
     "data-icon-only": isIconOnly || undefined,
   };
   if (props.href !== undefined) return <RACLink {...props} {...look} />;
@@ -84,10 +92,17 @@ export function Button({ variant = "solid", tone = "neutral", size = "md", isIco
   );
 }
 
-export interface ToggleButtonProps
-  extends RACToggleButtonProps,
-    Omit<ButtonLook, "tone">,
-    RefAttributes<HTMLButtonElement> {}
+interface ToggleProps extends Omit<RACToggleButtonProps, "aria-label">, RefAttributes<HTMLButtonElement> {
+  /**
+   * `ghost` in a toolbar
+   * @default "outline"
+   */
+  variant?: Extract<Variant, "outline" | "ghost">;
+  /** @default "md" */
+  size?: Size;
+}
+
+export type ToggleButtonProps = ToggleProps & ButtonLabel;
 
 /**
  * Stays pressed until pressed again. Put several in a `ToggleGroup`. For a setting that
@@ -96,14 +111,16 @@ export interface ToggleButtonProps
  * @example
  * <ToggleButton onChange={(isSelected) => console.log(isSelected)}>Show hidden</ToggleButton>
  */
-export function ToggleButton({ variant = "outline", size = "md", className, ...props }: ToggleButtonProps) {
+export function ToggleButton({ variant = "outline", size, isIconOnly, className, ...props }: ToggleButtonProps) {
+  const group = useContext(ButtonLookContext);
   return (
     <RACToggleButton
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-button", "ct-button--toggle", cls))}
       data-variant={variant}
       data-tone="neutral"
-      data-size={size}
+      data-size={size ?? group.size ?? "md"}
+      data-icon-only={isIconOnly || undefined}
     />
   );
 }

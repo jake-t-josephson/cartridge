@@ -30,7 +30,8 @@ export interface BreadcrumbItemProps extends BreadcrumbProps, RefAttributes<HTML
  *
  * @example
  * <Breadcrumbs>
- *   <BreadcrumbItem>Settings</BreadcrumbItem>
+ *   <BreadcrumbItem><Link href="/settings">Settings</Link></BreadcrumbItem>
+ *   <BreadcrumbItem>Tags</BreadcrumbItem>
  * </Breadcrumbs>
  */
 export function BreadcrumbItem({ className, children, ...props }: BreadcrumbItemProps) {

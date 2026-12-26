@@ -9,8 +9,12 @@ import {
 import type { RefAttributes } from "react";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
+import type { Placement } from "../../vocabulary";
+import { ButtonLookContext } from "../button/button";
 
-export interface PopoverProps extends Omit<RACPopoverProps, "children">, RefAttributes<HTMLElement> {
+export interface PopoverProps extends Omit<RACPopoverProps, "children" | "placement">, RefAttributes<HTMLElement> {
+  /** Which side it opens on */
+  placement?: Placement;
   children: DialogProps["children"];
   /** Names it for screen readers. Needed unless the content has a `<Heading slot="title">`. */
   "aria-label"?: string;
@@ -43,7 +47,9 @@ export function Popover({ showArrow = false, className, children, "aria-label": 
           </svg>
         </OverlayArrow>
       )}
-      <Dialog aria-label={ariaLabel} className="ct-popover__content">{children}</Dialog>
+      <ButtonLookContext value={{}}>
+        <Dialog aria-label={ariaLabel} className="ct-popover__content">{children}</Dialog>
+      </ButtonLookContext>
     </RACPopover>
   );
 }

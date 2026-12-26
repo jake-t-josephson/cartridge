@@ -12,7 +12,7 @@ const ENTRIES = {
   "@longplay/cartridge/charts": path.join(src, "charts/index.ts"),
 };
 // Inherited props that every component has, or that agents rarely need.
-const NOISE = /^(aria-|data-|on(?!(Press|Change|Action|Submit|Clear|SelectionChange|OpenChange|SortChange|ExpandedChange|InputChange|Remove|RowAction|ChangeEnd)$)|form(Action|EncType|Method|NoValidate|Target)?$|slot$|translate$|render$|dir$|lang$|hidden$|inert$|key$|ref$|style$|className$|children$|id$|dangerously|preventFocusOnPress|routerOptions|ping|referrerPolicy|UNSTABLE|suppressHydration|excludeFromTabOrder)/;
+const NOISE = /^(aria-|data-|on(?!(Press|Change|Action|Submit|Clear|SelectionChange|OpenChange|SortChange|ExpandedChange|InputChange|Remove|RowAction|ChangeEnd)$)|form(Action|EncType|Method|NoValidate|Target)?$|slot$|translate$|render$|dir$|lang$|hidden$|inert$|key$|ref$|style$|className$|children$|id$|dangerously|inputRef$|preventFocusOnPress|routerOptions|ping|referrerPolicy|UNSTABLE|suppressHydration|excludeFromTabOrder)/;
 
 const config = ts.parseJsonConfigFileContent(
   ts.readConfigFile(path.join(root, "tsconfig.json"), ts.sys.readFile).config, ts.sys, root,
@@ -30,6 +30,14 @@ function printType(prop, declared, type, at) {
   const whole = checker.getTypeOfSymbolAtLocation(prop, at);
   if (names.includes("ReactPortal") || whole.aliasSymbol?.name === "ReactNode") return "ReactNode";
   return checker.typeToString(type, at, flags).replace(/import\("[^"]*"\)\./g, "").replace(/\bReact\./g, "").replace(/\s+/g, " ");
+}
+
+// What a prop is when left out: from the function's own defaults, or its @default comment.
+function readDefault(prop, declaration) {
+  const names = declaration.parameters?.[0]?.name;
+  const own = names && ts.isObjectBindingPattern(names) && names.elements.find((e) => (e.propertyName ?? e.name).getText() === prop.name)?.initializer?.getText();
+  const said = own || text(prop.getJsDocTags(checker).find((t) => t.name === "default")?.text);
+  return /^(["'].*["']|true|false|-?\d+(\.\d+)?)$/.test(said) ? said.replaceAll(/^["']|["']$/g, "") : undefined;
 }
 
 function readProps(symbol, declaration) {
@@ -56,6 +64,7 @@ function readProps(symbol, declaration) {
       isOwn: Boolean(d?.getSourceFile().fileName.startsWith(src)),
       isHtml: Boolean(d?.getSourceFile().fileName.includes("@types/react")),
       description: text(p.getDocumentationComment(checker)),
+      default: readDefault(p, declaration),
     };
   });
 }
@@ -142,7 +151,7 @@ Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` pa
 - \`tone\` is what it means: neutral, info, success, warning, danger. Buttons only take neutral and danger.
 - \`variant\` is how strong it looks: solid, outline, ghost, link. Buttons default to solid. Never use it for meaning.
 - \`size\` is sm, md or lg. Defaults to md.
-- \`placement\` is where it appears: left, right, top, bottom, center.
+- \`placement\` is where it appears: top, bottom, left or right. Things that open beside a button also take \`start\` or \`end\`, as in \`bottom end\`.
 - On/off options start with \`is\`, \`show\` or \`allows\`: \`isDisabled\`, \`showArrow\`.
 - Pressing is \`onPress\`, not onClick. \`onChange\` gives you the value, not an event.
 - Uncontrolled start values are \`defaultValue\`, \`defaultSelected\`, \`defaultOpen\`, \`defaultSelectedKey\`.
@@ -183,7 +192,8 @@ ${TOKENS}
 | A panel from the side | \`Dialog placement="right"\` |
 | Ask before something destructive | \`AlertDialog tone="danger"\` |
 | A small panel by a button | \`DialogTrigger\` with \`Popover\` |
-| A list of actions | \`MenuTrigger\` with \`Menu\` |
+| A list of actions / the same on right-click | \`MenuTrigger\` with \`Menu\` / \`ContextMenu\` |
+| Buttons that each act / buttons where one stays on | \`ButtonGroup\` / \`ToggleGroup\`. Set \`size\` on the group |
 | Several of a few, in a form / as a filter | \`CheckboxGroup\` / \`TagGroup selectionMode="multiple"\` |
 | One of a few / one of many / search many | \`RadioGroup\` / \`Select\` / \`ComboBox\` |
 | Applies at once / applies on save | \`Switch\` / \`Checkbox\` |
@@ -201,7 +211,7 @@ export function buildGuide(components) {
     const parts = list.filter((c) => c.isComponent || c.example).map((c) => {
       const listed = c.props.filter(isListed);
       const own = listed.filter((p) => p.isOwn || p.isRequired).map((p) =>
-        `- \`${p.name}${p.isRequired ? "" : "?"}\`: \`${p.type.replace(/\s+/g, " ")}\`${p.description ? ` — ${p.description.replace(/\s+/g, " ")}` : ""}`);
+        `- \`${p.name}${p.isRequired ? "" : "?"}\`: \`${p.type.replace(/\s+/g, " ")}\`${p.default ? `, default \`${p.default}\`` : ""}${p.description ? ` — ${p.description.replace(/\s+/g, " ")}` : ""}`);
       const rest = listed.filter((p) => !p.isOwn && !p.isRequired)
         .map((p) => `\`${p.name}${p.type.length < 90 && p.type !== "boolean" ? `: ${p.type}` : ""}\``);
       return [`### ${c.name}`, c.description, own.join("\n"), rest.length ? `Also: ${rest.join(", ")}` : "", `\`\`\`tsx\n${[c.example, ...c.moreExamples].join("\n\n")}\n\`\`\``].filter(Boolean).join("\n\n");

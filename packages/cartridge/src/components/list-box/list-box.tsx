@@ -13,14 +13,14 @@ import type { ReactNode, RefAttributes } from "react";
 import { Check } from "lucide-react";
 import { cx } from "../../utils/cx";
 
-export interface ListBoxProps<T extends object> extends RACListBoxProps<T>, RefAttributes<HTMLDivElement> {}
+export interface ListBoxProps<T extends object> extends Omit<RACListBoxProps<T>, "layout" | "orientation">, RefAttributes<HTMLDivElement> {}
 
 /**
  * Options that stay visible, to pick one or several. When space is tight use `Select`;
  * for rows with buttons inside use `GridList`.
  *
  * @example
- * <ListBox aria-label="Accounts" selectionMode="single">
+ * <ListBox aria-label="Accounts" selectionMode="single" defaultSelectedKeys={["checking"]}>
  *   <ListBoxItem id="checking">Checking</ListBoxItem>
  *   <ListBoxItem id="savings">Savings</ListBoxItem>
  * </ListBox>

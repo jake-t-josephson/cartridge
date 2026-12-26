@@ -1,7 +1,7 @@
-import { Button } from "react-aria-components";
 import type { ComponentProps } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cx } from "../../utils/cx";
+import { Button } from "../button";
 
 export interface PaginationProps extends Omit<ComponentProps<"nav">, "onChange"> {
   /** The current page, counting from 1 */
@@ -36,7 +36,7 @@ export function pageRange(page: number, totalPages: number, maxPages: number): (
 export function Pagination({ page, totalPages, onChange, maxPages = 7, className, ...props }: PaginationProps) {
   return (
     <nav aria-label="Pagination" {...props} className={cx("ct-pagination", className)}>
-      <Button className="ct-pagination__btn" aria-label="Previous page" isDisabled={page <= 1} onPress={() => { onChange(page - 1); }}>
+      <Button variant="outline" isIconOnly aria-label="Previous page" isDisabled={page <= 1} onPress={() => { onChange(page - 1); }}>
         <ChevronLeft size={16} aria-hidden="true" />
       </Button>
       {pageRange(page, totalPages, maxPages).map((p, i) =>
@@ -45,17 +45,17 @@ export function Pagination({ page, totalPages, onChange, maxPages = 7, className
         ) : (
           <Button
             key={p}
-            className="ct-pagination__btn"
+            isIconOnly
+            variant={p === page ? "solid" : "outline"}
             aria-label={`Page ${p}`}
             aria-current={p === page ? "page" : undefined}
-            data-current={p === page || undefined}
             onPress={() => { onChange(p); }}
           >
             {p}
           </Button>
         ),
       )}
-      <Button className="ct-pagination__btn" aria-label="Next page" isDisabled={page >= totalPages} onPress={() => { onChange(page + 1); }}>
+      <Button variant="outline" isIconOnly aria-label="Next page" isDisabled={page >= totalPages} onPress={() => { onChange(page + 1); }}>
         <ChevronRight size={16} aria-hidden="true" />
       </Button>
     </nav>

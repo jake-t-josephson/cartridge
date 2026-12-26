@@ -14,6 +14,7 @@ import { useContext, type ReactNode, type RefAttributes } from "react";
 import { X } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
+import { ButtonLookContext } from "../button/button";
 
 export interface DialogTriggerProps extends RACDialogTriggerProps {
   /** The button first, then the `Dialog` or `Popover` it opens */
@@ -89,6 +90,7 @@ export function Dialog({
       data-placement={placement}
     >
       <Modal className="ct-dialog-panel" data-placement={placement}>
+        <ButtonLookContext value={{}}>
         <RACDialog {...props} className={cx("ct-dialog", className)}>
           {composeRenderProps(children, (content) => (
             <>
@@ -105,6 +107,7 @@ export function Dialog({
             </>
           ))}
         </RACDialog>
+        </ButtonLookContext>
       </Modal>
     </ModalOverlay>
   );

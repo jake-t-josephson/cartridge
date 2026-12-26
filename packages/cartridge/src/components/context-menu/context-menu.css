@@ -1,8 +1,0 @@
-@layer cartridge.components {
-  .ct-context-menu__anchor {
-    position: fixed;
-    inset-block-start: var(--ct-y);
-    left: var(--ct-x);
-    pointer-events: none;
-  }
-}

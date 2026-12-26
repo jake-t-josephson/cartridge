@@ -1,0 +1,89 @@
+/* One look for a row in ListBox, Select, ComboBox, Menu, GridList and Tree. */
+@layer cartridge.components {
+  .ct-listbox__item,
+  .ct-menu__item,
+  .ct-grid-list__item,
+  .ct-tree__content {
+    border-radius: var(--ct-radius-item);
+    font-family: var(--ct-font-body);
+    font-size: var(--ct-text-md);
+    color: var(--ct-fg);
+    cursor: default;
+    outline: none;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+  }
+
+  .ct-grid-list__item[data-hovered],
+  .ct-tree__item[data-hovered] > .ct-tree__content {
+    background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
+  }
+
+  .ct-listbox__item[data-focused],
+  .ct-menu__item[data-focused] {
+    background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
+  }
+
+  .ct-grid-list__item[data-focus-visible],
+  .ct-tree__item[data-focus-visible] > .ct-tree__content {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: calc(-1 * var(--ct-focus-w));
+  }
+
+  /* A tint, not a solid fill: badges, icons and muted text inside must stay readable */
+  .ct-listbox__item[data-selected],
+  .ct-menu__item[data-selected],
+  .ct-grid-list__item[data-selected],
+  .ct-tree__item[data-selected] > .ct-tree__content {
+    background-color: color-mix(in srgb, var(--ct-primary) 16%, transparent);
+    font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-listbox__item[data-selected][data-focused],
+  .ct-menu__item[data-selected][data-focused],
+  .ct-grid-list__item[data-selected][data-hovered],
+  .ct-tree__item[data-selected][data-hovered] > .ct-tree__content {
+    background-color: color-mix(in srgb, var(--ct-primary) 26%, transparent);
+  }
+
+  .ct-listbox__item[data-disabled],
+  .ct-menu__item[data-disabled],
+  .ct-grid-list__item[data-disabled],
+  .ct-tree__item[data-disabled] > .ct-tree__content {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Space for the tick, so labels line up whether or not one is showing */
+  .ct-item-check {
+    display: inline-block;
+    inline-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Titled groups */
+  .ct-listbox__section,
+  .ct-menu__section {
+    border-block-start: var(--ct-box-w) solid var(--ct-rule);
+    margin-block-start: var(--ct-space-1);
+    padding-block-start: var(--ct-space-1);
+  }
+
+  .ct-listbox__section:first-child,
+  .ct-menu__section:first-child {
+    border-block-start: none;
+    margin-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  .ct-listbox__section-label,
+  .ct-menu__section-label {
+    padding-block: var(--ct-space-1);
+    padding-inline: calc(var(--ct-control-px) + var(--ct-space-1)); /* In line with the rows */
+    font-size: var(--ct-text-xs);
+    font-weight: var(--ct-weight-strong);
+    color: var(--ct-fg-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--ct-label-tracking);
+  }
+}

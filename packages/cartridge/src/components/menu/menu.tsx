@@ -10,7 +10,6 @@ import {
   MenuTrigger as RACMenuTrigger,
   type MenuTriggerProps as RACMenuTriggerProps,
   Popover,
-  type PopoverProps,
   SubmenuTrigger as RACSubmenuTrigger,
   type SubmenuTriggerProps,
   composeRenderProps,
@@ -19,23 +18,25 @@ import type { ReactNode, RefAttributes } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
-import type { ActionTone } from "../../vocabulary";
+import type { ActionTone, Placement } from "../../vocabulary";
 
 export type { SubmenuTriggerProps };
 
-export interface MenuTriggerProps extends RACMenuTriggerProps {
+export interface MenuTriggerProps extends Omit<RACMenuTriggerProps, "trigger"> {
   /** The button first, then its `Menu` */
   children: ReactNode;
 }
 
 /**
- * Opens a `Menu` when its button is pressed.
+ * Opens a `Menu` when its button is pressed. For right-click use `ContextMenu`.
  *
  * @example
  * <MenuTrigger>
  *   <Button variant="outline">Actions</Button>
  *   <Menu onAction={(id) => console.log(id)}>
- *     <MenuItem id="rename">Rename</MenuItem>
+ *     <MenuItem id="rename" shortcut="⌘R">Rename</MenuItem>
+ *     <MenuItem id="copy">Copy</MenuItem>
+ *     <Separator />
  *     <MenuItem id="delete" tone="danger">Delete</MenuItem>
  *   </Menu>
  * </MenuTrigger>
@@ -45,7 +46,8 @@ export function MenuTrigger(props: MenuTriggerProps) {
 }
 
 export interface MenuProps<T extends object> extends RACMenuProps<T>, RefAttributes<HTMLDivElement> {
-  placement?: PopoverProps["placement"];
+  /** Which side it opens on */
+  placement?: Placement;
 }
 
 /**
@@ -54,9 +56,22 @@ export interface MenuProps<T extends object> extends RACMenuProps<T>, RefAttribu
  *
  * @example
  * <MenuTrigger>
- *   <Button isIconOnly aria-label="More">…</Button>
- *   <Menu>
- *     <MenuItem onAction={() => console.log("copy")} shortcut="⌘C">Copy</MenuItem>
+ *   <Button variant="outline">Actions</Button>
+ *   <Menu onAction={(id) => console.log(id)}>
+ *     <MenuSection title="Budget">
+ *       <MenuItem id="copy" shortcut="⌘C">Copy last month</MenuItem>
+ *       <MenuItem id="plan" href="/henge/budgeting">Plan the year</MenuItem>
+ *     </MenuSection>
+ *     <MenuItem id="delete" tone="danger">Delete</MenuItem>
+ *   </Menu>
+ * </MenuTrigger>
+ *
+ * @example
+ * <MenuTrigger>
+ *   <Button variant="outline">Sort by</Button>
+ *   <Menu selectionMode="single" defaultSelectedKeys={["date"]}>
+ *     <MenuItem id="date">Date</MenuItem>
+ *     <MenuItem id="amount">Amount</MenuItem>
  *   </Menu>
  * </MenuTrigger>
  */

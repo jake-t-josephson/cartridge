@@ -1,5 +1,4 @@
 import {
-  Button,
   MenuTrigger,
   Toolbar,
   type MenuTriggerProps,
@@ -8,7 +7,8 @@ import {
 } from "react-aria-components";
 import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
-import { Menu, type MenuProps } from "../menu";
+import { Button } from "../button";
+import { Menu, type MenuProps } from "./menu";
 
 export interface MenubarProps extends ToolbarProps, RefAttributes<HTMLDivElement> {}
 
@@ -48,7 +48,7 @@ export interface MenubarMenuProps
 export function MenubarMenu({ label, children, onAction, ...triggerProps }: MenubarMenuProps) {
   return (
     <MenuTrigger {...triggerProps}>
-      <Button className="ct-menubar__trigger">{label}</Button>
+      <Button variant="ghost" size="sm">{label}</Button>
       <Menu onAction={onAction}>{children}</Menu>
     </MenuTrigger>
   );

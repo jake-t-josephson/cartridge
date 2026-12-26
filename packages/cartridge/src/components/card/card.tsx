@@ -13,7 +13,7 @@ export interface CardProps extends ComponentProps<"div"> {
  *
  * @example
  * <Card showStripe>
- *   <Badge tone="success">On track</Badge>
+ *   <Meter label="Groceries" value={40} valueLabel="$200 of $500" tone="success" />
  * </Card>
  */
 export function Card({ showStripe = false, isPadded = true, className, children, ...props }: CardProps) {

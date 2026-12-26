@@ -54,3 +54,13 @@ Shipped as one file per component, so an app only loads the ones a page uses.
 - Everything you press reacts when you point at it and sinks when you press it. The styles live in `press.css`.
 - Fields are white (sunk in dark mode) and flat, so they no longer look like buttons.
 - Cards, tables, lists and other boxes have a thin, soft border: `--ct-box` and `--ct-box-w`.
+
+**One way to do each thing**
+
+- `ButtonGroup` and `ToggleGroup` take `size` for every button inside, and `ButtonGroup` takes `variant` (outline by default). They share one stylesheet.
+- `ToggleButton` takes `isIconOnly`, and only the outline and ghost variants.
+- `ListBox`, `Select`, `ComboBox`, `Menu`, `GridList` and `Tree` share one row style. A selected row is a light tint with a tick or a checkbox.
+- `placement` takes eight sides on everything that opens beside something, instead of 22.
+- `ContextMenu` and `Menubar` live with `Menu`. `MenuTrigger` no longer takes `trigger`.
+- `Link` needs an `href`. `Pagination` uses `Button`.
+- The guide lists each option's default.

@@ -11,7 +11,8 @@
         "name": "locale",
         "type": "string",
         "isRequired": false,
-        "description": "For dates and numbers, such as \"en-US\""
+        "description": "For dates and numbers, such as \"en-US\"",
+        "default": "en-US"
       },
       {
         "name": "navigate",
@@ -29,13 +30,15 @@
         "name": "theme",
         "type": "\"light\" | \"dark\" | \"system\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "system"
       },
       {
         "name": "density",
         "type": "\"compact\" | \"default\" | \"touch\"",
         "isRequired": false,
-        "description": "`touch` makes controls bigger, `compact` smaller"
+        "description": "`touch` makes controls bigger, `compact` smaller",
+        "default": "default"
       },
       {
         "name": "cartridge",
@@ -87,7 +90,8 @@
         "name": "tone",
         "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
         "isRequired": false,
-        "description": "`warning` and `danger` interrupt screen readers; the others wait their turn"
+        "description": "`warning` and `danger` interrupt screen readers; the others wait their turn",
+        "default": "info"
       },
       {
         "name": "title",
@@ -133,19 +137,22 @@
         "name": "confirmLabel",
         "type": "string",
         "isRequired": false,
-        "description": "Name the action, such as \"Delete\""
+        "description": "Name the action, such as \"Delete\"",
+        "default": "Confirm"
       },
       {
         "name": "cancelLabel",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "Cancel"
       },
       {
         "name": "tone",
         "type": "\"neutral\" | \"danger\"",
         "isRequired": false,
-        "description": "`danger` when the action destroys something"
+        "description": "`danger` when the action destroys something",
+        "default": "neutral"
       },
       {
         "name": "onConfirm",
@@ -197,7 +204,8 @@
         "name": "alt",
         "type": "string",
         "isRequired": false,
-        "description": "Who it is. Leave empty when the name is written beside it."
+        "description": "Who it is. Leave empty when the name is written beside it.",
+        "default": ""
       },
       {
         "name": "fallback",
@@ -209,7 +217,8 @@
         "name": "size",
         "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
         "isRequired": false,
-        "description": "Also `xs` and `xl`, which only Avatar has"
+        "description": "Also `xs` and `xl`, which only Avatar has",
+        "default": "md"
       }
     ]
   },
@@ -225,13 +234,15 @@
         "name": "tone",
         "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
         "isRequired": false,
-        "description": "What the status means. Keep `success` for good news."
+        "description": "What the status means. Keep `success` for good news.",
+        "default": "neutral"
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       }
     ]
   },
@@ -274,7 +285,7 @@
     "group": "breadcrumb",
     "from": "@longplay/cartridge",
     "description": "One step in `Breadcrumbs`. Put a `Link` in all but the last.",
-    "example": "<Breadcrumbs>\n  <BreadcrumbItem>Settings</BreadcrumbItem>\n</Breadcrumbs>",
+    "example": "<Breadcrumbs>\n  <BreadcrumbItem><Link href=\"/settings\">Settings</Link></BreadcrumbItem>\n  <BreadcrumbItem>Tags</BreadcrumbItem>\n</Breadcrumbs>",
     "moreExamples": [],
     "props": []
   },
@@ -312,7 +323,8 @@
         "name": "type",
         "type": "\"button\" | \"submit\" | \"reset\"",
         "isRequired": false,
-        "description": "The behavior of the button when used in an HTML form."
+        "description": "The behavior of the button when used in an HTML form.",
+        "default": "button"
       },
       {
         "name": "name",
@@ -336,19 +348,22 @@
         "name": "variant",
         "type": "\"link\" | \"solid\" | \"outline\" | \"ghost\"",
         "isRequired": false,
-        "description": "`solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text"
+        "description": "`solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text",
+        "default": "solid"
       },
       {
         "name": "tone",
         "type": "\"neutral\" | \"danger\"",
         "isRequired": false,
-        "description": "`danger` when it destroys something. Works with every variant."
+        "description": "`danger` when it destroys something. Works with every variant.",
+        "default": "neutral"
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       },
       {
         "name": "isIconOnly",
@@ -403,6 +418,20 @@
     "moreExamples": [],
     "props": [
       {
+        "name": "variant",
+        "type": "\"outline\" | \"ghost\"",
+        "isRequired": false,
+        "description": "`ghost` in a toolbar",
+        "default": "outline"
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "",
+        "default": "md"
+      },
+      {
         "name": "autoFocus",
         "type": "boolean",
         "isRequired": false,
@@ -439,16 +468,16 @@
         "description": "Whether the element should be selected (uncontrolled)."
       },
       {
-        "name": "variant",
-        "type": "\"link\" | \"solid\" | \"outline\" | \"ghost\"",
+        "name": "isIconOnly",
+        "type": "boolean",
         "isRequired": false,
-        "description": "`solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text"
+        "description": "Square, for just an icon people already recognise. Needs an `aria-label`."
       },
       {
-        "name": "size",
-        "type": "\"sm\" | \"md\" | \"lg\"",
+        "name": "aria-label",
+        "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "What it does, for screen readers. Required with `isIconOnly`."
       }
     ]
   },
@@ -457,14 +486,29 @@
     "group": "button-group",
     "from": "@longplay/cartridge",
     "description": "Joins buttons for separate actions that belong together, such as back and forward.\nEach press does something. If a choice should stay on, use `ToggleGroup`.",
-    "example": "<ButtonGroup aria-label=\"Zoom\">\n  <Button variant=\"outline\">In</Button>\n  <Button variant=\"outline\">Out</Button>\n</ButtonGroup>",
+    "example": "<ButtonGroup aria-label=\"Month\">\n  <Button>Previous</Button>\n  <Button>Next</Button>\n</ButtonGroup>",
     "moreExamples": [],
     "props": [
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "horizontal"
+      },
+      {
+        "name": "variant",
+        "type": "\"solid\" | \"outline\"",
+        "isRequired": false,
+        "description": "For every button inside",
+        "default": "outline"
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "For every button inside",
+        "default": "md"
       }
     ]
   },
@@ -504,7 +548,8 @@
         "name": "autoFocus",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether to automatically focus the calendar when it mounts."
+        "description": "Whether to automatically focus the calendar when it mounts.",
+        "default": "false"
       },
       {
         "name": "onChange",
@@ -516,7 +561,8 @@
         "name": "isDisabled",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether the calendar is disabled."
+        "description": "Whether the calendar is disabled.",
+        "default": "false"
       },
       {
         "name": "value",
@@ -528,7 +574,8 @@
         "name": "selectionMode",
         "type": "\"single\"",
         "isRequired": false,
-        "description": "Whether single or multiple selection is enabled."
+        "description": "Whether single or multiple selection is enabled.",
+        "default": "single"
       },
       {
         "name": "isDateUnavailable",
@@ -552,7 +599,8 @@
         "name": "isReadOnly",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether the calendar value is immutable."
+        "description": "Whether the calendar value is immutable.",
+        "default": "false"
       },
       {
         "name": "focusedValue",
@@ -588,7 +636,8 @@
         "name": "selectionAlignment",
         "type": "\"center\" | \"start\" | \"end\"",
         "isRequired": false,
-        "description": "Determines the alignment of the visible months on initial render based on the current selection\nor current date if there is no selection."
+        "description": "Determines the alignment of the visible months on initial render based on the current selection\nor current date if there is no selection.",
+        "default": "center"
       },
       {
         "name": "weeksInMonth",
@@ -603,20 +652,22 @@
     "group": "card",
     "from": "@longplay/cartridge",
     "description": "Groups related content on a flat surface. It is not pressable.",
-    "example": "<Card showStripe>\n  <Badge tone=\"success\">On track</Badge>\n</Card>",
+    "example": "<Card showStripe>\n  <Meter label=\"Groceries\" value={40} valueLabel=\"$200 of $500\" tone=\"success\" />\n</Card>",
     "moreExamples": [],
     "props": [
       {
         "name": "showStripe",
         "type": "boolean",
         "isRequired": false,
-        "description": "Colour stripe along the top."
+        "description": "Colour stripe along the top.",
+        "default": "false"
       },
       {
         "name": "isPadded",
         "type": "boolean",
         "isRequired": false,
-        "description": "Turn off when the content should reach the edges, such as a table"
+        "description": "Turn off when the content should reach the edges, such as a table",
+        "default": "true"
       }
     ]
   },
@@ -637,12 +688,6 @@
     "example": "<Checkbox onChange={(isSelected) => console.log(isSelected)}>Split this transaction</Checkbox>",
     "moreExamples": [],
     "props": [
-      {
-        "name": "inputRef",
-        "type": "((instance: HTMLInputElement | null) => void | (() => VoidOrUndefinedOnly) | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<HTMLInputElement | null>",
-        "isRequired": false,
-        "description": "A ref for the HTML input element."
-      },
       {
         "name": "autoFocus",
         "type": "boolean",
@@ -725,7 +770,8 @@
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       }
     ]
   },
@@ -795,7 +841,8 @@
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "label",
@@ -835,7 +882,8 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       },
       {
         "name": "defaultValue",
@@ -895,7 +943,8 @@
         "name": "selectionMode",
         "type": "\"single\"",
         "isRequired": false,
-        "description": "Whether single or multiple selection is enabled."
+        "description": "Whether single or multiple selection is enabled.",
+        "default": "single"
       },
       {
         "name": "isReadOnly",
@@ -913,7 +962,8 @@
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "isRequired",
@@ -985,7 +1035,8 @@
         "name": "menuTrigger",
         "type": "\"input\" | \"manual\" | \"focus\"",
         "isRequired": false,
-        "description": "The interaction required to display the ComboBox menu."
+        "description": "The interaction required to display the ComboBox menu.",
+        "default": "input"
       },
       {
         "name": "defaultFilter",
@@ -997,7 +1048,8 @@
         "name": "formValue",
         "type": "\"text\" | \"key\"",
         "isRequired": false,
-        "description": "Whether the text or key of the selected item is submitted as part of an HTML form. When\n`allowsCustomValue` is `true`, this option does not apply and the text is always submitted."
+        "description": "Whether the text or key of the selected item is submitted as part of an HTML form. When\n`allowsCustomValue` is `true`, this option does not apply and the text is always submitted.",
+        "default": "key"
       },
       {
         "name": "allowsEmptyCollection",
@@ -1027,7 +1079,7 @@
   },
   {
     "name": "ContextMenu",
-    "group": "context-menu",
+    "group": "menu",
     "from": "@longplay/cartridge",
     "description": "A `Menu` that opens on right-click or the keyboard's menu key. It is easy to miss,\nso offer the same actions somewhere visible too.",
     "example": "<ContextMenu\n  menu={<Menu aria-label=\"Row actions\"><MenuItem id=\"hide\">Hide</MenuItem></Menu>}\n>\n  <Button variant=\"ghost\">Coffee, $4.50</Button>\n</ContextMenu>",
@@ -1059,7 +1111,8 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       },
       {
         "name": "defaultValue",
@@ -1197,7 +1250,8 @@
         "name": "hideTimeZone",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether to hide the time zone abbreviation."
+        "description": "Whether to hide the time zone abbreviation.",
+        "default": "false"
       },
       {
         "name": "shouldForceLeadingZeros",
@@ -1209,13 +1263,15 @@
         "name": "shouldCloseOnSelect",
         "type": "boolean | (() => boolean)",
         "isRequired": false,
-        "description": "Determines whether the date picker popover should close automatically when a date is selected."
+        "description": "Determines whether the date picker popover should close automatically when a date is selected.",
+        "default": "true"
       },
       {
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "label",
@@ -1249,7 +1305,8 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       },
       {
         "name": "defaultValue",
@@ -1375,7 +1432,8 @@
         "name": "hideTimeZone",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether to hide the time zone abbreviation."
+        "description": "Whether to hide the time zone abbreviation.",
+        "default": "false"
       },
       {
         "name": "shouldForceLeadingZeros",
@@ -1405,13 +1463,15 @@
         "name": "shouldCloseOnSelect",
         "type": "boolean | (() => boolean)",
         "isRequired": false,
-        "description": "Determines whether the date picker popover should close automatically when a date is selected."
+        "description": "Determines whether the date picker popover should close automatically when a date is selected.",
+        "default": "true"
       },
       {
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "label",
@@ -1485,19 +1545,22 @@
         "name": "placement",
         "type": "\"center\" | \"left\" | \"right\" | \"top\" | \"bottom\"",
         "isRequired": false,
-        "description": "`center` is a dialog. The edges make it a drawer."
+        "description": "`center` is a dialog. The edges make it a drawer.",
+        "default": "center"
       },
       {
         "name": "showStripe",
         "type": "boolean",
         "isRequired": false,
-        "description": "Colour stripe along the top."
+        "description": "Colour stripe along the top.",
+        "default": "false"
       },
       {
         "name": "role",
         "type": "\"dialog\" | \"alertdialog\"",
         "isRequired": false,
-        "description": "The accessibility role for the dialog."
+        "description": "The accessibility role for the dialog.",
+        "default": "dialog"
       },
       {
         "name": "isEntering",
@@ -1527,13 +1590,15 @@
         "name": "isDismissable",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether to close the modal when the user interacts outside it."
+        "description": "Whether to close the modal when the user interacts outside it.",
+        "default": "true"
       },
       {
         "name": "isKeyboardDismissDisabled",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether pressing the escape key to close the modal should be disabled."
+        "description": "Whether pressing the escape key to close the modal should be disabled.",
+        "default": "false"
       }
     ]
   },
@@ -1622,45 +1687,9 @@
     "group": "grid-list",
     "from": "@longplay/cartridge",
     "description": "A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;\nfor columns use `Table`.",
-    "example": "<GridList aria-label=\"Rules\" items={[{ id: \"1\", name: \"Coffee\" }]}>\n  {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}\n</GridList>",
+    "example": "<GridList aria-label=\"Rules\" selectionMode=\"multiple\" items={[{ id: \"1\", name: \"Coffee\" }, { id: \"2\", name: \"Rent\" }]}>\n  {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}\n</GridList>",
     "moreExamples": [],
     "props": [
-      {
-        "name": "disallowTypeAhead",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether typeahead navigation is disabled."
-      },
-      {
-        "name": "selectionBehavior",
-        "type": "\"toggle\" | \"replace\"",
-        "isRequired": false,
-        "description": "How multiple selection should behave in the collection."
-      },
-      {
-        "name": "dragAndDropHooks",
-        "type": "DragAndDropHooks<NoInfer<T>>",
-        "isRequired": false,
-        "description": "The drag and drop hooks returned by `useDragAndDrop` used to enable drag and drop behavior for\nthe GridList."
-      },
-      {
-        "name": "renderEmptyState",
-        "type": "(props: GridListRenderProps) => ReactNode",
-        "isRequired": false,
-        "description": "Provides content to display when there are no items in the list."
-      },
-      {
-        "name": "layout",
-        "type": "\"grid\" | \"stack\"",
-        "isRequired": false,
-        "description": "Whether the items are arranged in a stack or grid."
-      },
-      {
-        "name": "orientation",
-        "type": "\"horizontal\" | \"vertical\"",
-        "isRequired": false,
-        "description": "The primary orientation of the items. Usually this is the direction that the collection\nscrolls."
-      },
       {
         "name": "autoFocus",
         "type": "boolean | FocusStrategy",
@@ -1680,6 +1709,12 @@
         "description": "Item objects in the collection."
       },
       {
+        "name": "dependencies",
+        "type": "readonly any[]",
+        "isRequired": false,
+        "description": "Values that should invalidate the item cache when using dynamic collections."
+      },
+      {
         "name": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "isRequired": false,
@@ -1690,6 +1725,13 @@
         "type": "(keys: Selection) => void",
         "isRequired": false,
         "description": "Handler that is called when the selection changes."
+      },
+      {
+        "name": "selectionBehavior",
+        "type": "\"toggle\" | \"replace\"",
+        "isRequired": false,
+        "description": "How multiple selection should behave in the collection.",
+        "default": "toggle"
       },
       {
         "name": "shouldSelectOnPressUp",
@@ -1707,7 +1749,8 @@
         "name": "escapeKeyBehavior",
         "type": "\"none\" | \"clearSelection\"",
         "isRequired": false,
-        "description": "Whether pressing the escape key should clear selection in the grid list or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually."
+        "description": "Whether pressing the escape key should clear selection in the grid list or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually.",
+        "default": "clearSelection"
       },
       {
         "name": "disallowEmptySelection",
@@ -1731,19 +1774,34 @@
         "name": "keyboardNavigationBehavior",
         "type": "\"tab\" | \"arrow\"",
         "isRequired": false,
-        "description": "Whether keyboard navigation to focusable elements within grid list items is\nvia the left/right arrow keys or the tab key."
+        "description": "Whether keyboard navigation to focusable elements within grid list items is\nvia the left/right arrow keys or the tab key.",
+        "default": "arrow"
       },
       {
         "name": "disabledBehavior",
         "type": "\"all\" | \"selection\"",
         "isRequired": false,
-        "description": "Whether `disabledKeys` applies to all interactions, or only selection."
+        "description": "Whether `disabledKeys` applies to all interactions, or only selection.",
+        "default": "all"
       },
       {
-        "name": "dependencies",
-        "type": "readonly any[]",
+        "name": "disallowTypeAhead",
+        "type": "boolean",
         "isRequired": false,
-        "description": "Values that should invalidate the item cache when using dynamic collections."
+        "description": "Whether typeahead navigation is disabled.",
+        "default": "false"
+      },
+      {
+        "name": "dragAndDropHooks",
+        "type": "DragAndDropHooks<NoInfer<T>>",
+        "isRequired": false,
+        "description": "The drag and drop hooks returned by `useDragAndDrop` used to enable drag and drop behavior for\nthe GridList."
+      },
+      {
+        "name": "renderEmptyState",
+        "type": "(props: GridListRenderProps) => ReactNode",
+        "isRequired": false,
+        "description": "Provides content to display when there are no items in the list."
       }
     ]
   },
@@ -1860,10 +1918,18 @@
     "name": "Link",
     "group": "link",
     "from": "@longplay/cartridge",
-    "description": "Goes to another page. If it does something instead, use `Button`.",
-    "example": "<Link href=\"/henge/transactions\" isQuiet>All transactions</Link>",
-    "moreExamples": [],
+    "description": "Goes to another page, as text. To look like a button use `Button href`; to do something\nuse `Button onPress`, with `variant=\"link\"` if it should look like this.",
+    "example": "<Link href=\"/henge/transactions\">All transactions</Link>",
+    "moreExamples": [
+      "<Link href=\"/henge/transactions\" isQuiet>See all</Link>"
+    ],
     "props": [
+      {
+        "name": "href",
+        "type": "string",
+        "isRequired": true,
+        "description": "Where it goes"
+      },
       {
         "name": "isQuiet",
         "type": "boolean",
@@ -1881,12 +1947,6 @@
         "type": "string",
         "isRequired": false,
         "description": "The relationship between the linked resource and the current page. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel)."
-      },
-      {
-        "name": "href",
-        "type": "string",
-        "isRequired": false,
-        "description": "A URL to link to. See [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#href)."
       },
       {
         "name": "target",
@@ -1925,39 +1985,9 @@
     "group": "list-box",
     "from": "@longplay/cartridge",
     "description": "Options that stay visible, to pick one or several. When space is tight use `Select`;\nfor rows with buttons inside use `GridList`.",
-    "example": "<ListBox aria-label=\"Accounts\" selectionMode=\"single\">\n  <ListBoxItem id=\"checking\">Checking</ListBoxItem>\n  <ListBoxItem id=\"savings\">Savings</ListBoxItem>\n</ListBox>",
+    "example": "<ListBox aria-label=\"Accounts\" selectionMode=\"single\" defaultSelectedKeys={[\"checking\"]}>\n  <ListBoxItem id=\"checking\">Checking</ListBoxItem>\n  <ListBoxItem id=\"savings\">Savings</ListBoxItem>\n</ListBox>",
     "moreExamples": [],
     "props": [
-      {
-        "name": "selectionBehavior",
-        "type": "\"toggle\" | \"replace\"",
-        "isRequired": false,
-        "description": "How multiple selection should behave in the collection."
-      },
-      {
-        "name": "dragAndDropHooks",
-        "type": "DragAndDropHooks<NoInfer<T>>",
-        "isRequired": false,
-        "description": "The drag and drop hooks returned by `useDragAndDrop` used to enable drag and drop behavior for\nthe ListBox."
-      },
-      {
-        "name": "renderEmptyState",
-        "type": "(props: ListBoxRenderProps) => ReactNode",
-        "isRequired": false,
-        "description": "Provides content to display when there are no items in the list."
-      },
-      {
-        "name": "layout",
-        "type": "\"grid\" | \"stack\"",
-        "isRequired": false,
-        "description": "Whether the items are arranged in a stack or grid."
-      },
-      {
-        "name": "orientation",
-        "type": "\"horizontal\" | \"vertical\"",
-        "isRequired": false,
-        "description": "The primary orientation of the items. Usually this is the\ndirection that the collection scrolls."
-      },
       {
         "name": "autoFocus",
         "type": "boolean | FocusStrategy",
@@ -1977,6 +2007,12 @@
         "description": "Item objects in the collection."
       },
       {
+        "name": "dependencies",
+        "type": "readonly any[]",
+        "isRequired": false,
+        "description": "Values that should invalidate the item cache when using dynamic collections."
+      },
+      {
         "name": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "isRequired": false,
@@ -1993,6 +2029,13 @@
         "type": "(keys: Selection) => void",
         "isRequired": false,
         "description": "Handler that is called when the selection changes."
+      },
+      {
+        "name": "selectionBehavior",
+        "type": "\"toggle\" | \"replace\"",
+        "isRequired": false,
+        "description": "How multiple selection should behave in the collection.",
+        "default": "toggle"
       },
       {
         "name": "shouldSelectOnPressUp",
@@ -2016,7 +2059,8 @@
         "name": "escapeKeyBehavior",
         "type": "\"none\" | \"clearSelection\"",
         "isRequired": false,
-        "description": "Whether pressing the escape key should clear selection in the listbox or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually."
+        "description": "Whether pressing the escape key should clear selection in the listbox or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually.",
+        "default": "clearSelection"
       },
       {
         "name": "disallowEmptySelection",
@@ -2037,10 +2081,16 @@
         "description": "The initial selected keys in the collection (uncontrolled)."
       },
       {
-        "name": "dependencies",
-        "type": "readonly any[]",
+        "name": "dragAndDropHooks",
+        "type": "DragAndDropHooks<NoInfer<T>>",
         "isRequired": false,
-        "description": "Values that should invalidate the item cache when using dynamic collections."
+        "description": "The drag and drop hooks returned by `useDragAndDrop` used to enable drag and drop behavior for\nthe ListBox."
+      },
+      {
+        "name": "renderEmptyState",
+        "type": "(props: ListBoxRenderProps) => ReactNode",
+        "isRequired": false,
+        "description": "Provides content to display when there are no items in the list."
       }
     ]
   },
@@ -2152,8 +2202,8 @@
     "name": "MenuTrigger",
     "group": "menu",
     "from": "@longplay/cartridge",
-    "description": "Opens a `Menu` when its button is pressed.",
-    "example": "<MenuTrigger>\n  <Button variant=\"outline\">Actions</Button>\n  <Menu onAction={(id) => console.log(id)}>\n    <MenuItem id=\"rename\">Rename</MenuItem>\n    <MenuItem id=\"delete\" tone=\"danger\">Delete</MenuItem>\n  </Menu>\n</MenuTrigger>",
+    "description": "Opens a `Menu` when its button is pressed. For right-click use `ContextMenu`.",
+    "example": "<MenuTrigger>\n  <Button variant=\"outline\">Actions</Button>\n  <Menu onAction={(id) => console.log(id)}>\n    <MenuItem id=\"rename\" shortcut=\"⌘R\">Rename</MenuItem>\n    <MenuItem id=\"copy\">Copy</MenuItem>\n    <Separator />\n    <MenuItem id=\"delete\" tone=\"danger\">Delete</MenuItem>\n  </Menu>\n</MenuTrigger>",
     "moreExamples": [],
     "props": [
       {
@@ -2161,12 +2211,6 @@
         "type": "ReactNode",
         "isRequired": true,
         "description": "The button first, then its `Menu`"
-      },
-      {
-        "name": "trigger",
-        "type": "\"contextMenu\" | \"press\" | \"longPress\"",
-        "isRequired": false,
-        "description": "How the menu is triggered."
       },
       {
         "name": "isOpen",
@@ -2193,14 +2237,16 @@
     "group": "menu",
     "from": "@longplay/cartridge",
     "description": "A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` and\n`ContextMenu`. To choose a value in a form, use `Select`.",
-    "example": "<MenuTrigger>\n  <Button isIconOnly aria-label=\"More\">…</Button>\n  <Menu>\n    <MenuItem onAction={() => console.log(\"copy\")} shortcut=\"⌘C\">Copy</MenuItem>\n  </Menu>\n</MenuTrigger>",
-    "moreExamples": [],
+    "example": "<MenuTrigger>\n  <Button variant=\"outline\">Actions</Button>\n  <Menu onAction={(id) => console.log(id)}>\n    <MenuSection title=\"Budget\">\n      <MenuItem id=\"copy\" shortcut=\"⌘C\">Copy last month</MenuItem>\n      <MenuItem id=\"plan\" href=\"/henge/budgeting\">Plan the year</MenuItem>\n    </MenuSection>\n    <MenuItem id=\"delete\" tone=\"danger\">Delete</MenuItem>\n  </Menu>\n</MenuTrigger>",
+    "moreExamples": [
+      "<MenuTrigger>\n  <Button variant=\"outline\">Sort by</Button>\n  <Menu selectionMode=\"single\" defaultSelectedKeys={[\"date\"]}>\n    <MenuItem id=\"date\">Date</MenuItem>\n    <MenuItem id=\"amount\">Amount</MenuItem>\n  </Menu>\n</MenuTrigger>"
+    ],
     "props": [
       {
         "name": "placement",
-        "type": "\"start\" | \"end\" | \"left\" | \"right\" | \"top\" | \"bottom\" | \"bottom left\" | \"bottom right\" | \"bottom start\" | \"bottom end\" | \"top left\" | \"top right\" | \"top start\" | \"top end\" | \"left top\" | \"left bottom\" | \"start top\" | \"start bottom\" | \"right top\" | \"right bottom\" | \"end top\" | \"end bottom\"",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"top start\" | \"top end\" | \"bottom start\" | \"bottom end\"",
         "isRequired": false,
-        "description": ""
+        "description": "Which side it opens on"
       },
       {
         "name": "renderEmptyState",
@@ -2260,7 +2306,8 @@
         "name": "escapeKeyBehavior",
         "type": "\"none\" | \"clearSelection\"",
         "isRequired": false,
-        "description": "Whether pressing the escape key should clear selection in the menu or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually."
+        "description": "Whether pressing the escape key should clear selection in the menu or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually.",
+        "default": "clearSelection"
       },
       {
         "name": "disallowEmptySelection",
@@ -2300,7 +2347,8 @@
         "name": "tone",
         "type": "\"neutral\" | \"danger\"",
         "isRequired": false,
-        "description": "`danger` for an action that destroys something"
+        "description": "`danger` for an action that destroys something",
+        "default": "neutral"
       },
       {
         "name": "shortcut",
@@ -2458,13 +2506,14 @@
         "name": "delay",
         "type": "number",
         "isRequired": false,
-        "description": "The delay time in milliseconds for the submenu to appear after hovering over the trigger."
+        "description": "The delay time in milliseconds for the submenu to appear after hovering over the trigger.",
+        "default": "200"
       }
     ]
   },
   {
     "name": "Menubar",
-    "group": "menubar",
+    "group": "menu",
     "from": "@longplay/cartridge",
     "description": "A row of menus, as in a desktop app. Arrow keys move between them.\nFor links between pages, use `NavigationMenu`.",
     "example": "<Menubar aria-label=\"Editor\">\n  <MenubarMenu label=\"File\">\n    <MenuItem id=\"save\" shortcut=\"⌘S\">Save</MenuItem>\n  </MenubarMenu>\n</Menubar>",
@@ -2474,13 +2523,14 @@
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": "The orientation of the entire toolbar."
+        "description": "The orientation of the entire toolbar.",
+        "default": "horizontal"
       }
     ]
   },
   {
     "name": "MenubarMenu",
-    "group": "menubar",
+    "group": "menu",
     "from": "@longplay/cartridge",
     "description": "One menu in a `Menubar`.",
     "example": "<Menubar aria-label=\"Editor\">\n  <MenubarMenu label=\"Edit\" onAction={(id) => console.log(id)}>\n    <MenuItem id=\"undo\">Undo</MenuItem>\n  </MenubarMenu>\n</Menubar>",
@@ -2542,31 +2592,36 @@
         "name": "showValue",
         "type": "boolean",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "true"
       },
       {
         "name": "tone",
         "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
         "isRequired": false,
-        "description": "You decide what the level means: 90% of a budget is a warning, 90% of a goal is good."
+        "description": "You decide what the level means: 90% of a budget is a warning, 90% of a goal is good.",
+        "default": "neutral"
       },
       {
         "name": "value",
         "type": "number",
         "isRequired": false,
-        "description": "The current value (controlled)."
+        "description": "The current value (controlled).",
+        "default": "0"
       },
       {
         "name": "minValue",
         "type": "number",
         "isRequired": false,
-        "description": "The smallest value allowed for the input."
+        "description": "The smallest value allowed for the input.",
+        "default": "0"
       },
       {
         "name": "maxValue",
         "type": "number",
         "isRequired": false,
-        "description": "The largest value allowed for the input."
+        "description": "The largest value allowed for the input.",
+        "default": "100"
       },
       {
         "name": "formatOptions",
@@ -2594,7 +2649,8 @@
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": "`vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page."
+        "description": "`vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page.",
+        "default": "horizontal"
       }
     ]
   },
@@ -2607,10 +2663,10 @@
     "moreExamples": [],
     "props": [
       {
-        "name": "isQuiet",
-        "type": "boolean",
+        "name": "href",
+        "type": "string",
         "isRequired": false,
-        "description": "Muted, and underlined only when pointed at"
+        "description": "Where it goes. Leave out, with `isDisabled`, for a page that isn't ready."
       },
       {
         "name": "autoFocus",
@@ -2623,12 +2679,6 @@
         "type": "string",
         "isRequired": false,
         "description": "The relationship between the linked resource and the current page. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel)."
-      },
-      {
-        "name": "href",
-        "type": "string",
-        "isRequired": false,
-        "description": "A URL to link to. See [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#href)."
       },
       {
         "name": "target",
@@ -2659,6 +2709,12 @@
         "type": "string | boolean",
         "isRequired": false,
         "description": "Causes the browser to download the linked URL. A string may be provided to suggest a file name.\nSee [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#download)."
+      },
+      {
+        "name": "isQuiet",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Muted, and underlined only when pointed at"
       }
     ]
   },
@@ -2684,15 +2740,17 @@
       },
       {
         "name": "placement",
-        "type": "\"start\" | \"end\" | \"left\" | \"right\" | \"top\" | \"bottom\" | \"bottom left\" | \"bottom right\" | \"bottom start\" | \"bottom end\" | \"top left\" | \"top right\" | \"top start\" | \"top end\" | \"left top\" | \"left bottom\" | \"start top\" | \"start bottom\" | \"right top\" | \"right bottom\" | \"end top\" | \"end bottom\"",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"top start\" | \"top end\" | \"bottom start\" | \"bottom end\"",
         "isRequired": false,
-        "description": "Where the panel opens. Not used in a vertical menu."
+        "description": "Where the panel opens. Not used in a vertical menu.",
+        "default": "bottom start"
       },
       {
         "name": "defaultOpen",
         "type": "boolean",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "false"
       }
     ]
   },
@@ -2717,13 +2775,15 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       },
       {
         "name": "showSteppers",
         "type": "boolean",
         "isRequired": false,
-        "description": "The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work."
+        "description": "The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work.",
+        "default": "true"
       },
       {
         "name": "defaultValue",
@@ -2825,13 +2885,15 @@
         "name": "commitBehavior",
         "type": "\"validate\" | \"snap\"",
         "isRequired": false,
-        "description": "Controls the behavior of the number field when the user blurs the field after editing. 'snap'\nwill clamp the value to the min/max values, and snap to the nearest step value. 'validate' will\nnot clamp the value, and will validate that the value is within the min/max range and on a\nvalid step."
+        "description": "Controls the behavior of the number field when the user blurs the field after editing. 'snap'\nwill clamp the value to the min/max values, and snap to the nearest step value. 'validate' will\nnot clamp the value, and will validate that the value is within the min/max range and on a\nvalid step.",
+        "default": "snap"
       },
       {
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "name",
@@ -2889,7 +2951,8 @@
         "name": "maxPages",
         "type": "number",
         "isRequired": false,
-        "description": "Most page numbers to show at once, at least 5"
+        "description": "Most page numbers to show at once, at least 5",
+        "default": "7"
       }
     ]
   },
@@ -2902,6 +2965,12 @@
     "moreExamples": [],
     "props": [
       {
+        "name": "placement",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"top start\" | \"top end\" | \"bottom start\" | \"bottom end\"",
+        "isRequired": false,
+        "description": "Which side it opens on"
+      },
+      {
         "name": "aria-label",
         "type": "string",
         "isRequired": false,
@@ -2911,7 +2980,8 @@
         "name": "showArrow",
         "type": "boolean",
         "isRequired": false,
-        "description": "Point an arrow at the button"
+        "description": "Point an arrow at the button",
+        "default": "false"
       },
       {
         "name": "isOpen",
@@ -2935,7 +3005,8 @@
         "name": "isKeyboardDismissDisabled",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether pressing the escape key to close the popover should be disabled.\n\nMost popovers should not use this option. When set to true, an alternative\nway to close the popover with a keyboard must be provided."
+        "description": "Whether pressing the escape key to close the popover should be disabled.\n\nMost popovers should not use this option. When set to true, an alternative\nway to close the popover with a keyboard must be provided.",
+        "default": "false"
       },
       {
         "name": "shouldCloseOnInteractOutside",
@@ -2944,34 +3015,38 @@
         "description": "When user interacts with the argument element outside of the popover ref,\nreturn true if onClose should be called. This gives you a chance to filter\nout interaction with elements that should not dismiss the popover.\nBy default, onClose will always be called on interaction outside the popover ref."
       },
       {
-        "name": "placement",
-        "type": "\"start\" | \"end\" | \"left\" | \"right\" | \"top\" | \"bottom\" | \"bottom left\" | \"bottom right\" | \"bottom start\" | \"bottom end\" | \"top left\" | \"top right\" | \"top start\" | \"top end\" | \"left top\" | \"left bottom\" | \"start top\" | \"start bottom\" | \"right top\" | \"right bottom\" | \"end top\" | \"end bottom\"",
+        "name": "trigger",
+        "type": "string",
         "isRequired": false,
-        "description": "The placement of the element with respect to its anchor element."
+        "description": "The name of the component that triggered the popover. This is reflected on the element\nas the `data-trigger` attribute, and can be used to provide specific\nstyles for the popover depending on which element triggered it."
       },
       {
         "name": "containerPadding",
         "type": "number",
         "isRequired": false,
-        "description": "The placement padding that should be applied between the element and its\nsurrounding container."
+        "description": "The placement padding that should be applied between the element and its\nsurrounding container.",
+        "default": "12"
       },
       {
         "name": "offset",
         "type": "number",
         "isRequired": false,
-        "description": "The additional offset applied along the main axis between the element and its\nanchor element."
+        "description": "The additional offset applied along the main axis between the element and its\nanchor element.",
+        "default": "8"
       },
       {
         "name": "crossOffset",
         "type": "number",
         "isRequired": false,
-        "description": "The additional offset applied along the cross axis between the element and its\nanchor element."
+        "description": "The additional offset applied along the cross axis between the element and its\nanchor element.",
+        "default": "0"
       },
       {
         "name": "shouldFlip",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether the element should flip its orientation (e.g. top to bottom or left to right) when\nthere is insufficient room for it to render completely."
+        "description": "Whether the element should flip its orientation (e.g. top to bottom or left to right) when\nthere is insufficient room for it to render completely.",
+        "default": "true"
       },
       {
         "name": "triggerRef",
@@ -3001,7 +3076,8 @@
         "name": "shouldUpdatePosition",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether the overlay should update its position automatically."
+        "description": "Whether the overlay should update its position automatically.",
+        "default": "true"
       },
       {
         "name": "maxHeight",
@@ -3013,7 +3089,8 @@
         "name": "arrowBoundaryOffset",
         "type": "number",
         "isRequired": false,
-        "description": "The minimum distance the arrow's edge should be from the edge of the overlay element."
+        "description": "The minimum distance the arrow's edge should be from the edge of the overlay element.",
+        "default": "0"
       },
       {
         "name": "getTargetRect",
@@ -3026,12 +3103,6 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the popover is non-modal, i.e. elements outside the popover may be\ninteracted with by assistive technologies.\n\nMost popovers should not use this option as it may negatively impact the screen\nreader experience. Only use with components such as combobox, which are designed\nto handle this situation carefully."
-      },
-      {
-        "name": "trigger",
-        "type": "string",
-        "isRequired": false,
-        "description": "The name of the component that triggered the popover. This is reflected on the element\nas the `data-trigger` attribute, and can be used to provide specific\nstyles for the popover depending on which element triggered it."
       },
       {
         "name": "isEntering",
@@ -3071,31 +3142,36 @@
         "name": "showValue",
         "type": "boolean",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "true"
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       },
       {
         "name": "value",
         "type": "number",
         "isRequired": false,
-        "description": "The current value (controlled)."
+        "description": "The current value (controlled).",
+        "default": "0"
       },
       {
         "name": "minValue",
         "type": "number",
         "isRequired": false,
-        "description": "The smallest value allowed for the input."
+        "description": "The smallest value allowed for the input.",
+        "default": "0"
       },
       {
         "name": "maxValue",
         "type": "number",
         "isRequired": false,
-        "description": "The largest value allowed for the input."
+        "description": "The largest value allowed for the input.",
+        "default": "100"
       },
       {
         "name": "isIndeterminate",
@@ -3171,12 +3247,6 @@
     "example": "<RadioGroup label=\"Repeats\">\n  <Radio value=\"monthly\">Monthly</Radio>\n</RadioGroup>",
     "moreExamples": [],
     "props": [
-      {
-        "name": "inputRef",
-        "type": "((instance: HTMLInputElement | null) => void | (() => VoidOrUndefinedOnly) | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<HTMLInputElement | null>",
-        "isRequired": false,
-        "description": "A ref for the HTML input element."
-      },
       {
         "name": "autoFocus",
         "type": "boolean",
@@ -3269,13 +3339,15 @@
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": "The axis the Radio Button(s) should align with."
+        "description": "The axis the Radio Button(s) should align with.",
+        "default": "vertical"
       },
       {
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "label",
@@ -3302,14 +3374,15 @@
     "group": "scroll-area",
     "from": "@longplay/cartridge",
     "description": "Scrolls its content inside a fixed size. Give it an `aria-label`.",
-    "example": "<ScrollArea maxHeight={240} aria-label=\"Activity\">Long content</ScrollArea>",
+    "example": "<ScrollArea maxHeight={96} aria-label=\"Activity\">\n  <p>Coffee Bar, $4.50</p>\n  <p>City Water, $60.00</p>\n  <p>Trader Joes, $84.12</p>\n  <p>Netflix, $22.99</p>\n  <p>Paycheck, $2,400.00</p>\n  <p>Rent, $1,850.00</p>\n</ScrollArea>",
     "moreExamples": [],
     "props": [
       {
         "name": "orientation",
         "type": "\"both\" | \"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "vertical"
       },
       {
         "name": "maxHeight",
@@ -3337,7 +3410,8 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       },
       {
         "name": "placeholder",
@@ -3409,7 +3483,8 @@
         "name": "type",
         "type": "\"search\" | \"text\" | (string & {}) | \"tel\" | \"url\" | \"email\" | \"password\"",
         "isRequired": false,
-        "description": "The type of input to render. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdeftype)."
+        "description": "The type of input to render. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdeftype).",
+        "default": "search"
       },
       {
         "name": "name",
@@ -3475,7 +3550,8 @@
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "label",
@@ -3509,13 +3585,15 @@
         "name": "placeholder",
         "type": "string",
         "isRequired": false,
-        "description": "Temporary text that occupies the select when it is empty."
+        "description": "Temporary text that occupies the select when it is empty.",
+        "default": "Select…"
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       },
       {
         "name": "defaultValue",
@@ -3581,7 +3659,8 @@
         "name": "selectionMode",
         "type": "\"single\"",
         "isRequired": false,
-        "description": "Whether single or multiple selection is enabled."
+        "description": "Whether single or multiple selection is enabled.",
+        "default": "single"
       },
       {
         "name": "isInvalid",
@@ -3593,7 +3672,8 @@
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "isRequired",
@@ -3681,7 +3761,8 @@
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": "The orientation of the separator."
+        "description": "The orientation of the separator.",
+        "default": "horizontal"
       },
       {
         "name": "elementType",
@@ -3743,7 +3824,8 @@
         "name": "showValue",
         "type": "boolean",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "true"
       },
       {
         "name": "formatOptions",
@@ -3767,7 +3849,8 @@
         "name": "step",
         "type": "number",
         "isRequired": false,
-        "description": "The slider's step value."
+        "description": "The slider's step value.",
+        "default": "1"
       },
       {
         "name": "isDisabled",
@@ -3785,19 +3868,22 @@
         "name": "minValue",
         "type": "number",
         "isRequired": false,
-        "description": "The slider's minimum value."
+        "description": "The slider's minimum value.",
+        "default": "0"
       },
       {
         "name": "maxValue",
         "type": "number",
         "isRequired": false,
-        "description": "The slider's maximum value."
+        "description": "The slider's maximum value.",
+        "default": "100"
       },
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": "The orientation of the Slider."
+        "description": "The orientation of the Slider.",
+        "default": "horizontal"
       },
       {
         "name": "onChangeEnd",
@@ -3825,7 +3911,8 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       }
     ]
   },
@@ -3837,12 +3924,6 @@
     "example": "<Switch defaultSelected onChange={(isSelected) => console.log(isSelected)}>Dark mode</Switch>",
     "moreExamples": [],
     "props": [
-      {
-        "name": "inputRef",
-        "type": "((instance: HTMLInputElement | null) => void | (() => VoidOrUndefinedOnly) | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<HTMLInputElement | null>",
-        "isRequired": false,
-        "description": "A ref for the HTML input element."
-      },
       {
         "name": "autoFocus",
         "type": "boolean",
@@ -3923,13 +4004,15 @@
         "name": "selectionBehavior",
         "type": "\"toggle\" | \"replace\"",
         "isRequired": false,
-        "description": "How multiple selection should behave in the collection."
+        "description": "How multiple selection should behave in the collection.",
+        "default": "toggle"
       },
       {
         "name": "disabledBehavior",
         "type": "\"all\" | \"selection\"",
         "isRequired": false,
-        "description": "Whether `disabledKeys` applies to all interactions, or only selection."
+        "description": "Whether `disabledKeys` applies to all interactions, or only selection.",
+        "default": "all"
       },
       {
         "name": "onRowAction",
@@ -3971,7 +4054,8 @@
         "name": "escapeKeyBehavior",
         "type": "\"none\" | \"clearSelection\"",
         "isRequired": false,
-        "description": "Whether pressing the escape key should clear selection in the table or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually."
+        "description": "Whether pressing the escape key should clear selection in the table or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually.",
+        "default": "clearSelection"
       },
       {
         "name": "disallowEmptySelection",
@@ -4001,7 +4085,8 @@
         "name": "keyboardNavigationBehavior",
         "type": "\"tab\" | \"arrow\"",
         "isRequired": false,
-        "description": "Whether keyboard navigation to focusable elements within the cells is\nvia the left/right arrow keys or the tab key."
+        "description": "Whether keyboard navigation to focusable elements within the cells is\nvia the left/right arrow keys or the tab key.",
+        "default": "arrow"
       },
       {
         "name": "treeColumn",
@@ -4331,13 +4416,15 @@
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": "The orientation of the tabs."
+        "description": "The orientation of the tabs.",
+        "default": "horizontal"
       },
       {
         "name": "keyboardActivation",
         "type": "\"manual\" | \"automatic\"",
         "isRequired": false,
-        "description": "Whether tabs are activated automatically on focus or manually."
+        "description": "Whether tabs are activated automatically on focus or manually.",
+        "default": "automatic"
       }
     ]
   },
@@ -4427,7 +4514,8 @@
         "name": "shouldForceMount",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether to mount the tab panel in the DOM even when it is not currently selected. Inactive tab\npanels are inert and cannot be interacted with. They must be styled appropriately so this is\nclear to the user visually."
+        "description": "Whether to mount the tab panel in the DOM even when it is not currently selected. Inactive tab\npanels are inert and cannot be interacted with. They must be styled appropriately so this is\nclear to the user visually.",
+        "default": "false"
       }
     ]
   },
@@ -4531,7 +4619,8 @@
         "name": "selectionBehavior",
         "type": "\"toggle\" | \"replace\"",
         "isRequired": false,
-        "description": "How multiple selection should behave in the collection."
+        "description": "How multiple selection should behave in the collection.",
+        "default": "toggle"
       },
       {
         "name": "shouldSelectOnPressUp",
@@ -4549,7 +4638,8 @@
         "name": "escapeKeyBehavior",
         "type": "\"none\" | \"clearSelection\"",
         "isRequired": false,
-        "description": "Whether pressing the escape key should clear selection in the TagGroup or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually."
+        "description": "Whether pressing the escape key should clear selection in the TagGroup or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually.",
+        "default": "clearSelection"
       },
       {
         "name": "disallowEmptySelection",
@@ -4601,13 +4691,15 @@
         "name": "rows",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "4"
       },
       {
         "name": "resize",
         "type": "\"none\" | \"both\" | \"vertical\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "vertical"
       },
       {
         "name": "placeholder",
@@ -4679,7 +4771,8 @@
         "name": "type",
         "type": "\"search\" | \"text\" | (string & {}) | \"tel\" | \"url\" | \"email\" | \"password\"",
         "isRequired": false,
-        "description": "The type of input to render. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdeftype)."
+        "description": "The type of input to render. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdeftype).",
+        "default": "text"
       },
       {
         "name": "name",
@@ -4733,7 +4826,8 @@
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "label",
@@ -4767,7 +4861,8 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "md"
       },
       {
         "name": "placeholder",
@@ -4839,7 +4934,8 @@
         "name": "type",
         "type": "\"search\" | \"text\" | (string & {}) | \"tel\" | \"url\" | \"email\" | \"password\"",
         "isRequired": false,
-        "description": "The type of input to render. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdeftype)."
+        "description": "The type of input to render. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdeftype).",
+        "default": "text"
       },
       {
         "name": "name",
@@ -4893,7 +4989,8 @@
         "name": "validationBehavior",
         "type": "\"native\" | \"aria\"",
         "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA."
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "label",
@@ -4925,9 +5022,10 @@
     "props": [
       {
         "name": "placement",
-        "type": "\"top\" | \"bottom\" | \"bottom end\" | \"top end\"",
+        "type": "\"top\" | \"bottom\" | \"top end\" | \"bottom end\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "bottom end"
       }
     ]
   },
@@ -4944,21 +5042,30 @@
     "name": "ToggleGroup",
     "group": "toggle-group",
     "from": "@longplay/cartridge",
-    "description": "A row of `ToggleButton`s where one or more stay chosen. To switch pages of content use `Tabs`.",
+    "description": "A row of `ToggleButton`s where one or more stay chosen. For separate actions use `ButtonGroup`. To switch pages of content use `Tabs`.",
     "example": "<ToggleGroup aria-label=\"Period\" selectionMode=\"single\" disallowEmptySelection defaultSelectedKeys={[\"month\"]}>\n  <ToggleButton id=\"month\">Month</ToggleButton>\n  <ToggleButton id=\"year\">Year</ToggleButton>\n</ToggleGroup>",
     "moreExamples": [],
     "props": [
       {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "For every button inside",
+        "default": "md"
+      },
+      {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": "The orientation of the the toggle button group."
+        "description": "The orientation of the the toggle button group.",
+        "default": "horizontal"
       },
       {
         "name": "selectionMode",
         "type": "\"single\" | \"multiple\"",
         "isRequired": false,
-        "description": "Whether single or multiple selection is enabled."
+        "description": "Whether single or multiple selection is enabled.",
+        "default": "single"
       },
       {
         "name": "disallowEmptySelection",
@@ -5001,64 +5108,16 @@
     "moreExamples": [],
     "props": [
       {
-        "name": "triggerRef",
-        "type": "RefObject<Element | null>",
-        "isRequired": false,
-        "description": "The ref for the element which the tooltip positions itself with respect to.\n\nWhen used within a TooltipTrigger this is set automatically. It is only required when used\nstandalone."
-      },
-      {
-        "name": "isEntering",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the tooltip is currently performing an entry animation."
-      },
-      {
-        "name": "isExiting",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the tooltip is currently performing an exit animation."
-      },
-      {
         "name": "placement",
-        "type": "\"start\" | \"end\" | \"left\" | \"right\" | \"top\" | \"bottom\" | \"bottom left\" | \"bottom right\" | \"bottom start\" | \"bottom end\" | \"top left\" | \"top right\" | \"top start\" | \"top end\" | \"left top\" | \"left bottom\" | \"start top\" | \"start bottom\" | \"right top\" | \"right bottom\" | \"end top\" | \"end bottom\"",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"top start\" | \"top end\" | \"bottom start\" | \"bottom end\"",
         "isRequired": false,
-        "description": "The placement of the tooltip with respect to the trigger."
-      },
-      {
-        "name": "containerPadding",
-        "type": "number",
-        "isRequired": false,
-        "description": "The placement padding that should be applied between the element and its\nsurrounding container."
-      },
-      {
-        "name": "offset",
-        "type": "number",
-        "isRequired": false,
-        "description": "The additional offset applied along the main axis between the element and its\nanchor element."
-      },
-      {
-        "name": "crossOffset",
-        "type": "number",
-        "isRequired": false,
-        "description": "The additional offset applied along the cross axis between the element and its\nanchor element."
-      },
-      {
-        "name": "shouldFlip",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the element should flip its orientation (e.g. top to bottom or left to right) when\nthere is insufficient room for it to render completely."
+        "description": "Which side it opens on"
       },
       {
         "name": "isOpen",
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the element is rendered."
-      },
-      {
-        "name": "arrowBoundaryOffset",
-        "type": "number",
-        "isRequired": false,
-        "description": "The minimum distance the arrow's edge should be from the edge of the overlay element."
       },
       {
         "name": "defaultOpen",
@@ -5071,6 +5130,59 @@
         "type": "(isOpen: boolean) => void",
         "isRequired": false,
         "description": "Handler that is called when the overlay's open state changes."
+      },
+      {
+        "name": "containerPadding",
+        "type": "number",
+        "isRequired": false,
+        "description": "The placement padding that should be applied between the element and its\nsurrounding container.",
+        "default": "12"
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "isRequired": false,
+        "description": "The additional offset applied along the main axis between the element and its\nanchor element.",
+        "default": "0"
+      },
+      {
+        "name": "crossOffset",
+        "type": "number",
+        "isRequired": false,
+        "description": "The additional offset applied along the cross axis between the element and its\nanchor element.",
+        "default": "0"
+      },
+      {
+        "name": "shouldFlip",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the element should flip its orientation (e.g. top to bottom or left to right) when\nthere is insufficient room for it to render completely.",
+        "default": "true"
+      },
+      {
+        "name": "triggerRef",
+        "type": "RefObject<Element | null>",
+        "isRequired": false,
+        "description": "The ref for the element which the tooltip positions itself with respect to.\n\nWhen used within a TooltipTrigger this is set automatically. It is only required when used\nstandalone."
+      },
+      {
+        "name": "arrowBoundaryOffset",
+        "type": "number",
+        "isRequired": false,
+        "description": "The minimum distance the arrow's edge should be from the edge of the overlay element.",
+        "default": "0"
+      },
+      {
+        "name": "isEntering",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the tooltip is currently performing an entry animation."
+      },
+      {
+        "name": "isExiting",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the tooltip is currently performing an exit animation."
       }
     ]
   },
@@ -5092,25 +5204,29 @@
         "name": "delay",
         "type": "number",
         "isRequired": false,
-        "description": "The delay time for the tooltip to show up. [See\nguidelines](https://spectrum.adobe.com/web/rsp/components/tooltip#behaviors)."
+        "description": "The delay time for the tooltip to show up. [See\nguidelines](https://spectrum.adobe.com/web/rsp/components/tooltip#behaviors).",
+        "default": "1500"
       },
       {
         "name": "closeDelay",
         "type": "number",
         "isRequired": false,
-        "description": "The delay time for the tooltip to close. [See\nguidelines](https://spectrum.adobe.com/web/rsp/components/tooltip#behaviors)."
+        "description": "The delay time for the tooltip to close. [See\nguidelines](https://spectrum.adobe.com/web/rsp/components/tooltip#behaviors).",
+        "default": "500"
       },
       {
         "name": "trigger",
         "type": "\"focus\" | \"hover\"",
         "isRequired": false,
-        "description": "By default, opens for both focus and hover. Can be made to open only for focus."
+        "description": "By default, opens for both focus and hover. Can be made to open only for focus.",
+        "default": "hover"
       },
       {
         "name": "shouldCloseOnPress",
         "type": "boolean",
         "isRequired": false,
-        "description": "Whether the tooltip should close when the trigger is pressed."
+        "description": "Whether the tooltip should close when the trigger is pressed.",
+        "default": "true"
       },
       {
         "name": "isOpen",
@@ -5137,14 +5253,15 @@
     "group": "tree",
     "from": "@longplay/cartridge",
     "description": "Nested items that open and close. For one level use `GridList`.",
-    "example": "<Tree aria-label=\"Categories\" selectionMode=\"single\">\n  <TreeItem id=\"food\" textValue=\"Food\">\n    Food\n    <TreeItem id=\"coffee\" textValue=\"Coffee\">Coffee</TreeItem>\n  </TreeItem>\n</Tree>",
+    "example": "<Tree aria-label=\"Categories\" selectionMode=\"single\" defaultExpandedKeys={[\"food\"]}>\n  <TreeItem id=\"food\" textValue=\"Food\">\n    Food\n    <TreeItem id=\"coffee\" textValue=\"Coffee\">Coffee</TreeItem>\n  </TreeItem>\n</Tree>",
     "moreExamples": [],
     "props": [
       {
         "name": "selectionBehavior",
         "type": "\"toggle\" | \"replace\"",
         "isRequired": false,
-        "description": "How multiple selection should behave in the tree."
+        "description": "How multiple selection should behave in the tree.",
+        "default": "toggle"
       },
       {
         "name": "renderEmptyState",
@@ -5156,7 +5273,8 @@
         "name": "disabledBehavior",
         "type": "\"all\" | \"selection\"",
         "isRequired": false,
-        "description": "Whether `disabledKeys` applies to all interactions, or only selection."
+        "description": "Whether `disabledKeys` applies to all interactions, or only selection.",
+        "default": "all"
       },
       {
         "name": "dragAndDropHooks",
@@ -5210,7 +5328,8 @@
         "name": "escapeKeyBehavior",
         "type": "\"none\" | \"clearSelection\"",
         "isRequired": false,
-        "description": "Whether pressing the escape key should clear selection in the grid list or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually."
+        "description": "Whether pressing the escape key should clear selection in the grid list or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually.",
+        "default": "clearSelection"
       },
       {
         "name": "disallowEmptySelection",
@@ -5234,7 +5353,8 @@
         "name": "keyboardNavigationBehavior",
         "type": "\"tab\" | \"arrow\"",
         "isRequired": false,
-        "description": "Whether keyboard navigation to focusable elements within grid list items is\nvia the left/right arrow keys or the tab key."
+        "description": "Whether keyboard navigation to focusable elements within grid list items is\nvia the left/right arrow keys or the tab key.",
+        "default": "arrow"
       },
       {
         "name": "dependencies",
@@ -5346,7 +5466,8 @@
         "name": "focusMode",
         "type": "\"row\" | \"child\"",
         "isRequired": false,
-        "description": "Whether the row or its first focusable child element should be focused when the row is\nfocused."
+        "description": "Whether the row or its first focusable child element should be focused when the row is\nfocused.",
+        "default": "row"
       },
       {
         "name": "allowsArrowNavigation",
@@ -5368,7 +5489,8 @@
         "name": "slot",
         "type": "\"selection\"",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "selection"
       }
     ]
   },
@@ -5448,13 +5570,15 @@
         "name": "showArea",
         "type": "boolean",
         "isRequired": false,
-        "description": "Tint under the lines that are not dashed"
+        "description": "Tint under the lines that are not dashed",
+        "default": "false"
       },
       {
         "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "240"
       },
       {
         "name": "formatX",
@@ -5484,13 +5608,15 @@
         "name": "numTicksY",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "4"
       },
       {
         "name": "numTicksX",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "5"
       }
     ]
   },
@@ -5536,7 +5662,8 @@
         "name": "layout",
         "type": "\"grouped\" | \"stacked\"",
         "isRequired": false,
-        "description": "`grouped` compares the series; `stacked` shows what they add up to"
+        "description": "`grouped` compares the series; `stacked` shows what they add up to",
+        "default": "grouped"
       },
       {
         "name": "line",
@@ -5548,7 +5675,8 @@
         "name": "isStepped",
         "type": "boolean",
         "isRequired": false,
-        "description": "Draw the line as a level across each category, for limits such as a budget"
+        "description": "Draw the line as a level across each category, for limits such as a budget",
+        "default": "false"
       },
       {
         "name": "selectedKey",
@@ -5566,7 +5694,8 @@
         "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "260"
       },
       {
         "name": "formatX",
@@ -5596,7 +5725,8 @@
         "name": "numTicksY",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "4"
       }
     ]
   },
@@ -5636,13 +5766,15 @@
         "name": "showArea",
         "type": "boolean",
         "isRequired": false,
-        "description": "Tint under the line"
+        "description": "Tint under the line",
+        "default": "true"
       },
       {
         "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "48"
       },
       {
         "name": "label",
@@ -5688,7 +5820,8 @@
         "name": "tone",
         "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
         "isRequired": false,
-        "description": "Whether that is good. More spending is `up` and `danger`."
+        "description": "Whether that is good. More spending is `up` and `danger`.",
+        "default": "neutral"
       },
       {
         "name": "sparkline",
@@ -5728,7 +5861,8 @@
         "name": "centerLabel",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "Total"
       },
       {
         "name": "formatValue",
@@ -5740,13 +5874,15 @@
         "name": "maxSlices",
         "type": "number",
         "isRequired": false,
-        "description": "Slices after this many are added up as \"Other\". At most 8, one per chart colour."
+        "description": "Slices after this many are added up as \"Other\". At most 8, one per chart colour.",
+        "default": "6"
       },
       {
         "name": "size",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "180"
       }
     ]
   },
@@ -5820,7 +5956,8 @@
         "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "280"
       },
       {
         "name": "formatY",
@@ -5838,7 +5975,8 @@
         "name": "numTicksY",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "4"
       }
     ]
   },
@@ -5866,7 +6004,8 @@
         "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "280"
       },
       {
         "name": "formatValue",
@@ -5878,7 +6017,8 @@
         "name": "changeLimit",
         "type": "number",
         "isRequired": false,
-        "description": "The change that gets the strongest colour"
+        "description": "The change that gets the strongest colour",
+        "default": "0.25"
       }
     ]
   },
@@ -5912,7 +6052,8 @@
         "name": "color",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "",
+        "default": "var(--ct-chart-1)"
       },
       {
         "name": "formatValue",

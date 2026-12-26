@@ -9,8 +9,12 @@ import {
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import type { Placement } from "../../vocabulary";
 
-export interface TooltipProps extends RACTooltipProps, RefAttributes<HTMLDivElement> {}
+export interface TooltipProps extends Omit<RACTooltipProps, "placement">, RefAttributes<HTMLDivElement> {
+  /** Which side it opens on */
+  placement?: Placement;
+}
 
 /**
  * A short hint on hover or focus. Touch screens never show it, so nothing essential goes here.

@@ -7,6 +7,10 @@
     flex: unset;
   }
 
+  .ct-field--date-range .ct-field__date-btn {
+    margin-inline-start: auto;
+  }
+
   .ct-field__date-sep {
     display: flex;
     align-items: center;

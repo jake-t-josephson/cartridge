@@ -14,3 +14,9 @@ export type Variant = "solid" | "outline" | "ghost" | "link";
 
 /** How big something is. */
 export type Size = "sm" | "md" | "lg";
+
+/** Where something opens, beside what opened it. It flips over when there is no room. */
+export type Placement =
+  | "top" | "top start" | "top end"
+  | "bottom" | "bottom start" | "bottom end"
+  | "left" | "right";

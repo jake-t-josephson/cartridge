@@ -20,7 +20,7 @@ Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packag
 - `tone` is what it means: neutral, info, success, warning, danger. Buttons only take neutral and danger.
 - `variant` is how strong it looks: solid, outline, ghost, link. Buttons default to solid. Never use it for meaning.
 - `size` is sm, md or lg. Defaults to md.
-- `placement` is where it appears: left, right, top, bottom, center.
+- `placement` is where it appears: top, bottom, left or right. Things that open beside a button also take `start` or `end`, as in `bottom end`.
 - On/off options start with `is`, `show` or `allows`: `isDisabled`, `showArrow`.
 - Pressing is `onPress`, not onClick. `onChange` gives you the value, not an event.
 - Uncontrolled start values are `defaultValue`, `defaultSelected`, `defaultOpen`, `defaultSelectedKey`.
@@ -65,7 +65,8 @@ Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name
 | A panel from the side | `Dialog placement="right"` |
 | Ask before something destructive | `AlertDialog tone="danger"` |
 | A small panel by a button | `DialogTrigger` with `Popover` |
-| A list of actions | `MenuTrigger` with `Menu` |
+| A list of actions / the same on right-click | `MenuTrigger` with `Menu` / `ContextMenu` |
+| Buttons that each act / buttons where one stays on | `ButtonGroup` / `ToggleGroup`. Set `size` on the group |
 | Several of a few, in a form / as a filter | `CheckboxGroup` / `TagGroup selectionMode="multiple"` |
 | One of a few / one of many / search many | `RadioGroup` / `Select` / `ComboBox` |
 | Applies at once / applies on save | `Switch` / `Checkbox` |
@@ -83,11 +84,11 @@ Import from `@longplay/cartridge`.
 Sets theme, density, cartridge and language for everything inside it. Render it once,
 at the root. Pass `navigate` and `useHref` together to use your router for links.
 
-- `locale?`: `string` — For dates and numbers, such as "en-US"
+- `locale?`: `string`, default `en-US` — For dates and numbers, such as "en-US"
 - `navigate?`: `(path: string, options?: unknown) => void` — Your router's navigate function
 - `useHref?`: `(href: string) => string`
-- `theme?`: `"light" | "dark" | "system"`
-- `density?`: `"compact" | "default" | "touch"` — `touch` makes controls bigger, `compact` smaller
+- `theme?`: `"light" | "dark" | "system"`, default `system`
+- `density?`: `"compact" | "default" | "touch"`, default `default` — `touch` makes controls bigger, `compact` smaller
 - `cartridge?`: `"classic" | "modern" | "handheld"` — The style: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen
 - `isColorBlindSafe?`: `boolean` — Swaps green and red for blue-green and orange, which are easier to tell apart
 - `strings?`: `Partial<CartridgeStrings>` — Override individual accessible strings Cartridge adds (e.g. spinner label).
@@ -103,7 +104,7 @@ at the root. Pass `navigate` and `useHref` together to use your router for links
 A message that stays on the page, next to what it is about. For a confirmation that
 goes away by itself, use `toastQueue`; to ask a question, use `AlertDialog`.
 
-- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"` — `warning` and `danger` interrupt screen readers; the others wait their turn
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `info` — `warning` and `danger` interrupt screen readers; the others wait their turn
 - `title?`: `ReactNode`
 - `onDismiss?`: `() => void` — Shows a close button. You remove the alert.
 
@@ -119,9 +120,9 @@ and closes only if it worked. For forms or anything longer, use `Dialog`.
 - `trigger?`: `ReactNode` — The button that opens it. Leave out when you control `isOpen`.
 - `title`: `ReactNode` — The question, such as "Delete this account?"
 - `description?`: `ReactNode` — What will happen, and whether it can be undone
-- `confirmLabel?`: `string` — Name the action, such as "Delete"
-- `cancelLabel?`: `string`
-- `tone?`: `"neutral" | "danger"` — `danger` when the action destroys something
+- `confirmLabel?`: `string`, default `Confirm` — Name the action, such as "Delete"
+- `cancelLabel?`: `string`, default `Cancel`
+- `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` when the action destroys something
 - `onConfirm?`: `() => void | Promise<void>` — Return a promise to show progress. If it rejects, the dialog stays open and says so.
 - `onCancel?`: `() => void`
 
@@ -145,7 +146,7 @@ A person or household as a picture, or initials when there is none.
 - `src?`: `string`
 - `alt?`: `string` — Who it is. Leave empty when the name is written beside it.
 - `fallback?`: `string` — Name to take initials from when there is no picture. Defaults to `alt`.
-- `size?`: `"xs" | "sm" | "md" | "lg" | "xl"` — Also `xs` and `xl`, which only Avatar has
+- `size?`: `"xs" | "sm" | "md" | "lg" | "xl"`, default `md` — Also `xs` and `xl`, which only Avatar has
 
 ```tsx
 <Avatar alt="Sam Lee" src="/avatars/sam.png" size="lg" />
@@ -156,8 +157,8 @@ A person or household as a picture, or initials when there is none.
 A short status, such as "Overdue" or "3 new". Not pressable. For labels people pick
 or remove, use `Tag`; for a sentence, use `Alert`.
 
-- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"` — What the status means. Keep `success` for good news.
-- `size?`: `"sm" | "md"`
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — What the status means. Keep `success` for good news.
+- `size?`: `"sm" | "md"`, default `md`
 
 ```tsx
 <Badge tone="warning">Due soon</Badge>
@@ -182,7 +183,8 @@ One step in `Breadcrumbs`. Put a `Link` in all but the last.
 
 ```tsx
 <Breadcrumbs>
-  <BreadcrumbItem>Settings</BreadcrumbItem>
+  <BreadcrumbItem><Link href="/settings">Settings</Link></BreadcrumbItem>
+  <BreadcrumbItem>Tags</BreadcrumbItem>
 </Breadcrumbs>
 ```
 
@@ -192,9 +194,9 @@ Does something with `onPress`, or goes to a page with `href`. Icons go in the ch
 for an icon alone add `isIconOnly`. `isPending` shows a spinner and blocks presses.
 Inside a sentence use `Link`.
 
-- `variant?`: `"link" | "solid" | "outline" | "ghost"` — `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
-- `tone?`: `"neutral" | "danger"` — `danger` when it destroys something. Works with every variant.
-- `size?`: `"sm" | "md" | "lg"`
+- `variant?`: `"link" | "solid" | "outline" | "ghost"`, default `solid` — `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
+- `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` when it destroys something. Works with every variant.
+- `size?`: `"sm" | "md" | "lg"`, default `md`
 - `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
 - `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
 - `href?`: `string` — Where it goes. Makes it a real link, which can't be `isPending`.
@@ -216,8 +218,10 @@ Also: `autoFocus`, `isDisabled`, `onPress: (e: PressEvent) => void`, `type: "but
 Stays pressed until pressed again. Put several in a `ToggleGroup`. For a setting that
 takes effect at once, use `Switch`.
 
-- `variant?`: `"link" | "solid" | "outline" | "ghost"` — `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
-- `size?`: `"sm" | "md" | "lg"`
+- `variant?`: `"outline" | "ghost"`, default `outline` — `ghost` in a toolbar
+- `size?`: `"sm" | "md" | "lg"`, default `md`
+- `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
+- `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
 
 Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `isDisabled`, `onPress: (e: PressEvent) => void`, `isSelected`, `defaultSelected`
 
@@ -230,12 +234,14 @@ Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `isDisabled`, `onP
 Joins buttons for separate actions that belong together, such as back and forward.
 Each press does something. If a choice should stay on, use `ToggleGroup`.
 
-- `orientation?`: `"horizontal" | "vertical"`
+- `orientation?`: `"horizontal" | "vertical"`, default `horizontal`
+- `variant?`: `"solid" | "outline"`, default `outline` — For every button inside
+- `size?`: `"sm" | "md" | "lg"`, default `md` — For every button inside
 
 ```tsx
-<ButtonGroup aria-label="Zoom">
-  <Button variant="outline">In</Button>
-  <Button variant="outline">Out</Button>
+<ButtonGroup aria-label="Month">
+  <Button>Previous</Button>
+  <Button>Next</Button>
 </ButtonGroup>
 ```
 
@@ -256,12 +262,12 @@ Also: `visibleDuration: DateDuration`, `createCalendar: (identifier: CalendarIde
 
 Groups related content on a flat surface. It is not pressable.
 
-- `showStripe?`: `boolean` — Colour stripe along the top.
-- `isPadded?`: `boolean` — Turn off when the content should reach the edges, such as a table
+- `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
+- `isPadded?`: `boolean`, default `true` — Turn off when the content should reach the edges, such as a table
 
 ```tsx
 <Card showStripe>
-  <Badge tone="success">On track</Badge>
+  <Meter label="Groceries" value={40} valueLabel="$200 of $500" tone="success" />
 </Card>
 ```
 
@@ -277,7 +283,7 @@ The four-colour bar, decoration only. For the top of a card use `showStripe` on 
 
 Yes or no, applied when the form is saved. For a setting that applies at once, use `Switch`.
 
-Also: `inputRef`, `autoFocus`, `onChange: (isSelected: boolean) => void`, `isDisabled`, `onPress: (e: PressEvent) => void`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`, `isInvalid`, `isIndeterminate`, `isRequired`, `validate: (value: boolean) => ValidationError | true | null | undefined`, `validationBehavior: "native" | "aria"`
+Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `isDisabled`, `onPress: (e: PressEvent) => void`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`, `isInvalid`, `isIndeterminate`, `isRequired`, `validate: (value: boolean) => ValidationError | true | null | undefined`, `validationBehavior: "native" | "aria"`
 
 ```tsx
 <Checkbox onChange={(isSelected) => console.log(isSelected)}>Split this transaction</Checkbox>
@@ -306,7 +312,7 @@ Pick from a long list by typing to filter it. Pass `defaultItems` to have it fil
 you, or `items` to filter yourself. For a handful of options use `Select`.
 
 - `placeholder?`: `string`
-- `size?`: `"sm" | "md" | "lg"`
+- `size?`: `"sm" | "md" | "lg"`, default `md`
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
@@ -340,7 +346,7 @@ so offer the same actions somewhere visible too.
 Type or pick one date. For a start and end, use `DateRangePicker`.
 Dates come from `@internationalized/date`.
 
-- `size?`: `"sm" | "md" | "lg"`
+- `size?`: `"sm" | "md" | "lg"`, default `md`
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
@@ -355,7 +361,7 @@ Also: `defaultValue: T`, `autoFocus`, `onChange: (value: MappedDateValue<T> | nu
 
 Type or pick a start and end date.
 
-- `size?`: `"sm" | "md" | "lg"`
+- `size?`: `"sm" | "md" | "lg"`, default `md`
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
@@ -389,8 +395,8 @@ to an edge for a drawer. To confirm one action, use `AlertDialog`; for something
 small beside its button, use `Popover`.
 
 - `title`: `ReactNode` — Heading, and the name screen readers announce
-- `placement?`: `"center" | "left" | "right" | "top" | "bottom"` — `center` is a dialog. The edges make it a drawer.
-- `showStripe?`: `boolean` — Colour stripe along the top.
+- `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer.
+- `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
 
 Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDismissable`, `isKeyboardDismissDisabled`
 
@@ -433,10 +439,10 @@ Also: `allowsMultipleExpanded`, `isDisabled`, `expandedKeys: Iterable<Key>`, `de
 A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;
 for columns use `Table`.
 
-Also: `disallowTypeAhead`, `selectionBehavior: "toggle" | "replace"`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`, `layout: "grid" | "stack"`, `orientation: "horizontal" | "vertical"`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `disabledBehavior: "all" | "selection"`, `dependencies: readonly any[]`
+Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `disabledBehavior: "all" | "selection"`, `disallowTypeAhead`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`
 
 ```tsx
-<GridList aria-label="Rules" items={[{ id: "1", name: "Coffee" }]}>
+<GridList aria-label="Rules" selectionMode="multiple" items={[{ id: "1", name: "Coffee" }, { id: "2", name: "Rent" }]}>
   {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}
 </GridList>
 ```
@@ -485,14 +491,18 @@ A key on the keyboard. In a menu use `shortcut` on `MenuItem`.
 
 ### Link
 
-Goes to another page. If it does something instead, use `Button`.
+Goes to another page, as text. To look like a button use `Button href`; to do something
+use `Button onPress`, with `variant="link"` if it should look like this.
 
+- `href`: `string` — Where it goes
 - `isQuiet?`: `boolean` — Muted, and underlined only when pointed at
 
-Also: `autoFocus`, `rel: string`, `href: string`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `onPress: (e: PressEvent) => void`, `hrefLang: string`, `download: string | boolean`
+Also: `autoFocus`, `rel: string`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `onPress: (e: PressEvent) => void`, `hrefLang: string`, `download: string | boolean`
 
 ```tsx
-<Link href="/henge/transactions" isQuiet>All transactions</Link>
+<Link href="/henge/transactions">All transactions</Link>
+
+<Link href="/henge/transactions" isQuiet>See all</Link>
 ```
 
 ### ListBox
@@ -500,10 +510,10 @@ Also: `autoFocus`, `rel: string`, `href: string`, `target: HTMLAttributeAnchorTa
 Options that stay visible, to pick one or several. When space is tight use `Select`;
 for rows with buttons inside use `GridList`.
 
-Also: `selectionBehavior: "toggle" | "replace"`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: ListBoxRenderProps) => ReactNode`, `layout: "grid" | "stack"`, `orientation: "horizontal" | "vertical"`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `shouldFocusWrap`, `onSelectionChange: (keys: Selection) => void`, `shouldSelectOnPressUp`, `shouldFocusOnHover`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `dependencies: readonly any[]`
+Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `shouldFocusWrap`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `shouldFocusOnHover`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: ListBoxRenderProps) => ReactNode`
 
 ```tsx
-<ListBox aria-label="Accounts" selectionMode="single">
+<ListBox aria-label="Accounts" selectionMode="single" defaultSelectedKeys={["checking"]}>
   <ListBoxItem id="checking">Checking</ListBoxItem>
   <ListBoxItem id="savings">Savings</ListBoxItem>
 </ListBox>
@@ -540,17 +550,19 @@ Also: `value: T`, `dependencies: readonly any[]`, `items: Iterable<T>`
 
 ### MenuTrigger
 
-Opens a `Menu` when its button is pressed.
+Opens a `Menu` when its button is pressed. For right-click use `ContextMenu`.
 
 - `children`: `ReactNode` — The button first, then its `Menu`
 
-Also: `trigger: "contextMenu" | "press" | "longPress"`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
 
 ```tsx
 <MenuTrigger>
   <Button variant="outline">Actions</Button>
   <Menu onAction={(id) => console.log(id)}>
-    <MenuItem id="rename">Rename</MenuItem>
+    <MenuItem id="rename" shortcut="⌘R">Rename</MenuItem>
+    <MenuItem id="copy">Copy</MenuItem>
+    <Separator />
     <MenuItem id="delete" tone="danger">Delete</MenuItem>
   </Menu>
 </MenuTrigger>
@@ -561,15 +573,27 @@ Also: `trigger: "contextMenu" | "press" | "longPress"`, `isOpen`, `defaultOpen`,
 A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` and
 `ContextMenu`. To choose a value in a form, use `Select`.
 
-- `placement?`: `"start" | "end" | "left" | "right" | "top" | "bottom" | "bottom left" | "bottom right" | "bottom start" | "bottom end" | "top left" | "top right" | "top start" | "top end" | "left top" | "left bottom" | "start top" | "start bottom" | "right top" | "right bottom" | "end top" | "end bottom"`
+- `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
 
 Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `shouldFocusWrap`, `onSelectionChange: (keys: Selection) => void`, `onAction: (key: Key, value: T) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `dependencies: readonly any[]`
 
 ```tsx
 <MenuTrigger>
-  <Button isIconOnly aria-label="More">…</Button>
-  <Menu>
-    <MenuItem onAction={() => console.log("copy")} shortcut="⌘C">Copy</MenuItem>
+  <Button variant="outline">Actions</Button>
+  <Menu onAction={(id) => console.log(id)}>
+    <MenuSection title="Budget">
+      <MenuItem id="copy" shortcut="⌘C">Copy last month</MenuItem>
+      <MenuItem id="plan" href="/henge/budgeting">Plan the year</MenuItem>
+    </MenuSection>
+    <MenuItem id="delete" tone="danger">Delete</MenuItem>
+  </Menu>
+</MenuTrigger>
+
+<MenuTrigger>
+  <Button variant="outline">Sort by</Button>
+  <Menu selectionMode="single" defaultSelectedKeys={["date"]}>
+    <MenuItem id="date">Date</MenuItem>
+    <MenuItem id="amount">Amount</MenuItem>
   </Menu>
 </MenuTrigger>
 ```
@@ -579,7 +603,7 @@ Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: bo
 One action in a `Menu`. Shows a tick when the menu has a selection, and an arrow
 when it opens a submenu.
 
-- `tone?`: `"neutral" | "danger"` — `danger` for an action that destroys something
+- `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` for an action that destroys something
 - `shortcut?`: `string` — Keys to show beside it. Display only: you still handle the keys.
 
 Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `shouldCloseOnSelect`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
@@ -672,8 +696,8 @@ How full something is, such as a budget or a goal. For work in progress use
 `ProgressBar`; for a ranked list use `BarList` from the charts.
 
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
-- `showValue?`: `boolean`
-- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"` — You decide what the level means: 90% of a budget is a warning, 90% of a goal is good.
+- `showValue?`: `boolean`, default `true`
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — You decide what the level means: 90% of a budget is a warning, 90% of a goal is good.
 
 Also: `value: number`, `minValue: number`, `maxValue: number`, `formatOptions: Intl.NumberFormatOptions`, `valueLabel: ReactNode`
 
@@ -685,7 +709,7 @@ Also: `value: number`, `minValue: number`, `maxValue: number`, `formatOptions: I
 
 The main links of a site or app. For commands use `Menubar`.
 
-- `orientation?`: `"horizontal" | "vertical"` — `vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page.
+- `orientation?`: `"horizontal" | "vertical"`, default `horizontal` — `vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page.
 
 ```tsx
 <NavigationMenu aria-label="Main">
@@ -702,9 +726,10 @@ The main links of a site or app. For commands use `Menubar`.
 
 One link. Set `aria-current="page"` on the page people are on.
 
+- `href?`: `string` — Where it goes. Leave out, with `isDisabled`, for a page that isn't ready.
 - `isQuiet?`: `boolean` — Muted, and underlined only when pointed at
 
-Also: `autoFocus`, `rel: string`, `href: string`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `onPress: (e: PressEvent) => void`, `hrefLang: string`, `download: string | boolean`
+Also: `autoFocus`, `rel: string`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `onPress: (e: PressEvent) => void`, `hrefLang: string`, `download: string | boolean`
 
 ```tsx
 <NavigationMenu>
@@ -718,8 +743,8 @@ Opens more links: in a panel, or in place when the menu is vertical.
 
 - `label`: `ReactNode` — Text on the button
 - `children`: `ReactNode` — One `NavigationMenuContent`
-- `placement?`: `"start" | "end" | "left" | "right" | "top" | "bottom" | "bottom left" | "bottom right" | "bottom start" | "bottom end" | "top left" | "top right" | "top start" | "top end" | "left top" | "left bottom" | "start top" | "start bottom" | "right top" | "right bottom" | "end top" | "end bottom"` — Where the panel opens. Not used in a vertical menu.
-- `defaultOpen?`: `boolean`
+- `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"`, default `bottom start` — Where the panel opens. Not used in a vertical menu.
+- `defaultOpen?`: `boolean`, default `false`
 
 ```tsx
 <NavigationMenu>
@@ -749,8 +774,8 @@ The list of links inside a `NavigationMenuTrigger`.
 
 An exact number, with step buttons. `formatOptions` handles money and percent.
 
-- `size?`: `"sm" | "md" | "lg"`
-- `showSteppers?`: `boolean` — The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work.
+- `size?`: `"sm" | "md" | "lg"`, default `md`
+- `showSteppers?`: `boolean`, default `true` — The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work.
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
@@ -773,7 +798,7 @@ Moves through numbered pages of results. You hold `page` and update it in `onCha
 - `page`: `number` — The current page, counting from 1
 - `totalPages`: `number`
 - `onChange`: `(page: number) => void`
-- `maxPages?`: `number` — Most page numbers to show at once, at least 5
+- `maxPages?`: `number`, default `7` — Most page numbers to show at once, at least 5
 
 ```tsx
 <Pagination page={3} totalPages={12} onChange={(page) => console.log(page)} />
@@ -784,10 +809,11 @@ Moves through numbered pages of results. You hold `page` and update it in `onCha
 A small panel beside the button that opened it. Goes inside `DialogTrigger`.
 For a list of actions use `Menu`; for a hint use `Tooltip`; for a real task use `Dialog`.
 
+- `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
 - `aria-label?`: `string` — Names it for screen readers. Needed unless the content has a `<Heading slot="title">`.
-- `showArrow?`: `boolean` — Point an arrow at the button
+- `showArrow?`: `boolean`, default `false` — Point an arrow at the button
 
-Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`, `shouldCloseOnInteractOutside: (element: Element) => boolean`, `placement`, `containerPadding: number`, `offset: number`, `crossOffset: number`, `shouldFlip`, `triggerRef: RefObject<Element | null>`, `boundaryElement: Element`, `arrowRef: RefObject<Element | null>`, `scrollRef: RefObject<Element | null>`, `shouldUpdatePosition`, `maxHeight: number`, `arrowBoundaryOffset: number`, `getTargetRect: (target: Element) => DOMRect | null | undefined`, `isNonModal`, `trigger: string`, `isEntering`, `isExiting`, `shouldSkipAnimation`
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`, `shouldCloseOnInteractOutside: (element: Element) => boolean`, `trigger: string`, `containerPadding: number`, `offset: number`, `crossOffset: number`, `shouldFlip`, `triggerRef: RefObject<Element | null>`, `boundaryElement: Element`, `arrowRef: RefObject<Element | null>`, `scrollRef: RefObject<Element | null>`, `shouldUpdatePosition`, `maxHeight: number`, `arrowBoundaryOffset: number`, `getTargetRect: (target: Element) => DOMRect | null | undefined`, `isNonModal`, `isEntering`, `isExiting`, `shouldSkipAnimation`
 
 ```tsx
 <DialogTrigger>
@@ -802,8 +828,8 @@ How far along some work is. Leave `value` out and set `isIndeterminate` when unk
 For a level such as a budget, use `Meter`.
 
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
-- `showValue?`: `boolean`
-- `size?`: `"sm" | "md"`
+- `showValue?`: `boolean`, default `true`
+- `size?`: `"sm" | "md"`, default `md`
 
 Also: `value: number`, `minValue: number`, `maxValue: number`, `isIndeterminate`, `formatOptions: Intl.NumberFormatOptions`, `valueLabel: ReactNode`
 
@@ -837,7 +863,7 @@ One choice in a `RadioGroup`.
 
 - `value`: `string` — The value of the radio button, used when submitting an HTML form. See [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/radio#Value).
 
-Also: `inputRef`, `autoFocus`, `isDisabled`, `onPress: (e: PressEvent) => void`
+Also: `autoFocus`, `isDisabled`, `onPress: (e: PressEvent) => void`
 
 ```tsx
 <RadioGroup label="Repeats">
@@ -866,19 +892,26 @@ Also: `defaultValue: string`, `onChange: (value: string) => void`, `isDisabled`,
 
 Scrolls its content inside a fixed size. Give it an `aria-label`.
 
-- `orientation?`: `"both" | "horizontal" | "vertical"`
+- `orientation?`: `"both" | "horizontal" | "vertical"`, default `vertical`
 - `maxHeight?`: `string | number`
 - `maxWidth?`: `string | number`
 
 ```tsx
-<ScrollArea maxHeight={240} aria-label="Activity">Long content</ScrollArea>
+<ScrollArea maxHeight={96} aria-label="Activity">
+  <p>Coffee Bar, $4.50</p>
+  <p>City Water, $60.00</p>
+  <p>Trader Joes, $84.12</p>
+  <p>Netflix, $22.99</p>
+  <p>Paycheck, $2,400.00</p>
+  <p>Rent, $1,850.00</p>
+</ScrollArea>
 ```
 
 ### SearchField
 
 Text that filters or searches, with a clear button. Escape clears it.
 
-- `size?`: `"sm" | "md" | "lg"`
+- `size?`: `"sm" | "md" | "lg"`, default `md`
 - `placeholder?`: `string`
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
@@ -895,8 +928,8 @@ Also: `pattern: string`, `defaultValue: string`, `autoFocus`, `enterKeyHint: "se
 Pick one value from a short list. Read it with `value` and `onChange`, which use the
 item's `id`. When people need to search the list use `ComboBox`; for actions use `Menu`.
 
-- `placeholder?`: `string` — Temporary text that occupies the select when it is empty.
-- `size?`: `"sm" | "md" | "lg"`
+- `placeholder?`: `string`, default `Select…` — Temporary text that occupies the select when it is empty.
+- `size?`: `"sm" | "md" | "lg"`, default `md`
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
@@ -938,7 +971,7 @@ number matters, use `NumberField`.
 
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode`
-- `showValue?`: `boolean`
+- `showValue?`: `boolean`, default `true`
 
 Also: `formatOptions: Intl.NumberFormatOptions`, `defaultValue: T`, `onChange: (value: T) => void`, `step: number`, `isDisabled`, `value: T`, `minValue: number`, `maxValue: number`, `orientation: "horizontal" | "vertical"`, `onChangeEnd: (value: T) => void`
 
@@ -951,7 +984,7 @@ Also: `formatOptions: Intl.NumberFormatOptions`, `defaultValue: T`, `onChange: (
 Something is loading. `Button` shows its own with `isPending`.
 
 - `label?`: `string` — Accessible label — defaults to UIProvider strings.spinnerLabel
-- `size?`: `"sm" | "md" | "lg"`
+- `size?`: `"sm" | "md" | "lg"`, default `md`
 
 ```tsx
 <Spinner label="Loading accounts" />
@@ -961,7 +994,7 @@ Something is loading. `Button` shows its own with `isPending`.
 
 Turns a setting on or off at once. In a form that gets saved, use `Checkbox`.
 
-Also: `inputRef`, `autoFocus`, `onChange: (isSelected: boolean) => void`, `isDisabled`, `onPress: (e: PressEvent) => void`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`
+Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `isDisabled`, `onPress: (e: PressEvent) => void`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`
 
 ```tsx
 <Switch defaultSelected onChange={(isSelected) => console.log(isSelected)}>Dark mode</Switch>
@@ -1152,8 +1185,8 @@ Also: `disabledKeys: Iterable<Key>`, `selectionMode: "none" | "single" | "multip
 
 Several lines of text. For one line use `TextField`.
 
-- `rows?`: `number`
-- `resize?`: `"none" | "both" | "vertical"`
+- `rows?`: `number`, default `4`
+- `resize?`: `"none" | "both" | "vertical"`, default `vertical`
 - `placeholder?`: `string`
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
@@ -1169,7 +1202,7 @@ Also: `isInvalid`, `pattern: string`, `defaultValue: string`, `autoFocus`, `ente
 
 One line of text. Numbers go in `NumberField`, searches in `SearchField`.
 
-- `size?`: `"sm" | "md" | "lg"`
+- `size?`: `"sm" | "md" | "lg"`, default `md`
 - `placeholder?`: `string`
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
@@ -1185,7 +1218,7 @@ Also: `isInvalid`, `pattern: string`, `defaultValue: string`, `autoFocus`, `ente
 
 Where toasts appear. Render it once, near the root of the app.
 
-- `placement?`: `"top" | "bottom" | "bottom end" | "top end"`
+- `placement?`: `"top" | "bottom" | "top end" | "bottom end"`, default `bottom end`
 
 ```tsx
 <UIProvider>
@@ -1204,7 +1237,9 @@ Shows a short message that goes away by itself, from anywhere in the app. Needs 
 
 ### ToggleGroup
 
-A row of `ToggleButton`s where one or more stay chosen. To switch pages of content use `Tabs`.
+A row of `ToggleButton`s where one or more stay chosen. For separate actions use `ButtonGroup`. To switch pages of content use `Tabs`.
+
+- `size?`: `"sm" | "md" | "lg"`, default `md` — For every button inside
 
 Also: `orientation: "horizontal" | "vertical"`, `selectionMode: "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: Iterable<Key>`, `defaultSelectedKeys: Iterable<Key>`, `onSelectionChange: (keys: Set<Key>) => void`, `isDisabled`
 
@@ -1220,7 +1255,9 @@ Also: `orientation: "horizontal" | "vertical"`, `selectionMode: "single" | "mult
 A short hint on hover or focus. Touch screens never show it, so nothing essential goes here.
 For content people press, use `Popover`.
 
-Also: `triggerRef: RefObject<Element | null>`, `isEntering`, `isExiting`, `placement`, `containerPadding: number`, `offset: number`, `crossOffset: number`, `shouldFlip`, `isOpen`, `arrowBoundaryOffset: number`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
+- `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
+
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `containerPadding: number`, `offset: number`, `crossOffset: number`, `shouldFlip`, `triggerRef: RefObject<Element | null>`, `arrowBoundaryOffset: number`, `isEntering`, `isExiting`
 
 ```tsx
 <TooltipTrigger>
@@ -1249,7 +1286,7 @@ Nested items that open and close. For one level use `GridList`.
 Also: `selectionBehavior: "toggle" | "replace"`, `renderEmptyState: (props: TreeEmptyStateRenderProps) => ReactNode`, `disabledBehavior: "all" | "selection"`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `dependencies: readonly any[]`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`, `onExpandedChange: (keys: Set<Key>) => any`
 
 ```tsx
-<Tree aria-label="Categories" selectionMode="single">
+<Tree aria-label="Categories" selectionMode="single" defaultExpandedKeys={["food"]}>
   <TreeItem id="food" textValue="Food">
     Food
     <TreeItem id="coffee" textValue="Coffee">Coffee</TreeItem>
@@ -1276,7 +1313,7 @@ Also: `value: object`, `isDisabled`, `onAction: () => void`, `href: string`, `hr
 
 The checkbox for a `TreeItem` when the `Tree` allows several selections.
 
-- `slot?`: `"selection"`
+- `slot?`: `"selection"`, default `selection`
 
 ```tsx
 <Tree aria-label="Categories" selectionMode="multiple">
@@ -1324,14 +1361,14 @@ once. For totals per month use `BarChart`; for a tiny trend beside a number use 
 - `x`: `(d: D) => Date` — The moment, as a Date
 - `y?`: `ChartSeries<D>["y"]` — The value, when there is one series
 - `series?`: `ChartSeries<D>[]` — Several lines. Replaces `y`.
-- `showArea?`: `boolean` — Tint under the lines that are not dashed
-- `height?`: `number`
+- `showArea?`: `boolean`, default `false` — Tint under the lines that are not dashed
+- `height?`: `number`, default `240`
 - `formatX?`: `(v: Date) => string`
 - `formatY?`: `(v: number) => string`
 - `formatValue?`: `(v: number) => string` — Exact value in the readout. Defaults to `formatY`, which is often rounded for the axis.
 - `formatTitle?`: `(v: Date) => string` — Date in the readout. Defaults to `formatX`.
-- `numTicksY?`: `number`
-- `numTicksX?`: `number`
+- `numTicksY?`: `number`, default `4`
+- `numTicksX?`: `number`, default `5`
 
 ```tsx
 <LineChart
@@ -1357,17 +1394,17 @@ read every value. For many points over time use `LineChart`; for long names use
 - `x`: `(d: D) => string` — The category, unique per item, such as "2026-12"
 - `y?`: `ChartSeries<D>["y"]` — The value, when there is one series
 - `series?`: `ChartSeries<D>[]` — Several values per category. Replaces `y`.
-- `layout?`: `"grouped" | "stacked"` — `grouped` compares the series; `stacked` shows what they add up to
+- `layout?`: `"grouped" | "stacked"`, default `grouped` — `grouped` compares the series; `stacked` shows what they add up to
 - `line?`: `ChartSeries<D>` — A line over the bars, in the same unit
-- `isStepped?`: `boolean` — Draw the line as a level across each category, for limits such as a budget
+- `isStepped?`: `boolean`, default `false` — Draw the line as a level across each category, for limits such as a budget
 - `selectedKey?`: `string` — The category to mark as selected
 - `onSelectionChange?`: `(key: string) => void` — Makes categories selectable by click, or by arrow keys and Enter
-- `height?`: `number`
+- `height?`: `number`, default `260`
 - `formatX?`: `(v: string) => string`
 - `formatY?`: `(v: number) => string`
 - `formatValue?`: `(v: number) => string` — Exact value in the readout. Defaults to `formatY`.
 - `formatTitle?`: `(v: string) => string` — Category in the readout. Defaults to `formatX`.
-- `numTicksY?`: `number`
+- `numTicksY?`: `number`, default `4`
 
 ```tsx
 <BarChart
@@ -1391,8 +1428,8 @@ A tiny trend without axes, to sit beside a number. To let people read values, us
 - `x`: `(d: D) => Date`
 - `y`: `(d: D) => number`
 - `color?`: `string`
-- `showArea?`: `boolean` — Tint under the line
-- `height?`: `number`
+- `showArea?`: `boolean`, default `true` — Tint under the line
+- `height?`: `number`, default `48`
 - `label`: `string` — Names the trend for screen readers
 
 ```tsx
@@ -1413,7 +1450,7 @@ not always good.
 - `value`: `ReactNode`
 - `delta?`: `string` — The change, such as "+12% this month"
 - `direction?`: `"up" | "down" | "flat"` — Which way it moved. Draws the arrow.
-- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"` — Whether that is good. More spending is `up` and `danger`.
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — Whether that is good. More spending is `up` and `danger`.
 - `sparkline?`: `Omit<SparklineProps<D>, "label">`
 
 ```tsx
@@ -1428,10 +1465,10 @@ compare sizes closely use `BarList`; for many parts use `Treemap`.
 - `data`: `DonutSlice[]`
 - `label`: `string` — Names the chart for screen readers
 - `center?`: `ReactNode` — Shown in the middle. Defaults to the total.
-- `centerLabel?`: `string`
+- `centerLabel?`: `string`, default `Total`
 - `formatValue?`: `(v: number) => string`
-- `maxSlices?`: `number` — Slices after this many are added up as "Other". At most 8, one per chart colour.
-- `size?`: `number`
+- `maxSlices?`: `number`, default `6` — Slices after this many are added up as "Other". At most 8, one per chart colour.
+- `size?`: `number`, default `180`
 
 ```tsx
 <DonutChart
@@ -1468,10 +1505,10 @@ without an order use `DonutChart`.
 
 - `data`: `WaterfallStep[]` — Changes in order. Add `{ label, isTotal: true }` wherever the running total should show.
 - `label`: `string` — Names the chart for screen readers
-- `height?`: `number`
+- `height?`: `number`, default `280`
 - `formatY?`: `(v: number) => string`
 - `formatValue?`: `(v: number) => string` — Exact value in the readout. Defaults to `formatY`.
-- `numTicksY?`: `number`
+- `numTicksY?`: `number`, default `4`
 
 ```tsx
 <WaterfallChart
@@ -1492,9 +1529,9 @@ eight parts without a change use `DonutChart`.
 
 - `data`: `TreemapItem[]`
 - `label`: `string` — Names the chart for screen readers
-- `height?`: `number`
+- `height?`: `number`, default `280`
 - `formatValue?`: `(v: number) => string`
-- `changeLimit?`: `number` — The change that gets the strongest colour
+- `changeLimit?`: `number`, default `0.25` — The change that gets the strongest colour
 
 ```tsx
 <Treemap
@@ -1512,7 +1549,7 @@ use `LineChart`.
 - `month`: `string` — "YYYY-MM"
 - `values`: `Record<string, number>` — Amount per "YYYY-MM-DD". Missing days are blank.
 - `label`: `string` — Names the chart for screen readers
-- `color?`: `string`
+- `color?`: `string`, default `var(--ct-chart-1)`
 - `formatValue?`: `(v: number) => string`
 - `max?`: `number` — The amount that gets the strongest shade. Defaults to the month's biggest.
 - `today?`: `string` — "YYYY-MM-DD" to outline

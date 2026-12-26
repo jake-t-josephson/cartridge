@@ -1,9 +1,10 @@
 import { createContext, useContext, useState, useRef, useId, type ComponentProps, type ReactNode } from "react";
-import { Popover, Button, type Placement, composeRenderProps } from "react-aria-components";
+import { Popover, Button, composeRenderProps } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Link } from "../link";
 import type { LinkProps } from "../link";
 import { cx } from "../../utils/cx";
+import type { Placement } from "../../vocabulary";
 import { ChevronDown } from "lucide-react";
 
 type Orientation = "horizontal" | "vertical";
@@ -50,7 +51,10 @@ export function NavigationMenu({
   );
 }
 
-export interface NavigationMenuItemProps extends LinkProps {}
+export interface NavigationMenuItemProps extends Omit<LinkProps, "href"> {
+  /** Where it goes. Leave out, with `isDisabled`, for a page that isn't ready. */
+  href?: string;
+}
 
 /**
  * One link. Set `aria-current="page"` on the page people are on.
@@ -63,7 +67,7 @@ export interface NavigationMenuItemProps extends LinkProps {}
 export function NavigationMenuItem({ children, className, ...props }: NavigationMenuItemProps) {
   return (
     <li className="ct-nav-menu__item">
-      <Link {...props} className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}>
+      <Link {...(props as LinkProps)} className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}>
         {children}
       </Link>
     </li>

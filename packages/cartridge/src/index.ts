@@ -3,7 +3,7 @@
 export { UIProvider, useScopeAttrs } from "./provider/ui-provider";
 export type { Cartridge, UIProviderProps } from "./provider/ui-provider";
 
-export type { ActionTone, Size, Tone, Variant } from "./vocabulary";
+export type { ActionTone, Placement, Size, Tone, Variant } from "./vocabulary";
 
 export { cx } from "./utils/cx";
 
@@ -40,8 +40,8 @@ export type { CheckboxProps, CheckboxGroupProps } from "./components/checkbox";
 export { ComboBox } from "./components/combo-box";
 export type { ComboBoxProps } from "./components/combo-box";
 
-export { ContextMenu } from "./components/context-menu";
-export type { ContextMenuProps } from "./components/context-menu";
+export { ContextMenu } from "./components/menu";
+export type { ContextMenuProps } from "./components/menu";
 
 export { DatePicker } from "./components/date-picker";
 export type { DatePickerProps } from "./components/date-picker";
@@ -73,8 +73,8 @@ export type { ListBoxProps, ListBoxItemProps, ListBoxSectionProps } from "./comp
 export { MenuTrigger, Menu, MenuItem, MenuSection, SubmenuTrigger } from "./components/menu";
 export type { MenuTriggerProps, MenuProps, MenuItemProps, MenuSectionProps, SubmenuTriggerProps } from "./components/menu";
 
-export { Menubar, MenubarMenu } from "./components/menubar";
-export type { MenubarProps, MenubarMenuProps } from "./components/menubar";
+export { Menubar, MenubarMenu } from "./components/menu";
+export type { MenubarProps, MenubarMenuProps } from "./components/menu";
 
 export { Meter } from "./components/meter";
 export type { MeterProps } from "./components/meter";
