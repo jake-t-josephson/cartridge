@@ -3,7 +3,7 @@
     display: flex;
     flex-direction: column;
     padding-block: var(--ct-space-1);
-    border: var(--ct-outline-w) solid var(--ct-outline);
+    border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
     background-color: var(--ct-surface);
     overflow-y: auto;

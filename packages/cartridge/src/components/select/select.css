@@ -12,20 +12,9 @@
     font-family: var(--ct-font-body);
     font-size: var(--ct-text-md);
     color: var(--ct-fg);
-    background-color: var(--ct-bg);
 
     border: var(--ct-outline-w) solid var(--ct-outline);
-    box-shadow: var(--ct-shadow);
-    cursor: pointer;
     text-align: start;
-
-    transition: box-shadow var(--ct-dur-fast) var(--ct-ease),
-                filter var(--ct-dur-fast) var(--ct-ease);
-  }
-
-  .ct-field--select .ct-field__trigger[data-pressed] {
-    box-shadow: none;
-    filter: brightness(0.88);
   }
 
   /* When open: blue border, keep the block shadow so trigger stays elevated */
@@ -36,11 +25,8 @@
   /* When keyboard-focused but closed: blue ring */
   .ct-field--select[data-focused]:not([data-open]) .ct-field__trigger {
     border-color: var(--ct-primary);
-    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-primary) 25%, transparent);
-  }
-
-  .ct-field--select .ct-field__trigger[data-hovered] {
-    background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: var(--ct-focus-offset);
   }
 
   .ct-field--select[data-invalid] .ct-field__trigger {

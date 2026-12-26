@@ -8,10 +8,16 @@
   /* ── Surfaces, ink, roles ──────────────────────────────────────────────── */
   --ct-bg:            light-dark(#F1EEE4, #1B1B20);
   --ct-surface:       light-dark(#FFFFFF,  #26262D);
+  /* What you press is raised, what you type in is sunk */
+  --ct-raised:        light-dark(#F1EEE4, #34343D);
+  --ct-field:         light-dark(#FFFFFF, #131317);
   --ct-fg:            light-dark(#1D1D3B,  #F4F2EC);
   --ct-fg-muted:      light-dark(#55557A,  #B1B1BC);
   --ct-outline:       light-dark(#1D1D3B,  #ECE9DF);
   --ct-rule:          light-dark(#D4D0C2,  #3A3A44);
+
+  /* Around content, such as cards and tables. Controls get the heavy outline. */
+  --ct-box:           light-dark(#C2BDAE, #4C4C58);
 
   /* Primary action */
   --ct-primary:       light-dark(#2D5BE0,  #3A6AF0);
@@ -57,6 +63,7 @@
 
   /* ── Geometry ──────────────────────────────────────────────────────────── */
   --ct-outline-w:      2.5px;
+  --ct-box-w:          1.5px;
   --ct-radius-sm:      8px;
   --ct-radius-md:      10px;
   --ct-radius-lg:      12px;
@@ -209,6 +216,7 @@
 
 [data-intensity="calm"] {
   --ct-outline-w:    1.5px;
+  --ct-box-w:        1px;
   --ct-shadow:       none;
   --ct-shadow-offset: 0px;
   --ct-radius-card:  10px;

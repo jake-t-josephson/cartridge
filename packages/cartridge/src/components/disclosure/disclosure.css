@@ -2,13 +2,13 @@
   .ct-disclosure-group {
     display: flex;
     flex-direction: column;
-    border: var(--ct-outline-w) solid var(--ct-outline);
+    border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
     overflow: hidden;
   }
 
   .ct-disclosure {
-    border-block-start: var(--ct-outline-w) solid var(--ct-outline);
+    border-block-start: var(--ct-box-w) solid var(--ct-box);
   }
 
   .ct-disclosure:first-child {
@@ -70,7 +70,7 @@
 
   /* Standalone disclosure (outside a group) */
   .ct-disclosure:not(.ct-disclosure-group .ct-disclosure) {
-    border: var(--ct-outline-w) solid var(--ct-outline);
+    border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
   }
 }

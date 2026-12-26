@@ -111,7 +111,7 @@ export function exampleFiles(components) {
 
 const tokens = [...new Set(readFileSync(path.join(src, "styles/tokens.css"), "utf8").match(/^\s*--ct-[\w-]+(?=:)/gm).map((t) => t.trim()))];
 const TOKEN_GROUPS = {
-  "Colour": /^--ct-(bg|surface|fg|rule|outline|link|primary|on-primary|danger|accent|success|delta)/,
+  "Colour": /^--ct-(bg|surface|raised|field|box$|fg|rule|outline|link|primary|on-primary|danger|accent|success|delta)/,
   "Space": /^--ct-space/,
   "Text": /^--ct-(text|font|weight|leading|label)/,
   "Shape": /^--ct-(radius|shadow$)/,
@@ -148,6 +148,7 @@ Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` pa
 - Uncontrolled start values are \`defaultValue\`, \`defaultSelected\`, \`defaultOpen\`, \`defaultSelectedKey\`.
 - Fields take \`label\`, \`description\`, \`errorMessage\` and \`isInvalid\`.
 - Lists take children, or \`items\` with a function: \`<Select items={rows}>{(row) => <ListBoxItem>{row.name}</ListBoxItem>}</Select>\`. Each item needs an \`id\`.
+- A thick bottom edge means you can press it. Fields look sunk, and boxes such as \`Card\` have a thin border. Don't add an edge to anything else.
 - Icons are children. There is no icon prop and no \`as\` prop.
 
 ## Values you get back

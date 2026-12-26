@@ -40,3 +40,9 @@ One vocabulary for every component, and a guide for coding agents in `llms.txt` 
 - `react-aria-components` 1.22 or later is now required.
 
 Shipped as one file per component, so an app only loads the ones a page uses.
+
+**Easier to use**
+
+- Everything you press reacts when you point at it and sinks when you press it. The styles live in `press.css`.
+- Fields are white (sunk in dark mode) and flat, so they no longer look like buttons.
+- Cards, tables, lists and other boxes have a thin, soft border: `--ct-box` and `--ct-box-w`.

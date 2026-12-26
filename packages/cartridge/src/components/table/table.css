@@ -1,7 +1,7 @@
 @layer cartridge.components {
   .ct-table-wrap {
     overflow-x: auto;
-    border: var(--ct-outline-w) solid var(--ct-outline);
+    border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
     background-color: var(--ct-surface);
   }
@@ -17,7 +17,7 @@
   /* ── Header ──────────────────────────────────────────────────────── */
 
   .ct-table__head {
-    border-block-end: var(--ct-outline-w) solid var(--ct-outline);
+    border-block-end: var(--ct-box-w) solid var(--ct-box);
     background-color: color-mix(in srgb, var(--ct-fg) 3%, transparent);
   }
 
@@ -64,7 +64,7 @@
   /* ── Body rows ───────────────────────────────────────────────────── */
 
   .ct-table__row {
-    border-block-end: var(--ct-outline-w) solid var(--ct-rule);
+    border-block-end: var(--ct-box-w) solid var(--ct-rule);
     outline: none;
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }

@@ -8,7 +8,7 @@
     font-size: var(--ct-text-md);
     font-weight: var(--ct-weight-regular);
     color: var(--ct-fg);
-    background-color: var(--ct-bg);
+    background-color: var(--ct-field);
 
     border: var(--ct-outline-w) solid var(--ct-outline);
     outline: none;

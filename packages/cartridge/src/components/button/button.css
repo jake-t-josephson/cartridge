@@ -16,25 +16,12 @@
     text-decoration: none;
 
     border: var(--ct-outline-w) solid var(--ct-outline);
-    --ct-button-edge: var(--ct-outline);
-    box-shadow: 0 var(--ct-shadow-offset) 0 var(--ct-button-edge);
-
-    transition:
-      box-shadow var(--ct-dur-fast) var(--ct-ease),
-      filter var(--ct-dur-fast) var(--ct-ease),
-      background-color var(--ct-dur-fast) var(--ct-ease);
-
-    cursor: pointer;
     user-select: none;
 
-    /* solid/primary — default */
-    background-color: var(--ct-primary);
+    /* solid — the default */
+    --ct-press-bg: var(--ct-primary);
+    --ct-press-ink: black;
     color: var(--ct-on-primary);
-  }
-
-  .ct-button[data-pressed] {
-    box-shadow: none;
-    filter: brightness(0.88);
   }
 
   .ct-button[data-focus-visible] {
@@ -55,32 +42,26 @@
   /* ── Variants ──────────────────────────────────────────────────── */
 
   .ct-button[data-variant="outline"] {
-    background-color: var(--ct-bg);
+    --ct-press-bg: var(--ct-raised);
+    --ct-press-ink: var(--ct-fg);
     color: var(--ct-fg);
   }
 
   .ct-button[data-variant="ghost"] {
-    background-color: transparent;
+    --ct-press-bg: transparent;
+    --ct-press-ink: var(--ct-fg);
+    --ct-press-depth: 0px;
     border-color: transparent;
-    box-shadow: none;
     color: var(--ct-fg);
-  }
-
-  .ct-button[data-variant="ghost"][data-hovered] {
-    background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
-  }
-
-  .ct-button[data-variant="ghost"][data-pressed] {
-    filter: none;
-    background-color: color-mix(in srgb, var(--ct-fg) 15%, transparent);
   }
 
   .ct-button[data-variant="link"] {
     block-size: auto;
     padding-inline: 0;
-    background-color: transparent;
+    --ct-press-bg: transparent;
+    --ct-press-ink: transparent;
+    --ct-press-depth: 0px;
     border-color: transparent;
-    box-shadow: none;
     color: var(--ct-link);
     text-underline-offset: 3px;
   }
@@ -92,25 +73,25 @@
   /* ── Danger, in every variant ──────────────────────────────────── */
 
   .ct-button[data-tone="danger"] {
-    background-color: var(--ct-tone-fill);
+    --ct-press-bg: var(--ct-tone-fill);
     color: var(--ct-tone-on-fill);
-    border-color: var(--ct-outline);
   }
 
   .ct-button[data-tone="danger"]:not([data-variant="solid"]) {
-    background-color: transparent;
+    --ct-press-bg: transparent;
+    --ct-press-ink: var(--ct-tone-fill);
+    --ct-press-edge: var(--ct-tone-text);
     border-color: var(--ct-tone-text);
-    --ct-button-edge: var(--ct-tone-text);
     color: var(--ct-tone-text);
+  }
+
+  .ct-button[data-tone="danger"][data-variant="link"] {
+    --ct-press-ink: transparent;
   }
 
   .ct-button[data-tone="danger"][data-variant="ghost"],
   .ct-button[data-tone="danger"][data-variant="link"] {
     border-color: transparent;
-  }
-
-  .ct-button[data-tone="danger"]:not([data-variant="solid"], [data-variant="link"])[data-hovered] {
-    background-color: color-mix(in srgb, var(--ct-tone-fill) 12%, transparent);
   }
 
   .ct-button__pending {
@@ -143,15 +124,9 @@
 
   /* ── Toggle: selected state ────────────────────────────────────── */
 
-  .ct-button--toggle[data-selected] {
-    background-color: var(--ct-fg);
-    color: var(--ct-bg);
-    border-color: var(--ct-fg);
-  }
-
-  .ct-button--toggle[data-selected][data-variant="outline"],
-  .ct-button--toggle[data-selected][data-variant="ghost"] {
-    background-color: var(--ct-fg);
+  .ct-button--toggle[data-selected][data-variant] {
+    --ct-press-bg: var(--ct-fg);
+    --ct-press-ink: var(--ct-bg);
     color: var(--ct-bg);
     border-color: var(--ct-fg);
   }

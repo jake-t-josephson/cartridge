@@ -5,7 +5,6 @@
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     overflow: hidden;
-    box-shadow: var(--ct-shadow);
     transition: box-shadow var(--ct-dur-fast) var(--ct-ease),
                 border-color var(--ct-dur-fast) var(--ct-ease);
   }
@@ -35,7 +34,7 @@
     font-family: var(--ct-font-body);
     font-size: var(--ct-text-md);
     color: var(--ct-fg);
-    background-color: var(--ct-bg);
+    background-color: var(--ct-field);
   }
 
   .ct-field--combo .ct-field__input::placeholder {
@@ -50,14 +49,14 @@
     padding-inline: var(--ct-space-3);
     border: none;
     border-inline-start: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-bg);
+    background-color: var(--ct-raised);
     color: var(--ct-fg);
     cursor: pointer;
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field--combo .ct-field__combo-btn[data-hovered] {
-    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+    background-color: color-mix(in srgb, var(--ct-raised), var(--ct-fg) 10%);
   }
 
   .ct-field--combo .ct-field__combo-btn .ct-field__chevron {

@@ -4,7 +4,7 @@
     flex-direction: column;
     gap: var(--ct-space-3);
     padding: var(--ct-space-4);
-    border: var(--ct-outline-w) solid var(--ct-outline);
+    border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
     background-color: var(--ct-surface);
   }
@@ -34,18 +34,8 @@
     block-size: var(--ct-icon-btn);
     border-radius: var(--ct-radius-sm);
     border: var(--ct-outline-w) solid var(--ct-outline);
-    box-shadow: var(--ct-shadow);
-    background-color: var(--ct-surface);
     color: var(--ct-fg);
     font-size: var(--ct-text-lg);
-    cursor: pointer;
-    transition: box-shadow var(--ct-dur-fast) var(--ct-ease),
-                filter var(--ct-dur-fast) var(--ct-ease);
-  }
-
-  .ct-calendar__nav[data-pressed] {
-    box-shadow: none;
-    filter: brightness(0.88);
   }
 
   .ct-calendar__nav[data-disabled] {

@@ -5,7 +5,6 @@
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     overflow: hidden;
-    box-shadow: var(--ct-shadow);
     transition: border-color var(--ct-dur-fast) var(--ct-ease),
                 box-shadow var(--ct-dur-fast) var(--ct-ease);
   }
@@ -31,7 +30,7 @@
     align-items: center;
     padding-inline: var(--ct-control-px);
     block-size: var(--ct-control-h);
-    background-color: var(--ct-bg);
+    background-color: var(--ct-field);
     outline: none;
   }
 
@@ -69,19 +68,19 @@
     padding-inline: var(--ct-space-2);
     border: none;
     border-inline-start: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-bg);
+    background-color: var(--ct-raised);
     color: var(--ct-fg-muted);
     cursor: pointer;
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field__date-btn[data-hovered] {
-    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+    background-color: color-mix(in srgb, var(--ct-raised), var(--ct-fg) 10%);
     color: var(--ct-fg);
   }
 
   .ct-field__date-btn[data-pressed] {
-    background-color: color-mix(in srgb, var(--ct-fg) 20%, transparent);
+    background-color: color-mix(in srgb, var(--ct-raised), var(--ct-fg) 18%);
   }
 
   .ct-field__cal-icon {

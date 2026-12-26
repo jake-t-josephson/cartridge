@@ -22,7 +22,7 @@
     block-size: var(--ct-check-size);
     border-radius: var(--ct-radius-check);
     border: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-bg);
+    background-color: var(--ct-field);
     transition: background-color var(--ct-dur-fast) var(--ct-ease),
                 border-color var(--ct-dur-fast) var(--ct-ease);
   }

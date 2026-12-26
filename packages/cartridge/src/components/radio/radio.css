@@ -39,7 +39,7 @@
     block-size: var(--ct-check-size);
     border-radius: 50%;
     border: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-bg);
+    background-color: var(--ct-field);
     transition: border-color var(--ct-dur-fast) var(--ct-ease);
   }
 
