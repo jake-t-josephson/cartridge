@@ -179,6 +179,7 @@ ${TOKENS}
 | You want | Use |
 |---|---|
 | Do something / go somewhere | \`Button\` / \`Button href\`, or \`Link\` in a sentence |
+| The links of an app: along the top / down the side | \`NavigationMenu\` / \`NavigationMenu orientation="vertical"\` |
 | A panel from the side | \`Dialog placement="right"\` |
 | Ask before something destructive | \`AlertDialog tone="danger"\` |
 | A small panel by a button | \`DialogTrigger\` with \`Popover\` |

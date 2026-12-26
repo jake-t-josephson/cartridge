@@ -96,4 +96,61 @@
     display: grid;
     gap: var(--ct-space-1);
   }
+
+  .ct-nav-menu__link,
+  .ct-nav-menu__trigger {
+    gap: var(--ct-space-2);
+  }
+
+  .ct-nav-menu__link[data-focus-visible] {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: var(--ct-focus-offset);
+  }
+
+  .ct-nav-menu__link[data-disabled] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* ── Vertical: a sidebar ─────────────────────────────────────────── */
+
+  .ct-nav-menu[data-orientation="vertical"],
+  .ct-nav-menu[data-orientation="vertical"] .ct-nav-menu__list {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ct-nav-menu[data-orientation="vertical"] .ct-nav-menu__link,
+  .ct-nav-menu[data-orientation="vertical"] .ct-nav-menu__trigger {
+    display: flex;
+    box-sizing: border-box;
+    inline-size: 100%;
+    gap: var(--ct-space-3);
+    font-size: var(--ct-text-md);
+    border-radius: var(--ct-radius-item);
+  }
+
+  .ct-nav-menu[data-orientation="vertical"] :is(.ct-nav-menu__link, .ct-nav-menu__trigger)[data-focus-visible] {
+    outline-offset: calc(-1 * var(--ct-focus-w)); /* Stays inside a sidebar that scrolls */
+  }
+
+  .ct-nav-menu[data-orientation="vertical"] .ct-nav-menu__trigger:not([data-hovered]) {
+    background: none;
+  }
+
+  .ct-nav-menu[data-orientation="vertical"] .ct-nav-menu__chevron {
+    margin-inline-start: auto;
+  }
+
+  /* A filled row, so the page you are on isn't marked by weight alone */
+  .ct-nav-menu[data-orientation="vertical"] .ct-nav-menu__link[aria-current="page"] {
+    background: color-mix(in srgb, var(--ct-fg) 12%, transparent);
+  }
+
+  .ct-nav-menu[data-orientation="vertical"] .ct-nav-menu__content {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    padding-inline-start: var(--ct-space-6);
+  }
 }

@@ -3,7 +3,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0;
+    gap: var(--ct-space-2);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -29,20 +29,21 @@
     text-decoration: underline;
   }
 
-  .ct-breadcrumb__item[aria-current="page"] {
+  .ct-breadcrumb__item[data-current] {
     color: var(--ct-fg);
     font-weight: var(--ct-weight-strong);
   }
 
-  .ct-breadcrumb__item[aria-current="page"] a,
-  .ct-breadcrumb__item[aria-current="page"] [role="link"] {
+  .ct-breadcrumb__item[data-current] a,
+  .ct-breadcrumb__item[data-current] [role="link"] {
     color: var(--ct-fg);
+    opacity: 1; /* The current page's link is disabled, but it isn't unavailable */
     pointer-events: none;
     text-decoration: none;
   }
 
   .ct-breadcrumb__sep {
-    color: var(--ct-rule);
+    color: var(--ct-fg-muted);
     font-weight: var(--ct-weight-regular);
   }
 }

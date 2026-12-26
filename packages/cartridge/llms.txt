@@ -61,6 +61,7 @@ Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name
 | You want | Use |
 |---|---|
 | Do something / go somewhere | `Button` / `Button href`, or `Link` in a sentence |
+| The links of an app: along the top / down the side | `NavigationMenu` / `NavigationMenu orientation="vertical"` |
 | A panel from the side | `Dialog placement="right"` |
 | Ask before something destructive | `AlertDialog tone="danger"` |
 | A small panel by a button | `DialogTrigger` with `Popover` |
@@ -684,6 +685,8 @@ Also: `value: number`, `minValue: number`, `maxValue: number`, `formatOptions: I
 
 The main links of a site or app. For commands use `Menubar`.
 
+- `orientation?`: `"horizontal" | "vertical"` — `vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page.
+
 ```tsx
 <NavigationMenu aria-label="Main">
   <NavigationMenuItem href="/" aria-current="page">Home</NavigationMenuItem>
@@ -711,11 +714,12 @@ Also: `autoFocus`, `rel: string`, `href: string`, `target: HTMLAttributeAnchorTa
 
 ### NavigationMenuTrigger
 
-Opens a panel with more links.
+Opens more links: in a panel, or in place when the menu is vertical.
 
 - `label`: `ReactNode` — Text on the button
 - `children`: `ReactNode` — One `NavigationMenuContent`
-- `placement?`: `"start" | "end" | "left" | "right" | "top" | "bottom" | "bottom left" | "bottom right" | "bottom start" | "bottom end" | "top left" | "top right" | "top start" | "top end" | "left top" | "left bottom" | "start top" | "start bottom" | "right top" | "right bottom" | "end top" | "end bottom"`
+- `placement?`: `"start" | "end" | "left" | "right" | "top" | "bottom" | "bottom left" | "bottom right" | "bottom start" | "bottom end" | "top left" | "top right" | "top start" | "top end" | "left top" | "left bottom" | "start top" | "start bottom" | "right top" | "right bottom" | "end top" | "end bottom"` — Where the panel opens. Not used in a vertical menu.
+- `defaultOpen?`: `boolean`
 
 ```tsx
 <NavigationMenu>

@@ -2589,7 +2589,14 @@
     "description": "The main links of a site or app. For commands use `Menubar`.",
     "example": "<NavigationMenu aria-label=\"Main\">\n  <NavigationMenuItem href=\"/\" aria-current=\"page\">Home</NavigationMenuItem>\n  <NavigationMenuTrigger label=\"More\">\n    <NavigationMenuContent>\n      <NavigationMenuItem href=\"/rules\">Rules</NavigationMenuItem>\n    </NavigationMenuContent>\n  </NavigationMenuTrigger>\n</NavigationMenu>",
     "moreExamples": [],
-    "props": []
+    "props": [
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "isRequired": false,
+        "description": "`vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page."
+      }
+    ]
   },
   {
     "name": "NavigationMenuItem",
@@ -2659,7 +2666,7 @@
     "name": "NavigationMenuTrigger",
     "group": "navigation-menu",
     "from": "@longplay/cartridge",
-    "description": "Opens a panel with more links.",
+    "description": "Opens more links: in a panel, or in place when the menu is vertical.",
     "example": "<NavigationMenu>\n  <NavigationMenuTrigger label=\"More\">\n    <NavigationMenuContent>\n      <NavigationMenuItem href=\"/rules\">Rules</NavigationMenuItem>\n    </NavigationMenuContent>\n  </NavigationMenuTrigger>\n</NavigationMenu>",
     "moreExamples": [],
     "props": [
@@ -2678,6 +2685,12 @@
       {
         "name": "placement",
         "type": "\"start\" | \"end\" | \"left\" | \"right\" | \"top\" | \"bottom\" | \"bottom left\" | \"bottom right\" | \"bottom start\" | \"bottom end\" | \"top left\" | \"top right\" | \"top start\" | \"top end\" | \"left top\" | \"left bottom\" | \"start top\" | \"start bottom\" | \"right top\" | \"right bottom\" | \"end top\" | \"end bottom\"",
+        "isRequired": false,
+        "description": "Where the panel opens. Not used in a vertical menu."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
         "isRequired": false,
         "description": ""
       }

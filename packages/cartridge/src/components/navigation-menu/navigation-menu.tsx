@@ -1,4 +1,4 @@
-import { useState, useRef, useId, type ComponentProps, type ReactNode } from "react";
+import { createContext, useContext, useState, useRef, useId, type ComponentProps, type ReactNode } from "react";
 import { Popover, Button, type Placement, composeRenderProps } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Link } from "../link";
@@ -6,7 +6,13 @@ import type { LinkProps } from "../link";
 import { cx } from "../../utils/cx";
 import { ChevronDown } from "lucide-react";
 
-export interface NavigationMenuProps extends ComponentProps<"nav"> {}
+type Orientation = "horizontal" | "vertical";
+const OrientationContext = createContext<Orientation>("horizontal");
+
+export interface NavigationMenuProps extends ComponentProps<"nav"> {
+  /** `vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page. */
+  orientation?: Orientation;
+}
 
 /**
  * The main links of a site or app. For commands use `Menubar`.
@@ -23,6 +29,7 @@ export interface NavigationMenuProps extends ComponentProps<"nav"> {}
  */
 export function NavigationMenu({
   children,
+  orientation = "horizontal",
   "aria-label": ariaLabel = "Main navigation",
   className,
   ...props
@@ -32,10 +39,13 @@ export function NavigationMenu({
       {...props}
       aria-label={ariaLabel}
       className={cx("ct-nav-menu", className)}
+      data-orientation={orientation}
     >
-      <ul className="ct-nav-menu__list" role="list">
-        {children}
-      </ul>
+      <OrientationContext value={orientation}>
+        <ul className="ct-nav-menu__list" role="list">
+          {children}
+        </ul>
+      </OrientationContext>
     </nav>
   );
 }
@@ -65,11 +75,13 @@ export interface NavigationMenuTriggerProps {
   label: ReactNode;
   /** One `NavigationMenuContent` */
   children: ReactNode;
+  /** Where the panel opens. Not used in a vertical menu. */
   placement?: Placement;
+  defaultOpen?: boolean;
 }
 
 /**
- * Opens a panel with more links.
+ * Opens more links: in a panel, or in place when the menu is vertical.
  *
  * @example
  * <NavigationMenu>
@@ -84,8 +96,10 @@ export function NavigationMenuTrigger({
   label,
   children,
   placement = "bottom start",
+  defaultOpen = false,
 }: NavigationMenuTriggerProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const isVertical = useContext(OrientationContext) === "vertical";
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const scopeAttrs = useScopeAttrs();
   const panelId = useId();
@@ -102,17 +116,21 @@ export function NavigationMenuTrigger({
         {label}
         <ChevronDown className="ct-nav-menu__chevron" aria-hidden="true" />
       </Button>
-      <Popover
-        {...scopeAttrs}
-        triggerRef={triggerRef}
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-        placement={placement}
-        className="ct-nav-menu__panel"
-        isNonModal
-      >
-        <div id={panelId}>{children}</div>
-      </Popover>
+      {isVertical ? (
+        <div id={panelId} hidden={!isOpen}>{children}</div>
+      ) : (
+        <Popover
+          {...scopeAttrs}
+          triggerRef={triggerRef}
+          isOpen={isOpen}
+          onOpenChange={setIsOpen}
+          placement={placement}
+          className="ct-nav-menu__panel"
+          isNonModal
+        >
+          <div id={panelId}>{children}</div>
+        </Popover>
+      )}
     </li>
   );
 }

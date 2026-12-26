@@ -47,7 +47,7 @@ Shipped as one file per component, so an app only loads the ones a page uses.
 - `isColorBlindSafe` swaps green and red for blue-green and orange.
 - Every colour pair is tested for contrast. Green text on the page colour and two chart colours are darker.
 
-**New:** `ColorSwatchPicker`, `NumberField showSteppers={false}`, and `Tabs orientation="vertical"` now looks right.
+**New:** `ColorSwatchPicker`, `NavigationMenu orientation="vertical"` for sidebars, `NumberField showSteppers={false}`, and `Tabs orientation="vertical"` now looks right.
 
 **Easier to use**
 
