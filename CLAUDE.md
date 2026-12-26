@@ -23,6 +23,7 @@ Types live in `src/vocabulary.ts`. `src/guide.test.ts` enforces this list.
 
 - `tone` is meaning: neutral, info, success, warning, danger. `variant` is strength: solid, outline, ghost, link. Never mix them.
 - `size` is sm, md, lg. Only Avatar adds xs and xl.
+- `gap` is space: none, xs, sm, md, lg, xl. `title`, `description` and `actions` make a heading; `detail` is a short value on the right of a title.
 - `placement` is where. Not side, not position.
 - On/off props start with `is`, `show` or `allows`.
 - One component per idea. Add a variant before adding a component: a drawer is `Dialog` with a `placement`, a stacked chart is `BarChart` with a `layout`.
@@ -30,7 +31,9 @@ Types live in `src/vocabulary.ts`. `src/guide.test.ts` enforces this list.
 - Spread the rest of the props and accept `ref` and `className` on anything with an element.
 - Every export has TSDoc: when to use it, what to use instead, and an `@example` that type-checks.
 
-After changing a component, run `pnpm guide` to rewrite `llms.txt` and `components.json`, and commit both.
+After changing a component, run `pnpm guide` to rewrite `llms.txt` and `components.json`, and commit what it writes.
+
+`agent/` holds the MCP server, the checker and the `cartridge` command. They read the generated files, so a new prop shows up there by itself. Keep them free of dependencies.
 
 ## Definition of done
 
@@ -60,5 +63,6 @@ Adding a word to the vocabulary, a prop React Aria does not have, adding a depen
 | 1. Core controls | Button, ToggleButton, Link, TextField, TextArea, NumberField, SearchField, Checkbox, Radio, Switch, Select, ComboBox, Tag, Badge, Card, Stripe, Spinner |
 | 2. Overlays + nav | Popover, Tooltip, Menu, Dialog, Tabs, Toast, Disclosure |
 | 3. Data | Table, ListBox, GridList, Tree, Calendar, DatePicker, DateRangePicker, Slider, ProgressBar, Meter, Pagination |
-| 4. Charts | ChartFrame, ChartPalette, LineChart, BarChart, StatTile, Sparkline, DonutChart, BarList, WaterfallChart, Treemap, CalendarHeatmap |
-| 5. Adoption | Migrate Henge (finance app), then second app. Cut 1.0. |
+| 4. Charts | ChartFrame, ChartPalette, LineChart, BarChart, Sparkline, DonutChart, BarList, WaterfallChart, Treemap, CalendarHeatmap |
+| 5. Layout + agents | Page, Section, Stack, Grid, Text, Stat, DescriptionList, EmptyState, ColorSwatch, AppShell, Sidebar; MCP server and checker |
+| 6. Adoption | Migrate Henge (finance app), then second app. Cut 1.0. |

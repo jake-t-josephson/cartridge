@@ -1,6 +1,6 @@
 /**
  * The words every Cartridge component shares. A prop with one of these names
- * always means the same thing. `vocabulary.test.ts` fails if a component drifts.
+ * always means the same thing. `guide.test.ts` fails if a component drifts.
  */
 
 /** What something means. Never use it for decoration. */
@@ -14,6 +14,9 @@ export type Variant = "solid" | "outline" | "ghost" | "link";
 
 /** How big something is. */
 export type Size = "sm" | "md" | "lg";
+
+/** The space between things, from none to a lot. */
+export type Space = "none" | "xs" | "sm" | "md" | "lg" | "xl";
 
 /** Where something opens, beside what opened it. It flips over when there is no room. */
 export type Placement =

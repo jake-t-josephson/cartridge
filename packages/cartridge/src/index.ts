@@ -3,7 +3,7 @@
 export { UIProvider, useScopeAttrs } from "./provider/ui-provider";
 export type { Cartridge, UIProviderProps } from "./provider/ui-provider";
 
-export type { ActionTone, Placement, Size, Tone, Variant } from "./vocabulary";
+export type { ActionTone, Placement, Size, Space, Tone, Variant } from "./vocabulary";
 
 export { cx } from "./utils/cx";
 
@@ -12,6 +12,9 @@ export type { AlertProps } from "./components/alert";
 
 export { AlertDialog } from "./components/alert-dialog";
 export type { AlertDialogProps } from "./components/alert-dialog";
+
+export { AppShell, Sidebar } from "./components/app-shell";
+export type { AppShellProps, SidebarProps } from "./components/app-shell";
 
 export { Avatar } from "./components/avatar";
 export type { AvatarProps } from "./components/avatar";
@@ -37,6 +40,9 @@ export type { CardProps } from "./components/card";
 export { Checkbox, CheckboxGroup } from "./components/checkbox";
 export type { CheckboxProps, CheckboxGroupProps } from "./components/checkbox";
 
+export { ColorSwatch } from "./components/color-swatch";
+export type { ColorSwatchProps } from "./components/color-swatch";
+
 export { ComboBox } from "./components/combo-box";
 export type { ComboBoxProps } from "./components/combo-box";
 
@@ -49,14 +55,23 @@ export type { DatePickerProps } from "./components/date-picker";
 export { DateRangePicker } from "./components/date-range-picker";
 export type { DateRangePickerProps } from "./components/date-range-picker";
 
+export { DescriptionList } from "./components/description-list";
+export type { DescriptionListProps } from "./components/description-list";
+
 export { DialogTrigger, Dialog } from "./components/dialog";
 export type { DialogTriggerProps, DialogProps } from "./components/dialog";
 
 export { Disclosure, DisclosureGroup } from "./components/disclosure";
 export type { DisclosureProps, DisclosureGroupProps } from "./components/disclosure";
 
-export { GridList, GridListItem } from "./components/grid-list";
-export type { GridListProps, GridListItemProps } from "./components/grid-list";
+export { EmptyState } from "./components/empty-state";
+export type { EmptyStateProps } from "./components/empty-state";
+
+export { Grid } from "./components/grid";
+export type { GridProps } from "./components/grid";
+
+export { GridList, GridListItem, GridListSection } from "./components/grid-list";
+export type { GridListProps, GridListItemProps, GridListSectionProps } from "./components/grid-list";
 
 export { InputGroup, InputAddon } from "./components/input-group";
 export type { InputGroupProps, InputAddonProps } from "./components/input-group";
@@ -95,6 +110,9 @@ export type {
 export { NumberField } from "./components/number-field";
 export type { NumberFieldProps } from "./components/number-field";
 
+export { Page } from "./components/page";
+export type { PageProps } from "./components/page";
+
 export { Pagination } from "./components/pagination";
 export type { PaginationProps } from "./components/pagination";
 
@@ -115,6 +133,9 @@ export type { ScrollAreaProps } from "./components/scroll-area";
 export { SearchField } from "./components/search-field";
 export type { SearchFieldProps } from "./components/search-field";
 
+export { Section } from "./components/section";
+export type { SectionProps } from "./components/section";
+
 export { Select } from "./components/select";
 export type { SelectProps } from "./components/select";
 
@@ -130,6 +151,12 @@ export type { SliderProps } from "./components/slider";
 export { Spinner } from "./components/spinner";
 export type { SpinnerProps } from "./components/spinner";
 
+export { Stack } from "./components/stack";
+export type { StackProps } from "./components/stack";
+
+export { Stat } from "./components/stat";
+export type { StatProps } from "./components/stat";
+
 export { Switch } from "./components/switch";
 export type { SwitchProps } from "./components/switch";
 
@@ -141,6 +168,9 @@ export type { TabsProps, TabListProps, TabProps, TabPanelProps } from "./compone
 
 export { Tag, TagGroup } from "./components/tag";
 export type { TagProps, TagGroupProps } from "./components/tag";
+
+export { Text } from "./components/text";
+export type { TextProps } from "./components/text";
 
 export { TextArea } from "./components/text-area";
 export type { TextAreaProps } from "./components/text-area";

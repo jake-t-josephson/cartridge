@@ -14,6 +14,7 @@ interface ScopeAttrs {
   "data-density"?: "compact" | "touch";
   "data-cartridge"?: Cartridge;
   "data-color-blind"?: "";
+  "data-private"?: "";
 }
 
 const ScopeContext = createContext<ScopeAttrs>({});
@@ -40,6 +41,8 @@ export interface UIProviderProps {
   cartridge?: Cartridge;
   /** Swaps green and red for blue-green and orange, which are easier to tell apart */
   isColorBlindSafe?: boolean;
+  /** Blurs what is marked `isSensitive`, such as amounts, for when someone is looking on */
+  isPrivate?: boolean;
   /** Override individual accessible strings Cartridge adds (e.g. spinner label). */
   strings?: Partial<CartridgeStrings>;
 }
@@ -78,6 +81,7 @@ export function UIProvider({
   density = "default",
   cartridge,
   isColorBlindSafe,
+  isPrivate,
   strings,
 }: UIProviderProps) {
   const resolvedTheme = theme === "system" ? undefined : theme;
@@ -91,6 +95,7 @@ export function UIProvider({
     ...(resolvedDensity && { "data-density": resolvedDensity }),
     ...(cartridge && { "data-cartridge": cartridge }),
     ...(isColorBlindSafe !== undefined && { "data-color-blind": isColorBlindSafe ? "" : undefined }),
+    ...(isPrivate !== undefined && { "data-private": isPrivate ? "" : undefined }),
   };
 
   const mergedStrings = { ...defaultStrings, ...strings };

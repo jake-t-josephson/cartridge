@@ -110,56 +110,6 @@
     opacity: 0.3;
   }
 
-  /* ── StatTile ────────────────────────────────────────────────────── */
-
-  .ct-stat-tile {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ct-space-2);
-    padding: var(--ct-space-5);
-    border-radius: var(--ct-radius-card);
-    border: var(--ct-box-w) solid var(--ct-box);
-    background-color: var(--ct-surface);
-  }
-
-  .ct-stat-tile__label {
-    font-size: var(--ct-text-sm);
-    font-weight: var(--ct-weight-strong);
-    color: var(--ct-fg-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--ct-label-tracking);
-  }
-
-  .ct-stat-tile__value {
-    font-family: var(--ct-font-display);
-    font-weight: var(--ct-weight-display);
-    font-size: var(--ct-text-3xl);
-    color: var(--ct-fg);
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ct-stat-tile__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ct-space-3);
-  }
-
-  .ct-stat-tile__delta {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-size: var(--ct-text-sm);
-    font-weight: var(--ct-weight-strong);
-    font-variant-numeric: tabular-nums;
-    color: var(--ct-tone-text);
-  }
-
-  .ct-stat-tile__sparkline {
-    flex: 1;
-    max-inline-size: 100px;
-  }
 
   /* ── Legend ──────────────────────────────────────────────────────── */
 

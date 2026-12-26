@@ -60,12 +60,34 @@
     flex: 1;
   }
 
+  .ct-disclosure__detail {
+    font-size: var(--ct-text-sm);
+    font-weight: var(--ct-weight-regular);
+    font-variant-numeric: tabular-nums;
+    color: var(--ct-fg-muted);
+  }
+
   /* ── Panel ───────────────────────────────────────────────────────── */
 
-  .ct-disclosure__panel {
+  .ct-disclosure-group > .ct-grid-list {
+    border: none;
+    border-radius: 0;
+    background: none;
+  }
+
+  .ct-disclosure__panel[data-padded] {
     padding-inline: var(--ct-space-5);
     padding-block-end: var(--ct-space-4);
     color: var(--ct-fg-muted);
+  }
+
+  .ct-disclosure-group > .ct-grid-list:not(:first-child) { border-block-start: var(--ct-box-w) solid var(--ct-box); }
+
+  .ct-disclosure__panel > .ct-grid-list {
+    border: none;
+    border-block-start: var(--ct-box-w) solid var(--ct-rule);
+    border-radius: 0;
+    background: none;
   }
 
   /* Standalone disclosure (outside a group) */

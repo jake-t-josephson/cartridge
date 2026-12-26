@@ -18,7 +18,8 @@
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css"
   },
-  "files": ["dist", "llms.txt", "components.json"],
+  "bin": { "cartridge": "./agent/cli.mjs" },
+  "files": ["dist", "agent", "llms.txt", "components.json", "props.json"],
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"

@@ -1,4 +1,4 @@
-// Writes llms.txt and components.json from the types and comments in src.
+// Writes llms.txt, components.json and props.json from the types and comments in src.
 // Run `pnpm guide` after changing a component; the tests fail when these are stale.
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -40,6 +40,10 @@ function readDefault(prop, declaration) {
   return /^(["'].*["']|true|false|-?\d+(\.\d+)?)$/.test(said) ? said.replaceAll(/^["']|["']$/g, "") : undefined;
 }
 
+// TypeScript lists a union in the order it first met the words. Readers want smallest or strongest first.
+const ORDER = ["none", "xs", "sm", "md", "lg", "xl", "solid", "outline", "ghost", "link", "neutral", "info", "success", "warning", "danger"];
+const inOrder = (values) => values.every((v) => ORDER.includes(v)) ? values.toSorted((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)) : values;
+
 function readProps(symbol, declaration) {
   const parameter = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures()[0]?.parameters[0];
   if (!parameter) return [];
@@ -59,7 +63,7 @@ function readProps(symbol, declaration) {
     const isWords = of.isUnion() && of.types.every((t) => t.isStringLiteral());
     return {
       name: p.name,
-      type: isWords ? of.types.map((t) => JSON.stringify(t.value)).join(" | ") : isOnOff ? "boolean" : printType(p, d, of, declaration),
+      type: isWords ? inOrder(of.types.map((t) => t.value)).map((v) => JSON.stringify(v)).join(" | ") : isOnOff ? "boolean" : printType(p, d, of, declaration),
       isRequired: same.length === forms.length && same.every((s) => !(s.flags & ts.SymbolFlags.Optional)),
       isOwn: Boolean(d?.getSourceFile().fileName.startsWith(src)),
       isHtml: Boolean(d?.getSourceFile().fileName.includes("@types/react")),
@@ -151,6 +155,8 @@ Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` pa
 - \`tone\` is what it means: neutral, info, success, warning, danger. Buttons only take neutral and danger.
 - \`variant\` is how strong it looks: solid, outline, ghost, link. Buttons default to solid. Never use it for meaning.
 - \`size\` is sm, md or lg. Defaults to md.
+- \`gap\` is the space between things: none, xs, sm, md, lg or xl.
+- \`title\`, \`description\` and \`actions\` are the heading of a \`Page\`, \`Section\`, \`Card\` or \`EmptyState\`. \`detail\` is a short value on the right of a title.
 - \`placement\` is where it appears: top, bottom, left or right. Things that open beside a button also take \`start\` or \`end\`, as in \`bottom end\`.
 - On/off options start with \`is\`, \`show\` or \`allows\`: \`isDisabled\`, \`showArrow\`.
 - Pressing is \`onPress\`, not onClick. \`onChange\` gives you the value, not an event.
@@ -172,6 +178,26 @@ Import these types from \`react-aria-components\`: \`Key\`, \`Selection\`, \`Sor
 
 Use a plain \`<form onSubmit>\` with a \`Button type="submit"\`. Give fields a \`name\` and \`isRequired\`, and the browser checks them and shows the message. To check yourself, set \`isInvalid\` and \`errorMessage\`. A \`Dialog\` forgets what was typed when it closes, unless you keep the state outside it.
 
+## Layout
+
+You shouldn't need CSS or utility classes to build a page. Nest these:
+
+\`\`\`tsx
+<AppShell sidebar={<Sidebar title="Loot">…</Sidebar>}>
+  <Page title="Investments" actions={<Button>Add</Button>}>
+    <Card><Grid columns={3}><Stat label="Total" value="$8,210" />…</Grid></Card>
+    <Grid columns="main-side">
+      <Card title="Mix"><Stack gap="sm">…</Stack></Card>
+      <Card title="Accounts" isPadded={false}><GridList isDivided aria-label="Accounts">…</GridList></Card>
+    </Grid>
+  </Page>
+</AppShell>
+\`\`\`
+
+- \`Page\` spaces its children. \`Stack\` spaces things in a row or column, \`Grid\` in columns.
+- Put a \`GridList\` straight inside \`Card isPadded={false}\` or \`Disclosure isPadded={false}\`, and its rows reach the edges.
+- Mark amounts \`isSensitive\` on \`Text\` and \`Stat\`, and \`UIProvider isPrivate\` blurs them all.
+
 ## Tokens
 
 ${TOKENS}
@@ -187,6 +213,13 @@ ${TOKENS}
 
 | You want | Use |
 |---|---|
+| The frame of an app / the main part of a page | \`AppShell\` with \`Sidebar\` / \`Page\` |
+| Things in a row or column / in equal columns | \`Stack\` / \`Grid\` |
+| A titled part of a page: in a box / without one | \`Card title\` / \`Section\` |
+| Words / one headline number / facts about one thing | \`Text\` / \`Stat\` / \`DescriptionList\` |
+| Many things: with columns / as rows / as plain choices | \`Table\` / \`GridList\` / \`ListBox\` |
+| A list beside what you pick from it | \`Grid columns="side-main"\` with \`GridList selectionMode="single" selectionBehavior="replace"\` |
+| Nothing to show yet | \`EmptyState\` |
 | Do something / go somewhere | \`Button\` / \`Button href\`, or \`Link\` in a sentence |
 | The links of an app: along the top / down the side | \`NavigationMenu\` / \`NavigationMenu orientation="vertical"\` |
 | A panel from the side | \`Dialog placement="right"\` |
@@ -197,7 +230,7 @@ ${TOKENS}
 | Several of a few, in a form / as a filter | \`CheckboxGroup\` / \`TagGroup selectionMode="multiple"\` |
 | One of a few / one of many / search many | \`RadioGroup\` / \`Select\` / \`ComboBox\` |
 | Applies at once / applies on save | \`Switch\` / \`Checkbox\` |
-| A colour from a set | \`ColorSwatchPicker\` |
+| Pick a colour from a set / show the one picked | \`ColorSwatchPicker\` / \`ColorSwatch\` |
 | A status / a message on the page / a passing message | \`Badge\` / \`Alert\` / \`toastQueue\` |
 | A level / work in progress | \`Meter\` / \`ProgressBar\` |
 | Per month / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |
@@ -224,7 +257,15 @@ export function buildGuide(components) {
   const json = components.map(({ isComponent, props, ...c }) => ({
     ...c, props: props.filter(isListed).map(({ isOwn, isHtml, ...p }) => p),
   }));
+  // Everything a component takes, for the checker in `agent`. HTML attributes are listed once.
+  const html = [...new Set(components.flatMap((c) => c.props.filter((p) => p.isHtml).map((p) => p.name)))].sort();
+  const accepted = {
+    html,
+    takesHtml: components.filter((c) => c.props.some((p) => p.isHtml && p.name === "tabIndex")).map((c) => c.name),
+    components: Object.fromEntries(components.filter((c) => c.isComponent).map((c) => [c.name, c.props.filter((p) => !p.isHtml || p.isOwn).map((p) => p.name)])),
+  };
   return {
+    "props.json": `${JSON.stringify(accepted)}\n`,
     "llms.txt": `${RULES}\n${section("@longplay/cartridge", "Components")}\n${section("@longplay/cartridge/charts", "Charts")}`,
     "components.json": `${JSON.stringify(json, null, 2)}\n`,
   };

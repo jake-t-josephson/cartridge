@@ -14,8 +14,8 @@
     line-height: var(--ct-line-height-label);
     white-space: nowrap;
 
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-surface);
+    border: var(--ct-box-w) solid transparent;
+    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
     color: var(--ct-fg);
   }
 

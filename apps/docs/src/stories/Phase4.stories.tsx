@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { Card, Grid, Stat } from "@longplay/cartridge";
 import {
   ChartFrame,
   LineChart,
   BarChart,
   Sparkline,
-  StatTile,
 } from "@longplay/cartridge/charts";
 
 const meta: Meta = {
@@ -148,44 +148,27 @@ export const SparklineStory: Story = {
   ),
 };
 
-export const StatTileBasic: Story = {
-  name: "StatTile / Basic",
+export const StatBasic: Story = {
+  name: "Stat / In a card",
   render: () => (
-    <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-      <StatTile label="Revenue" value="$42,800" delta="+12%" direction="up" tone="success" />
-      <StatTile label="Expenses" value="$18,200" delta="-3%" direction="down" tone="danger" />
-      <StatTile label="Users" value="1,284" delta="No change" direction="flat" />
-    </div>
+    <Card>
+      <Grid columns={3}>
+        <Stat label="Revenue" value="$42,800" delta="12% this month" direction="up" tone="success" />
+        <Stat label="Expenses" value="$18,200" delta="3% this month" direction="down" tone="danger" />
+        <Stat label="Users" value="1,284" description="No change" />
+      </Grid>
+    </Card>
   ),
 };
 
-export const StatTileWithSparkline: Story = {
-  name: "StatTile / With sparkline",
+export const StatWithSparkline: Story = {
+  name: "Stat / With a sparkline",
   render: () => (
-    <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-      <StatTile
-        label="Revenue"
-        value="$42,800"
-        delta="+12%"
-        direction="up" tone="success"
-        sparkline={{
-          data: sparkData,
-          x: (d: { date: Date; v: number }) => d.date,
-          y: (d: { date: Date; v: number }) => d.v,
-        }}
-      />
-      <StatTile
-        label="Expenses"
-        value="$18,200"
-        delta="-3%"
-        direction="down" tone="danger"
-        sparkline={{
-          data: sparkData.map((d) => ({ ...d, v: d.v * 0.6 })),
-          x: (d: { date: Date; v: number }) => d.date,
-          y: (d: { date: Date; v: number }) => d.v,
-        }}
-      />
-    </div>
+    <Card>
+      <Stat label="Net worth" value="$142,300" delta="4% this year" direction="up" tone="success">
+        <Sparkline label="Net worth" data={sparkData} x={(d) => d.date} y={(d) => d.v} showArea />
+      </Stat>
+    </Card>
   ),
 };
 

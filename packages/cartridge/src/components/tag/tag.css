@@ -64,6 +64,32 @@
     border-color: var(--ct-fg);
   }
 
+  .ct-tag-group[data-variant="ghost"] .ct-tag {
+    border-color: transparent;
+    border-radius: var(--ct-radius-md);
+    background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-tag-group[data-variant="ghost"] .ct-tag[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 9%, transparent);
+  }
+
+  .ct-tag-group[data-variant="ghost"] .ct-tag[data-selected] {
+    border-color: var(--ct-box);
+    background-color: var(--ct-surface);
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-tag-group:not([data-wrapped]) {
+    min-inline-size: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ct-tag-group:not([data-wrapped]) .ct-tag-list { flex-wrap: nowrap; }
+
   .ct-tag[data-disabled] {
     opacity: 0.4;
     cursor: not-allowed;

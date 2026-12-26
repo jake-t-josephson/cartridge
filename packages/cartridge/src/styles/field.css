@@ -5,6 +5,10 @@
     gap: var(--ct-space-1);
   }
 
+  .ct-field__input {
+    min-inline-size: 0;
+  }
+
   .ct-field__label {
     font-size: var(--ct-text-sm);
     font-weight: var(--ct-weight-strong);

@@ -1,0 +1,53 @@
+import type { ComponentProps, ReactNode } from "react";
+import { cx } from "../../utils/cx";
+import type { Tone } from "../../vocabulary";
+
+export interface StatProps extends ComponentProps<"div"> {
+  label: ReactNode;
+  value: ReactNode;
+  /** A line under the value, such as what it is out of */
+  description?: ReactNode;
+  /** How it changed, such as "+12% this month" */
+  delta?: ReactNode;
+  /** Which way it moved. Draws the arrow. */
+  direction?: "up" | "down" | "flat";
+  /** Colours the change, or the value when there is no change. More spending is `up` and `danger`. */
+  tone?: Tone;
+  /** Blurred while `UIProvider` has `isPrivate` */
+  isSensitive?: boolean;
+  /** A `Sparkline` */
+  children?: ReactNode;
+}
+
+const ARROWS = { up: "▲", down: "▼", flat: "●" };
+
+/**
+ * One headline number. Put several in a `Grid` inside a `Card`. Direction and tone are
+ * separate, because up is not always good.
+ *
+ * @example
+ * <Stat label="Left to spend" value="$398.90" description="43% of the budget used" tone="success" />
+ *
+ * @example
+ * <Stat label="Spending" value="$4,120" delta="12% this month" direction="up" tone="danger" />
+ *
+ * @example
+ * <Stat label="Net worth" value="$42,180" delta="4% this month" direction="up" tone="success">
+ *   <Sparkline label="Net worth" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />
+ * </Stat>
+ */
+export function Stat({ label, value, description, delta, direction, tone = "neutral", isSensitive, className, children, ...props }: StatProps) {
+  return (
+    <div {...props} className={cx("ct-stat", className)}>
+      <p className="ct-stat__label">{label}</p>
+      <p className={cx("ct-stat__value", isSensitive && "ct-sensitive")} data-tone={delta ? "neutral" : tone}>{value}</p>
+      {delta && (
+        <p className="ct-stat__delta" data-tone={tone}>
+          {direction && <span aria-hidden="true">{ARROWS[direction]} </span>}{delta}
+        </p>
+      )}
+      {description && <div className="ct-stat__description">{description}</div>}
+      {children}
+    </div>
+  );
+}

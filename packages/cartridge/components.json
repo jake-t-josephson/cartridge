@@ -53,6 +53,12 @@
         "description": "Swaps green and red for blue-green and orange, which are easier to tell apart"
       },
       {
+        "name": "isPrivate",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs what is marked `isSensitive`, such as amounts, for when someone is looking on"
+      },
+      {
         "name": "strings",
         "type": "Partial<CartridgeStrings>",
         "isRequired": false,
@@ -183,6 +189,86 @@
         "type": "(isOpen: boolean) => void",
         "isRequired": false,
         "description": "Handler that is called when the overlay's open state changes."
+      }
+    ]
+  },
+  {
+    "name": "AppShell",
+    "group": "app-shell",
+    "from": "@longplay/cartridge",
+    "description": "The frame around every page of an app: a sidebar, bars, and a panel that scrolls. Render\nit once, around your router. On a phone only the page and `topBar` show.",
+    "example": "<AppShell\n  sidebar={<Sidebar title=\"Loot\"><Text>Links</Text></Sidebar>}\n  header={<Text>Dashboard</Text>}\n>\n  <Page title=\"Dashboard\">Content</Page>\n</AppShell>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "sidebar",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A `Sidebar`"
+      },
+      {
+        "name": "topBar",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The bar above the page, such as open pages"
+      },
+      {
+        "name": "header",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The bar inside the page's panel, such as `Breadcrumbs`"
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The bar below the page"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "The page. Only this part scrolls."
+      }
+    ]
+  },
+  {
+    "name": "Sidebar",
+    "group": "app-shell",
+    "from": "@longplay/cartridge",
+    "description": "The side of an `AppShell`: a logo, the links, and a footer. The links scroll.",
+    "example": "<Sidebar title=\"Loot\">\n  <NavigationMenu orientation=\"vertical\">\n    <NavigationMenuItem href=\"/henge\" aria-current=\"page\">Dashboard</NavigationMenuItem>\n    <NavigationMenuItem href=\"/henge/transactions\">Transactions</NavigationMenuItem>\n  </NavigationMenu>\n</Sidebar>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The app's name. Hidden when collapsed."
+      },
+      {
+        "name": "logo",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "An `img`, beside the title"
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "At the bottom, such as who is signed in"
+      },
+      {
+        "name": "isCollapsed",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Icons only. Give each link an `aria-label` and a `Tooltip`."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "`NavigationMenu orientation=\"vertical\"`"
       }
     ]
   },
@@ -346,7 +432,7 @@
       },
       {
         "name": "variant",
-        "type": "\"link\" | \"solid\" | \"outline\" | \"ghost\"",
+        "type": "\"solid\" | \"outline\" | \"ghost\" | \"link\"",
         "isRequired": false,
         "description": "`solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text",
         "default": "solid"
@@ -651,8 +737,8 @@
     "name": "Card",
     "group": "card",
     "from": "@longplay/cartridge",
-    "description": "Groups related content on a flat surface. It is not pressable.",
-    "example": "<Card showStripe>\n  <Meter label=\"Groceries\" value={40} valueLabel=\"$200 of $500\" tone=\"success\" />\n</Card>",
+    "description": "A box around related content, with a small title. It is not pressable. Without a box, use\n`Section`.",
+    "example": "<Card title=\"Top categories\" actions={<Link href=\"/budgets\" isQuiet>See budgets</Link>}>\n  <Meter label=\"Groceries\" value={40} valueLabel=\"$200 of $500\" tone=\"success\" />\n</Card>",
     "moreExamples": [],
     "props": [
       {
@@ -668,6 +754,24 @@
         "isRequired": false,
         "description": "Turn off when the content should reach the edges, such as a table",
         "default": "true"
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A line under the title"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Buttons or a link, on the right"
       }
     ]
   },
@@ -861,6 +965,22 @@
         "type": "ReactNode",
         "isRequired": false,
         "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
+      }
+    ]
+  },
+  {
+    "name": "ColorSwatch",
+    "group": "color-swatch",
+    "from": "@longplay/cartridge",
+    "description": "Shows a colour someone picked, beside its name. To pick one use `ColorSwatchPicker`; for\na status use `Badge`.",
+    "example": "<Stack orientation=\"horizontal\" gap=\"sm\" align=\"center\">\n  <ColorSwatch value=\"#059669\" />\n  <Text>Groceries</Text>\n</Stack>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "isRequired": true,
+        "description": "The colour someone picked, as hex"
       }
     ]
   },
@@ -1494,6 +1614,22 @@
     ]
   },
   {
+    "name": "DescriptionList",
+    "group": "description-list",
+    "from": "@longplay/cartridge",
+    "description": "Facts about one thing: a name on the left, its value on the right. For many things with\nthe same facts use `Table`.",
+    "example": "<DescriptionList items={[{ label: \"Transactions\", value: \"128\" }, { label: \"Budget\", value: \"$600.00\" }]} />",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "items",
+        "type": "{ label: ReactNode; value: ReactNode }[]",
+        "isRequired": true,
+        "description": ""
+      }
+    ]
+  },
+  {
     "name": "DialogTrigger",
     "group": "dialog",
     "from": "@longplay/cartridge",
@@ -1607,7 +1743,7 @@
     "group": "disclosure",
     "from": "@longplay/cartridge",
     "description": "A heading that opens to show more. To switch between equal views, use `Tabs`.",
-    "example": "<Disclosure title=\"Advanced\">Extra settings</Disclosure>",
+    "example": "<Disclosure title=\"Housing\" detail=\"$1,150\">Rent and repairs</Disclosure>",
     "moreExamples": [],
     "props": [
       {
@@ -1615,6 +1751,19 @@
         "type": "ReactNode",
         "isRequired": true,
         "description": "Always visible. Pressing it opens the rest."
+      },
+      {
+        "name": "detail",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "On the right of the title, such as a total"
+      },
+      {
+        "name": "isPadded",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Turn off when the content should reach the edges, such as a `GridList`",
+        "default": "true"
       },
       {
         "name": "isDisabled",
@@ -1683,13 +1832,81 @@
     ]
   },
   {
+    "name": "EmptyState",
+    "group": "empty-state",
+    "from": "@longplay/cartridge",
+    "description": "Shown where a list or chart has nothing in it yet. When something failed, use `Alert`.",
+    "example": "<EmptyState title=\"No tags yet\" description=\"Tags group transactions across categories.\" actions={<Button size=\"sm\">New tag</Button>} />",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "What is missing, such as \"No rules yet\""
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "How to get some"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The button that gets some"
+      }
+    ]
+  },
+  {
+    "name": "Grid",
+    "group": "grid",
+    "from": "@longplay/cartridge",
+    "description": "Columns that turn into fewer columns, then one, on a narrow screen. For a single row or\ncolumn use `Stack`. `side-main` keeps the side in view, for a list beside what you pick from it.",
+    "example": "<Grid columns={3}>\n  <Card>Spent</Card>\n  <Card>Left</Card>\n  <Card>Saved</Card>\n</Grid>",
+    "moreExamples": [
+      "<Grid columns=\"main-side\">\n  <Card>Chart</Card>\n  <Card>Accounts</Card>\n</Grid>"
+    ],
+    "props": [
+      {
+        "name": "columns",
+        "type": "2 | 3 | 4 | 5 | 6 | \"main-side\" | \"side-main\"",
+        "isRequired": false,
+        "description": "How many equal columns, or a wide and a narrow one. Fewer when there is no room.",
+        "default": "2"
+      },
+      {
+        "name": "gap",
+        "type": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+        "isRequired": false,
+        "description": "Space between the children",
+        "default": "md"
+      },
+      {
+        "name": "isStretched",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Makes everything in a row as tall as the tallest"
+      }
+    ]
+  },
+  {
     "name": "GridList",
     "group": "grid-list",
     "from": "@longplay/cartridge",
-    "description": "A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;\nfor columns use `Table`.",
+    "description": "A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;\nfor columns use `Table`. When picking a row shows it beside the list, set\n`selectionMode=\"single\" selectionBehavior=\"replace\"`: the row is tinted, without a tick.",
     "example": "<GridList aria-label=\"Rules\" selectionMode=\"multiple\" items={[{ id: \"1\", name: \"Coffee\" }, { id: \"2\", name: \"Rent\" }]}>\n  {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}\n</GridList>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<GridList aria-label=\"Transactions\" isDivided>\n  <GridListSection title=\"Yesterday\" detail=\"−$82.45\">\n    <GridListItem textValue=\"Trader Joe's\" onAction={() => {}}>Trader Joe's</GridListItem>\n  </GridListSection>\n</GridList>"
+    ],
     "props": [
+      {
+        "name": "isDivided",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "A line between rows instead of space. For long lists."
+      },
       {
         "name": "autoFocus",
         "type": "boolean | FocusStrategy",
@@ -1809,7 +2026,7 @@
     "name": "GridListItem",
     "group": "grid-list",
     "from": "@longplay/cartridge",
-    "description": "One row in a `GridList`. Pass `textValue` when the content is not plain text.",
+    "description": "One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and buttons\ninside still work. Pass `textValue` when the content is not plain text.",
     "example": "<GridList aria-label=\"Rules\">\n  <GridListItem id=\"coffee\">Coffee</GridListItem>\n</GridList>",
     "moreExamples": [],
     "props": [
@@ -1884,6 +2101,46 @@
         "type": "(e: PressEvent) => void",
         "isRequired": false,
         "description": "Handler that is called when the press is released over the target."
+      }
+    ]
+  },
+  {
+    "name": "GridListSection",
+    "group": "grid-list",
+    "from": "@longplay/cartridge",
+    "description": "A titled group of rows in a `GridList`, such as one day.",
+    "example": "<GridList aria-label=\"Accounts\">\n  <GridListSection title=\"Cash\" detail=\"$8,210.44\">\n    <GridListItem id=\"checking\">Checking</GridListItem>\n  </GridListSection>\n</GridList>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "detail",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "On the right of the title, such as a total"
+      },
+      {
+        "name": "value",
+        "type": "T",
+        "isRequired": false,
+        "description": "The object value that this section represents. When using dynamic collections, this is set\nautomatically."
+      },
+      {
+        "name": "dependencies",
+        "type": "readonly any[]",
+        "isRequired": false,
+        "description": "Values that should invalidate the item cache when using dynamic collections."
+      },
+      {
+        "name": "items",
+        "type": "Iterable<T>",
+        "isRequired": false,
+        "description": "Item objects in the section."
       }
     ]
   },
@@ -2922,6 +3179,53 @@
     ]
   },
   {
+    "name": "Page",
+    "group": "page",
+    "from": "@longplay/cartridge",
+    "description": "The main content of a page, with its title. Use one per page. The bars around it belong\nto `AppShell`.",
+    "example": "<Page title=\"Rules\" description=\"Applied to new transactions on every sync.\" actions={<Button>New rule</Button>}>\n  <Card>Contains “trader joe”</Card>\n</Page>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "width",
+        "type": "\"narrow\" | \"standard\" | \"wide\" | \"full\"",
+        "isRequired": false,
+        "description": "`narrow` for one form, `standard` for settings, `wide` for most pages, `full` for dense ones",
+        "default": "wide"
+      },
+      {
+        "name": "toolbar",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Search and filters that stay in view while the page scrolls"
+      },
+      {
+        "name": "isCentered",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "In the middle of the screen, such as sign-in or an error"
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A line under the title"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Buttons or a link, on the right"
+      }
+    ]
+  },
+  {
     "name": "Pagination",
     "group": "pagination",
     "from": "@longplay/cartridge",
@@ -3574,6 +3878,34 @@
     ]
   },
   {
+    "name": "Section",
+    "group": "section",
+    "from": "@longplay/cartridge",
+    "description": "A titled part of a page or card. For a box around it use `Card title`.",
+    "example": "<Section title=\"Netflix\" description=\"Every month, around day 28\" actions={<Button size=\"sm\" variant=\"outline\">Edit</Button>}>\n  <Stat label=\"Next payment\" value=\"$22.99\" />\n</Section>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A line under the title"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Buttons or a link, on the right"
+      }
+    ]
+  },
+  {
     "name": "Select",
     "group": "select",
     "from": "@longplay/cartridge",
@@ -3913,6 +4245,124 @@
         "isRequired": false,
         "description": "",
         "default": "md"
+      }
+    ]
+  },
+  {
+    "name": "Stack",
+    "group": "stack",
+    "from": "@longplay/cartridge",
+    "description": "Puts things in a column or a row with even space between them. Use it instead of writing\nflexbox. For columns of equal width use `Grid`.",
+    "example": "<Stack orientation=\"horizontal\" justify=\"between\" align=\"center\">\n  <Text isStrong>City Water</Text>\n  <Button size=\"sm\">Add</Button>\n</Stack>",
+    "moreExamples": [
+      "<Stack isDivided gap=\"sm\">\n  <Text>Checking</Text>\n  <Text>Savings</Text>\n</Stack>"
+    ],
+    "props": [
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "isRequired": false,
+        "description": "`vertical` is a column, `horizontal` a row",
+        "default": "vertical"
+      },
+      {
+        "name": "gap",
+        "type": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+        "isRequired": false,
+        "description": "Space between the children",
+        "default": "md"
+      },
+      {
+        "name": "align",
+        "type": "\"center\" | \"start\" | \"end\" | \"baseline\" | \"stretch\"",
+        "isRequired": false,
+        "description": "Across the stack: in a row, up and down"
+      },
+      {
+        "name": "justify",
+        "type": "\"center\" | \"start\" | \"end\" | \"between\"",
+        "isRequired": false,
+        "description": "Along the stack: in a row, left and right"
+      },
+      {
+        "name": "isWrapped",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Lets a row continue on the next line"
+      },
+      {
+        "name": "isGrowing",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Takes the space that is left in the stack around it"
+      },
+      {
+        "name": "isDivided",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "A thin line between the children"
+      }
+    ]
+  },
+  {
+    "name": "Stat",
+    "group": "stat",
+    "from": "@longplay/cartridge",
+    "description": "One headline number. Put several in a `Grid` inside a `Card`. Direction and tone are\nseparate, because up is not always good.",
+    "example": "<Stat label=\"Left to spend\" value=\"$398.90\" description=\"43% of the budget used\" tone=\"success\" />",
+    "moreExamples": [
+      "<Stat label=\"Spending\" value=\"$4,120\" delta=\"12% this month\" direction=\"up\" tone=\"danger\" />",
+      "<Stat label=\"Net worth\" value=\"$42,180\" delta=\"4% this month\" direction=\"up\" tone=\"success\">\n  <Sparkline label=\"Net worth\" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />\n</Stat>"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": ""
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A line under the value, such as what it is out of"
+      },
+      {
+        "name": "delta",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "How it changed, such as \"+12% this month\""
+      },
+      {
+        "name": "direction",
+        "type": "\"up\" | \"down\" | \"flat\"",
+        "isRequired": false,
+        "description": "Which way it moved. Draws the arrow."
+      },
+      {
+        "name": "tone",
+        "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
+        "isRequired": false,
+        "description": "Colours the change, or the value when there is no change. More spending is `up` and `danger`.",
+        "default": "neutral"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurred while `UIProvider` has `isPrivate`"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A `Sparkline`"
       }
     ]
   },
@@ -4598,6 +5048,20 @@
         "description": "Visible name. Without one, pass `aria-label`."
       },
       {
+        "name": "variant",
+        "type": "\"outline\" | \"ghost\"",
+        "isRequired": false,
+        "description": "`ghost` is quieter, such as for the open pages in a top bar",
+        "default": "outline"
+      },
+      {
+        "name": "isWrapped",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Turn off to keep one line that scrolls sideways",
+        "default": "true"
+      },
+      {
         "name": "disabledKeys",
         "type": "Iterable<Key>",
         "isRequired": false,
@@ -4676,6 +5140,74 @@
         "type": "(props: TagListRenderProps) => ReactNode",
         "isRequired": false,
         "description": "Provides content to display when there are no items in the tag list."
+      }
+    ]
+  },
+  {
+    "name": "Text",
+    "group": "text",
+    "from": "@longplay/cartridge",
+    "description": "Words on a page. Use it instead of styling a `p` or `span`. Headings come from `Page`,\n`Section` and `Card`; a headline number is a `Stat`.",
+    "example": "<Text isMuted size=\"sm\">Synced 3 days ago</Text>",
+    "moreExamples": [
+      "<Text isStrong isNumeric tone=\"success\">+$2,400.00</Text>"
+    ],
+    "props": [
+      {
+        "name": "size",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+        "isRequired": false,
+        "description": "",
+        "default": "md"
+      },
+      {
+        "name": "tone",
+        "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
+        "isRequired": false,
+        "description": "What it means. Say it in words too.",
+        "default": "neutral"
+      },
+      {
+        "name": "isStrong",
+        "type": "boolean",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "isMuted",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "For details that matter less"
+      },
+      {
+        "name": "isNumeric",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Digits of equal width, so amounts line up in a column"
+      },
+      {
+        "name": "isCode",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Equal-width letters, for something to copy or type, such as an invite code"
+      },
+      {
+        "name": "isTruncated",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "One line, with … when it doesn't fit"
+      },
+      {
+        "name": "isInline",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Inside a sentence or beside other text, instead of a paragraph of its own"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurred while `UIProvider` has `isPrivate`, such as an amount"
       }
     ]
   },
@@ -5781,53 +6313,6 @@
         "type": "string",
         "isRequired": true,
         "description": "Names the trend for screen readers"
-      }
-    ]
-  },
-  {
-    "name": "StatTile",
-    "group": "stat-tile",
-    "from": "@longplay/cartridge/charts",
-    "description": "One headline number with how it changed. Direction and tone are separate, because up is\nnot always good.",
-    "example": "<StatTile label=\"Spending\" value=\"$4,120\" delta=\"+12%\" direction=\"up\" tone=\"danger\" />",
-    "moreExamples": [],
-    "props": [
-      {
-        "name": "label",
-        "type": "string",
-        "isRequired": true,
-        "description": ""
-      },
-      {
-        "name": "value",
-        "type": "ReactNode",
-        "isRequired": true,
-        "description": ""
-      },
-      {
-        "name": "delta",
-        "type": "string",
-        "isRequired": false,
-        "description": "The change, such as \"+12% this month\""
-      },
-      {
-        "name": "direction",
-        "type": "\"up\" | \"down\" | \"flat\"",
-        "isRequired": false,
-        "description": "Which way it moved. Draws the arrow."
-      },
-      {
-        "name": "tone",
-        "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
-        "isRequired": false,
-        "description": "Whether that is good. More spending is `up` and `danger`.",
-        "default": "neutral"
-      },
-      {
-        "name": "sparkline",
-        "type": "Omit<SparklineProps<D>, \"label\">",
-        "isRequired": false,
-        "description": ""
       }
     ]
   },

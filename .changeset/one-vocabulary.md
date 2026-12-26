@@ -11,7 +11,7 @@ One vocabulary for every component, and a guide for coding agents in `llms.txt` 
 - `Card`: `stripe` is `showStripe`, `padded` is `isPadded`. `Table`: `striped` is `isStriped`, `borderless` is `isBorderless`. `Popover`: `arrow` is `showArrow`.
 - `Link`: `variant="muted"` is `isQuiet`. `variant="nav"` is gone; use `NavigationMenuItem`.
 - `ToastRegion`: `position="bottom-end"` is `placement="bottom end"`. `Pagination`: `onPageChange` is `onChange`, `siblings` is `maxPages`.
-- Charts: `area` is `showArea`, `dashed` is `isDashed`, and `label` is required. `StatTile`: `deltaDirection` is `direction`, with a separate `tone`.
+- Charts: `area` is `showArea`, `dashed` is `isDashed`, and `label` is required.
 
 **Merged**
 
@@ -64,3 +64,18 @@ Shipped as one file per component, so an app only loads the ones a page uses.
 - `ContextMenu` and `Menubar` live with `Menu`. `MenuTrigger` no longer takes `trigger`.
 - `Link` needs an `href`. `Pagination` uses `Button`.
 - The guide lists each option's default.
+
+**Whole pages without CSS**
+
+- New: `AppShell` with `Sidebar`, `Page`, `Section`, `Stack`, `Grid`, `Text`, `Stat`, `DescriptionList`, `EmptyState` and `ColorSwatch`.
+- `Card` takes `title`, `description` and `actions`. `Page`, `Section` and `EmptyState` use the same names.
+- `StatTile` is gone. Use `Stat` in a `Card`, with a `Sparkline` inside if you want one.
+- `GridList` takes `isDivided`, and `GridListSection` groups its rows. With `selectionBehavior="replace"` a picked row is tinted without a tick.
+- `Disclosure` takes `detail` and `isPadded`. `TagGroup` takes `variant="ghost"` and `isWrapped`.
+- `UIProvider isPrivate` blurs everything marked `isSensitive`.
+- A neutral `Badge` is a soft fill instead of a thick outline.
+
+**For coding agents**
+
+- `npx cartridge mcp` is an MCP server: find a component, read its props, and check code against the real ones.
+- `npx cartridge check src` does the same check from the command line.

@@ -14,16 +14,20 @@ import { ChevronDown } from "lucide-react";
 export interface DisclosureProps extends Omit<RACDisclosureProps, "children">, RefAttributes<HTMLDivElement> {
   /** Always visible. Pressing it opens the rest. */
   title: ReactNode;
+  /** On the right of the title, such as a total */
+  detail?: ReactNode;
   children: ReactNode;
+  /** Turn off when the content should reach the edges, such as a `GridList` */
+  isPadded?: boolean;
 }
 
 /**
  * A heading that opens to show more. To switch between equal views, use `Tabs`.
  *
  * @example
- * <Disclosure title="Advanced">Extra settings</Disclosure>
+ * <Disclosure title="Housing" detail="$1,150">Rent and repairs</Disclosure>
  */
-export function Disclosure({ title, children, className, ...props }: DisclosureProps) {
+export function Disclosure({ title, detail, children, isPadded = true, className, ...props }: DisclosureProps) {
   return (
     <RACDisclosure
       {...props}
@@ -34,8 +38,9 @@ export function Disclosure({ title, children, className, ...props }: DisclosureP
       <Button slot="trigger" className="ct-disclosure__trigger">
         <ChevronDown className="ct-disclosure__chevron" aria-hidden="true" />
         <span className="ct-disclosure__title">{title}</span>
+        {detail && <span className="ct-disclosure__detail">{detail}</span>}
       </Button>
-      <DisclosurePanel className="ct-disclosure__panel">
+      <DisclosurePanel className="ct-disclosure__panel" data-padded={isPadded || undefined}>
         {children}
       </DisclosurePanel>
     </RACDisclosure>

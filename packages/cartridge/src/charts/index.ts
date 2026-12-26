@@ -11,9 +11,6 @@ export type { BarChartProps } from "./bar-chart";
 export { Sparkline } from "./sparkline";
 export type { SparklineProps } from "./sparkline";
 
-export { StatTile } from "./stat-tile";
-export type { StatTileProps } from "./stat-tile";
-
 export { DonutChart } from "./donut-chart";
 export type { DonutChartProps, DonutSlice } from "./donut-chart";
 

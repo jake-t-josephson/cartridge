@@ -1,7 +1,11 @@
 import {
   GridList as RACGridList,
   type GridListProps as RACGridListProps,
+  Collection,
+  GridListHeader,
   GridListItem as RACGridListItem,
+  GridListSection as RACGridListSection,
+  type GridListSectionProps as RACGridListSectionProps,
   type GridListItemProps as RACGridListItemProps,
   Button,
   composeRenderProps,
@@ -11,20 +15,32 @@ import { cx } from "../../utils/cx";
 import { Checkbox } from "../checkbox/checkbox";
 import { Check, GripVertical } from "lucide-react";
 
-export interface GridListProps<T extends object> extends Omit<RACGridListProps<T>, "layout" | "orientation">, RefAttributes<HTMLDivElement> {}
+export interface GridListProps<T extends object> extends Omit<RACGridListProps<T>, "layout" | "orientation">, RefAttributes<HTMLDivElement> {
+  /** A line between rows instead of space. For long lists. */
+  isDivided?: boolean;
+}
 
 /**
  * A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;
- * for columns use `Table`.
+ * for columns use `Table`. When picking a row shows it beside the list, set
+ * `selectionMode="single" selectionBehavior="replace"`: the row is tinted, without a tick.
  *
  * @example
  * <GridList aria-label="Rules" selectionMode="multiple" items={[{ id: "1", name: "Coffee" }, { id: "2", name: "Rent" }]}>
  *   {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}
  * </GridList>
+ *
+ * @example
+ * <GridList aria-label="Transactions" isDivided>
+ *   <GridListSection title="Yesterday" detail="−$82.45">
+ *     <GridListItem textValue="Trader Joe's" onAction={() => {}}>Trader Joe's</GridListItem>
+ *   </GridListSection>
+ * </GridList>
  */
-export function GridList<T extends object>({ className, ...props }: GridListProps<T>) {
+export function GridList<T extends object>({ isDivided, className, ...props }: GridListProps<T>) {
   return (
     <RACGridList
+      data-divided={isDivided || undefined}
       {...props}
       className={composeRenderProps(className, (cls) =>
         cx("ct-grid-list", cls),
@@ -36,7 +52,8 @@ export function GridList<T extends object>({ className, ...props }: GridListProp
 export interface GridListItemProps extends RACGridListItemProps, RefAttributes<HTMLDivElement> {}
 
 /**
- * One row in a `GridList`. Pass `textValue` when the content is not plain text.
+ * One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and buttons
+ * inside still work. Pass `textValue` when the content is not plain text.
  *
  * @example
  * <GridList aria-label="Rules">
@@ -52,18 +69,48 @@ export function GridListItem({ className, children, textValue, ...props }: GridL
         cx("ct-grid-list__item", cls),
       )}
     >
-      {composeRenderProps(children, (ch, { allowsDragging, isSelected, selectionMode }) => (
+      {composeRenderProps(children, (ch, { allowsDragging, isSelected, selectionMode, selectionBehavior }) => (
         <>
           {allowsDragging && (
             <Button slot="drag" className="ct-grid-list__drag" aria-label="Drag">
               <GripVertical size={16} aria-hidden="true" />
             </Button>
           )}
-          {selectionMode === "multiple" && <Checkbox slot="selection" />}
-          {selectionMode === "single" && <span className="ct-item-check">{isSelected && <Check size={14} aria-hidden="true" />}</span>}
-          <span className="ct-grid-list__content">{ch}</span>
+          {selectionMode === "multiple" && selectionBehavior === "toggle" && <Checkbox slot="selection" />}
+          {selectionMode === "single" && selectionBehavior === "toggle" && <span className="ct-item-check">{isSelected && <Check size={14} aria-hidden="true" />}</span>}
+          <div className="ct-grid-list__content">{ch}</div>
         </>
       ))}
     </RACGridListItem>
+  );
+}
+
+export interface GridListSectionProps<T extends object> extends RACGridListSectionProps<T>, RefAttributes<HTMLDivElement> {
+  title?: ReactNode;
+  /** On the right of the title, such as a total */
+  detail?: ReactNode;
+}
+
+/**
+ * A titled group of rows in a `GridList`, such as one day.
+ *
+ * @example
+ * <GridList aria-label="Accounts">
+ *   <GridListSection title="Cash" detail="$8,210.44">
+ *     <GridListItem id="checking">Checking</GridListItem>
+ *   </GridListSection>
+ * </GridList>
+ */
+export function GridListSection<T extends object>({ title, detail, items, children, className, ...props }: GridListSectionProps<T>) {
+  return (
+    <RACGridListSection {...props} className={cx("ct-grid-list__section", className)}>
+      {title && (
+        <GridListHeader className="ct-grid-list__header">
+          <span>{title}</span>
+          {detail && <span className="ct-grid-list__detail">{detail}</span>}
+        </GridListHeader>
+      )}
+      <Collection items={items}>{children}</Collection>
+    </RACGridListSection>
   );
 }

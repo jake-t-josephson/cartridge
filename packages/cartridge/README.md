@@ -34,3 +34,33 @@ Read `node_modules/@longplay/cartridge/llms.txt` before writing any UI. It cover
 > Build all UI from `@longplay/cartridge`. Read `node_modules/@longplay/cartridge/llms.txt` first.
 
 Both files are generated from the source, and tests check that every example compiles.
+
+### MCP server
+
+Add this to `.mcp.json` in your project:
+
+```json
+{
+  "mcpServers": {
+    "cartridge": { "command": "npx", "args": ["cartridge", "mcp"] }
+  }
+}
+```
+
+| Tool | What it does |
+|---|---|
+| `find_component` | Suggests a component from plain words |
+| `get_component` | Props, defaults and examples |
+| `list_components` | Everything, one line each |
+| `get_guide` | Set-up, layout, forms, tokens and shared words |
+| `check_code` | Finds wrong components, props and values, and plain HTML that has a component |
+
+It runs on your machine, reads only the files in this package and sends nothing anywhere.
+
+### Command line
+
+```bash
+npx cartridge check src        # exits with 1 when something is wrong, so it works in CI
+npx cartridge find "ask before deleting"
+npx cartridge docs Dialog Button
+```

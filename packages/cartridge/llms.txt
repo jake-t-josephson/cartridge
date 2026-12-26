@@ -20,6 +20,8 @@ Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packag
 - `tone` is what it means: neutral, info, success, warning, danger. Buttons only take neutral and danger.
 - `variant` is how strong it looks: solid, outline, ghost, link. Buttons default to solid. Never use it for meaning.
 - `size` is sm, md or lg. Defaults to md.
+- `gap` is the space between things: none, xs, sm, md, lg or xl.
+- `title`, `description` and `actions` are the heading of a `Page`, `Section`, `Card` or `EmptyState`. `detail` is a short value on the right of a title.
 - `placement` is where it appears: top, bottom, left or right. Things that open beside a button also take `start` or `end`, as in `bottom end`.
 - On/off options start with `is`, `show` or `allows`: `isDisabled`, `showArrow`.
 - Pressing is `onPress`, not onClick. `onChange` gives you the value, not an event.
@@ -41,6 +43,26 @@ Import these types from `react-aria-components`: `Key`, `Selection`, `SortDescri
 
 Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name` and `isRequired`, and the browser checks them and shows the message. To check yourself, set `isInvalid` and `errorMessage`. A `Dialog` forgets what was typed when it closes, unless you keep the state outside it.
 
+## Layout
+
+You shouldn't need CSS or utility classes to build a page. Nest these:
+
+```tsx
+<AppShell sidebar={<Sidebar title="Loot">…</Sidebar>}>
+  <Page title="Investments" actions={<Button>Add</Button>}>
+    <Card><Grid columns={3}><Stat label="Total" value="$8,210" />…</Grid></Card>
+    <Grid columns="main-side">
+      <Card title="Mix"><Stack gap="sm">…</Stack></Card>
+      <Card title="Accounts" isPadded={false}><GridList isDivided aria-label="Accounts">…</GridList></Card>
+    </Grid>
+  </Page>
+</AppShell>
+```
+
+- `Page` spaces its children. `Stack` spaces things in a row or column, `Grid` in columns.
+- Put a `GridList` straight inside `Card isPadded={false}` or `Disclosure isPadded={false}`, and its rows reach the edges.
+- Mark amounts `isSensitive` on `Text` and `Stat`, and `UIProvider isPrivate` blurs them all.
+
 ## Tokens
 
 - Colour: `--ct-bg`, `--ct-surface`, `--ct-raised`, `--ct-field`, `--ct-fg`, `--ct-fg-muted`, `--ct-outline`, `--ct-rule`, `--ct-box`, `--ct-primary`, `--ct-on-primary`, `--ct-danger`, `--ct-danger-text`, `--ct-accent`, `--ct-success`, `--ct-link`, `--ct-delta-good`, `--ct-delta-bad`, `--ct-outline-w`
@@ -60,6 +82,13 @@ Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name
 
 | You want | Use |
 |---|---|
+| The frame of an app / the main part of a page | `AppShell` with `Sidebar` / `Page` |
+| Things in a row or column / in equal columns | `Stack` / `Grid` |
+| A titled part of a page: in a box / without one | `Card title` / `Section` |
+| Words / one headline number / facts about one thing | `Text` / `Stat` / `DescriptionList` |
+| Many things: with columns / as rows / as plain choices | `Table` / `GridList` / `ListBox` |
+| A list beside what you pick from it | `Grid columns="side-main"` with `GridList selectionMode="single" selectionBehavior="replace"` |
+| Nothing to show yet | `EmptyState` |
 | Do something / go somewhere | `Button` / `Button href`, or `Link` in a sentence |
 | The links of an app: along the top / down the side | `NavigationMenu` / `NavigationMenu orientation="vertical"` |
 | A panel from the side | `Dialog placement="right"` |
@@ -70,7 +99,7 @@ Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name
 | Several of a few, in a form / as a filter | `CheckboxGroup` / `TagGroup selectionMode="multiple"` |
 | One of a few / one of many / search many | `RadioGroup` / `Select` / `ComboBox` |
 | Applies at once / applies on save | `Switch` / `Checkbox` |
-| A colour from a set | `ColorSwatchPicker` |
+| Pick a colour from a set / show the one picked | `ColorSwatchPicker` / `ColorSwatch` |
 | A status / a message on the page / a passing message | `Badge` / `Alert` / `toastQueue` |
 | A level / work in progress | `Meter` / `ProgressBar` |
 | Per month / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
@@ -91,6 +120,7 @@ at the root. Pass `navigate` and `useHref` together to use your router for links
 - `density?`: `"compact" | "default" | "touch"`, default `default` — `touch` makes controls bigger, `compact` smaller
 - `cartridge?`: `"classic" | "modern" | "handheld"` — The style: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen
 - `isColorBlindSafe?`: `boolean` — Swaps green and red for blue-green and orange, which are easier to tell apart
+- `isPrivate?`: `boolean` — Blurs what is marked `isSensitive`, such as amounts, for when someone is looking on
 - `strings?`: `Partial<CartridgeStrings>` — Override individual accessible strings Cartridge adds (e.g. spinner label).
 
 ```tsx
@@ -137,6 +167,45 @@ Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
   tone="danger"
   onConfirm={async () => { await Promise.resolve(); }}
 />
+```
+
+### AppShell
+
+The frame around every page of an app: a sidebar, bars, and a panel that scrolls. Render
+it once, around your router. On a phone only the page and `topBar` show.
+
+- `sidebar?`: `ReactNode` — A `Sidebar`
+- `topBar?`: `ReactNode` — The bar above the page, such as open pages
+- `header?`: `ReactNode` — The bar inside the page's panel, such as `Breadcrumbs`
+- `footer?`: `ReactNode` — The bar below the page
+- `children`: `ReactNode` — The page. Only this part scrolls.
+
+```tsx
+<AppShell
+  sidebar={<Sidebar title="Loot"><Text>Links</Text></Sidebar>}
+  header={<Text>Dashboard</Text>}
+>
+  <Page title="Dashboard">Content</Page>
+</AppShell>
+```
+
+### Sidebar
+
+The side of an `AppShell`: a logo, the links, and a footer. The links scroll.
+
+- `title?`: `ReactNode` — The app's name. Hidden when collapsed.
+- `logo?`: `ReactNode` — An `img`, beside the title
+- `footer?`: `ReactNode` — At the bottom, such as who is signed in
+- `isCollapsed?`: `boolean` — Icons only. Give each link an `aria-label` and a `Tooltip`.
+- `children`: `ReactNode` — `NavigationMenu orientation="vertical"`
+
+```tsx
+<Sidebar title="Loot">
+  <NavigationMenu orientation="vertical">
+    <NavigationMenuItem href="/henge" aria-current="page">Dashboard</NavigationMenuItem>
+    <NavigationMenuItem href="/henge/transactions">Transactions</NavigationMenuItem>
+  </NavigationMenu>
+</Sidebar>
 ```
 
 ### Avatar
@@ -194,7 +263,7 @@ Does something with `onPress`, or goes to a page with `href`. Icons go in the ch
 for an icon alone add `isIconOnly`. `isPending` shows a spinner and blocks presses.
 Inside a sentence use `Link`.
 
-- `variant?`: `"link" | "solid" | "outline" | "ghost"`, default `solid` — `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
+- `variant?`: `"solid" | "outline" | "ghost" | "link"`, default `solid` — `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
 - `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` when it destroys something. Works with every variant.
 - `size?`: `"sm" | "md" | "lg"`, default `md`
 - `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
@@ -260,13 +329,17 @@ Also: `visibleDuration: DateDuration`, `createCalendar: (identifier: CalendarIde
 
 ### Card
 
-Groups related content on a flat surface. It is not pressable.
+A box around related content, with a small title. It is not pressable. Without a box, use
+`Section`.
 
 - `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
 - `isPadded?`: `boolean`, default `true` — Turn off when the content should reach the edges, such as a table
+- `title?`: `ReactNode`
+- `description?`: `ReactNode` — A line under the title
+- `actions?`: `ReactNode` — Buttons or a link, on the right
 
 ```tsx
-<Card showStripe>
+<Card title="Top categories" actions={<Link href="/budgets" isQuiet>See budgets</Link>}>
   <Meter label="Groceries" value={40} valueLabel="$200 of $500" tone="success" />
 </Card>
 ```
@@ -304,6 +377,20 @@ Also: `defaultValue: string[]`, `onChange: (value: string[]) => void`, `isDisabl
   <Checkbox value="checking">Checking</Checkbox>
   <Checkbox value="savings">Savings</Checkbox>
 </CheckboxGroup>
+```
+
+### ColorSwatch
+
+Shows a colour someone picked, beside its name. To pick one use `ColorSwatchPicker`; for
+a status use `Badge`.
+
+- `value`: `string` — The colour someone picked, as hex
+
+```tsx
+<Stack orientation="horizontal" gap="sm" align="center">
+  <ColorSwatch value="#059669" />
+  <Text>Groceries</Text>
+</Stack>
 ```
 
 ### ComboBox
@@ -372,6 +459,17 @@ Also: `defaultValue: RangeValue<T>`, `autoFocus`, `onChange: (value: RangeValue<
 <DateRangePicker label="Period" onChange={(range) => console.log(range?.start, range?.end)} />
 ```
 
+### DescriptionList
+
+Facts about one thing: a name on the left, its value on the right. For many things with
+the same facts use `Table`.
+
+- `items`: `{ label: ReactNode; value: ReactNode }[]`
+
+```tsx
+<DescriptionList items={[{ label: "Transactions", value: "128" }, { label: "Budget", value: "$600.00" }]} />
+```
+
 ### DialogTrigger
 
 Opens a `Dialog` or `Popover` when its button is pressed.
@@ -414,11 +512,13 @@ Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `
 A heading that opens to show more. To switch between equal views, use `Tabs`.
 
 - `title`: `ReactNode` — Always visible. Pressing it opens the rest.
+- `detail?`: `ReactNode` — On the right of the title, such as a total
+- `isPadded?`: `boolean`, default `true` — Turn off when the content should reach the edges, such as a `GridList`
 
 Also: `isDisabled`, `onExpandedChange: (isExpanded: boolean) => void`, `isExpanded`, `defaultExpanded`
 
 ```tsx
-<Disclosure title="Advanced">Extra settings</Disclosure>
+<Disclosure title="Housing" detail="$1,150">Rent and repairs</Disclosure>
 ```
 
 ### DisclosureGroup
@@ -434,10 +534,47 @@ Also: `allowsMultipleExpanded`, `isDisabled`, `expandedKeys: Iterable<Key>`, `de
 </DisclosureGroup>
 ```
 
+### EmptyState
+
+Shown where a list or chart has nothing in it yet. When something failed, use `Alert`.
+
+- `title`: `ReactNode` — What is missing, such as "No rules yet"
+- `description?`: `ReactNode` — How to get some
+- `actions?`: `ReactNode` — The button that gets some
+
+```tsx
+<EmptyState title="No tags yet" description="Tags group transactions across categories." actions={<Button size="sm">New tag</Button>} />
+```
+
+### Grid
+
+Columns that turn into fewer columns, then one, on a narrow screen. For a single row or
+column use `Stack`. `side-main` keeps the side in view, for a list beside what you pick from it.
+
+- `columns?`: `2 | 3 | 4 | 5 | 6 | "main-side" | "side-main"`, default `2` — How many equal columns, or a wide and a narrow one. Fewer when there is no room.
+- `gap?`: `"none" | "xs" | "sm" | "md" | "lg" | "xl"`, default `md` — Space between the children
+- `isStretched?`: `boolean` — Makes everything in a row as tall as the tallest
+
+```tsx
+<Grid columns={3}>
+  <Card>Spent</Card>
+  <Card>Left</Card>
+  <Card>Saved</Card>
+</Grid>
+
+<Grid columns="main-side">
+  <Card>Chart</Card>
+  <Card>Accounts</Card>
+</Grid>
+```
+
 ### GridList
 
 A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;
-for columns use `Table`.
+for columns use `Table`. When picking a row shows it beside the list, set
+`selectionMode="single" selectionBehavior="replace"`: the row is tinted, without a tick.
+
+- `isDivided?`: `boolean` — A line between rows instead of space. For long lists.
 
 Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `disabledBehavior: "all" | "selection"`, `disallowTypeAhead`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`
 
@@ -445,17 +582,41 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
 <GridList aria-label="Rules" selectionMode="multiple" items={[{ id: "1", name: "Coffee" }, { id: "2", name: "Rent" }]}>
   {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}
 </GridList>
+
+<GridList aria-label="Transactions" isDivided>
+  <GridListSection title="Yesterday" detail="−$82.45">
+    <GridListItem textValue="Trader Joe's" onAction={() => {}}>Trader Joe's</GridListItem>
+  </GridListSection>
+</GridList>
 ```
 
 ### GridListItem
 
-One row in a `GridList`. Pass `textValue` when the content is not plain text.
+One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and buttons
+inside still work. Pass `textValue` when the content is not plain text.
 
 Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `focusMode: "row" | "child"`, `allowsArrowNavigation`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
 ```tsx
 <GridList aria-label="Rules">
   <GridListItem id="coffee">Coffee</GridListItem>
+</GridList>
+```
+
+### GridListSection
+
+A titled group of rows in a `GridList`, such as one day.
+
+- `title?`: `ReactNode`
+- `detail?`: `ReactNode` — On the right of the title, such as a total
+
+Also: `value: T`, `dependencies: readonly any[]`, `items: Iterable<T>`
+
+```tsx
+<GridList aria-label="Accounts">
+  <GridListSection title="Cash" detail="$8,210.44">
+    <GridListItem id="checking">Checking</GridListItem>
+  </GridListSection>
 </GridList>
 ```
 
@@ -791,6 +952,24 @@ Also: `defaultValue: number`, `autoFocus`, `onChange: (value: number) => void`, 
 />
 ```
 
+### Page
+
+The main content of a page, with its title. Use one per page. The bars around it belong
+to `AppShell`.
+
+- `width?`: `"narrow" | "standard" | "wide" | "full"`, default `wide` — `narrow` for one form, `standard` for settings, `wide` for most pages, `full` for dense ones
+- `toolbar?`: `ReactNode` — Search and filters that stay in view while the page scrolls
+- `isCentered?`: `boolean` — In the middle of the screen, such as sign-in or an error
+- `title?`: `ReactNode`
+- `description?`: `ReactNode` — A line under the title
+- `actions?`: `ReactNode` — Buttons or a link, on the right
+
+```tsx
+<Page title="Rules" description="Applied to new transactions on every sync." actions={<Button>New rule</Button>}>
+  <Card>Contains “trader joe”</Card>
+</Page>
+```
+
 ### Pagination
 
 Moves through numbered pages of results. You hold `page` and update it in `onChange`.
@@ -923,6 +1102,20 @@ Also: `pattern: string`, `defaultValue: string`, `autoFocus`, `enterKeyHint: "se
 <SearchField label="Search" onChange={(text) => console.log(text)} />
 ```
 
+### Section
+
+A titled part of a page or card. For a box around it use `Card title`.
+
+- `title?`: `ReactNode`
+- `description?`: `ReactNode` — A line under the title
+- `actions?`: `ReactNode` — Buttons or a link, on the right
+
+```tsx
+<Section title="Netflix" description="Every month, around day 28" actions={<Button size="sm" variant="outline">Edit</Button>}>
+  <Stat label="Next payment" value="$22.99" />
+</Section>
+```
+
 ### Select
 
 Pick one value from a short list. Read it with `value` and `onChange`, which use the
@@ -988,6 +1181,55 @@ Something is loading. `Button` shows its own with `isPending`.
 
 ```tsx
 <Spinner label="Loading accounts" />
+```
+
+### Stack
+
+Puts things in a column or a row with even space between them. Use it instead of writing
+flexbox. For columns of equal width use `Grid`.
+
+- `orientation?`: `"horizontal" | "vertical"`, default `vertical` — `vertical` is a column, `horizontal` a row
+- `gap?`: `"none" | "xs" | "sm" | "md" | "lg" | "xl"`, default `md` — Space between the children
+- `align?`: `"center" | "start" | "end" | "baseline" | "stretch"` — Across the stack: in a row, up and down
+- `justify?`: `"center" | "start" | "end" | "between"` — Along the stack: in a row, left and right
+- `isWrapped?`: `boolean` — Lets a row continue on the next line
+- `isGrowing?`: `boolean` — Takes the space that is left in the stack around it
+- `isDivided?`: `boolean` — A thin line between the children
+
+```tsx
+<Stack orientation="horizontal" justify="between" align="center">
+  <Text isStrong>City Water</Text>
+  <Button size="sm">Add</Button>
+</Stack>
+
+<Stack isDivided gap="sm">
+  <Text>Checking</Text>
+  <Text>Savings</Text>
+</Stack>
+```
+
+### Stat
+
+One headline number. Put several in a `Grid` inside a `Card`. Direction and tone are
+separate, because up is not always good.
+
+- `label`: `ReactNode`
+- `value`: `ReactNode`
+- `description?`: `ReactNode` — A line under the value, such as what it is out of
+- `delta?`: `ReactNode` — How it changed, such as "+12% this month"
+- `direction?`: `"up" | "down" | "flat"` — Which way it moved. Draws the arrow.
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — Colours the change, or the value when there is no change. More spending is `up` and `danger`.
+- `isSensitive?`: `boolean` — Blurred while `UIProvider` has `isPrivate`
+- `children?`: `ReactNode` — A `Sparkline`
+
+```tsx
+<Stat label="Left to spend" value="$398.90" description="43% of the budget used" tone="success" />
+
+<Stat label="Spending" value="$4,120" delta="12% this month" direction="up" tone="danger" />
+
+<Stat label="Net worth" value="$42,180" delta="4% this month" direction="up" tone="success">
+  <Sparkline label="Net worth" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />
+</Stat>
 ```
 
 ### Switch
@@ -1172,6 +1414,8 @@ Also: `textValue: string`, `isDisabled`, `onAction: () => void`, `href: string`,
 Labels people can pick (`selectionMode`) or remove (`onRemove`). Put `Tag`s directly inside.
 
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `variant?`: `"outline" | "ghost"`, default `outline` — `ghost` is quieter, such as for the open pages in a top bar
+- `isWrapped?`: `boolean`, default `true` — Turn off to keep one line that scrolls sideways
 
 Also: `disabledKeys: Iterable<Key>`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onRemove: (keys: Set<Key>) => void`, `items: Iterable<T>`, `renderEmptyState: (props: TagListRenderProps) => ReactNode`
 
@@ -1179,6 +1423,27 @@ Also: `disabledKeys: Iterable<Key>`, `selectionMode: "none" | "single" | "multip
 <TagGroup label="Show" selectionMode="multiple" items={[{ id: "food", name: "Food" }]}>
   {(tag) => <Tag>{tag.name}</Tag>}
 </TagGroup>
+```
+
+### Text
+
+Words on a page. Use it instead of styling a `p` or `span`. Headings come from `Page`,
+`Section` and `Card`; a headline number is a `Stat`.
+
+- `size?`: `"xs" | "sm" | "md" | "lg" | "xl"`, default `md`
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — What it means. Say it in words too.
+- `isStrong?`: `boolean`
+- `isMuted?`: `boolean` — For details that matter less
+- `isNumeric?`: `boolean` — Digits of equal width, so amounts line up in a column
+- `isCode?`: `boolean` — Equal-width letters, for something to copy or type, such as an invite code
+- `isTruncated?`: `boolean` — One line, with … when it doesn't fit
+- `isInline?`: `boolean` — Inside a sentence or beside other text, instead of a paragraph of its own
+- `isSensitive?`: `boolean` — Blurred while `UIProvider` has `isPrivate`, such as an amount
+
+```tsx
+<Text isMuted size="sm">Synced 3 days ago</Text>
+
+<Text isStrong isNumeric tone="success">+$2,400.00</Text>
 ```
 
 ### TextArea
@@ -1439,22 +1704,6 @@ A tiny trend without axes, to sit beside a number. To let people read values, us
   x={(d) => new Date(2026, 11, d.day)}
   y={(d) => d.value}
 />
-```
-
-### StatTile
-
-One headline number with how it changed. Direction and tone are separate, because up is
-not always good.
-
-- `label`: `string`
-- `value`: `ReactNode`
-- `delta?`: `string` — The change, such as "+12% this month"
-- `direction?`: `"up" | "down" | "flat"` — Which way it moved. Draws the arrow.
-- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — Whether that is good. More spending is `up` and `danger`.
-- `sparkline?`: `Omit<SparklineProps<D>, "label">`
-
-```tsx
-<StatTile label="Spending" value="$4,120" delta="+12%" direction="up" tone="danger" />
 ```
 
 ### DonutChart
