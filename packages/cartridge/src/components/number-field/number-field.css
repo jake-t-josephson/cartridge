@@ -20,6 +20,7 @@
 
   .ct-field--number .ct-field__input {
     flex: 1;
+    min-inline-size: 0; /* So the + button always fits */
     block-size: var(--ct-control-h);
     padding-inline: var(--ct-space-2);
     border: none;
