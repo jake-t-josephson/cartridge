@@ -186,6 +186,7 @@ ${TOKENS}
 | Several of a few, in a form / as a filter | \`CheckboxGroup\` / \`TagGroup selectionMode="multiple"\` |
 | One of a few / one of many / search many | \`RadioGroup\` / \`Select\` / \`ComboBox\` |
 | Applies at once / applies on save | \`Switch\` / \`Checkbox\` |
+| A colour from a set | \`ColorSwatchPicker\` |
 | A status / a message on the page / a passing message | \`Badge\` / \`Alert\` / \`toastQueue\` |
 | A level / work in progress | \`Meter\` / \`ProgressBar\` |
 | Per month / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |

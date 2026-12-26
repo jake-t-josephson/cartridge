@@ -68,6 +68,7 @@ Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name
 | Several of a few, in a form / as a filter | `CheckboxGroup` / `TagGroup selectionMode="multiple"` |
 | One of a few / one of many / search many | `RadioGroup` / `Select` / `ComboBox` |
 | Applies at once / applies on save | `Switch` / `Checkbox` |
+| A colour from a set | `ColorSwatchPicker` |
 | A status / a message on the page / a passing message | `Badge` / `Alert` / `toastQueue` |
 | A level / work in progress | `Meter` / `ProgressBar` |
 | Per month / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
@@ -802,6 +803,26 @@ Also: `value: number`, `minValue: number`, `maxValue: number`, `isIndeterminate`
 
 ```tsx
 <ProgressBar label="Importing" value={40} />
+```
+
+### ColorSwatchPicker
+
+Pick one colour from a set you choose, such as a tag's colour.
+
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `colors`: `string[]` — The choices, as hex. Each is read out by name, such as "dark blue".
+- `disabledColors?`: `string[]` — Choices already taken, as hex
+- `value?`: `string`
+- `defaultValue?`: `string`
+- `onChange?`: `(color: string) => void` — Gives the hex you passed in
+
+```tsx
+<ColorSwatchPicker
+  label="Tag colour"
+  colors={["#2563EB", "#059669", "#DC2626"]}
+  defaultValue="#2563EB"
+  onChange={(color) => console.log(color)}
+/>
 ```
 
 ### Radio

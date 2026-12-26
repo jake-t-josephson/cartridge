@@ -104,6 +104,8 @@ export type { PopoverProps } from "./components/popover";
 export { ProgressBar } from "./components/progress-bar";
 export type { ProgressBarProps } from "./components/progress-bar";
 
+export { ColorSwatchPicker } from "./components/color-swatch-picker";
+export type { ColorSwatchPickerProps } from "./components/color-swatch-picker";
 export { Radio, RadioGroup } from "./components/radio";
 export type { RadioProps, RadioGroupProps } from "./components/radio";
 

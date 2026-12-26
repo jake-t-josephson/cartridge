@@ -47,6 +47,8 @@ Shipped as one file per component, so an app only loads the ones a page uses.
 - `isColorBlindSafe` swaps green and red for blue-green and orange.
 - Every colour pair is tested for contrast. Green text on the page colour and two chart colours are darker.
 
+**New:** `ColorSwatchPicker`, and `Tabs orientation="vertical"` now looks right.
+
 **Easier to use**
 
 - Everything you press reacts when you point at it and sinks when you press it. The styles live in `press.css`.

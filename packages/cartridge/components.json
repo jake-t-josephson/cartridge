@@ -3099,6 +3099,52 @@
     ]
   },
   {
+    "name": "ColorSwatchPicker",
+    "group": "color-swatch-picker",
+    "from": "@longplay/cartridge",
+    "description": "Pick one colour from a set you choose, such as a tag's colour.",
+    "example": "<ColorSwatchPicker\n  label=\"Tag colour\"\n  colors={[\"#2563EB\", \"#059669\", \"#DC2626\"]}\n  defaultValue=\"#2563EB\"\n  onChange={(color) => console.log(color)}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Visible name. Without one, pass `aria-label`."
+      },
+      {
+        "name": "colors",
+        "type": "string[]",
+        "isRequired": true,
+        "description": "The choices, as hex. Each is read out by name, such as \"dark blue\"."
+      },
+      {
+        "name": "disabledColors",
+        "type": "string[]",
+        "isRequired": false,
+        "description": "Choices already taken, as hex"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(color: string) => void",
+        "isRequired": false,
+        "description": "Gives the hex you passed in"
+      }
+    ]
+  },
+  {
     "name": "Radio",
     "group": "radio",
     "from": "@longplay/cartridge",
