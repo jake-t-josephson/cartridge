@@ -37,20 +37,15 @@
   .ct-slider__fill {
     position: absolute;
     inset-block: 0;
-    inset-inline-start: 0;
     border-radius: inherit;
     background-color: var(--ct-primary);
     pointer-events: none;
   }
 
-  .ct-slider__fill--range {
-    inset-inline-start: unset;
-  }
-
   .ct-slider__thumb {
     position: absolute;
+    /* React Aria centres it on this point */
     top: 50%;
-    translate: -50% -50%;
     inline-size: 20px;
     block-size: 20px;
     border-radius: 50%;

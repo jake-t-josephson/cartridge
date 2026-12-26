@@ -1,6 +1,6 @@
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { BarList, CalendarHeatmap, ComboChart, DonutChart, LineChart, Treemap, WaterfallChart } from ".";
+import { BarChart, BarList, CalendarHeatmap, DonutChart, LineChart, Treemap, WaterfallChart } from ".";
 import { donutSlices } from "./donut-chart/donut-chart";
 import { monthGrid } from "./_utils/month-grid";
 import { domainWithZero, nearestIndex, thinLabels } from "./_utils/scales";
@@ -75,12 +75,12 @@ describe("markup", () => {
   const months = [{ m: "2026-11", a: 10, b: -5 }, { m: "2026-12", a: 20, b: 5 }];
   it("shows a legend only when there is something to tell apart", () => {
     const x = (d: (typeof months)[0]) => new Date(`${d.m}-01T00:00`);
-    expect(html(<LineChart data={months} x={x} y={(d) => d.a} />)).not.toContain("ct-chart-legend");
-    const two = [{ key: "a", label: "This year", y: () => 1 }, { key: "b", label: "Last year", y: () => 2, dashed: true }];
-    expect(html(<LineChart data={months} x={x} series={two} />)).toContain("Last year");
+    expect(html(<LineChart label="Spending" data={months} x={x} y={(d) => d.a} />)).not.toContain("ct-chart-legend");
+    const two = [{ key: "a", label: "This year", y: () => 1 }, { key: "b", label: "Last year", y: () => 2, isDashed: true }];
+    expect(html(<LineChart label="Spending" data={months} x={x} series={two} />)).toContain("Last year");
   });
   it("draws negative bars with a positive height", () => {
-    const out = html(<ComboChart data={months} x={(d) => d.m} bars={[{ key: "b", label: "Net", y: (d) => d.b }]} />);
+    const out = html(<BarChart label="Net" data={months} x={(d) => d.m} series={[{ key: "b", label: "Net", y: (d) => d.b }]} />);
     expect(out).not.toContain('height="-');
     expect(out).toContain("ct-chart-zero");
   });
@@ -89,10 +89,10 @@ describe("markup", () => {
   });
   it("renders with no data", () => {
     expect(html(<DonutChart label="Mix" data={[]} />)).not.toContain("NaN");
-    expect(html(<Treemap data={[]} />)).not.toContain("NaN");
-    expect(html(<WaterfallChart data={[]} />)).not.toContain("NaN");
-    expect(html(<ComboChart data={[]} x={String} bars={[]} />)).not.toContain("NaN");
-    expect(html(<LineChart data={[]} x={() => new Date()} y={() => 0} />)).not.toContain("NaN");
+    expect(html(<Treemap label="x" data={[]} />)).not.toContain("NaN");
+    expect(html(<WaterfallChart label="x" data={[]} />)).not.toContain("NaN");
+    expect(html(<BarChart label="x" data={[]} x={String} series={[]} />)).not.toContain("NaN");
+    expect(html(<LineChart label="x" data={[]} x={() => new Date()} y={() => 0} />)).not.toContain("NaN");
     expect(html(<BarList label="x" data={[]} />)).not.toContain("NaN");
   });
   it("names the calendar and prints amounts", () => {

@@ -1,158 +1,118 @@
-import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
+import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "react-aria-components";
-import { useScopeAttrs } from "../../provider/ui-provider";
-import type { ReactNode } from "react";
 import { X } from "lucide-react";
+import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
+import type { Tone } from "../../vocabulary";
 
-// ── Queue ─────────────────────────────────────────────────────────────────────
-
-type ToastVariant = "default" | "success" | "warning" | "critical";
-
-export interface ToastEntry {
-  id: string;
+interface Toast {
+  id: number;
   message: ReactNode;
-  variant: ToastVariant;
+  tone: Tone;
   duration: number;
 }
 
-type Subscriber = () => void;
-
-interface ToastQueue {
-  toasts: ToastEntry[];
-  add: (message: ReactNode, options?: { variant?: ToastVariant; duration?: number }) => void;
-  remove: (id: string) => void;
-  _subscribe: (fn: Subscriber) => () => void;
+export interface ToastOptions {
+  /** `danger` interrupts screen readers; the others wait their turn */
+  tone?: Tone;
+  /** Milliseconds on screen. 0 keeps it until dismissed. Pauses while pointed at or focused. */
+  duration?: number;
 }
 
-function createQueue(): ToastQueue {
-  let toasts: ToastEntry[] = [];
-  const subscribers = new Set<Subscriber>();
+let toasts: Toast[] = [];
+let nextId = 0;
+const listeners = new Set<() => void>();
 
-  const notify = () => subscribers.forEach((s) => s());
-
-  return {
-    get toasts() { return toasts; },
-    add(message, options = {}) {
-      const entry: ToastEntry = {
-        id: `ct-toast-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        message,
-        variant: options.variant ?? "default",
-        duration: options.duration ?? 4000,
-      };
-      toasts = [...toasts, entry];
-      notify();
-
-      if (entry.duration > 0) {
-        setTimeout(() => {
-          toasts = toasts.filter((t) => t.id !== entry.id);
-          notify();
-        }, entry.duration);
-      }
-    },
-    remove(id) {
-      toasts = toasts.filter((t) => t.id !== id);
-      notify();
-    },
-    _subscribe(fn: Subscriber) {
-      subscribers.add(fn);
-      return () => subscribers.delete(fn);
-    },
-  };
+function update(next: Toast[]) {
+  toasts = next;
+  listeners.forEach((listener) => { listener(); });
 }
 
-/** Default app-wide toast queue. Pass to <ToastRegion queue={queue}> */
-export const toastQueue = createQueue();
-
-// ── Context (optional — lets useToast() work without prop drilling) ───────────
-
-const ToastQueueContext = createContext(toastQueue);
-
-export function useToast() {
-  return useContext(ToastQueueContext);
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 }
 
-// ── ToastRegion ───────────────────────────────────────────────────────────────
+/**
+ * Shows a short message that goes away by itself, from anywhere in the app. Needs one
+ * `ToastRegion` on the page. If people must act on it, use `Alert` or `AlertDialog`.
+ *
+ * @example
+ * <Button onPress={() => { toastQueue.add("Budget saved", { tone: "success" }); }}>Save</Button>
+ */
+export const toastQueue = {
+  add(message: ReactNode, { tone = "neutral", duration = 4000 }: ToastOptions = {}) {
+    const id = nextId++;
+    update([...toasts, { id, message, tone, duration }]);
+    return id;
+  },
+  remove(id: number) {
+    update(toasts.filter((t) => t.id !== id));
+  },
+};
 
 export interface ToastRegionProps {
-  queue?: ToastQueue;
-  position?: "top" | "top-end" | "bottom" | "bottom-end";
+  placement?: "top" | "top end" | "bottom" | "bottom end";
 }
 
-export function ToastRegion({ queue = toastQueue, position = "bottom-end" }: ToastRegionProps) {
+/**
+ * Where toasts appear. Render it once, near the root of the app.
+ *
+ * @example
+ * <UIProvider>
+ *   <ToastRegion placement="bottom end" />
+ * </UIProvider>
+ */
+export function ToastRegion({ placement = "bottom end" }: ToastRegionProps) {
   const scopeAttrs = useScopeAttrs();
-  const [toasts, setToasts] = useState<ToastEntry[]>([...queue.toasts]);
+  const all = useSyncExternalStore(subscribe, () => toasts, () => toasts);
+  const urgent = all.filter((t) => t.tone === "danger");
+  const polite = all.filter((t) => t.tone !== "danger");
 
-  useEffect(() => {
-    return queue._subscribe(() => {
-      setToasts([...queue.toasts]);
-    });
-  }, [queue]);
-
-  const polite = toasts.filter((t) => t.variant !== "critical");
-  const critical = toasts.filter((t) => t.variant === "critical");
-
-  if (toasts.length === 0) return null;
-
+  // Both live regions stay mounted: one that arrives with its message is often not read out.
   return (
-    <div {...scopeAttrs} className="ct-toast-region" data-position={position}>
-      <div aria-live="polite" aria-atomic="false" aria-label="Notifications" role="region">
-        {polite.map((t) => (
-          <ToastItem key={t.id} entry={t} onRemove={() => queue.remove(t.id)} />
-        ))}
-      </div>
-      {critical.length > 0 && (
-        <div aria-live="assertive" aria-atomic="true" aria-label="Urgent notifications" role="alert">
-          {critical.map((t) => (
-            <ToastItem key={t.id} entry={t} onRemove={() => queue.remove(t.id)} />
-          ))}
-        </div>
-      )}
+    <div {...scopeAttrs} className="ct-toast-region" data-placement={placement}>
+      <div role="status" className="ct-toast-list">{polite.map((t) => <ToastItem key={t.id} toast={t} />)}</div>
+      <div role="alert" className="ct-toast-list">{urgent.map((t) => <ToastItem key={t.id} toast={t} />)}</div>
     </div>
   );
 }
 
-// ── ToastItem ─────────────────────────────────────────────────────────────────
-
-interface ToastItemProps {
-  entry: ToastEntry;
-  onRemove: () => void;
-}
-
-function ToastItem({ entry, onRemove }: ToastItemProps) {
+function ToastItem({ toast }: { toast: Toast }) {
+  const strings = useContext(StringsContext);
   const ref = useRef<HTMLDivElement>(null);
+  const [isPaused, setPaused] = useState(false);
+  const { id, duration } = toast;
+
+  const dismiss = useCallback(() => {
+    const el = ref.current;
+    if (el) el.dataset.exiting = "";
+    const ms = el ? parseFloat(getComputedStyle(el).getPropertyValue("--ct-dur-base")) || 0 : 0;
+    setTimeout(() => { toastQueue.remove(id); }, ms);
+  }, [id]);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.dataset.entering = "";
-    const id = requestAnimationFrame(() => {
-      delete el.dataset.entering;
-      el.dataset.visible = "";
-    });
-    return () => cancelAnimationFrame(id);
+    const frame = requestAnimationFrame(() => { if (ref.current) ref.current.dataset.visible = ""; });
+    return () => { cancelAnimationFrame(frame); };
   }, []);
 
-  const handleRemove = useCallback(() => {
-    const el = ref.current;
-    if (!el) { onRemove(); return; }
-    el.dataset.exiting = "";
-    const ms = parseFloat(getComputedStyle(el).getPropertyValue("--ct-dur-base")) || 140;
-    setTimeout(onRemove, ms);
-  }, [onRemove]);
+  useEffect(() => {
+    if (duration <= 0 || isPaused) return;
+    const timer = setTimeout(dismiss, duration);
+    return () => { clearTimeout(timer); };
+  }, [duration, isPaused, dismiss]);
 
   return (
     <div
       ref={ref}
       className="ct-toast"
-      data-variant={entry.variant}
-      role="alert"
+      data-tone={toast.tone}
+      onMouseEnter={() => { setPaused(true); }}
+      onMouseLeave={() => { setPaused(false); }}
+      onFocus={() => { setPaused(true); }}
+      onBlur={() => { setPaused(false); }}
     >
-      <span className="ct-toast__message">{entry.message}</span>
-      <Button
-        className="ct-toast__close"
-        aria-label="Dismiss notification"
-        onPress={handleRemove}
-      >
+      <span className="ct-toast__message">{toast.message}</span>
+      <Button className="ct-toast__close" aria-label={strings.closeLabel} onPress={dismiss}>
         <X size={16} aria-hidden="true" />
       </Button>
     </div>

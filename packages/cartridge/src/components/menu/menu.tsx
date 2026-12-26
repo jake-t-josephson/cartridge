@@ -1,114 +1,156 @@
 import {
+  Collection,
+  Header,
   Menu as RACMenu,
-  type MenuProps as RACMenuProps,
   MenuItem as RACMenuItem,
   type MenuItemProps as RACMenuItemProps,
-  MenuTrigger as RACMenuTrigger,
-  type MenuTriggerProps as RACMenuTriggerProps,
+  type MenuProps as RACMenuProps,
   MenuSection as RACMenuSection,
   type MenuSectionProps as RACMenuSectionProps,
-  Separator,
+  MenuTrigger as RACMenuTrigger,
+  type MenuTriggerProps as RACMenuTriggerProps,
   Popover,
-  Header,
-  Collection,
+  type PopoverProps,
+  SubmenuTrigger as RACSubmenuTrigger,
+  type SubmenuTriggerProps,
   composeRenderProps,
-  SubmenuTrigger,
 } from "react-aria-components";
+import type { ReactNode, RefAttributes } from "react";
+import { Check, ChevronRight } from "lucide-react";
 import { useScopeAttrs } from "../../provider/ui-provider";
-import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
-import { ChevronRight } from "lucide-react";
+import type { ActionTone } from "../../vocabulary";
 
-// ── MenuTrigger ───────────────────────────────────────────────────────────────
+export type { SubmenuTriggerProps };
 
 export interface MenuTriggerProps extends RACMenuTriggerProps {
+  /** The button first, then its `Menu` */
   children: ReactNode;
 }
 
+/**
+ * Opens a `Menu` when its button is pressed.
+ *
+ * @example
+ * <MenuTrigger>
+ *   <Button variant="outline">Actions</Button>
+ *   <Menu onAction={(id) => console.log(id)}>
+ *     <MenuItem id="rename">Rename</MenuItem>
+ *     <MenuItem id="delete" tone="danger">Delete</MenuItem>
+ *   </Menu>
+ * </MenuTrigger>
+ */
 export function MenuTrigger(props: MenuTriggerProps) {
   return <RACMenuTrigger {...props} />;
 }
 
-// ── Menu ──────────────────────────────────────────────────────────────────────
-
-export interface MenuProps<T extends object> extends RACMenuProps<T> {
-  children: ReactNode;
-  placement?: "bottom" | "bottom start" | "bottom end" | "top" | "top start" | "top end";
+export interface MenuProps<T extends object> extends RACMenuProps<T>, RefAttributes<HTMLDivElement> {
+  placement?: PopoverProps["placement"];
 }
 
-export function Menu<T extends object>({
-  className,
-  placement = "bottom start",
-  children,
-  ...props
-}: MenuProps<T>) {
+/**
+ * A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` and
+ * `ContextMenu`. To choose a value in a form, use `Select`.
+ *
+ * @example
+ * <MenuTrigger>
+ *   <IconButton aria-label="More">…</IconButton>
+ *   <Menu>
+ *     <MenuItem onAction={() => console.log("copy")} shortcut="⌘C">Copy</MenuItem>
+ *   </Menu>
+ * </MenuTrigger>
+ */
+export function Menu<T extends object>({ className, placement, ...props }: MenuProps<T>) {
   const scopeAttrs = useScopeAttrs();
   return (
-    <Popover {...scopeAttrs} placement={placement} className="ct-menu">
-      <RACMenu
-        {...props}
-        className={composeRenderProps(className, (cls) =>
-          cx("ct-menu__list", cls),
-        )}
-      >
-        {children}
-      </RACMenu>
+    <Popover {...scopeAttrs} {...(placement && { placement })} className="ct-menu">
+      <RACMenu {...props} className={composeRenderProps(className, (cls) => cx("ct-menu__list", cls))} />
     </Popover>
   );
 }
 
-// ── MenuItem ──────────────────────────────────────────────────────────────────
-
-export interface MenuItemProps extends RACMenuItemProps {
-  children: ReactNode;
-  /** Shows a right-arrow indicator for submenu items */
-  hasSubmenu?: boolean;
+export interface MenuItemProps extends RACMenuItemProps, RefAttributes<HTMLDivElement> {
+  /** `danger` for an action that destroys something */
+  tone?: ActionTone;
+  /** Keys to show beside it. Display only: you still handle the keys. */
+  shortcut?: string;
 }
 
-export function MenuItem({ className, hasSubmenu, children, ...props }: MenuItemProps) {
+/**
+ * One action in a `Menu`. Shows a tick when the menu has a selection, and an arrow
+ * when it opens a submenu.
+ *
+ * @example
+ * <MenuTrigger>
+ *   <Button variant="outline">File</Button>
+ *   <Menu>
+ *     <MenuItem id="save" shortcut="⌘S">Save</MenuItem>
+ *   </Menu>
+ * </MenuTrigger>
+ */
+export function MenuItem({ className, tone = "neutral", shortcut, children, ...props }: MenuItemProps) {
   return (
     <RACMenuItem
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-menu__item", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-menu__item", cls))}
+      data-tone={tone}
     >
-      {composeRenderProps(children, (ch) => (
+      {composeRenderProps(children, (content, { hasSubmenu, isSelected, selectionMode }) => (
         <>
-          <span className="ct-menu__item-label">{ch}</span>
-          {hasSubmenu && (
-            <ChevronRight size={14} className="ct-menu__submenu-arrow" aria-hidden="true" />
+          {selectionMode !== "none" && (
+            <span className="ct-item-check">{isSelected && <Check size={14} aria-hidden="true" />}</span>
           )}
+          <span className="ct-menu__item-label">{content}</span>
+          {shortcut && <kbd className="ct-menu__item-shortcut">{shortcut}</kbd>}
+          {hasSubmenu && <ChevronRight size={14} className="ct-menu__submenu-arrow" aria-hidden="true" />}
         </>
       ))}
     </RACMenuItem>
   );
 }
 
-// ── MenuSection ───────────────────────────────────────────────────────────────
-
-export interface MenuSectionProps<T> extends RACMenuSectionProps<T> {
-  title?: string;
-  children: ReactNode;
+export interface MenuSectionProps<T extends object> extends RACMenuSectionProps<T>, RefAttributes<HTMLElement> {
+  title?: ReactNode;
 }
 
-export function MenuSection<T extends object>({
-  title,
-  children,
-  ...props
-}: MenuSectionProps<T>) {
+/**
+ * A titled group inside a `Menu`. To split without a title, use `Separator`.
+ *
+ * @example
+ * <MenuTrigger>
+ *   <Button variant="outline">Edit</Button>
+ *   <Menu>
+ *     <MenuSection title="Clipboard">
+ *       <MenuItem id="copy">Copy</MenuItem>
+ *     </MenuSection>
+ *     <Separator />
+ *     <MenuItem id="delete" tone="danger">Delete</MenuItem>
+ *   </Menu>
+ * </MenuTrigger>
+ */
+export function MenuSection<T extends object>({ title, children, items, className, ...props }: MenuSectionProps<T>) {
   return (
-    <RACMenuSection {...props} className="ct-menu__section">
+    <RACMenuSection {...props} className={cx("ct-menu__section", className)}>
       {title && <Header className="ct-menu__section-label">{title}</Header>}
-      <Collection items={props.items}>{children}</Collection>
+      <Collection items={items}>{children}</Collection>
     </RACMenuSection>
   );
 }
 
-// ── MenuSeparator ─────────────────────────────────────────────────────────────
-
-export function MenuSeparator() {
-  return <Separator className="ct-menu__separator" />;
-}
-
-export { SubmenuTrigger };
+/**
+ * Opens a second `Menu` from a `MenuItem`.
+ *
+ * @example
+ * <MenuTrigger>
+ *   <Button variant="outline">File</Button>
+ *   <Menu>
+ *     <SubmenuTrigger>
+ *       <MenuItem>Share</MenuItem>
+ *       <Menu>
+ *         <MenuItem id="email">Email</MenuItem>
+ *       </Menu>
+ *     </SubmenuTrigger>
+ *   </Menu>
+ * </MenuTrigger>
+ */
+export const SubmenuTrigger = RACSubmenuTrigger;

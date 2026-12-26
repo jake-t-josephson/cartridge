@@ -3,10 +3,9 @@ import {
   ChartFrame,
   LineChart,
   BarChart,
-  StackedBarChart,
   Sparkline,
   StatTile,
-} from "@jake-t-josephson/cartridge/charts";
+} from "@longplay/cartridge/charts";
 
 const meta: Meta = {
   title: "Phase 4 / Charts",
@@ -69,7 +68,7 @@ export const LineChartAreaMulti: Story = {
       <LineChart
         data={lineData}
         x={(d) => d.date}
-        area
+        showArea
         series={[
           { key: "value", label: "Revenue", y: (d) => d.value },
           { key: "value2", label: "Costs", y: (d) => d.value2 },
@@ -98,33 +97,33 @@ export const BarChartStory: Story = {
   ),
 };
 
-export const BarChartMulticolor: Story = {
-  name: "BarChart / Categorical colors",
+export const BarChartGap: Story = {
+  name: "BarChart / Missing month",
   render: () => (
     <div style={{ maxWidth: 480 }}>
       <BarChart
         data={barData}
         x={(d) => d.month}
-        y={(d) => d.sales}
-        color={(_, i) => `var(--ct-chart-${(i % 8) + 1})`}
+        y={(d) => (d.month === "Apr" ? null : d.sales)}
         height={220}
-        label="Monthly sales (categorical)"
+        label="Monthly sales with a gap"
       />
     </div>
   ),
 };
 
 export const StackedBarChartStory: Story = {
-  name: "StackedBarChart / Default",
+  name: "BarChart / Stacked",
   render: () => (
     <div style={{ maxWidth: 560 }}>
-      <StackedBarChart
+      <BarChart
+        layout="stacked"
         data={stackedData}
         x={(d) => d.month}
         series={[
-          { key: "income", label: "Income" },
-          { key: "expenses", label: "Expenses" },
-          { key: "savings", label: "Savings" },
+          { key: "income", label: "Income", y: (d) => d.income },
+          { key: "expenses", label: "Expenses", y: (d) => d.expenses },
+          { key: "savings", label: "Savings", y: (d) => d.savings },
         ]}
         height={240}
         label="Quarterly breakdown"
@@ -153,9 +152,9 @@ export const StatTileBasic: Story = {
   name: "StatTile / Basic",
   render: () => (
     <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-      <StatTile label="Revenue" value="$42,800" delta="+12%" deltaDirection="up" />
-      <StatTile label="Expenses" value="$18,200" delta="-3%" deltaDirection="down" />
-      <StatTile label="Users" value="1,284" deltaDirection="flat" />
+      <StatTile label="Revenue" value="$42,800" delta="+12%" direction="up" tone="success" />
+      <StatTile label="Expenses" value="$18,200" delta="-3%" direction="down" tone="danger" />
+      <StatTile label="Users" value="1,284" delta="No change" direction="flat" />
     </div>
   ),
 };
@@ -168,7 +167,7 @@ export const StatTileWithSparkline: Story = {
         label="Revenue"
         value="$42,800"
         delta="+12%"
-        deltaDirection="up"
+        direction="up" tone="success"
         sparkline={{
           data: sparkData,
           x: (d: { date: Date; v: number }) => d.date,
@@ -179,7 +178,7 @@ export const StatTileWithSparkline: Story = {
         label="Expenses"
         value="$18,200"
         delta="-3%"
-        deltaDirection="down"
+        direction="down" tone="danger"
         sparkline={{
           data: sparkData.map((d) => ({ ...d, v: d.v * 0.6 })),
           x: (d: { date: Date; v: number }) => d.date,

@@ -20,7 +20,7 @@ importers:
       '@internationalized/date':
         specifier: '*'
         version: 3.12.4
-      '@jake-t-josephson/cartridge':
+      '@longplay/cartridge':
         specifier: workspace:*
         version: link:../../packages/cartridge
       '@visx/axis':

@@ -44,15 +44,8 @@
     /* no stroke — tooltip bg == arrow fill */
   }
 
-  .ct-tooltip[data-placement="top"] .ct-tooltip__arrow {
-    rotate: 180deg;
-  }
-
-  .ct-tooltip[data-placement="left"] .ct-tooltip__arrow {
-    rotate: 90deg;
-  }
-
-  .ct-tooltip[data-placement="right"] .ct-tooltip__arrow {
-    rotate: -90deg;
-  }
+  /* Drawn pointing down. Turn the svg, not its wrapper, which React Aria positions. */
+  .ct-tooltip__arrow[data-placement="bottom"] svg { rotate: 180deg; }
+  .ct-tooltip__arrow[data-placement="left"] svg { rotate: -90deg; }
+  .ct-tooltip__arrow[data-placement="right"] svg { rotate: 90deg; }
 }

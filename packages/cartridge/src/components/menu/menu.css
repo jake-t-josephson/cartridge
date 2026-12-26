@@ -1,5 +1,5 @@
 @layer cartridge.components {
-  /* ── Shared overlay list (used by Menu, Select, ComboBox) ──────── */
+  /* ── Overlay list, shared by Menu, Select and ComboBox ─────────── */
 
   .ct-menu {
     min-inline-size: var(--trigger-width, 160px);
@@ -69,7 +69,8 @@
     filter: brightness(1.1);
   }
 
-  .ct-menu__item-check-gap {
+  /* Space for the tick, so labels line up whether or not one is showing */
+  .ct-item-check {
     display: inline-block;
     inline-size: 14px;
     flex-shrink: 0;
@@ -81,13 +82,19 @@
     pointer-events: none;
   }
 
-  .ct-menu__item[data-danger] {
+  .ct-menu__item[data-tone="danger"] {
     color: var(--ct-danger-text);
   }
 
-  .ct-menu__item[data-danger][data-focused] {
+  .ct-menu__item[data-tone="danger"][data-focused] {
     background-color: color-mix(in srgb, var(--ct-danger) 12%, transparent);
     color: var(--ct-danger-text);
+  }
+
+  .ct-menu__item-shortcut {
+    font-family: var(--ct-font-mono);
+    font-size: var(--ct-text-xs);
+    color: var(--ct-fg-muted);
   }
 
   .ct-menu__submenu-arrow {
@@ -119,11 +126,8 @@
     letter-spacing: var(--ct-label-tracking);
   }
 
-  .ct-menu__separator {
-    block-size: 1px;
-    background-color: var(--ct-rule);
+  .ct-menu__list > .ct-separator {
     margin-block: var(--ct-space-1);
     margin-inline: var(--ct-space-2);
-    border: none;
   }
 }

@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@internationalized/date": "*",
-    "@jake-t-josephson/cartridge": "workspace:*",
+    "@longplay/cartridge": "workspace:*",
     "@visx/axis": "^3.3.0",
     "@visx/curve": "^3.3.0",
     "@visx/grid": "^3.3.0",

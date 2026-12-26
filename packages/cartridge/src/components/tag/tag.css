@@ -40,12 +40,18 @@
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
-  .ct-tag[data-allows-removing]::after {
-    content: "×";
-    font-size: var(--ct-text-md);
-    line-height: 1;
-    margin-inline-start: 2px;
-    color: var(--ct-fg-muted);
+  .ct-tag__remove {
+    display: inline-flex;
+    padding: 2px;
+    border: none;
+    border-radius: var(--ct-radius-pill);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .ct-tag__remove[data-hovered] {
+    background-color: color-mix(in srgb, currentColor 20%, transparent);
   }
 
   .ct-tag[data-hovered] {

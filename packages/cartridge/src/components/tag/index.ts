@@ -1,2 +1,2 @@
-export { Tag, TagGroup, TagList } from "./tag";
-export type { TagProps, TagGroupProps, TagListProps } from "./tag";
+export { Tag, TagGroup } from "./tag";
+export type { TagProps, TagGroupProps } from "./tag";

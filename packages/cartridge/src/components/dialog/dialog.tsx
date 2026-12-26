@@ -1,90 +1,111 @@
 import {
+  Button,
   Dialog as RACDialog,
   type DialogProps as RACDialogProps,
   DialogTrigger as RACDialogTrigger,
   type DialogTriggerProps as RACDialogTriggerProps,
-  Modal as RACModal,
-  ModalOverlay,
   Heading,
-  Button,
+  Modal,
+  ModalOverlay,
+  type ModalOverlayProps,
   composeRenderProps,
 } from "react-aria-components";
-import { useContext } from "react";
-import { useScopeAttrs, StringsContext } from "../../provider/ui-provider";
-import type { ReactNode } from "react";
-import { cx } from "../../utils/cx";
+import { useContext, type ReactNode, type RefAttributes } from "react";
 import { X } from "lucide-react";
-
-// ── DialogTrigger ─────────────────────────────────────────────────────────────
+import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
+import { cx } from "../../utils/cx";
 
 export interface DialogTriggerProps extends RACDialogTriggerProps {
+  /** The button first, then the `Dialog` or `Popover` it opens */
   children: ReactNode;
 }
 
+/**
+ * Opens a `Dialog` or `Popover` when its button is pressed.
+ * Not needed when you control `Dialog` yourself with `isOpen`.
+ *
+ * @example
+ * <DialogTrigger>
+ *   <Button>Edit</Button>
+ *   <Dialog title="Edit account">Form goes here</Dialog>
+ * </DialogTrigger>
+ */
 export function DialogTrigger(props: DialogTriggerProps) {
   return <RACDialogTrigger {...props} />;
 }
 
-// ── Modal ─────────────────────────────────────────────────────────────────────
-
-export interface ModalProps {
-  children: ReactNode;
-  isDismissable?: boolean;
-  isKeyboardDismissDisabled?: boolean;
+export interface DialogProps
+  extends RACDialogProps,
+    Pick<ModalOverlayProps, "isOpen" | "defaultOpen" | "onOpenChange" | "isDismissable" | "isKeyboardDismissDisabled">,
+    RefAttributes<HTMLElement> {
+  /** Heading, and the name screen readers announce */
+  title: ReactNode;
+  /** `center` is a dialog. The edges make it a drawer. */
+  placement?: "center" | "left" | "right" | "top" | "bottom";
+  /** Colour stripe along the top. Hidden in calm intensity. */
+  showStripe?: boolean;
 }
 
-export function Modal({ children, isDismissable = true, isKeyboardDismissDisabled }: ModalProps) {
+/**
+ * A task or detail that needs the whole attention, over the page. Set `placement`
+ * to an edge for a drawer. To confirm one action, use `AlertDialog`; for something
+ * small beside its button, use `Popover`.
+ *
+ * @example
+ * <DialogTrigger>
+ *   <Button variant="outline">Filters</Button>
+ *   <Dialog title="Filters" placement="right">
+ *     {({ close }) => <Button onPress={close}>Done</Button>}
+ *   </Dialog>
+ * </DialogTrigger>
+ */
+export function Dialog({
+  title,
+  placement = "center",
+  showStripe = false,
+  isOpen,
+  defaultOpen,
+  onOpenChange,
+  isDismissable = true,
+  isKeyboardDismissDisabled,
+  className,
+  children,
+  ...props
+}: DialogProps) {
   const scopeAttrs = useScopeAttrs();
+  const strings = useContext(StringsContext);
+  // An alert dialog has to be answered with one of its own buttons.
+  const showClose = props.role !== "alertdialog";
+
   return (
     <ModalOverlay
       {...scopeAttrs}
-      className="ct-modal-overlay"
+      isOpen={isOpen}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
       isDismissable={isDismissable}
       isKeyboardDismissDisabled={isKeyboardDismissDisabled}
+      className="ct-dialog-overlay"
+      data-placement={placement}
     >
-      <RACModal className="ct-modal">
-        {children}
-      </RACModal>
+      <Modal className="ct-dialog-panel" data-placement={placement}>
+        <RACDialog {...props} className={cx("ct-dialog", className)}>
+          {composeRenderProps(children, (content) => (
+            <>
+              {showStripe && <div className="ct-stripe" data-stripe aria-hidden="true" />}
+              <div className="ct-dialog__header">
+                <Heading slot="title" className="ct-dialog__title">{title}</Heading>
+                {showClose && (
+                  <Button slot="close" aria-label={strings.closeLabel} className="ct-dialog__close">
+                    <X size={16} aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
+              <div className="ct-dialog__body">{content}</div>
+            </>
+          ))}
+        </RACDialog>
+      </Modal>
     </ModalOverlay>
-  );
-}
-
-// ── Dialog ────────────────────────────────────────────────────────────────────
-
-export interface DialogProps extends RACDialogProps {
-  title?: ReactNode;
-  /** Renders the N64 stripe at the top of the dialog */
-  stripe?: boolean;
-}
-
-export function Dialog({ title, stripe = false, className, children, ...props }: DialogProps) {
-  const strings = useContext(StringsContext);
-  return (
-    <RACDialog
-      {...props}
-      className={cx("ct-dialog", className)}
-    >
-      {composeRenderProps(children, (ch, { close }) => (
-        <>
-          {stripe && <div className="ct-stripe" data-stripe aria-hidden="true" />}
-          <div className="ct-dialog__header">
-            {title && (
-              <Heading slot="title" className="ct-dialog__title">
-                {title}
-              </Heading>
-            )}
-            <Button
-              slot="close"
-              aria-label={strings.closeLabel}
-              className="ct-dialog__close"
-              onPress={close}
-            >
-              <X size={16} aria-hidden="true" />
-            </Button>
-          </div>
-          <div className="ct-dialog__body">{ch}</div>
-        </>
-      ))}
-    </RACDialog>
   );
 }

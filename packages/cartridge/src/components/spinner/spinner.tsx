@@ -1,19 +1,28 @@
-import { useContext } from "react";
+import { useContext, type ComponentProps } from "react";
 import { StringsContext } from "../../provider/ui-provider";
+import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
 
-export interface SpinnerProps {
+export interface SpinnerProps extends ComponentProps<"svg"> {
   /** Accessible label — defaults to UIProvider strings.spinnerLabel */
   label?: string;
-  size?: "sm" | "md" | "lg";
+  size?: Size;
 }
 
-export function Spinner({ label, size = "md" }: SpinnerProps) {
+/**
+ * Something is loading. `Button` shows its own with `isPending`.
+ *
+ * @example
+ * <Spinner label="Loading accounts" />
+ */
+export function Spinner({ label, size = "md", className, ...props }: SpinnerProps) {
   const strings = useContext(StringsContext);
   const ariaLabel = label ?? strings.spinnerLabel;
 
   return (
     <svg
-      className="ct-spinner"
+      {...props}
+      className={cx("ct-spinner", className)}
       data-size={size}
       viewBox="0 0 24 24"
       fill="none"

@@ -6,7 +6,7 @@ export interface CalendarHeatmapProps {
   month: string;
   /** Amount per "YYYY-MM-DD". Missing days are blank. */
   values: Record<string, number>;
-  /** Names the calendar, for example "Spending by day in December" */
+  /** Names the chart for screen readers */
   label: string;
   color?: string;
   formatValue?: (v: number) => string;
@@ -18,7 +18,18 @@ export interface CalendarHeatmapProps {
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/** One month as a real table: the darker the day, the bigger the amount, which is also printed. */
+/**
+ * One month, darker on bigger days, with each amount printed. For a trend across months
+ * use `LineChart`.
+ *
+ * @example
+ * <CalendarHeatmap
+ *   label="Spending by day in December"
+ *   month="2026-12"
+ *   values={{ "2026-12-01": 1850, "2026-12-04": 62 }}
+ *   formatValue={(v) => `$${v}`}
+ * />
+ */
 export function CalendarHeatmap({
   month,
   values,

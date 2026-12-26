@@ -1,0 +1,32 @@
+/* One meaning, one colour. Components set data-tone and read these three. */
+@layer cartridge.components {
+  :where([data-tone="neutral"]) {
+    --ct-tone-fill: var(--ct-surface);
+    --ct-tone-on-fill: var(--ct-fg);
+    --ct-tone-text: var(--ct-fg);
+  }
+
+  :where([data-tone="info"]) {
+    --ct-tone-fill: var(--ct-primary);
+    --ct-tone-on-fill: var(--ct-on-primary);
+    --ct-tone-text: var(--ct-link);
+  }
+
+  :where([data-tone="success"]) {
+    --ct-tone-fill: var(--ct-status-good-bg);
+    --ct-tone-on-fill: var(--ct-status-good-fg);
+    --ct-tone-text: var(--ct-delta-good);
+  }
+
+  :where([data-tone="warning"]) {
+    --ct-tone-fill: var(--ct-status-warning-bg);
+    --ct-tone-on-fill: var(--ct-status-warning-fg);
+    --ct-tone-text: light-dark(var(--ct-status-serious-bg), var(--ct-status-warning-bg));
+  }
+
+  :where([data-tone="danger"]) {
+    --ct-tone-fill: var(--ct-status-critical-bg);
+    --ct-tone-on-fill: var(--ct-status-critical-fg);
+    --ct-tone-text: var(--ct-danger-text);
+  }
+}

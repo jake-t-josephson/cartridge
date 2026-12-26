@@ -1,29 +1,19 @@
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { cx } from "../../utils/cx";
 
-export type ButtonGroupOrientation = "horizontal" | "vertical";
-
-export interface ButtonGroupProps {
-  children: ReactNode;
-  orientation?: ButtonGroupOrientation;
-  className?: string;
-  "aria-label"?: string;
+export interface ButtonGroupProps extends ComponentProps<"div"> {
+  orientation?: "horizontal" | "vertical";
 }
 
-export function ButtonGroup({
-  children,
-  orientation = "horizontal",
-  className,
-  "aria-label": ariaLabel,
-}: ButtonGroupProps) {
-  return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className={cx("ct-button-group", className)}
-      data-orientation={orientation}
-    >
-      {children}
-    </div>
-  );
+/**
+ * Joins buttons that belong together. If one stays chosen, use `ToggleGroup`.
+ *
+ * @example
+ * <ButtonGroup aria-label="Zoom">
+ *   <Button variant="outline">In</Button>
+ *   <Button variant="outline">Out</Button>
+ * </ButtonGroup>
+ */
+export function ButtonGroup({ orientation = "horizontal", className, ...props }: ButtonGroupProps) {
+  return <div role="group" {...props} className={cx("ct-button-group", className)} data-orientation={orientation} />;
 }

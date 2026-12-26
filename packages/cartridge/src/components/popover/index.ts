@@ -1,2 +1,2 @@
-export { Popover, PopoverTrigger } from "./popover";
-export type { PopoverProps, PopoverTriggerProps } from "./popover";
+export { Popover } from "./popover";
+export type { PopoverProps } from "./popover";

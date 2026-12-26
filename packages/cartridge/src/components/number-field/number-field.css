@@ -54,7 +54,7 @@
 
   .ct-field--number .ct-field__stepper--dec {
     background-color: var(--ct-danger);
-    color: #fff;
+    color: var(--ct-on-primary);
   }
 
   .ct-field--number .ct-field__stepper--inc {

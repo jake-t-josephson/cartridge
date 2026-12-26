@@ -1,89 +1,122 @@
 import {
-  Table as RACTable,
-  type TableProps as RACTableProps,
-  TableHeader as RACTableHeader,
-  type TableHeaderProps as RACTableHeaderProps,
-  Column as RACColumn,
-  type ColumnProps as RACColumnProps,
-  TableBody as RACTableBody,
-  type TableBodyProps as RACTableBodyProps,
-  Row as RACRow,
-  type RowProps as RACRowProps,
+  Button,
   Cell as RACCell,
   type CellProps as RACCellProps,
-  Checkbox,
+  Collection,
+  Column as RACColumn,
+  type ColumnProps as RACColumnProps,
+  Row as RACRow,
+  type RowProps as RACRowProps,
+  Table as RACTable,
+  TableBody as RACTableBody,
+  type TableBodyProps as RACTableBodyProps,
+  TableHeader as RACTableHeader,
+  type TableHeaderProps as RACTableHeaderProps,
+  type TableProps as RACTableProps,
   composeRenderProps,
   useTableOptions,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import type { RefAttributes } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical } from "lucide-react";
 import { cx } from "../../utils/cx";
-import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
+import { Checkbox } from "../checkbox";
 
-export interface TableProps extends RACTableProps {
-  children: ReactNode;
-  /** Show row stripes */
-  striped?: boolean;
-  /** Remove border between rows */
-  borderless?: boolean;
+export interface TableProps extends RACTableProps, RefAttributes<HTMLTableElement> {
+  /** Tint every other row */
+  isStriped?: boolean;
+  /** Drop the lines between rows */
+  isBorderless?: boolean;
 }
 
-export function Table({ className, striped, borderless, ...props }: TableProps) {
+/**
+ * Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.
+ * `selectionMode="multiple"` adds the checkboxes for you. For a simple list use `GridList`.
+ *
+ * @example
+ * <Table aria-label="Transactions" selectionMode="multiple">
+ *   <TableHeader>
+ *     <Column isRowHeader>Merchant</Column>
+ *     <Column isNumeric>Amount</Column>
+ *   </TableHeader>
+ *   <TableBody items={[{ id: "1", merchant: "Coffee Bar", amount: "$4.50" }]}>
+ *     {(row) => <Row><Cell>{row.merchant}</Cell><Cell isNumeric>{row.amount}</Cell></Row>}
+ *   </TableBody>
+ * </Table>
+ */
+export function Table({ className, isStriped, isBorderless, ...props }: TableProps) {
   return (
     <div className="ct-table-wrap">
       <RACTable
         {...props}
-        className={composeRenderProps(className, (cls) =>
-          cx("ct-table", striped && "ct-table--striped", borderless && "ct-table--borderless", cls),
-        )}
+        className={composeRenderProps(className, (cls) => cx("ct-table", cls))}
+        data-striped={isStriped || undefined}
+        data-borderless={isBorderless || undefined}
       />
     </div>
   );
 }
 
-export interface TableHeaderProps<T extends object> extends RACTableHeaderProps<T> {
-  children: ReactNode;
+/** Whether rows start with a drag handle or a checkbox. The header needs matching columns. */
+function useControlColumns() {
+  const { selectionMode, selectionBehavior, allowsDragging } = useTableOptions();
+  return { allowsDragging, allowsSelecting: selectionMode === "multiple" && selectionBehavior === "toggle" };
 }
 
-export function TableHeader<T extends object>({ className, ...props }: TableHeaderProps<T>) {
+export interface TableHeaderProps<T extends object> extends RACTableHeaderProps<T>, RefAttributes<HTMLTableSectionElement> {}
+
+/**
+ * The `Column`s of a `Table`.
+ *
+ * @example
+ * <Table aria-label="Accounts">
+ *   <TableHeader><Column isRowHeader>Account</Column></TableHeader>
+ *   <TableBody><Row><Cell>Checking</Cell></Row></TableBody>
+ * </Table>
+ */
+export function TableHeader<T extends object>({ className, columns, children, ...props }: TableHeaderProps<T>) {
+  const { allowsDragging, allowsSelecting } = useControlColumns();
   return (
-    <RACTableHeader
-      {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-table__head", cls),
+    <RACTableHeader {...props} className={composeRenderProps(className, (cls) => cx("ct-table__head", cls))}>
+      {allowsDragging && <RACColumn className="ct-table__col ct-table__control" />}
+      {allowsSelecting && (
+        <RACColumn className="ct-table__col ct-table__control">
+          <Checkbox slot="selection" />
+        </RACColumn>
       )}
-    />
+      <Collection items={columns}>{children}</Collection>
+    </RACTableHeader>
   );
 }
 
-export interface ColumnProps extends RACColumnProps {
-  children: ReactNode;
+export interface ColumnProps extends RACColumnProps, RefAttributes<HTMLTableCellElement> {
+  /** Right-aligned with even digits. Set it on the cells too. */
   isNumeric?: boolean;
 }
 
+/**
+ * One column heading. Mark the column that names the row with `isRowHeader`.
+ * `allowsSorting` shows an arrow; you sort the rows, using `onSortChange` on the `Table`.
+ *
+ * @example
+ * <Table aria-label="Accounts" onSortChange={(sort) => console.log(sort.column, sort.direction)}>
+ *   <TableHeader><Column id="name" isRowHeader allowsSorting>Account</Column></TableHeader>
+ *   <TableBody><Row><Cell>Checking</Cell></Row></TableBody>
+ * </Table>
+ */
 export function Column({ className, isNumeric, children, ...props }: ColumnProps) {
   return (
     <RACColumn
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-table__col", isNumeric && "ct-table__col--num", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-table__col", isNumeric && "ct-table__col--num", cls))}
     >
-      {composeRenderProps(children, (ch, { allowsSorting, sortDirection }) => (
+      {composeRenderProps(children, (content, { allowsSorting, sortDirection }) => (
         <>
-          {ch}
+          {content}
           {allowsSorting && (
-            <span
-              className="ct-table__sort"
-              aria-hidden="true"
-              data-direction={sortDirection ?? "none"}
-            >
-              {sortDirection === "ascending" ? (
-                <ArrowUp size={12} />
-              ) : sortDirection === "descending" ? (
-                <ArrowDown size={12} />
-              ) : (
-                <ArrowUpDown size={12} />
-              )}
+            <span className="ct-table__sort" aria-hidden="true">
+              {sortDirection === "ascending" ? <ArrowUp size={12} />
+                : sortDirection === "descending" ? <ArrowDown size={12} />
+                : <ArrowUpDown size={12} />}
             </span>
           )}
         </>
@@ -92,62 +125,70 @@ export function Column({ className, isNumeric, children, ...props }: ColumnProps
   );
 }
 
-export interface TableBodyProps<T extends object> extends RACTableBodyProps<T> {
-  children: ReactNode;
+export interface TableBodyProps<T extends object> extends RACTableBodyProps<T>, RefAttributes<HTMLTableSectionElement> {}
+
+/**
+ * The `Row`s of a `Table`. Pass `renderEmptyState` for when there are none.
+ *
+ * @example
+ * <Table aria-label="Accounts">
+ *   <TableHeader><Column isRowHeader>Account</Column></TableHeader>
+ *   <TableBody renderEmptyState={() => "No accounts yet"}>{[]}</TableBody>
+ * </Table>
+ */
+export function TableBody<T extends object>({ className, ...props }: TableBodyProps<T>) {
+  return <RACTableBody {...props} className={composeRenderProps(className, (cls) => cx("ct-table__body", cls))} />;
 }
 
-export function TableBody<T extends object>(props: TableBodyProps<T>) {
-  return <RACTableBody {...props} className="ct-table__body" />;
-}
+export interface RowProps<T extends object> extends RACRowProps<T>, RefAttributes<HTMLTableRowElement> {}
 
-export interface RowProps<T extends object> extends RACRowProps<T> {
-  children: ReactNode;
-}
-
-function RowInner({ children }: { children: ReactNode }) {
-  const { selectionMode, selectionBehavior, allowsDragging } = useTableOptions();
+/**
+ * One row, with one `Cell` per `Column`. `id` is what selection gives you back.
+ *
+ * @example
+ * <Table aria-label="Accounts" onRowAction={(id) => console.log(id)}>
+ *   <TableHeader><Column isRowHeader>Account</Column></TableHeader>
+ *   <TableBody><Row id="checking"><Cell>Checking</Cell></Row></TableBody>
+ * </Table>
+ */
+export function Row<T extends object>({ className, columns, children, ...props }: RowProps<T>) {
+  const { allowsDragging, allowsSelecting } = useControlColumns();
   return (
-    <>
+    <RACRow {...props} className={composeRenderProps(className, (cls) => cx("ct-table__row", cls))}>
       {allowsDragging && (
-        <Cell className="ct-table__cell ct-table__drag-cell">
-          <Checkbox slot="drag" aria-label="Drag" />
-        </Cell>
+        <RACCell className="ct-table__cell ct-table__control">
+          <Button slot="drag" className="ct-grid-list__drag"><GripVertical size={16} aria-hidden="true" /></Button>
+        </RACCell>
       )}
-      {selectionMode === "multiple" && selectionBehavior === "toggle" && (
-        <Cell className="ct-table__cell ct-table__select-cell">
+      {allowsSelecting && (
+        <RACCell className="ct-table__cell ct-table__control">
           <Checkbox slot="selection" />
-        </Cell>
+        </RACCell>
       )}
-      {children}
-    </>
-  );
-}
-
-export function Row<T extends object>({ className, children, ...props }: RowProps<T>) {
-  return (
-    <RACRow
-      {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-table__row", cls),
-      )}
-    >
-      <RowInner>{children}</RowInner>
+      <Collection items={columns}>{children}</Collection>
     </RACRow>
   );
 }
 
-export interface CellProps extends RACCellProps {
-  children?: ReactNode;
+export interface CellProps extends RACCellProps, RefAttributes<HTMLTableCellElement> {
+  /** Right-aligned with even digits. Set it on the column too. */
   isNumeric?: boolean;
 }
 
+/**
+ * One value in a `Row`.
+ *
+ * @example
+ * <Table aria-label="Accounts">
+ *   <TableHeader><Column isRowHeader>Account</Column><Column isNumeric>Balance</Column></TableHeader>
+ *   <TableBody><Row><Cell>Checking</Cell><Cell isNumeric>$2,140.00</Cell></Row></TableBody>
+ * </Table>
+ */
 export function Cell({ className, isNumeric, ...props }: CellProps) {
   return (
     <RACCell
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-table__cell", isNumeric && "ct-table__cell--num", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-table__cell", isNumeric && "ct-table__cell--num", cls))}
     />
   );
 }

@@ -10,7 +10,7 @@ export interface BarListItem {
 
 export interface BarListProps {
   data: BarListItem[];
-  /** Names the list for screen readers */
+  /** Names the chart for screen readers */
   label: string;
   color?: string;
   formatValue?: (v: number) => string;
@@ -20,7 +20,17 @@ export interface BarListProps {
   max?: number;
 }
 
-/** A ranked list with a bar per row, for long names or comparing each row with its own limit. */
+/**
+ * A ranked list with a bar per row, for long names or comparing each row with its own
+ * limit. For one amount against one limit use `Meter`.
+ *
+ * @example
+ * <BarList
+ *   label="Budgets"
+ *   data={[{ label: "Food", value: 940, target: 800 }, { label: "Travel", value: 120, target: 300 }]}
+ *   formatValue={(v) => `$${v}`}
+ * />
+ */
 export function BarList({ data, label, color = chartColor(0), formatValue = String, detail, max }: BarListProps) {
   const full = max ?? Math.max(0, ...data.map((d) => Math.max(d.value, d.target ?? 0)));
   const pct = (v: number) => `${full > 0 ? Math.min(100, Math.max(0, (v / full) * 100)) : 0}%`;

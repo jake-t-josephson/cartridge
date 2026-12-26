@@ -7,8 +7,8 @@
 
   .ct-separator[data-orientation="horizontal"] {
     display: block;
-    height: var(--ct-outline-w);
-    width: 100%;
+    block-size: var(--ct-outline-w);
+    margin-inline: 0;
   }
 
   .ct-separator[data-orientation="vertical"] {

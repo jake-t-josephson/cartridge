@@ -4,17 +4,25 @@ import {
   Label,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
 
-export interface ProgressBarProps extends RACProgressBarProps {
+export interface ProgressBarProps extends RACProgressBarProps, RefAttributes<HTMLDivElement> {
+  /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
-  /** Show numeric value label alongside the bar */
   showValue?: boolean;
-  size?: "sm" | "md";
+  size?: Extract<Size, "sm" | "md">;
 }
 
-export function ProgressBar({ label, showValue = false, size = "md", className, ...props }: ProgressBarProps) {
+/**
+ * How far along some work is. Leave `value` out and set `isIndeterminate` when unknown.
+ * For a level such as a budget, use `Meter`.
+ *
+ * @example
+ * <ProgressBar label="Importing" value={40} />
+ */
+export function ProgressBar({ label, showValue = true, size = "md", className, ...props }: ProgressBarProps) {
   return (
     <RACProgressBar
       {...props}

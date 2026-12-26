@@ -22,7 +22,15 @@ export interface ChartFrameProps {
   overlay?: (props: ChartFrameRenderProps) => ReactNode;
 }
 
-/** Responsive SVG container. Measures its wrapper div and passes dimensions to children. */
+/**
+ * A blank, responsive SVG for drawing a chart Cartridge doesn't have. Try the ready-made
+ * charts first.
+ *
+ * @example
+ * <ChartFrame label="Custom" height={120}>
+ *   {({ innerWidth }) => <rect width={innerWidth} height={8} fill="var(--ct-chart-1)" />}
+ * </ChartFrame>
+ */
 export function ChartFrame({
   height,
   margin: marginOverride,

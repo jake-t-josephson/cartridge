@@ -74,10 +74,45 @@
     background-color: color-mix(in srgb, var(--ct-fg) 15%, transparent);
   }
 
-  .ct-button[data-variant="danger"] {
-    background-color: var(--ct-danger);
-    color: var(--ct-on-danger);
-    border-color: var(--ct-danger);
+  .ct-button[data-variant="link"] {
+    block-size: auto;
+    padding-inline: 0;
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--ct-link);
+    text-underline-offset: 3px;
+  }
+
+  .ct-button[data-variant="link"][data-hovered] {
+    text-decoration: underline;
+  }
+
+  /* ── Danger, in every variant ──────────────────────────────────── */
+
+  .ct-button[data-tone="danger"] {
+    background-color: var(--ct-tone-fill);
+    color: var(--ct-tone-on-fill);
+    border-color: var(--ct-outline);
+  }
+
+  .ct-button[data-tone="danger"]:not([data-variant="solid"]) {
+    background-color: transparent;
+    border-color: var(--ct-tone-fill);
+    color: var(--ct-tone-text);
+  }
+
+  .ct-button[data-tone="danger"][data-variant="ghost"],
+  .ct-button[data-tone="danger"][data-variant="link"] {
+    border-color: transparent;
+  }
+
+  .ct-button[data-tone="danger"]:not([data-variant="solid"], [data-variant="link"])[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-tone-fill) 12%, transparent);
+  }
+
+  .ct-button__pending {
+    visibility: hidden;
   }
 
   /* ── Sizes (local token overrides) ────────────────────────────── */
@@ -128,8 +163,7 @@
       color: ButtonText;
     }
 
-    .ct-button[data-variant="solid"],
-    .ct-button[data-variant="danger"] {
+    .ct-button[data-variant="solid"] {
       background-color: Highlight;
       color: HighlightText;
     }

@@ -12,6 +12,7 @@ export interface DonutSlice {
 
 export interface DonutChartProps {
   data: DonutSlice[];
+  /** Names the chart for screen readers */
   label: string;
   /** Shown in the middle. Defaults to the total. */
   center?: ReactNode;
@@ -33,7 +34,17 @@ export function donutSlices(data: DonutSlice[], maxSlices: number): DonutSlice[]
   return [...sorted.slice(0, maxSlices), { label: "Other", value: rest, color: CHART_MUTED }];
 }
 
-/** Parts of a whole. Every slice is listed with its value and share, so nothing depends on colour or hover. */
+/**
+ * Parts of a whole, at most eight. Every slice is listed with its value and share. To
+ * compare sizes closely use `BarList`; for many parts use `Treemap`.
+ *
+ * @example
+ * <DonutChart
+ *   label="Spending by category"
+ *   data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
+ *   formatValue={(v) => `$${v}`}
+ * />
+ */
 export function DonutChart({
   data,
   label,

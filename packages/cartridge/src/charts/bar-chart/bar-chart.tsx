@@ -1,119 +1,235 @@
-import { useState } from "react";
-import { Bar } from "@visx/shape";
+import { Fragment } from "react";
+import { LinePath } from "@visx/shape";
 import { scaleBand, scaleLinear } from "@visx/scale";
 import { AxisBottom, AxisLeft } from "@visx/axis";
 import { GridRows } from "@visx/grid";
 import { Group } from "@visx/group";
-import { ChartFrame } from "../chart-frame/chart-frame";
-import { chartColor, CHART_GRID, CHART_AXIS } from "../_utils/chart-colors";
+import type { ChartFrameRenderProps } from "../chart-frame/chart-frame";
+import { ChartShell } from "../chart-shell/chart-shell";
+import { CHART_AXIS, CHART_GRID } from "../_utils/chart-colors";
+import { domainWithZero, thinLabels } from "../_utils/scales";
+import { resolveSeries, type ChartSeries } from "../_utils/series";
+import { stackValues } from "../_utils/stack";
 
 export interface BarChartProps<D> {
   data: D[];
-  /** X accessor — returns a category string */
+  /** Names the chart for screen readers */
+  label: string;
+  /** The category, unique per item, such as "2026-12" */
   x: (d: D) => string;
-  /** Y accessor — returns a number */
-  y: (d: D) => number;
-  /** Color per bar. Defaults to cycling through categorical palette. */
-  color?: string | ((d: D, index: number) => string);
+  /** The value, when there is one series */
+  y?: ChartSeries<D>["y"];
+  /** Several values per category. Replaces `y`. */
+  series?: ChartSeries<D>[];
+  /** `grouped` compares the series; `stacked` shows what they add up to */
+  layout?: "grouped" | "stacked";
+  /** A line over the bars, in the same unit */
+  line?: ChartSeries<D>;
+  /** Draw the line as a level across each category, for limits such as a budget */
+  isStepped?: boolean;
+  /** The category to mark as selected */
+  selectedKey?: string;
+  /** Makes categories selectable by click, or by arrow keys and Enter */
+  onSelectionChange?: (key: string) => void;
   height?: number;
-  label?: string;
+  formatX?: (v: string) => string;
   formatY?: (v: number) => string;
+  /** Exact value in the readout. Defaults to `formatY`. */
+  formatValue?: (v: number) => string;
+  /** Category in the readout. Defaults to `formatX`. */
+  formatTitle?: (v: string) => string;
   numTicksY?: number;
-  barPadding?: number;
 }
 
+/**
+ * Compares amounts between categories or months. Point at it, or use the arrow keys, to
+ * read every value. For many points over time use `LineChart`; for long names use
+ * `BarList`; for how a total is reached use `WaterfallChart`.
+ *
+ * @example
+ * <BarChart
+ *   label="Income and spending"
+ *   data={[{ month: "Nov", income: 6200, spending: 4100 }, { month: "Dec", income: 6200, spending: 5300 }]}
+ *   x={(d) => d.month}
+ *   series={[
+ *     { key: "in", label: "Income", y: (d) => d.income },
+ *     { key: "out", label: "Spending", y: (d) => d.spending },
+ *   ]}
+ *   line={{ key: "net", label: "Net", y: (d) => d.income - d.spending }}
+ *   formatY={(v) => `$${v}`}
+ * />
+ */
 export function BarChart<D>({
   data,
+  label,
   x,
   y,
-  color,
-  height = 240,
-  label,
-  formatY,
+  series,
+  layout = "grouped",
+  line,
+  isStepped = false,
+  selectedKey,
+  onSelectionChange,
+  height = 260,
+  formatX = String,
+  formatY = String,
+  formatValue = formatY,
+  formatTitle = formatX,
   numTicksY = 4,
-  barPadding = 0.3,
 }: BarChartProps<D>) {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const bars = resolveSeries(series, y);
+  const overlay = line && { ...line, color: line.color ?? "var(--ct-fg)" };
+  const all = overlay ? [...bars, overlay] : bars;
+  const keys = data.map(x);
+  const isStacked = layout === "stacked";
+  // Where each bar starts and ends, per category
+  const spans = data.map((d) => {
+    const values = bars.map((s) => s.y(d));
+    return isStacked ? stackValues(values) : values.map((v) => (v === null ? null : { start: 0, end: v }));
+  });
 
-  const getColor = (d: D, i: number): string => {
-    if (!color) return chartColor(0);
-    if (typeof color === "string") return color;
-    return color(d, i);
+  const scales = ({ innerWidth, innerHeight }: ChartFrameRenderProps) => {
+    const values = [...spans.flat().map((s) => s?.end ?? 0), ...(overlay ? data.map((d) => overlay.y(d) ?? 0) : [])];
+    const band = scaleBand({ domain: keys, range: [0, innerWidth], padding: 0.25 });
+    return {
+      band,
+      group: scaleBand({
+        domain: isStacked ? [""] : bars.map((s) => s.key),
+        range: [0, band.bandwidth()],
+        padding: isStacked || bars.length === 1 ? 0 : 0.08,
+      }),
+      yScale: scaleLinear({ domain: domainWithZero(values), range: [innerHeight, 0], nice: true }),
+    };
   };
 
   return (
-    <ChartFrame height={height} label={label}>
-      {({ innerWidth, innerHeight, margin }) => {
-        if (innerWidth <= 0 || innerHeight <= 0 || data.length === 0) return null;
-
-        const categories = data.map(x);
-        const values = data.map(y);
-        const yMax = Math.max(...values);
-
-        const xScale = scaleBand({
-          domain: categories,
-          range: [0, innerWidth],
-          padding: barPadding,
-        });
-
-        const yScale = scaleLinear({
-          domain: [0, yMax * 1.1],
-          range: [innerHeight, 0],
-          nice: true,
-        });
+    <ChartShell
+      label={label}
+      height={height}
+      count={data.length}
+      legend={all.length > 1 ? all : undefined}
+      onSelect={onSelectionChange && ((i) => { onSelectionChange(keys[i]!); })}
+      readout={(i) => ({
+        title: formatTitle(keys[i]!),
+        rows: all.map((s) => {
+          const v = s.y(data[i]!);
+          return { label: s.label, value: v === null ? "—" : formatValue(v), color: s.color };
+        }),
+      })}
+      anchor={(i, frame) => {
+        const { band, yScale } = scales(frame);
+        return {
+          x: (band(keys[i]!) ?? 0) + band.bandwidth() / 2,
+          y: yScale(Math.max(0, ...spans[i]!.map((s) => s?.end ?? 0))),
+        };
+      }}
+    >
+      {({ active, setActive, ...frame }) => {
+        const { innerWidth, innerHeight, margin } = frame;
+        const { band, group, yScale } = scales(frame);
+        const zero = yScale(0);
 
         return (
           <Group left={margin.left} top={margin.top}>
-            <GridRows
-              scale={yScale}
-              width={innerWidth}
-              numTicks={numTicksY}
-              className="ct-chart-grid"
-              stroke={CHART_GRID}
-            />
+            <GridRows scale={yScale} width={innerWidth} numTicks={numTicksY} className="ct-chart-grid" stroke={CHART_GRID} />
             <AxisLeft
               scale={yScale}
               numTicks={numTicksY}
               axisClassName="ct-chart-axis"
-              stroke={CHART_AXIS}
-              tickStroke={CHART_AXIS}
-              tickFormat={formatY ? (v) => formatY(+v) : undefined}
+              tickFormat={(v) => formatY(+v)}
               hideTicks
               hideAxisLine
             />
             <AxisBottom
               top={innerHeight}
-              scale={xScale}
+              scale={band}
               axisClassName="ct-chart-axis"
               stroke={CHART_AXIS}
               tickStroke={CHART_AXIS}
+              tickValues={thinLabels(keys, innerWidth)}
+              tickFormat={(v) => formatX(String(v))}
             />
-
-            {data.map((d, i) => {
-              const barX = xScale(x(d)) ?? 0;
-              const barWidth = xScale.bandwidth();
-              const barY = yScale(y(d));
-              const barHeight = innerHeight - barY;
-
+            {data.map((_, i) => {
+              const left = band(keys[i]!) ?? 0;
               return (
-                <Bar
-                  key={x(d)}
-                  x={barX}
-                  y={barY}
-                  width={barWidth}
-                  height={barHeight}
-                  fill={getColor(d, i)}
-                  rx={4}
-                  className="ct-bar"
-                  data-dimmed={hoveredIndex !== null && hoveredIndex !== i ? "" : undefined}
-                  onMouseEnter={() => setHoveredIndex(i)}
-                  onMouseLeave={() => setHoveredIndex(null)}
+                <Fragment key={keys[i]}>
+                  {keys[i] === selectedKey && (
+                    <rect
+                      x={left - band.bandwidth() * 0.12}
+                      width={band.bandwidth() * 1.24}
+                      height={innerHeight}
+                      rx={6}
+                      className="ct-chart-selected"
+                    />
+                  )}
+                  {spans[i]!.map((span, si) => {
+                    if (!span) return null;
+                    const top = yScale(Math.max(span.start, span.end));
+                    const size = Math.abs(yScale(span.start) - yScale(span.end));
+                    return (
+                      <rect
+                        key={bars[si]!.key}
+                        x={left + (group(isStacked ? "" : bars[si]!.key) ?? 0)}
+                        y={top}
+                        width={group.bandwidth()}
+                        // Stacked parts keep a sliver of surface between them.
+                        height={isStacked ? Math.max(0, size - 2) : size}
+                        rx={isStacked ? 2 : Math.min(4, group.bandwidth() / 2)}
+                        fill={bars[si]!.color}
+                        className="ct-bar"
+                        data-dimmed={active !== null && active !== i ? "" : undefined}
+                      />
+                    );
+                  })}
+                </Fragment>
+              );
+            })}
+            {yScale.domain()[0]! < 0 && <line x2={innerWidth} y1={zero} y2={zero} className="ct-chart-zero" />}
+
+            {overlay && isStepped && data.map((d, i) => {
+              const v = overlay.y(d);
+              const left = band(keys[i]!) ?? 0;
+              return v === null ? null : (
+                <line
+                  key={keys[i]}
+                  x1={left - band.bandwidth() * 0.1}
+                  x2={left + band.bandwidth() * 1.1}
+                  y1={yScale(v)}
+                  y2={yScale(v)}
+                  stroke={overlay.color}
+                  className="ct-line"
                 />
               );
             })}
+            {overlay && !isStepped && (
+              <LinePath
+                data={data}
+                defined={(d) => overlay.y(d) !== null}
+                x={(d) => (band(x(d)) ?? 0) + band.bandwidth() / 2}
+                y={(d) => yScale(overlay.y(d) ?? 0)}
+                stroke={overlay.color}
+                className="ct-line"
+                data-dashed={overlay.isDashed || undefined}
+              />
+            )}
+
+            {/* Full-height targets, so a short bar is as easy to hit as a tall one. */}
+            {keys.map((k, i) => (
+              <rect
+                key={k}
+                x={(band(k) ?? 0) - (band.step() - band.bandwidth()) / 2}
+                width={band.step()}
+                height={innerHeight}
+                fill="transparent"
+                className="ct-chart-target"
+                data-selectable={onSelectionChange ? "" : undefined}
+                onMouseEnter={() => { setActive(i); }}
+                onClick={onSelectionChange && (() => { onSelectionChange(k); })}
+              />
+            ))}
           </Group>
         );
       }}
-    </ChartFrame>
+    </ChartShell>
   );
 }

@@ -11,14 +11,21 @@ import {
   type DateValue,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-export interface CalendarProps<T extends DateValue> extends RACCalendarProps<T> {
+export interface CalendarProps<T extends DateValue> extends RACCalendarProps<T>, RefAttributes<HTMLDivElement> {
   errorMessage?: ReactNode;
 }
 
+/**
+ * A month that is always visible, for picking one day. In a form, use `DatePicker`.
+ * Dates come from `@internationalized/date`.
+ *
+ * @example
+ * <Calendar aria-label="Payment date" onChange={(date) => console.log(date.toString())} />
+ */
 export function Calendar<T extends DateValue>({ errorMessage, className, ...props }: CalendarProps<T>) {
   return (
     <RACCalendar

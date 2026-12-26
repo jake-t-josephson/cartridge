@@ -5,5 +5,7 @@ export default defineConfig({
   format: "esm",
   dts: true,
   clean: true,
+  // One file per component, so an app only loads the ones a page uses
+  unbundle: true,
   external: ["react", "react-dom", "react-aria-components"],
 });

@@ -1,0 +1,216 @@
+// Writes llms.txt and components.json from the types and comments in src.
+// Run `pnpm guide` after changing a component; the tests fail when these are stale.
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+
+export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const src = path.join(root, "src") + path.sep;
+const ENTRIES = {
+  "@longplay/cartridge": path.join(src, "index.ts"),
+  "@longplay/cartridge/charts": path.join(src, "charts/index.ts"),
+};
+// Inherited props that every component has, or that agents rarely need.
+const NOISE = /^(aria-|data-|on(?!(Press|Change|Action|Submit|Clear|SelectionChange|OpenChange|SortChange|ExpandedChange|InputChange|Remove|RowAction|ChangeEnd)$)|form(Action|EncType|Method|NoValidate|Target)?$|slot$|translate$|render$|dir$|lang$|hidden$|inert$|key$|ref$|style$|className$|children$|id$|dangerously|preventFocusOnPress|routerOptions|ping|referrerPolicy|UNSTABLE|suppressHydration|excludeFromTabOrder)/;
+
+const config = ts.parseJsonConfigFileContent(
+  ts.readConfigFile(path.join(root, "tsconfig.json"), ts.sys.readFile).config, ts.sys, root,
+);
+const program = ts.createProgram(Object.values(ENTRIES), { ...config.options, noEmit: true });
+const checker = program.getTypeChecker();
+const text = (parts) => ts.displayPartsToString(parts).trim();
+const flags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope | ts.TypeFormatFlags.WriteArrowStyleSignature;
+
+// Prefer what the author wrote: the checker spells ReactNode out in full.
+function printType(prop, declared, type, at) {
+  const written = declared?.type?.getText().replace(/\s+/g, " ");
+  if (declared && declared.getSourceFile().fileName.startsWith(src) && written) return written;
+  const names = [...new Set((type.isUnion() ? type.types : [type]).map((t) => t.aliasSymbol?.name ?? t.symbol?.name))];
+  const whole = checker.getTypeOfSymbolAtLocation(prop, at);
+  if (names.includes("ReactPortal") || whole.aliasSymbol?.name === "ReactNode") return "ReactNode";
+  return checker.typeToString(type, at, flags).replace(/import\("[^"]*"\)\./g, "").replace(/\bReact\./g, "").replace(/\s+/g, " ");
+}
+
+function readProps(symbol, declaration) {
+  const parameter = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures()[0]?.parameters[0];
+  if (!parameter) return [];
+  const type = checker.getTypeOfSymbolAtLocation(parameter, declaration);
+  return checker.getPropertiesOfType(type).map((p) => {
+    const d = p.declarations?.[0];
+    let of = checker.getTypeOfSymbolAtLocation(p, declaration);
+    if (p.flags & ts.SymbolFlags.Optional) of = checker.getNonNullableType(of);
+    // Spell out unions such as Tone, so nobody has to look them up.
+    const isWords = of.isUnion() && of.types.every((t) => t.isStringLiteral());
+    return {
+      name: p.name,
+      type: isWords ? of.types.map((t) => JSON.stringify(t.value)).join(" | ") : printType(p, d, of, declaration),
+      isRequired: !(p.flags & ts.SymbolFlags.Optional),
+      isOwn: Boolean(d?.getSourceFile().fileName.startsWith(src)),
+      isHtml: Boolean(d?.getSourceFile().fileName.includes("@types/react")),
+      description: text(p.getDocumentationComment(checker)),
+    };
+  });
+}
+
+export function readComponents() {
+  return Object.entries(ENTRIES).flatMap(([from, file]) =>
+    checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(file))).flatMap((exported) => {
+      const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+      if (!(symbol.flags & ts.SymbolFlags.Value)) return [];
+      const declaration = symbol.valueDeclaration;
+      const isComponent = /^[A-Z][a-z]|^UI/.test(exported.name);
+      const example = symbol.getJsDocTags(checker).find((t) => t.name === "example");
+      return [{
+        name: exported.name,
+        // Components that share a folder belong together, such as Tabs and Tab
+        group: declaration.getSourceFile().fileName.slice(src.length).split("/").at(-2),
+        from,
+        isComponent,
+        description: text(symbol.getDocumentationComment(checker)),
+        example: example ? text(example.text) : "",
+        props: isComponent ? readProps(symbol, declaration) : [],
+      }];
+    }),
+  );
+}
+
+/** The shapes that props refer to, such as ChartSeries. */
+export function readShapes() {
+  return Object.entries(ENTRIES).flatMap(([from, file]) =>
+    checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(file))).flatMap((exported) => {
+      const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+      if (!(symbol.flags & ts.SymbolFlags.Interface) || /Props$/.test(exported.name)) return [];
+      const fields = checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(symbol)).map((f) => {
+        const about = text(f.getDocumentationComment(checker));
+        return `- \`${f.declarations[0].getText().replace(/;$/, "")}\`${about ? ` — ${about}` : ""}`;
+      });
+      return [{ from, text: `### ${exported.name} (type)\n\n${text(symbol.getDocumentationComment(checker))}\n\n${fields.join("\n")}`.replace(/\n{3,}/g, "\n\n") }];
+    }),
+  );
+}
+
+/** One file per example, with its imports, so TypeScript can check them. */
+export function exampleFiles(components) {
+  return components.filter((c) => c.example).map((c) => {
+    const imports = Object.keys(ENTRIES).flatMap((from) => {
+      const names = components.filter((o) => o.from === from && new RegExp(`\\b${o.name}\\b`).test(c.example.replace(/"[^"]*"/g, ""))).map((o) => o.name);
+      return names.length ? [`import { ${names.join(", ")} } from "${ENTRIES[from].replace(/\.ts$/, "")}";`] : [];
+    });
+    return { name: c.name, code: `${imports.join("\n")}\nexport const example = (\n${c.example}\n);\n` };
+  });
+}
+
+const tokens = [...new Set(readFileSync(path.join(src, "styles/tokens.css"), "utf8").match(/^\s*--ct-[\w-]+(?=:)/gm).map((t) => t.trim()))];
+const TOKEN_GROUPS = {
+  "Colour": /^--ct-(bg|surface|fg|rule|outline|link|primary|on-primary|danger|accent|success|delta)/,
+  "Space": /^--ct-space/,
+  "Text": /^--ct-(text|font|weight|leading|label)/,
+  "Shape": /^--ct-(radius|shadow$)/,
+  "Charts": /^--ct-chart-\d$/,
+};
+const TOKENS = Object.entries(TOKEN_GROUPS)
+  .map(([name, match]) => `- ${name}: ${tokens.filter((t) => match.test(t)).map((t) => `\`${t}\``).join(", ")}`).join("\n");
+
+const RULES = `# Cartridge
+
+> React components for Longplay apps, built on React Aria Components with plain CSS. Keyboard, focus and screen reader support is included.
+
+## Set up
+
+\`\`\`tsx
+import "@longplay/cartridge/fonts.css";
+import "@longplay/cartridge/tokens.css";
+import "@longplay/cartridge/styles.css";
+import { ToastRegion, UIProvider } from "@longplay/cartridge";
+
+<UIProvider theme="system"><App /><ToastRegion /></UIProvider>
+\`\`\`
+
+Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` packages.
+
+## Words that mean the same everywhere
+
+- \`tone\` is what it means: neutral, info, success, warning, danger. Buttons only take neutral and danger.
+- \`variant\` is how strong it looks: solid, outline, ghost, link. Buttons default to solid. Never use it for meaning.
+- \`size\` is sm, md or lg. Defaults to md.
+- \`placement\` is where it appears: left, right, top, bottom, center.
+- On/off options start with \`is\`, \`show\` or \`allows\`: \`isDisabled\`, \`showArrow\`.
+- Pressing is \`onPress\`, not onClick. \`onChange\` gives you the value, not an event.
+- Uncontrolled start values are \`defaultValue\`, \`defaultSelected\`, \`defaultOpen\`, \`defaultSelectedKey\`.
+- Fields take \`label\`, \`description\`, \`errorMessage\` and \`isInvalid\`.
+- Lists take children, or \`items\` with a function: \`<Select items={rows}>{(row) => <ListBoxItem>{row.name}</ListBoxItem>}</Select>\`. Each item needs an \`id\`.
+- Icons are children. There is no icon prop and no \`as\` prop.
+
+## Values you get back
+
+Import these types from \`react-aria-components\`: \`Key\`, \`Selection\`, \`SortDescriptor\`, \`DateValue\`.
+
+- \`onSelectionChange\` gives a \`Selection\`: the word \`"all"\` or a \`Set\` of ids. Handle both. Charts and \`Tabs\` give one key.
+- \`Select\` and \`ComboBox\` give the chosen \`id\`, or null. \`DatePicker\` gives a \`DateValue\` or null. An empty \`NumberField\` gives \`NaN\`.
+- With \`items\`, each item's own \`id\` is used, so you don't repeat it on the row.
+
+## Forms
+
+Use a plain \`<form onSubmit>\` with a \`Button type="submit"\`. Give fields a \`name\` and \`isRequired\`, and the browser checks them and shows the message. To check yourself, set \`isInvalid\` and \`errorMessage\`. A \`Dialog\` forgets what was typed when it closes, unless you keep the state outside it.
+
+## Tokens
+
+${TOKENS}
+
+## Rules
+
+- Style with \`--ct-*\` tokens and \`className\`. No hex colours.
+- Everything without visible text needs \`aria-label\`.
+- Never let colour alone carry the meaning: say it in words too.
+- Don't build a dialog, menu, tooltip or field by hand. If something is missing, say so.
+
+## Which one
+
+| You want | Use |
+|---|---|
+| Do something / go somewhere | \`Button\` / \`Link\`, or \`LinkButton\` |
+| A panel from the side | \`Dialog placement="right"\` |
+| Ask before something destructive | \`AlertDialog tone="danger"\` |
+| A small panel by a button | \`DialogTrigger\` with \`Popover\` |
+| A list of actions | \`MenuTrigger\` with \`Menu\` |
+| Several of a few, in a form / as a filter | \`CheckboxGroup\` / \`TagGroup selectionMode="multiple"\` |
+| One of a few / one of many / search many | \`RadioGroup\` / \`Select\` / \`ComboBox\` |
+| Applies at once / applies on save | \`Switch\` / \`Checkbox\` |
+| A status / a message on the page / a passing message | \`Badge\` / \`Alert\` / \`toastQueue\` |
+| A level / work in progress | \`Meter\` / \`ProgressBar\` |
+| Per month / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |
+`;
+
+const isListed = (p) => p.isOwn ? !["children", "className", "style", "ref"].includes(p.name) || (p.description && p.name === "children") : !p.isHtml && !NOISE.test(p.name);
+
+export function buildGuide(components) {
+  const section = (from, title) => {
+    const list = components.filter((c) => c.from === from);
+    const parts = list.filter((c) => c.isComponent || c.example).map((c) => {
+      const listed = c.props.filter(isListed);
+      const own = listed.filter((p) => p.isOwn || p.isRequired).map((p) =>
+        `- \`${p.name}${p.isRequired ? "" : "?"}\`: \`${p.type.replace(/\s+/g, " ")}\`${p.description ? ` — ${p.description.replace(/\s+/g, " ")}` : ""}`);
+      const rest = listed.filter((p) => !p.isOwn && !p.isRequired)
+        .map((p) => `\`${p.name}${p.type.length < 90 && p.type !== "boolean" ? `: ${p.type}` : ""}\``);
+      return [`### ${c.name}`, c.description, own.join("\n"), rest.length ? `Also: ${rest.join(", ")}` : "", `\`\`\`tsx\n${c.example}\n\`\`\``].filter(Boolean).join("\n\n");
+    });
+    const helpers = list.filter((c) => !c.isComponent && !c.example).map((c) => `- \`${c.name}\`: ${c.description.replace(/\s+/g, " ")}`);
+    const shapes = readShapes().filter((t) => t.from === from).map((t) => t.text);
+    if (shapes.length) parts.push(...shapes);
+    return `## ${title}\n\nImport from \`${from}\`.\n\n${parts.join("\n\n")}\n\n### Helpers\n\n${helpers.join("\n")}\n`;
+  };
+  const json = components.map(({ isComponent, props, ...c }) => ({
+    ...c, props: props.filter(isListed).map(({ isOwn, isHtml, ...p }) => p),
+  }));
+  return {
+    "llms.txt": `${RULES}\n${section("@longplay/cartridge", "Components")}\n${section("@longplay/cartridge/charts", "Charts")}`,
+    "components.json": `${JSON.stringify(json, null, 2)}\n`,
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const [name, content] of Object.entries(buildGuide(readComponents()))) writeFileSync(path.join(root, name), content);
+}
+
+export const readGuide = (name) => readFileSync(path.join(root, name), "utf8");

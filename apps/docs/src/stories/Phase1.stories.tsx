@@ -15,17 +15,15 @@ import {
   RadioGroup,
   SearchField,
   Select,
-  SelectItem,
   ComboBox,
-  ComboBoxItem,
+  ListBoxItem,
   Spinner,
   Switch,
   Tag,
   TagGroup,
-  TagList,
   TextArea,
   TextField,
-} from "@jake-t-josephson/cartridge";
+} from "@longplay/cartridge";
 
 // ── Meta ─────────────────────────────────────────────────────────────────────
 
@@ -53,12 +51,11 @@ export const Spinners: Story = {
 export const Badges: Story = {
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-      <Badge>Default</Badge>
-      <Badge variant="primary">Primary</Badge>
-      <Badge variant="success">Success</Badge>
-      <Badge variant="warning">Warning</Badge>
-      <Badge variant="serious">Serious</Badge>
-      <Badge variant="critical">Critical</Badge>
+      <Badge>Neutral</Badge>
+      <Badge tone="info">Info</Badge>
+      <Badge tone="success">Success</Badge>
+      <Badge tone="warning">Warning</Badge>
+      <Badge tone="danger">Danger</Badge>
       <Badge size="sm">Small</Badge>
     </div>
   ),
@@ -73,7 +70,13 @@ export const Buttons: Story = {
         <Button>Solid</Button>
         <Button variant="outline">Outline</Button>
         <Button variant="ghost">Ghost</Button>
-        <Button variant="danger">Danger</Button>
+        <Button variant="link">Link</Button>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <Button tone="danger">Solid</Button>
+        <Button tone="danger" variant="outline">Outline</Button>
+        <Button tone="danger" variant="ghost">Ghost</Button>
+        <Button tone="danger" variant="link">Link</Button>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <Button size="sm">Small</Button>
@@ -84,6 +87,7 @@ export const Buttons: Story = {
         <Button isDisabled>Disabled</Button>
         <Button isPending>Loading</Button>
         <IconButton aria-label="Settings" variant="outline">⚙</IconButton>
+        <IconButton aria-label="Syncing" variant="outline" isPending>⚙</IconButton>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <ToggleButton>Toggle me</ToggleButton>
@@ -101,7 +105,7 @@ export const Cards: Story = {
       <Card>
         <p>Plain card</p>
       </Card>
-      <Card stripe>
+      <Card showStripe>
         <p>Card with stripe</p>
       </Card>
       <Card>
@@ -118,9 +122,7 @@ export const Links: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <Link href="#">Default link</Link>
-      <Link href="#" variant="muted">Muted link</Link>
-      <Link href="#" variant="nav">Nav link</Link>
-      <Link href="#" variant="nav" data-current>Active nav link</Link>
+      <Link href="#" isQuiet>Quiet link</Link>
       <Link href="#" isDisabled>Disabled link</Link>
     </div>
   ),
@@ -169,7 +171,7 @@ export const SearchFields: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 320 }}>
       <SearchField label="Search" placeholder="Search…" />
-      <SearchField placeholder="No label" />
+      <SearchField aria-label="Search accounts" placeholder="No visible label" />
     </div>
   ),
 };
@@ -230,13 +232,13 @@ export const Selects: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 280 }}>
       <Select label="Country" placeholder="Select country…">
-        <SelectItem id="us">United States</SelectItem>
-        <SelectItem id="gb">United Kingdom</SelectItem>
-        <SelectItem id="ca">Canada</SelectItem>
-        <SelectItem id="au">Australia</SelectItem>
+        <ListBoxItem id="us">United States</ListBoxItem>
+        <ListBoxItem id="gb">United Kingdom</ListBoxItem>
+        <ListBoxItem id="ca">Canada</ListBoxItem>
+        <ListBoxItem id="au">Australia</ListBoxItem>
       </Select>
       <Select label="Disabled" isDisabled placeholder="N/A">
-        <SelectItem id="x">Item</SelectItem>
+        <ListBoxItem id="x">Item</ListBoxItem>
       </Select>
     </div>
   ),
@@ -248,10 +250,10 @@ export const ComboBoxes: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 280 }}>
       <ComboBox label="Framework" placeholder="Type or pick…">
-        <ComboBoxItem id="react">React</ComboBoxItem>
-        <ComboBoxItem id="vue">Vue</ComboBoxItem>
-        <ComboBoxItem id="svelte">Svelte</ComboBoxItem>
-        <ComboBoxItem id="solid">Solid</ComboBoxItem>
+        <ListBoxItem id="react">React</ListBoxItem>
+        <ListBoxItem id="vue">Vue</ListBoxItem>
+        <ListBoxItem id="svelte">Svelte</ListBoxItem>
+        <ListBoxItem id="solid">Solid</ListBoxItem>
       </ComboBox>
     </div>
   ),
@@ -262,18 +264,15 @@ export const ComboBoxes: Story = {
 export const Tags: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        <Tag>React</Tag>
-        <Tag>TypeScript</Tag>
-        <Tag>CSS</Tag>
-      </div>
+      <TagGroup label="Removable" onRemove={() => {}}>
+        <Tag id="trip">Trip</Tag>
+        <Tag id="work">Work</Tag>
+      </TagGroup>
       <TagGroup label="Technologies" selectionMode="multiple">
-        <TagList>
           <Tag id="react">React</Tag>
           <Tag id="ts">TypeScript</Tag>
           <Tag id="css">CSS</Tag>
           <Tag id="node">Node.js</Tag>
-        </TagList>
       </TagGroup>
     </div>
   ),

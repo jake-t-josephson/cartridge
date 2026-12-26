@@ -36,15 +36,4 @@
     outline-offset: var(--ct-focus-offset);
   }
 
-  .ct-menubar__menu {
-    min-width: 160px;
-  }
-
-  .ct-menu__item-shortcut {
-    margin-inline-start: auto;
-    font-family: var(--ct-font-mono);
-    font-size: var(--ct-text-xs);
-    color: var(--ct-fg-muted);
-    opacity: 0.7;
-  }
 }

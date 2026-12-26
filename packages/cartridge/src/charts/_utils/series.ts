@@ -1,0 +1,26 @@
+import { chartColor } from "./chart-colors";
+
+/** One set of values in a chart. The same shape for bars and lines. */
+export interface ChartSeries<D> {
+  /** Unique within the chart */
+  key: string;
+  /** Shown in the legend and the readout */
+  label: string;
+  /** Null leaves a gap */
+  y: (d: D) => number | null;
+  /** A CSS colour. Defaults to the next chart colour. */
+  color?: string;
+  /** Lines only: for a target, a forecast or last year */
+  isDashed?: boolean;
+}
+
+export type ColoredSeries<D> = ChartSeries<D> & { color: string };
+
+/** `series`, or the one-series shortcut `y`, with colours filled in. */
+export function resolveSeries<D>(
+  series: ChartSeries<D>[] | undefined,
+  y: ChartSeries<D>["y"] | undefined,
+): ColoredSeries<D>[] {
+  const list: ChartSeries<D>[] = series ?? (y ? [{ key: "value", label: "", y }] : []);
+  return list.map((s, i) => ({ ...s, color: s.color ?? chartColor(i) }));
+}

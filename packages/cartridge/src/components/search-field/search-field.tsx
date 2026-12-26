@@ -1,27 +1,29 @@
 import {
   SearchField as RACSearchField,
   type SearchFieldProps as RACSearchFieldProps,
-  Label,
   Input,
   Button,
-  FieldError,
-  Text,
   composeRenderProps,
 } from "react-aria-components";
 import { X } from "lucide-react";
-import { useContext } from "react";
+import { useContext, type RefAttributes } from "react";
 import { StringsContext } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
+import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
-export interface SearchFieldProps extends RACSearchFieldProps {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
-  size?: "sm" | "md" | "lg";
+export interface SearchFieldProps extends RACSearchFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
+  size?: Size;
   placeholder?: string;
 }
 
+/**
+ * Text that filters or searches, with a clear button. Escape clears it.
+ *
+ * @example
+ * <SearchField label="Search" onChange={(text) => console.log(text)} />
+ */
 export function SearchField({
   label,
   description,
@@ -40,7 +42,7 @@ export function SearchField({
       )}
       data-size={size}
     >
-      {label && <Label className="ct-field__label">{label}</Label>}
+      <FieldLabel>{label}</FieldLabel>
       <div className="ct-field__inner">
         <svg className="ct-field__search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <circle cx="6.5" cy="6.5" r="4" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -51,12 +53,7 @@ export function SearchField({
           <X size={14} aria-hidden="true" />
         </Button>
       </div>
-      {description && (
-        <Text slot="description" className="ct-field__description">
-          {description}
-        </Text>
-      )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
+      <FieldHelp description={description} errorMessage={errorMessage} />
     </RACSearchField>
   );
 }

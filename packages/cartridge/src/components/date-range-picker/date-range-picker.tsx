@@ -5,9 +5,6 @@ import {
   DateSegment,
   Button,
   Popover,
-  Label,
-  FieldError,
-  Text,
   Group,
   RangeCalendar,
   CalendarGrid,
@@ -20,17 +17,22 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
-import type { ReactNode } from "react";
+import type { ReactNode, RefAttributes } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
+import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
-export interface DateRangePickerProps<T extends DateValue> extends RACDateRangePickerProps<T> {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
-  size?: "sm" | "md" | "lg";
+export interface DateRangePickerProps<T extends DateValue> extends RACDateRangePickerProps<T>, FieldProps, RefAttributes<HTMLDivElement> {
+  size?: Size;
 }
 
+/**
+ * Type or pick a start and end date.
+ *
+ * @example
+ * <DateRangePicker label="Period" onChange={(range) => console.log(range?.start, range?.end)} />
+ */
 export function DateRangePicker<T extends DateValue>({
   label,
   description,
@@ -49,7 +51,7 @@ export function DateRangePicker<T extends DateValue>({
       )}
       data-size={size}
     >
-      {label && <Label className="ct-field__label">{label}</Label>}
+      <FieldLabel>{label}</FieldLabel>
       <Group className="ct-field__date-group">
         <DateInput slot="start" className="ct-field__date-input">
           {(segment) => <DateSegment segment={segment} className="ct-field__date-segment" />}
@@ -62,8 +64,7 @@ export function DateRangePicker<T extends DateValue>({
           <CalendarIcon size={16} aria-hidden="true" />
         </Button>
       </Group>
-      {description && <Text slot="description" className="ct-field__description">{description}</Text>}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
+      <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-popover ct-popover--calendar">
         <RangeCalendar className="ct-calendar">
           <div className="ct-calendar__header">
@@ -76,7 +77,7 @@ export function DateRangePicker<T extends DateValue>({
               {(day) => <CalendarHeaderCell className="ct-calendar__weekday">{day}</CalendarHeaderCell>}
             </CalendarGridHeader>
             <CalendarGridBody className="ct-calendar__grid-body">
-              {(date) => <CalendarCell date={date} className="ct-calendar__cell" />}
+              {(date) => <CalendarCell date={date} className="ct-calendar__cell ct-calendar__cell--range" />}
             </CalendarGridBody>
           </CalendarGrid>
         </RangeCalendar>

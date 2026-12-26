@@ -10,17 +10,30 @@ export interface SparklineProps<D> {
   x: (d: D) => Date;
   y: (d: D) => number;
   color?: string;
-  area?: boolean;
+  /** Tint under the line */
+  showArea?: boolean;
   height?: number;
-  label?: string;
+  /** Names the trend for screen readers */
+  label: string;
 }
 
+/**
+ * A tiny trend without axes, to sit beside a number. To let people read values, use `LineChart`.
+ *
+ * @example
+ * <Sparkline
+ *   label="Balance, last 3 days"
+ *   data={[{ day: 1, value: 10 }, { day: 2, value: 14 }, { day: 3, value: 12 }]}
+ *   x={(d) => new Date(2026, 11, d.day)}
+ *   y={(d) => d.value}
+ * />
+ */
 export function Sparkline<D>({
   data,
   x,
   y,
   color,
-  area = true,
+  showArea = true,
   height = 48,
   label,
 }: SparklineProps<D>) {
@@ -47,7 +60,7 @@ export function Sparkline<D>({
 
         return (
           <>
-            {area && (
+            {showArea && (
               <AreaClosed
                 data={data}
                 x={(d) => xScale(x(d).getTime())}

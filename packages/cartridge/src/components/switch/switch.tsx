@@ -3,13 +3,17 @@ import {
   type SwitchProps as RACSwitchProps,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 
-export interface SwitchProps extends RACSwitchProps {
-  children?: ReactNode;
-}
+export interface SwitchProps extends RACSwitchProps, RefAttributes<HTMLLabelElement> {}
 
+/**
+ * Turns a setting on or off at once. In a form that gets saved, use `Checkbox`.
+ *
+ * @example
+ * <Switch defaultSelected onChange={(isSelected) => console.log(isSelected)}>Dark mode</Switch>
+ */
 export function Switch({ className, children, ...props }: SwitchProps) {
   return (
     <RACSwitch
@@ -18,10 +22,14 @@ export function Switch({ className, children, ...props }: SwitchProps) {
         cx("ct-switch", cls),
       )}
     >
-      <span className="ct-switch__track" aria-hidden="true">
-        <span className="ct-switch__thumb" />
-      </span>
-      {children && <span className="ct-switch__label">{children}</span>}
+      {composeRenderProps(children, (content) => (
+        <>
+          <span className="ct-switch__track" aria-hidden="true">
+            <span className="ct-switch__thumb" />
+          </span>
+          {content && <span className="ct-switch__label">{content}</span>}
+        </>
+      ))}
     </RACSwitch>
   );
 }

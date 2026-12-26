@@ -16,19 +16,25 @@ interface ScopeAttrs {
 
 const ScopeContext = createContext<ScopeAttrs>({});
 
-/** Read the current theme/density/intensity to spread onto portalled elements
- *  (Popover, Modal, Toast) so they inherit the same visual context. */
+/**
+ * The current theme, density and intensity as attributes. Spread them on anything you
+ * render outside the page tree, so it looks the same. Cartridge does this for its own.
+ */
 export function useScopeAttrs(): ScopeAttrs {
   return useContext(ScopeContext);
 }
 
 export interface UIProviderProps {
   children: ReactNode;
+  /** For dates and numbers, such as "en-US" */
   locale?: string;
+  /** Your router's navigate function */
   navigate?: (path: string, options?: unknown) => void;
   useHref?: (href: string) => string;
   theme?: Theme;
+  /** `touch` makes controls bigger, `compact` smaller */
   density?: Density;
+  /** `calm` hides the decoration */
   intensity?: Intensity;
   /** Override individual accessible strings Cartridge adds (e.g. spinner label). */
   strings?: Partial<CartridgeStrings>;
@@ -38,16 +44,27 @@ interface CartridgeStrings {
   spinnerLabel: string;
   clearLabel: string;
   closeLabel: string;
+  actionFailed: string;
 }
 
 const defaultStrings: CartridgeStrings = {
   spinnerLabel: "Loading",
   clearLabel: "Clear",
   closeLabel: "Close",
+  actionFailed: "That didn’t work. Please try again.",
 };
 
 export const StringsContext = createContext<CartridgeStrings>(defaultStrings);
 
+/**
+ * Sets theme, density, intensity and language for everything inside it. Render it once,
+ * at the root. Pass `navigate` and `useHref` together to use your router for links.
+ *
+ * @example
+ * <UIProvider theme="dark" density="compact" intensity="calm">
+ *   <Button>Save</Button>
+ * </UIProvider>
+ */
 export function UIProvider({
   children,
   locale = "en-US",

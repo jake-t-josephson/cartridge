@@ -1,7 +1,7 @@
 @layer cartridge.components {
   /* ── Overlay ─────────────────────────────────────────────────────── */
 
-  .ct-modal-overlay {
+  .ct-dialog-overlay {
     position: fixed;
     inset: 0;
     z-index: 100;
@@ -13,11 +13,11 @@
     backdrop-filter: blur(2px);
   }
 
-  .ct-modal-overlay[data-entering] {
+  .ct-dialog-overlay[data-entering] {
     animation: ct-overlay-in var(--ct-dur-base) var(--ct-ease);
   }
 
-  .ct-modal-overlay[data-exiting] {
+  .ct-dialog-overlay[data-exiting] {
     animation: ct-overlay-in var(--ct-dur-fast) var(--ct-ease) reverse;
   }
 
@@ -26,30 +26,96 @@
     to   { opacity: 1; }
   }
 
-  /* ── Modal container ────────────────────────────────────────────── */
+  /* ── Panel ────────────────────────────────────────────────────── */
 
-  .ct-modal {
+  .ct-dialog-panel {
     border-radius: var(--ct-radius-dialog);
     border: var(--ct-outline-w) solid var(--ct-outline);
     box-shadow: var(--ct-shadow);
     background-color: var(--ct-surface);
-    overflow: hidden;
+    overflow: auto;
+    max-block-size: 100%;
     max-inline-size: min(640px, 100%);
     inline-size: 100%;
     outline: none;
   }
 
-  .ct-modal[data-entering] {
-    animation: ct-modal-in var(--ct-dur-base) var(--ct-ease);
+  .ct-dialog-panel[data-entering] {
+    animation: ct-dialog-in var(--ct-dur-base) var(--ct-ease);
   }
 
-  .ct-modal[data-exiting] {
-    animation: ct-modal-in var(--ct-dur-fast) var(--ct-ease) reverse;
+  .ct-dialog-panel[data-exiting] {
+    animation: ct-dialog-in var(--ct-dur-fast) var(--ct-ease) reverse;
   }
 
-  @keyframes ct-modal-in {
+  @keyframes ct-dialog-in {
     from { opacity: 0; translate: 0 8px; }
     to   { opacity: 1; translate: 0 0; }
+  }
+
+  /* ── At an edge: a drawer ───────────────────────────────────────── */
+
+  .ct-dialog-overlay:not([data-placement="center"]) {
+    padding: 0;
+  }
+
+  .ct-dialog-panel:not([data-placement="center"]) {
+    --ct-from: 100% 0;
+
+    position: fixed;
+    box-shadow: none;
+  }
+
+  .ct-dialog-panel[data-placement="left"],
+  .ct-dialog-panel[data-placement="right"] {
+    inset-block: 0;
+    max-inline-size: min(400px, 90vw);
+  }
+
+  .ct-dialog-panel[data-placement="right"] {
+    right: 0;
+    border-radius: var(--ct-radius-dialog) 0 0 var(--ct-radius-dialog);
+  }
+
+  .ct-dialog-panel[data-placement="left"] {
+    --ct-from: -100% 0;
+
+    left: 0;
+    border-radius: 0 var(--ct-radius-dialog) var(--ct-radius-dialog) 0;
+  }
+
+  .ct-dialog-panel[data-placement="top"],
+  .ct-dialog-panel[data-placement="bottom"] {
+    inset-inline: 0;
+    max-inline-size: none;
+    max-block-size: 85vh;
+  }
+
+  .ct-dialog-panel[data-placement="bottom"] {
+    --ct-from: 0 100%;
+
+    bottom: 0;
+    border-radius: var(--ct-radius-dialog) var(--ct-radius-dialog) 0 0;
+  }
+
+  .ct-dialog-panel[data-placement="top"] {
+    --ct-from: 0 -100%;
+
+    top: 0;
+    border-radius: 0 0 var(--ct-radius-dialog) var(--ct-radius-dialog);
+  }
+
+  .ct-dialog-panel:not([data-placement="center"])[data-entering] {
+    animation: ct-drawer-in var(--ct-dur-base) var(--ct-ease);
+  }
+
+  .ct-dialog-panel:not([data-placement="center"])[data-exiting] {
+    animation: ct-drawer-in var(--ct-dur-fast) var(--ct-ease) reverse;
+  }
+
+  @keyframes ct-drawer-in {
+    from { translate: var(--ct-from); }
+    to   { translate: 0 0; }
   }
 
   /* ── Dialog ─────────────────────────────────────────────────────── */

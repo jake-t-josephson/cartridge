@@ -1,26 +1,38 @@
-import type { ReactNode, HTMLAttributes } from "react";
+import type { ReactNode, ComponentProps } from "react";
 import { cx } from "../../utils/cx";
 
-export interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  /** Renders the N64-stripe accent bar at the top (hidden in calm intensity) */
-  stripe?: boolean;
-  /** Stack children vertically with standard gap */
-  padded?: boolean;
+export interface CardProps extends ComponentProps<"div"> {
+  /** Colour stripe along the top. Hidden in calm intensity. */
+  showStripe?: boolean;
+  /** Turn off when the content should reach the edges, such as a table */
+  isPadded?: boolean;
 }
 
-export function Card({ stripe = false, padded = true, className, children, ...props }: CardProps) {
+/**
+ * Groups related content on a flat surface. It is not pressable.
+ *
+ * @example
+ * <Card showStripe>
+ *   <Badge tone="success">On track</Badge>
+ * </Card>
+ */
+export function Card({ showStripe = false, isPadded = true, className, children, ...props }: CardProps) {
   const cls = cx("ct-card", className);
   return (
-    <div {...props} className={cls} data-padded={padded || undefined}>
-      {stripe && <Stripe />}
+    <div {...props} className={cls} data-padded={isPadded || undefined}>
+      {showStripe && <Stripe />}
       {children}
     </div>
   );
 }
 
-// ── Stripe ────────────────────────────────────────────────────────────────────
-
-export function Stripe({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+/**
+ * The four-colour bar, decoration only. For the top of a card use `showStripe` on `Card`.
+ *
+ * @example
+ * <Stripe />
+ */
+export function Stripe({ className, ...props }: ComponentProps<"div">) {
   const cls = cx("ct-stripe", className);
   return <div {...props} className={cls} data-stripe aria-hidden="true" />;
 }

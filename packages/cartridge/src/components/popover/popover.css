@@ -35,27 +35,22 @@
 
   .ct-popover__arrow svg {
     display: block;
-    inline-size: 12px;
-    block-size: 6px;
+    inline-size: 14px;
+    block-size: 7px;
+    overflow: visible;
     fill: var(--ct-surface);
     stroke: var(--ct-outline);
     stroke-width: var(--ct-outline-w);
   }
 
-  .ct-popover[data-placement="top"] .ct-popover__arrow {
-    rotate: 180deg;
-    translate: 0 -1px;
-  }
+  /* Drawn pointing down. Turn the svg, not its wrapper, which React Aria positions. */
+  .ct-popover__arrow[data-placement="bottom"] svg { rotate: 180deg; }
+  .ct-popover__arrow[data-placement="left"] svg { rotate: -90deg; }
+  .ct-popover__arrow[data-placement="right"] svg { rotate: 90deg; }
 
-  .ct-popover[data-placement="bottom"] .ct-popover__arrow {
-    translate: 0 1px;
-  }
-
-  .ct-popover[data-placement="left"] .ct-popover__arrow {
-    rotate: 90deg;
-  }
-
-  .ct-popover[data-placement="right"] .ct-popover__arrow {
-    rotate: -90deg;
-  }
+  /* Cover the panel's outline where they meet */
+  .ct-popover[data-placement="top"] .ct-popover__arrow { translate: 0 calc(-1 * var(--ct-outline-w)); }
+  .ct-popover[data-placement="bottom"] .ct-popover__arrow { translate: 0 var(--ct-outline-w); }
+  .ct-popover[data-placement="left"] .ct-popover__arrow { translate: calc(-1 * var(--ct-outline-w)) 0; }
+  .ct-popover[data-placement="right"] .ct-popover__arrow { translate: var(--ct-outline-w) 0; }
 }

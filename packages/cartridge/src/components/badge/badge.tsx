@@ -1,18 +1,20 @@
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
+import { cx } from "../../utils/cx";
+import type { Size, Tone } from "../../vocabulary";
 
-type BadgeVariant = "default" | "primary" | "success" | "warning" | "serious" | "critical";
-type BadgeSize = "sm" | "md";
-
-export interface BadgeProps {
-  children: ReactNode;
-  variant?: BadgeVariant;
-  size?: BadgeSize;
+export interface BadgeProps extends ComponentProps<"span"> {
+  /** What the status means. Keep `success` for good news. */
+  tone?: Tone;
+  size?: Extract<Size, "sm" | "md">;
 }
 
-export function Badge({ children, variant = "default", size = "md" }: BadgeProps) {
-  return (
-    <span className="ct-badge" data-variant={variant} data-size={size}>
-      {children}
-    </span>
-  );
+/**
+ * A short status, such as "Overdue" or "3 new". Not pressable. For labels people pick
+ * or remove, use `Tag`; for a sentence, use `Alert`.
+ *
+ * @example
+ * <Badge tone="warning">Due soon</Badge>
+ */
+export function Badge({ tone = "neutral", size = "md", className, ...props }: BadgeProps) {
+  return <span {...props} className={cx("ct-badge", className)} data-tone={tone} data-size={size} />;
 }

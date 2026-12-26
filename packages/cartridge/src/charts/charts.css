@@ -152,18 +152,7 @@
     font-size: var(--ct-text-sm);
     font-weight: var(--ct-weight-strong);
     font-variant-numeric: tabular-nums;
-  }
-
-  .ct-stat-tile__delta[data-direction="up"] {
-    color: var(--ct-delta-good);
-  }
-
-  .ct-stat-tile__delta[data-direction="down"] {
-    color: var(--ct-delta-bad);
-  }
-
-  .ct-stat-tile__delta[data-direction="neutral"] {
-    color: var(--ct-fg-muted);
+    color: var(--ct-tone-text);
   }
 
   .ct-stat-tile__sparkline {

@@ -12,7 +12,6 @@ import {
   Meter,
   Pagination,
   ProgressBar,
-  RangeSlider,
   Slider,
   Table,
   TableHeader,
@@ -22,7 +21,7 @@ import {
   Cell,
   Tree,
   TreeItem,
-} from "@jake-t-josephson/cartridge";
+} from "@longplay/cartridge";
 import { parseDate } from "@internationalized/date";
 
 const meta: Meta = {
@@ -50,8 +49,8 @@ export const Meters: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 400 }}>
       <Meter label="CPU" value={40} minValue={0} maxValue={100} showValue />
-      <Meter label="Memory" value={68} minValue={0} maxValue={100} showValue />
-      <Meter label="Disk" value={91} minValue={0} maxValue={100} showValue />
+      <Meter label="Memory" value={68} tone="warning" minValue={0} maxValue={100} showValue />
+      <Meter label="Disk" value={91} tone="danger" minValue={0} maxValue={100} showValue />
     </div>
   ),
 };
@@ -62,7 +61,7 @@ export const Sliders: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 24, maxWidth: 400 }}>
       <Slider label="Volume" defaultValue={50} minValue={0} maxValue={100} />
-      <RangeSlider label="Price range" defaultValue={[20, 80]} minValue={0} maxValue={100} />
+      <Slider label="Price range" defaultValue={[20, 80]} minValue={0} maxValue={100} />
       <Slider label="Disabled" defaultValue={30} isDisabled />
     </div>
   ),
@@ -143,7 +142,7 @@ export const Tables: Story = {
 export const TableStriped: Story = {
   name: "Table — striped",
   render: () => (
-    <Table aria-label="Striped table" striped>
+    <Table aria-label="Striped table" isStriped>
       <TableHeader>
         <Column isRowHeader>Name</Column>
         <Column>Role</Column>
@@ -208,7 +207,7 @@ export const PaginationStory: Story = {
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <p style={{ color: "var(--ct-fg-muted)", fontSize: 13 }}>Page {page} of 24</p>
         <Pagination page={page} totalPages={24} onChange={setPage} />
-        <Pagination page={3} totalPages={5} onChange={() => {}} />
+        <Pagination aria-label="Short list" page={3} totalPages={5} onChange={() => {}} />
       </div>
     );
   },

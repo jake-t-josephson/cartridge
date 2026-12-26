@@ -1,2 +1,2 @@
-export { ComboBox, ComboBoxItem } from "./combo-box";
-export type { ComboBoxProps, ComboBoxItemProps } from "./combo-box";
+export { ComboBox } from "./combo-box";
+export type { ComboBoxProps } from "./combo-box";

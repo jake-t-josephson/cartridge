@@ -42,12 +42,6 @@
     filter: brightness(1.1);
   }
 
-  .ct-listbox__item-check-gap {
-    display: inline-block;
-    inline-size: 14px;
-    flex-shrink: 0;
-  }
-
   .ct-listbox__item[data-disabled] {
     opacity: 0.4;
     cursor: not-allowed;

@@ -5,26 +5,29 @@ import {
   DateSegment,
   Button,
   Popover,
-  Label,
-  FieldError,
-  Text,
   Group,
   type DateValue,
   composeRenderProps,
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Calendar } from "../calendar/calendar";
-import type { ReactNode } from "react";
+import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
+import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 import { Calendar as CalendarIcon } from "lucide-react";
 
-export interface DatePickerProps<T extends DateValue> extends RACDatePickerProps<T> {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
-  size?: "sm" | "md" | "lg";
+export interface DatePickerProps<T extends DateValue> extends RACDatePickerProps<T>, FieldProps, RefAttributes<HTMLDivElement> {
+  size?: Size;
 }
 
+/**
+ * Type or pick one date. For a start and end, use `DateRangePicker`.
+ * Dates come from `@internationalized/date`.
+ *
+ * @example
+ * <DatePicker label="Due date" onChange={(date) => console.log(date?.toString())} />
+ */
 export function DatePicker<T extends DateValue>({
   label,
   description,
@@ -43,7 +46,7 @@ export function DatePicker<T extends DateValue>({
       )}
       data-size={size}
     >
-      {label && <Label className="ct-field__label">{label}</Label>}
+      <FieldLabel>{label}</FieldLabel>
       <Group className="ct-field__date-group">
         <DateInput className="ct-field__date-input">
           {(segment) => (
@@ -54,12 +57,7 @@ export function DatePicker<T extends DateValue>({
           <CalendarIcon size={16} aria-hidden="true" />
         </Button>
       </Group>
-      {description && (
-        <Text slot="description" className="ct-field__description">
-          {description}
-        </Text>
-      )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
+      <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-popover ct-popover--calendar">
         <Calendar />
       </Popover>

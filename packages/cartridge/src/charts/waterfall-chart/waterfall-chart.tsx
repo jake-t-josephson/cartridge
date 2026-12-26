@@ -13,8 +13,9 @@ export type { WaterfallStep };
 export interface WaterfallChartProps {
   /** Changes in order. Add `{ label, isTotal: true }` wherever the running total should show. */
   data: WaterfallStep[];
+  /** Names the chart for screen readers */
+  label: string;
   height?: number;
-  label?: string;
   formatY?: (v: number) => string;
   /** Exact value in the readout. Defaults to `formatY`. */
   formatValue?: (v: number) => string;
@@ -24,7 +25,21 @@ export interface WaterfallChartProps {
 const COLORS = { total: chartColor(0), up: "var(--ct-delta-good)", down: "var(--ct-delta-bad)" };
 const CHAR_WIDTH = 7; // Average at --ct-text-xs, close enough to know when to shorten
 
-/** How a total is reached: each change floats from where the last one ended. */
+/**
+ * How a total is reached: each change floats from where the last one ended. For parts
+ * without an order use `DonutChart`.
+ *
+ * @example
+ * <WaterfallChart
+ *   label="Where income went"
+ *   data={[
+ *     { label: "Income", value: 6200 },
+ *     { label: "Rent", value: -1850 },
+ *     { label: "Left over", isTotal: true },
+ *   ]}
+ *   formatY={(v) => `$${v}`}
+ * />
+ */
 export function WaterfallChart({
   data,
   height = 280,

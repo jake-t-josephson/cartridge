@@ -1,14 +1,12 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import {
-  BarList, CalendarHeatmap, ComboChart, DonutChart, LineChart, Treemap, WaterfallChart,
-} from "@jake-t-josephson/cartridge/charts";
+  BarChart, BarList, CalendarHeatmap, DonutChart, LineChart, Treemap, WaterfallChart,
+} from "@longplay/cartridge/charts";
 
 const meta: Meta = {
   title: "Phase 4 / Finance charts",
   parameters: { layout: "padded" },
-  // Storybook's page stays light, so paint the surface these sit on in the app.
-  decorators: [(Story) => <div style={{ background: "var(--ct-surface)", padding: 16 }}><Story /></div>],
 };
 export default meta;
 type Story = StoryObj;
@@ -36,11 +34,11 @@ export const LineCompared: Story = {
     <LineChart
       data={pace}
       x={(d) => d.day}
-      area
+      showArea
       label="Spending so far"
       series={[
         { key: "now", label: "This month", y: (d) => d.now },
-        { key: "last", label: "Last month", y: (d) => d.last, dashed: true, color: "var(--ct-fg-muted)" },
+        { key: "last", label: "Last month", y: (d) => d.last, isDashed: true, color: "var(--ct-fg-muted)" },
       ]}
       formatX={(d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
       formatY={usd}
@@ -50,12 +48,12 @@ export const LineCompared: Story = {
 };
 
 export const ComboNet: Story = {
-  name: "ComboChart / Income, spending and net",
+  name: "BarChart / Income, spending and net",
   render: () => (
-    <ComboChart
+    <BarChart
       data={flow}
       x={(d) => d.month}
-      bars={[
+      series={[
         { key: "in", label: "Income", y: (d) => d.income },
         { key: "out", label: "Spending", y: (d) => d.spending },
       ]}
@@ -71,14 +69,14 @@ export const ComboNet: Story = {
 function Budget() {
   const [month, setMonth] = useState("2026-12");
   return (
-    <ComboChart
+    <BarChart
       data={flow}
       x={(d) => d.month}
-      bars={[{ key: "out", label: "Spending", y: (d) => d.spending }]}
+      series={[{ key: "out", label: "Spending", y: (d) => d.spending }]}
       line={{ key: "budget", label: "Budget", y: (d) => d.budget }}
-      step
-      selected={month}
-      onSelect={setMonth}
+      isStepped
+      selectedKey={month}
+      onSelectionChange={setMonth}
       label="Spending against budget"
       formatX={monthName}
       formatTitle={monthTitle}
@@ -86,7 +84,7 @@ function Budget() {
     />
   );
 }
-export const ComboBudget: Story = { name: "ComboChart / Selectable, with budget steps", render: () => <Budget /> };
+export const ComboBudget: Story = { name: "BarChart / Selectable, with budget steps", render: () => <Budget /> };
 
 export const Donut: Story = {
   name: "DonutChart / Spending by category",
@@ -143,10 +141,10 @@ export const TreemapHoldings: Story = {
       label="Holdings by value and gain"
       formatValue={usd}
       data={[
-        { key: "vti", label: "VTI", value: 42000, change: 0.18 }, { key: "vxus", label: "VXUS", value: 18000, change: 0.06 },
-        { key: "bnd", label: "BND", value: 12000, change: -0.03 }, { key: "aapl", label: "AAPL", value: 8200, change: 0.41 },
-        { key: "tsla", label: "TSLA", value: 3100, change: -0.22 }, { key: "cash", label: "Cash", value: 2400, change: null },
-        { key: "x", label: "XYZ", value: 300, change: 0 },
+        { label: "VTI", value: 42000, change: 0.18 }, { label: "VXUS", value: 18000, change: 0.06 },
+        { label: "BND", value: 12000, change: -0.03 }, { label: "AAPL", value: 8200, change: 0.41 },
+        { label: "TSLA", value: 3100, change: -0.22 }, { label: "Cash", value: 2400, change: null },
+        { label: "XYZ", value: 300, change: 0 },
       ]}
     />
   ),

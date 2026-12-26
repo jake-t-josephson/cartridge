@@ -1,112 +1,55 @@
 import {
-  MenuTrigger as RACMenuTrigger,
-  Menu as RACMenu,
-  MenuItem as RACMenuItem,
-  Separator as RACSeparator,
-  Popover,
   Button,
+  MenuTrigger,
+  Toolbar,
   type MenuTriggerProps,
-  type MenuItemProps,
+  type ToolbarProps,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode, KeyboardEvent } from "react";
-import { useScopeAttrs } from "../../provider/ui-provider";
+import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import { Menu, type MenuProps } from "../menu";
 
-// ── Menubar container ───────────────────────────────────────────────────────
+export interface MenubarProps extends ToolbarProps, RefAttributes<HTMLDivElement> {}
 
-export interface MenubarProps {
-  children: ReactNode;
-  "aria-label"?: string;
-  className?: string;
+/**
+ * A row of menus, as in a desktop app. Arrow keys move between them.
+ * For links between pages, use `NavigationMenu`.
+ *
+ * @example
+ * <Menubar aria-label="Editor">
+ *   <MenubarMenu label="File">
+ *     <MenuItem id="save" shortcut="⌘S">Save</MenuItem>
+ *   </MenubarMenu>
+ * </Menubar>
+ */
+export function Menubar({ className, ...props }: MenubarProps) {
+  return <Toolbar {...props} className={composeRenderProps(className, (cls) => cx("ct-menubar", cls))} />;
 }
 
-export function Menubar({ children, "aria-label": ariaLabel, className }: MenubarProps) {
-  function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const triggers = Array.from(
-      e.currentTarget.querySelectorAll<HTMLElement>(".ct-menubar__trigger"),
-    );
-    const idx = triggers.indexOf(document.activeElement as HTMLElement);
-    if (idx === -1) return;
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      triggers[(idx + 1) % triggers.length]?.focus();
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      triggers[(idx - 1 + triggers.length) % triggers.length]?.focus();
-    }
-  }
-
-  return (
-    <div
-      role="menubar"
-      aria-label={ariaLabel}
-      className={cx("ct-menubar", className)}
-      onKeyDown={handleKeyDown}
-    >
-      {children}
-    </div>
-  );
-}
-
-// ── MenubarMenu ─────────────────────────────────────────────────────────────
-
-export interface MenubarMenuProps {
+export interface MenubarMenuProps
+  extends Pick<MenuTriggerProps, "isOpen" | "defaultOpen" | "onOpenChange">,
+    Pick<MenuProps<object>, "onAction"> {
   label: ReactNode;
+  /** `MenuItem`, `MenuSection` and `Separator` */
   children: ReactNode;
-  isOpen?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
 }
 
-export function MenubarMenu({ label, children, ...triggerProps }: MenubarMenuProps) {
+/**
+ * One menu in a `Menubar`.
+ *
+ * @example
+ * <Menubar aria-label="Editor">
+ *   <MenubarMenu label="Edit" onAction={(id) => console.log(id)}>
+ *     <MenuItem id="undo">Undo</MenuItem>
+ *   </MenubarMenu>
+ * </Menubar>
+ */
+export function MenubarMenu({ label, children, onAction, ...triggerProps }: MenubarMenuProps) {
   return (
-    <RACMenuTrigger {...triggerProps}>
+    <MenuTrigger {...triggerProps}>
       <Button className="ct-menubar__trigger">{label}</Button>
-      <MenubarPopover>{children}</MenubarPopover>
-    </RACMenuTrigger>
+      <Menu onAction={onAction}>{children}</Menu>
+    </MenuTrigger>
   );
-}
-
-// ── Internal popover wrapper ────────────────────────────────────────────────
-
-function MenubarPopover({ children }: { children: ReactNode }) {
-  const scopeAttrs = useScopeAttrs();
-  return (
-    <Popover {...scopeAttrs} placement="bottom start" className="ct-menu">
-      <RACMenu className="ct-menubar__menu ct-menu__list">
-        {children}
-      </RACMenu>
-    </Popover>
-  );
-}
-
-// ── MenubarItem ─────────────────────────────────────────────────────────────
-
-export interface MenubarItemProps extends MenuItemProps {
-  shortcut?: string;
-}
-
-export function MenubarItem({ shortcut, className, children, ...props }: MenubarItemProps) {
-  return (
-    <RACMenuItem
-      {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-menu__item", cls),
-      )}
-    >
-      {composeRenderProps(children, (ch) => (
-        <>
-          <span className="ct-menu__item-label">{ch}</span>
-          {shortcut && <span className="ct-menu__item-shortcut">{shortcut}</span>}
-        </>
-      ))}
-    </RACMenuItem>
-  );
-}
-
-// ── MenubarSeparator ─────────────────────────────────────────────────────────
-
-export function MenubarSeparator() {
-  return <RACSeparator className="ct-menu__separator" />;
 }

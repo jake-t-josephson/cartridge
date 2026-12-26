@@ -12,17 +12,20 @@
       "types": "./dist/charts/index.d.mts",
       "import": "./dist/charts/index.mjs"
     },
+    "./llms.txt": "./llms.txt",
+    "./components.json": "./components.json",
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css"
   },
-  "files": ["dist"],
+  "files": ["dist", "llms.txt", "components.json"],
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
   },
   "scripts": {
     "build": "pnpm build:js && pnpm build:css && pnpm build:fonts",
+    "guide": "node scripts/guide.mjs",
     "build:js": "tsdown",
     "build:css": "lightningcss --bundle --minify --browserslist src/styles/index.css -o dist/styles.css && lightningcss --minify --browserslist src/styles/tokens.css -o dist/tokens.css",
     "build:fonts": "node ../../tooling/scripts/copy-fonts.mjs",
@@ -42,7 +45,7 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-aria-components": "^1.0.0",
+    "react-aria-components": "^1.22.0",
     "@visx/axis": ">=3.0.0",
     "@visx/curve": ">=3.0.0",
     "@visx/grid": ">=3.0.0",

@@ -25,35 +25,9 @@
     padding-inline: 6px;
   }
 
-  /* ── Semantic variants ────────────────────────────────────────── */
-
-  .ct-badge[data-variant="primary"] {
-    background-color: var(--ct-primary);
-    color: var(--ct-on-primary);
-    border-color: var(--ct-primary);
-  }
-
-  .ct-badge[data-variant="success"] {
-    background-color: var(--ct-status-good-bg);
-    color: var(--ct-status-good-fg);
-    border-color: var(--ct-status-good-bg);
-  }
-
-  .ct-badge[data-variant="warning"] {
-    background-color: var(--ct-status-warning-bg);
-    color: var(--ct-status-warning-fg);
-    border-color: var(--ct-status-warning-bg);
-  }
-
-  .ct-badge[data-variant="serious"] {
-    background-color: var(--ct-status-serious-bg);
-    color: var(--ct-status-serious-fg);
-    border-color: var(--ct-status-serious-bg);
-  }
-
-  .ct-badge[data-variant="critical"] {
-    background-color: var(--ct-status-critical-bg);
-    color: var(--ct-status-critical-fg);
-    border-color: var(--ct-status-critical-bg);
+  .ct-badge:not([data-tone="neutral"]) {
+    background-color: var(--ct-tone-fill);
+    color: var(--ct-tone-on-fill);
+    border-color: var(--ct-tone-fill);
   }
 }

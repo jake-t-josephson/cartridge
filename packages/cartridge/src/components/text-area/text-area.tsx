@@ -1,24 +1,25 @@
 import {
   TextField as RACTextField,
   type TextFieldProps as RACTextFieldProps,
-  Label,
   TextArea as RACTextArea,
-  FieldError,
-  Text,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
-export interface TextAreaProps extends RACTextFieldProps {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
+export interface TextAreaProps extends RACTextFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
   rows?: number;
   resize?: "none" | "vertical" | "both";
   placeholder?: string;
 }
 
+/**
+ * Several lines of text. For one line use `TextField`.
+ *
+ * @example
+ * <TextArea label="Notes" onChange={(text) => console.log(text)} />
+ */
 export function TextArea({
   label,
   description,
@@ -35,18 +36,13 @@ export function TextArea({
         cx("ct-field", "ct-field--area", cls),
       )}
     >
-      {label && <Label className="ct-field__label">{label}</Label>}
+      <FieldLabel>{label}</FieldLabel>
       <RACTextArea
         className="ct-field__textarea"
         rows={rows}
         style={{ resize }}
       />
-      {description && (
-        <Text slot="description" className="ct-field__description">
-          {description}
-        </Text>
-      )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
+      <FieldHelp description={description} errorMessage={errorMessage} />
     </RACTextField>
   );
 }

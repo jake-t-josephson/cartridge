@@ -98,7 +98,7 @@
 
   .ct-calendar__cell[data-hovered] {
     background-color: color-mix(in srgb, var(--ct-primary) 12%, transparent);
-    color: var(--ct-primary);
+    color: var(--ct-fg);
   }
 
   .ct-calendar__cell[data-today] {
@@ -113,18 +113,18 @@
     border-radius: var(--ct-radius-sm);
   }
 
-  /* Range selection */
-  .ct-calendar__cell[data-selection-start],
-  .ct-calendar__cell[data-selection-end] {
-    background-color: var(--ct-primary);
-    color: var(--ct-on-primary);
-    font-weight: var(--ct-weight-strong);
+  /* Days between the two ends of a range */
+  .ct-calendar__cell--range[data-selected] {
+    background-color: color-mix(in srgb, var(--ct-primary) 20%, transparent);
+    color: var(--ct-fg);
+    border-radius: 0;
   }
 
-  .ct-calendar__cell[data-selected]:not([data-selection-start]):not([data-selection-end]) {
-    background-color: color-mix(in srgb, var(--ct-primary) 15%, transparent);
-    color: var(--ct-primary);
-    border-radius: 0;
+  .ct-calendar__cell--range[data-selection-start],
+  .ct-calendar__cell--range[data-selection-end] {
+    background-color: var(--ct-primary);
+    color: var(--ct-on-primary);
+    border-radius: var(--ct-radius-sm);
   }
 
   .ct-calendar__cell[data-unavailable] {

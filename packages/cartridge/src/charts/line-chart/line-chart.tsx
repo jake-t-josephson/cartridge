@@ -6,30 +6,23 @@ import { Group } from "@visx/group";
 import { curveMonotoneX } from "@visx/curve";
 import type { ChartFrameRenderProps } from "../chart-frame/chart-frame";
 import { ChartShell } from "../chart-shell/chart-shell";
-import { chartColor, CHART_GRID, CHART_AXIS } from "../_utils/chart-colors";
+import { CHART_GRID, CHART_AXIS } from "../_utils/chart-colors";
 import { nearestIndex } from "../_utils/scales";
-
-export interface LineChartSeries<D> {
-  key: string;
-  label: string;
-  y: (d: D) => number;
-  color?: string;
-  /** For a target, forecast or last year: something to compare with, not the measure itself */
-  dashed?: boolean;
-}
+import { resolveSeries, type ChartSeries } from "../_utils/series";
 
 export interface LineChartProps<D> {
   data: D[];
-  /** X accessor — must return a Date */
+  /** Names the chart for screen readers */
+  label: string;
+  /** The moment, as a Date */
   x: (d: D) => Date;
-  /** Y accessor for single-series. Use `series` for multi-series. */
-  y?: (d: D) => number;
-  /** Multi-series config. When provided, `y` is ignored. */
-  series?: LineChartSeries<D>[];
-  /** Fill area under the line */
-  area?: boolean;
+  /** The value, when there is one series */
+  y?: ChartSeries<D>["y"];
+  /** Several lines. Replaces `y`. */
+  series?: ChartSeries<D>[];
+  /** Tint under the lines that are not dashed */
+  showArea?: boolean;
   height?: number;
-  label?: string;
   formatX?: (v: Date) => string;
   formatY?: (v: number) => string;
   /** Exact value in the readout. Defaults to `formatY`, which is often rounded for the axis. */
@@ -38,17 +31,30 @@ export interface LineChartProps<D> {
   formatTitle?: (v: Date) => string;
   numTicksY?: number;
   numTicksX?: number;
-  /** Shown by default when there is more than one series */
-  showLegend?: boolean;
 }
 
-/** One or more values over time. Point at it or use the arrow keys to read every series at once. */
+/**
+ * How amounts change over time. Point at it, or use the arrow keys, to read every line at
+ * once. For totals per month use `BarChart`; for a tiny trend beside a number use `Sparkline`.
+ *
+ * @example
+ * <LineChart
+ *   label="Spending so far"
+ *   data={[{ day: "2026-12-01", now: 40, before: 55 }, { day: "2026-12-02", now: 90, before: 80 }]}
+ *   x={(d) => new Date(`${d.day}T00:00`)}
+ *   series={[
+ *     { key: "now", label: "This month", y: (d) => d.now },
+ *     { key: "before", label: "Last month", y: (d) => d.before, isDashed: true },
+ *   ]}
+ *   showArea
+ * />
+ */
 export function LineChart<D>({
   data,
   x,
   y,
   series,
-  area = false,
+  showArea = false,
   height = 240,
   label,
   formatX,
@@ -57,17 +63,12 @@ export function LineChart<D>({
   formatTitle = formatX ?? ((v) => v.toLocaleDateString()),
   numTicksY = 4,
   numTicksX = 5,
-  showLegend,
 }: LineChartProps<D>) {
-  const list = (series ?? (y ? [{ key: "value", label: "", y }] : [])).map((s, i) => ({
-    dashed: false,
-    ...s,
-    color: s.color ?? chartColor(i),
-  }));
+  const list = resolveSeries(series, y);
   const times = data.map((d) => x(d).getTime());
 
   const scales = ({ innerWidth, innerHeight }: ChartFrameRenderProps) => {
-    const allY = list.flatMap((s) => data.map(s.y));
+    const allY = list.flatMap((s) => data.map((d) => s.y(d) ?? 0));
     const yMin = Math.min(0, ...allY);
     const yMax = Math.max(...allY);
     const yPad = (yMax - yMin) * 0.08;
@@ -82,14 +83,17 @@ export function LineChart<D>({
       label={label}
       height={height}
       count={list.length ? data.length : 0}
-      legend={(showLegend ?? list.length > 1) ? list : undefined}
+      legend={list.length > 1 ? list : undefined}
       readout={(i) => ({
         title: formatTitle(x(data[i]!)),
-        rows: list.map((s) => ({ label: s.label, value: formatValue(s.y(data[i]!)), color: s.color })),
+        rows: list.map((s) => {
+          const v = s.y(data[i]!);
+          return { label: s.label, value: v === null ? "—" : formatValue(v), color: s.color };
+        }),
       })}
       anchor={(i, frame) => {
         const { xScale, yScale } = scales(frame);
-        return { x: xScale(times[i]!), y: Math.min(...list.map((s) => yScale(s.y(data[i]!)))) };
+        return { x: xScale(times[i]!), y: Math.min(...list.map((s) => yScale(s.y(data[i]!) ?? 0))) };
       }}
     >
       {({ active, setActive, ...frame }) => {
@@ -122,11 +126,12 @@ export function LineChart<D>({
 
             {list.map((s) => (
               <Group key={s.key}>
-                {area && !s.dashed && (
+                {showArea && !s.isDashed && (
                   <AreaClosed
                     data={data}
+                    defined={(d) => s.y(d) !== null}
                     x={(d) => xScale(x(d).getTime())}
-                    y={(d) => yScale(s.y(d))}
+                    y={(d) => yScale(s.y(d) ?? 0)}
                     yScale={yScale}
                     curve={curveMonotoneX}
                     className="ct-area"
@@ -135,11 +140,12 @@ export function LineChart<D>({
                 )}
                 <LinePath
                   data={data}
+                  defined={(d) => s.y(d) !== null}
                   x={(d) => xScale(x(d).getTime())}
-                  y={(d) => yScale(s.y(d))}
+                  y={(d) => yScale(s.y(d) ?? 0)}
                   curve={curveMonotoneX}
                   className="ct-line"
-                  data-dashed={s.dashed || undefined}
+                  data-dashed={s.isDashed || undefined}
                   stroke={s.color}
                 />
               </Group>
@@ -148,9 +154,12 @@ export function LineChart<D>({
             {active !== null && (
               <>
                 <line x1={activeX} x2={activeX} y1={0} y2={innerHeight} className="ct-crosshair" />
-                {list.map((s) => (
-                  <circle key={s.key} cx={activeX} cy={yScale(s.y(data[active]!))} r={4} fill={s.color} className="ct-line-dot" />
-                ))}
+                {list.map((s) => {
+                  const v = s.y(data[active]!);
+                  return v === null ? null : (
+                    <circle key={s.key} cx={activeX} cy={yScale(v)} r={4} fill={s.color} className="ct-line-dot" />
+                  );
+                })}
               </>
             )}
 

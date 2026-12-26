@@ -1,20 +1,35 @@
 # Cartridge
 
-React Aria Components library with plain CSS in cascade layers. Spec: docs/spec.md. Visual reference: docs/reference/.
+React Aria Components library with plain CSS in cascade layers. How to use the components: `packages/cartridge/llms.txt` (generated). Built for agents first: one word for one idea, everywhere.
 
 ## Hard rules
 
 - Import only from `react-aria-components`. Render the RAC component as the wrapper's root so RAC contexts still work.
 - Merge `className`, `style` and `children` with `composeRenderProps`. Refs are props (React 19); no `forwardRef`.
-- API = RAC props + `variant` + `size` only. RAC prop names (`onPress`, `isDisabled`, `onChange(value)`). Form fields take `label`, `description`, `errorMessage`. No `as` prop, no icon props, no default exports, no `export *`.
+- API = RAC props + the vocabulary below. RAC prop names (`onPress`, `isDisabled`, `onChange(value)`). Form fields take `label`, `description`, `errorMessage`. No `as` prop, no icon props, no default exports, no `export *`.
 - Style only with tokens from `src/styles/tokens.css` (prefix `--ct-`). No hex colours, no literal px for size, radius, outline or shadow in component CSS.
 - All component CSS is inside `@layer cartridge.components`. Max specificity 0,2,0. No `!important`, no IDs, no inline styles except dynamic custom properties.
 - State comes from RAC data attributes: `data-hovered`, `data-pressed`, `data-focus-visible`, `data-selected`, `data-disabled`, `data-invalid`, `data-pending`.
-- Variants and sizes are attributes: `data-variant`, `data-size`. Controls read `--ct-control-h`, `--ct-control-px`, `--ct-control-radius`, `--ct-shadow-offset`, `--ct-icon`.
+- Tones, variants and sizes are attributes: `data-tone`, `data-variant`, `data-size`. Colour a tone with `--ct-tone-fill`, `--ct-tone-on-fill` and `--ct-tone-text`. Controls read `--ct-control-h`, `--ct-control-px`, `--ct-control-radius`, `--ct-shadow-offset`, `--ct-icon`.
 - Block shadow (`--ct-shadow`) only on pressable or floating things: buttons, menus, popovers, tooltips, dialogs. Cards, tiles and tables are flat. Shadow colour equals outline colour.
 - Colour roles: primary = blue, danger = red, accent = yellow (selection), success = green. Charts use `--ct-chart-*` in fixed order, never status or role colours.
 - Portalled UI (popover, modal, toast) must spread `useScopeAttrs()` so theme, density and intensity carry into the portal.
 - Never rely on hover. Never use colour as the only signal.
+
+## Vocabulary
+
+Types live in `src/vocabulary.ts`. `src/guide.test.ts` enforces this list.
+
+- `tone` is meaning: neutral, info, success, warning, danger. `variant` is strength: solid, outline, ghost, link. Never mix them.
+- `size` is sm, md, lg. Only Avatar adds xs and xl.
+- `placement` is where. Not side, not position.
+- On/off props start with `is`, `show` or `allows`.
+- One component per idea. Add a variant before adding a component: a drawer is `Dialog` with a `placement`, a stacked chart is `BarChart` with a `layout`.
+- Lists take `items` with a render function as well as children, so don't narrow `children` to `ReactNode`.
+- Spread the rest of the props and accept `ref` and `className` on anything with an element.
+- Every export has TSDoc: when to use it, what to use instead, and an `@example` that type-checks.
+
+After changing a component, run `pnpm guide` to rewrite `llms.txt` and `components.json`, and commit both.
 
 ## Definition of done
 
@@ -29,11 +44,12 @@ pnpm typecheck    # tsc --noEmit
 pnpm test         # vitest run
 pnpm storybook    # start docs app
 pnpm validate:palette
+pnpm --filter @longplay/cartridge guide   # rewrite llms.txt and components.json
 ```
 
 ## Ask before
 
-Adding a prop other than variant or size, adding a dependency, changing a token value, or adding a component not in the spec.
+Adding a word to the vocabulary, a prop React Aria does not have, adding a dependency, changing a token value, or adding a component.
 
 ## Phase roadmap
 
@@ -41,7 +57,7 @@ Adding a prop other than variant or size, adding a dependency, changing a token 
 |---|---|
 | 0. Bootstrap | Workspace, build, Storybook with toolbar, tokens, base, fonts, UIProvider |
 | 1. Core controls | Button, IconButton, LinkButton, ToggleButton, Link, TextField, TextArea, NumberField, SearchField, Checkbox, Radio, Switch, Select, ComboBox, Tag, Badge, Card, Stripe, Spinner |
-| 2. Overlays + nav | Popover, Tooltip, Menu, Dialog, Modal, Tabs, Toast, Disclosure |
+| 2. Overlays + nav | Popover, Tooltip, Menu, Dialog, Tabs, Toast, Disclosure |
 | 3. Data | Table, ListBox, GridList, Tree, Calendar, DatePicker, DateRangePicker, Slider, ProgressBar, Meter, Pagination |
-| 4. Charts | ChartFrame, ChartPalette, LineChart, BarChart, StackedBarChart, StatTile, Sparkline, then rest |
+| 4. Charts | ChartFrame, ChartPalette, LineChart, BarChart, StatTile, Sparkline, DonutChart, BarList, WaterfallChart, Treemap, CalendarHeatmap |
 | 5. Adoption | Migrate Henge (finance app), then second app. Cut 1.0. |

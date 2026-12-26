@@ -1,5 +1,4 @@
-import { useState, useRef, useId } from "react";
-import type { ReactNode } from "react";
+import { useState, useRef, useId, type ComponentProps, type ReactNode } from "react";
 import { Popover, Button, type Placement, composeRenderProps } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Link } from "../link";
@@ -7,21 +6,30 @@ import type { LinkProps } from "../link";
 import { cx } from "../../utils/cx";
 import { ChevronDown } from "lucide-react";
 
-// ── NavigationMenu container ────────────────────────────────────────────────
+export interface NavigationMenuProps extends ComponentProps<"nav"> {}
 
-export interface NavigationMenuProps {
-  children: ReactNode;
-  "aria-label"?: string;
-  className?: string;
-}
-
+/**
+ * The main links of a site or app. For commands use `Menubar`.
+ *
+ * @example
+ * <NavigationMenu aria-label="Main">
+ *   <NavigationMenuItem href="/" aria-current="page">Home</NavigationMenuItem>
+ *   <NavigationMenuTrigger label="More">
+ *     <NavigationMenuContent>
+ *       <NavigationMenuItem href="/rules">Rules</NavigationMenuItem>
+ *     </NavigationMenuContent>
+ *   </NavigationMenuTrigger>
+ * </NavigationMenu>
+ */
 export function NavigationMenu({
   children,
   "aria-label": ariaLabel = "Main navigation",
   className,
+  ...props
 }: NavigationMenuProps) {
   return (
     <nav
+      {...props}
       aria-label={ariaLabel}
       className={cx("ct-nav-menu", className)}
     >
@@ -32,33 +40,46 @@ export function NavigationMenu({
   );
 }
 
-// ── NavigationMenuItem — simple link ────────────────────────────────────────
+export interface NavigationMenuItemProps extends LinkProps {}
 
-export interface NavigationMenuItemProps extends LinkProps {
-  children: ReactNode;
-}
-
+/**
+ * One link. Set `aria-current="page"` on the page people are on.
+ *
+ * @example
+ * <NavigationMenu>
+ *   <NavigationMenuItem href="/" aria-current="page">Home</NavigationMenuItem>
+ * </NavigationMenu>
+ */
 export function NavigationMenuItem({ children, className, ...props }: NavigationMenuItemProps) {
   return (
     <li className="ct-nav-menu__item">
-      <Link
-        {...props}
-        className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}
-      >
+      <Link {...props} className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}>
         {children}
       </Link>
     </li>
   );
 }
 
-// ── NavigationMenuTrigger — item with dropdown ───────────────────────────────
-
 export interface NavigationMenuTriggerProps {
+  /** Text on the button */
   label: ReactNode;
+  /** One `NavigationMenuContent` */
   children: ReactNode;
   placement?: Placement;
 }
 
+/**
+ * Opens a panel with more links.
+ *
+ * @example
+ * <NavigationMenu>
+ *   <NavigationMenuTrigger label="More">
+ *     <NavigationMenuContent>
+ *       <NavigationMenuItem href="/rules">Rules</NavigationMenuItem>
+ *     </NavigationMenuContent>
+ *   </NavigationMenuTrigger>
+ * </NavigationMenu>
+ */
 export function NavigationMenuTrigger({
   label,
   children,
@@ -75,7 +96,6 @@ export function NavigationMenuTrigger({
         ref={triggerRef}
         className="ct-nav-menu__trigger"
         aria-expanded={isOpen}
-        aria-haspopup="menu"
         aria-controls={panelId}
         onPress={() => setIsOpen((v) => !v)}
       >
@@ -97,17 +117,22 @@ export function NavigationMenuTrigger({
   );
 }
 
-// ── NavigationMenuContent — panel content ────────────────────────────────────
+export interface NavigationMenuContentProps extends ComponentProps<"ul"> {}
 
-export interface NavigationMenuContentProps {
-  children: ReactNode;
-  className?: string;
-}
-
-export function NavigationMenuContent({ children, className }: NavigationMenuContentProps) {
+/**
+ * The list of links inside a `NavigationMenuTrigger`.
+ *
+ * @example
+ * <NavigationMenu>
+ *   <NavigationMenuTrigger label="More">
+ *     <NavigationMenuContent>
+ *       <NavigationMenuItem href="/tags">Tags</NavigationMenuItem>
+ *     </NavigationMenuContent>
+ *   </NavigationMenuTrigger>
+ * </NavigationMenu>
+ */
+export function NavigationMenuContent({ className, ...props }: NavigationMenuContentProps) {
   return (
-    <div className={cx("ct-nav-menu__content", className)}>
-      {children}
-    </div>
+    <ul role="list" {...props} className={cx("ct-nav-menu__content", className)} />
   );
 }

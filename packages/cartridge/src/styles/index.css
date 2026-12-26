@@ -3,6 +3,7 @@
 @import "./tokens.css";
 @import "./base.css";
 @import "./field.css";
+@import "./tone.css";
 @import "./fonts.css";
 
 /* Components (alphabetical) */
@@ -50,8 +51,6 @@
 @import "../components/breadcrumb/breadcrumb.css";
 @import "../components/button-group/button-group.css";
 @import "../components/context-menu/context-menu.css";
-@import "../components/drawer/drawer.css";
-@import "../components/hover-card/hover-card.css";
 @import "../components/input-group/input-group.css";
 @import "../components/kbd/kbd.css";
 @import "../components/menubar/menubar.css";

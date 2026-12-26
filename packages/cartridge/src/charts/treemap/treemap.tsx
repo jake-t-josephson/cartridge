@@ -2,7 +2,6 @@ import { ChartShell } from "../chart-shell/chart-shell";
 import { squarify } from "../_utils/squarify";
 
 export interface TreemapItem {
-  key: string;
   label: string;
   /** Sets the area. Zero and negative values are left out. */
   value: number;
@@ -12,8 +11,9 @@ export interface TreemapItem {
 
 export interface TreemapProps {
   data: TreemapItem[];
+  /** Names the chart for screen readers */
+  label: string;
   height?: number;
-  label?: string;
   formatValue?: (v: number) => string;
   /** The change that gets the strongest colour */
   changeLimit?: number;
@@ -31,7 +31,17 @@ function tint(change: number | null | undefined, limit: number): string {
   return `color-mix(in oklab, var(${change < 0 ? "--ct-delta-bad" : "--ct-delta-good"}) ${strength}%, var(--ct-surface))`;
 }
 
-/** Many parts of a whole at once: area is size, colour is change. Labels carry the sign too. */
+/**
+ * Many parts of a whole at once: area is size, colour is change. Suits holdings. For up to
+ * eight parts without a change use `DonutChart`.
+ *
+ * @example
+ * <Treemap
+ *   label="Holdings"
+ *   data={[{ label: "VTI", value: 42000, change: 0.18 }, { label: "BND", value: 12000, change: -0.03 }]}
+ *   formatValue={(v) => `$${v}`}
+ * />
+ */
 export function Treemap({ data, height = 280, label, formatValue = String, changeLimit = 0.25 }: TreemapProps) {
   const items = data.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
   const total = items.reduce((s, d) => s + d.value, 0);
@@ -65,7 +75,7 @@ export function Treemap({ data, height = 280, label, formatValue = String, chang
           const w = Math.max(0, t.width - GAP);
           const h = Math.max(0, t.height - GAP);
           return (
-            <g key={d.key} transform={`translate(${t.x},${t.y})`} onMouseEnter={() => setActive(t.index)}>
+            <g key={t.index} transform={`translate(${t.x},${t.y})`} onMouseEnter={() => setActive(t.index)}>
               <rect
                 width={w}
                 height={h}

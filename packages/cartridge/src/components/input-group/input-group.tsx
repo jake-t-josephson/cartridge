@@ -1,37 +1,32 @@
-import type { ReactNode, CSSProperties } from "react";
+import type { ComponentProps } from "react";
 import { cx } from "../../utils/cx";
 
-export interface InputAddonProps {
-  children: ReactNode;
-  className?: string;
-  /** Set true only for purely decorative addons (icons). Text addons like "USD" must remain visible to assistive tech. */
-  "aria-hidden"?: true;
+export interface InputGroupProps extends ComponentProps<"div"> {}
+
+/**
+ * Joins a field with text or a button on either side. Put help text and errors below the group.
+ *
+ * @example
+ * <InputGroup>
+ *   <InputAddon>$</InputAddon>
+ *   <TextField aria-label="Amount" />
+ * </InputGroup>
+ */
+export function InputGroup({ className, ...props }: InputGroupProps) {
+  return <div {...props} className={cx("ct-input-group", className)} />;
 }
 
-export function InputAddon({ children, className, "aria-hidden": ariaHidden }: InputAddonProps) {
-  return (
-    <div
-      className={cx("ct-input-addon", className)}
-      aria-hidden={ariaHidden}
-    >
-      {children}
-    </div>
-  );
-}
+export interface InputAddonProps extends ComponentProps<"div"> {}
 
-export interface InputGroupProps {
-  children: ReactNode;
-  className?: string;
-  style?: CSSProperties;
-}
-
-export function InputGroup({ children, className, style }: InputGroupProps) {
-  return (
-    <div
-      className={cx("ct-input-group", className)}
-      style={style}
-    >
-      {children}
-    </div>
-  );
+/**
+ * The text beside a field in an `InputGroup`. Say the unit in the field's label too.
+ *
+ * @example
+ * <InputGroup>
+ *   <TextField aria-label="Rate, percent" />
+ *   <InputAddon>%</InputAddon>
+ * </InputGroup>
+ */
+export function InputAddon({ className, ...props }: InputAddonProps) {
+  return <div {...props} className={cx("ct-input-addon", className)} />;
 }

@@ -1,50 +1,49 @@
 import {
+  Dialog,
+  type DialogProps,
+  OverlayArrow,
   Popover as RACPopover,
   type PopoverProps as RACPopoverProps,
-  DialogTrigger,
-  type DialogTriggerProps,
-  Dialog,
-  OverlayArrow,
   composeRenderProps,
 } from "react-aria-components";
+import type { RefAttributes } from "react";
 import { useScopeAttrs } from "../../provider/ui-provider";
-import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
 
-export interface PopoverProps extends Omit<RACPopoverProps, "children"> {
-  children: ReactNode;
-  /** Show arrow pointing to trigger */
-  arrow?: boolean;
+export interface PopoverProps extends Omit<RACPopoverProps, "children">, RefAttributes<HTMLElement> {
+  children: DialogProps["children"];
+  /** Names it for screen readers. Needed unless the content has a `<Heading slot="title">`. */
+  "aria-label"?: string;
+  /** Point an arrow at the button */
+  showArrow?: boolean;
 }
 
-export function Popover({ arrow = false, className, children, ...props }: PopoverProps) {
+/**
+ * A small panel beside the button that opened it. Goes inside `DialogTrigger`.
+ * For a list of actions use `Menu`; for a hint use `Tooltip`; for a real task use `Dialog`.
+ *
+ * @example
+ * <DialogTrigger>
+ *   <Button variant="outline">Details</Button>
+ *   <Popover aria-label="Details" placement="bottom">Last synced today</Popover>
+ * </DialogTrigger>
+ */
+export function Popover({ showArrow = false, className, children, "aria-label": ariaLabel, ...props }: PopoverProps) {
   const scopeAttrs = useScopeAttrs();
   return (
     <RACPopover
       {...props}
       {...scopeAttrs}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-popover", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-popover", cls))}
     >
-      {arrow && (
+      {showArrow && (
         <OverlayArrow className="ct-popover__arrow">
-          <svg viewBox="0 0 12 12" aria-hidden="true">
+          <svg viewBox="0 0 12 6" aria-hidden="true">
             <path d="M0 0 L6 6 L12 0" />
           </svg>
         </OverlayArrow>
       )}
-      <Dialog className="ct-popover__content">{children}</Dialog>
+      <Dialog aria-label={ariaLabel} className="ct-popover__content">{children}</Dialog>
     </RACPopover>
   );
-}
-
-// ── PopoverTrigger ────────────────────────────────────────────────────────────
-
-export interface PopoverTriggerProps extends DialogTriggerProps {
-  children: ReactNode;
-}
-
-export function PopoverTrigger(props: PopoverTriggerProps) {
-  return <DialogTrigger {...props} />;
 }

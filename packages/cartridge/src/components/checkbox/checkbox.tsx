@@ -3,19 +3,20 @@ import {
   type CheckboxProps as RACCheckboxProps,
   CheckboxGroup as RACCheckboxGroup,
   type CheckboxGroupProps as RACCheckboxGroupProps,
-  Label,
-  FieldError,
-  Text,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
-export interface CheckboxProps extends RACCheckboxProps {
-  /** Label text — required for accessibility (use aria-label if visually hidden) */
-  children?: ReactNode;
-}
+export interface CheckboxProps extends RACCheckboxProps, RefAttributes<HTMLLabelElement> {}
 
+/**
+ * Yes or no, applied when the form is saved. For a setting that applies at once, use `Switch`.
+ *
+ * @example
+ * <Checkbox onChange={(isSelected) => console.log(isSelected)}>Split this transaction</Checkbox>
+ */
 export function Checkbox({ className, children, ...props }: CheckboxProps) {
   return (
     <RACCheckbox
@@ -47,13 +48,18 @@ export function Checkbox({ className, children, ...props }: CheckboxProps) {
 
 // ── CheckboxGroup ─────────────────────────────────────────────────────────────
 
-export interface CheckboxGroupProps extends RACCheckboxGroupProps {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
-  children: ReactNode;
+export interface CheckboxGroupProps extends RACCheckboxGroupProps, FieldProps, RefAttributes<HTMLDivElement> {
 }
 
+/**
+ * Pick any number from a short list. For one choice use `RadioGroup`.
+ *
+ * @example
+ * <CheckboxGroup label="Accounts" defaultValue={["checking"]}>
+ *   <Checkbox value="checking">Checking</Checkbox>
+ *   <Checkbox value="savings">Savings</Checkbox>
+ * </CheckboxGroup>
+ */
 export function CheckboxGroup({
   label,
   description,
@@ -69,14 +75,13 @@ export function CheckboxGroup({
         cx("ct-checkbox-group", cls),
       )}
     >
-      {label && <Label className="ct-field__label">{label}</Label>}
-      {children}
-      {description && (
-        <Text slot="description" className="ct-field__description">
-          {description}
-        </Text>
-      )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
+      {composeRenderProps(children, (content) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          {content}
+          <FieldHelp description={description} errorMessage={errorMessage} />
+        </>
+      ))}
     </RACCheckboxGroup>
   );
 }

@@ -5,7 +5,7 @@ import type { Margin } from "../_utils/margin";
 export interface LegendItem {
   label: string;
   color: string;
-  dashed?: boolean;
+  isDashed?: boolean;
 }
 
 export interface ReadoutRow {
@@ -26,7 +26,7 @@ export interface ChartShellRenderProps extends ChartFrameRenderProps {
 }
 
 interface ChartShellProps {
-  label?: string;
+  label: string;
   height: number;
   margin?: Partial<Margin>;
   /** How many positions the arrow keys step through */
@@ -77,7 +77,7 @@ export function ChartShell({
     <div
       className="ct-chart"
       role="group"
-      aria-label={label ? `${label}. Use the left and right arrow keys to read values.` : undefined}
+      aria-label={`${label}. Use the left and right arrow keys to read values.`}
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onBlur={() => setActive(null)}
@@ -143,7 +143,7 @@ function Legend({ items }: { items: LegendItem[] }) {
         <div key={s.label} className="ct-chart-legend__item">
           <span
             className="ct-chart-legend__swatch"
-            data-dashed={s.dashed || undefined}
+            data-dashed={s.isDashed || undefined}
             style={{ "--ct-swatch": s.color } as CSSProperties}
           />
           {s.label}

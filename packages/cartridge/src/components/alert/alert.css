@@ -5,28 +5,15 @@
     gap: var(--ct-space-3);
     padding: var(--ct-space-3) var(--ct-space-4);
     border-radius: var(--ct-radius-md);
-    outline: var(--ct-outline-w) solid currentColor;
+    border: var(--ct-outline-w) solid var(--ct-tone-text);
+    background-color: color-mix(in srgb, var(--ct-tone-fill) 12%, var(--ct-surface));
+    color: var(--ct-fg);
     font-size: var(--ct-text-sm);
   }
 
-  .ct-alert[data-variant="info"] {
-    background: color-mix(in srgb, var(--ct-primary) 10%, transparent);
-    color: var(--ct-primary);
-  }
-
-  .ct-alert[data-variant="success"] {
-    background: color-mix(in srgb, var(--ct-status-good-bg) 12%, transparent);
-    color: var(--ct-status-good-bg);
-  }
-
-  .ct-alert[data-variant="warning"] {
-    background: color-mix(in srgb, var(--ct-status-warning-bg) 15%, transparent);
-    color: light-dark(var(--ct-status-serious-bg), var(--ct-status-warning-bg));
-  }
-
-  .ct-alert[data-variant="danger"] {
-    background: color-mix(in srgb, var(--ct-danger) 10%, transparent);
-    color: var(--ct-danger-text);
+  .ct-alert__icon {
+    flex-shrink: 0;
+    color: var(--ct-tone-text);
   }
 
   .ct-alert__body {

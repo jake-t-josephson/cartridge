@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import {
   Alert,
@@ -9,17 +8,14 @@ import {
   Button,
   ButtonGroup,
   ContextMenu,
-  Drawer,
-  DrawerTrigger,
-  HoverCard,
+  Dialog,
+  DialogTrigger,
   InputAddon,
   InputGroup,
   Kbd,
   Link,
   Menubar,
   MenubarMenu,
-  MenubarItem,
-  MenubarSeparator,
   MenuItem,
   Menu,
   NavigationMenu,
@@ -32,7 +28,7 @@ import {
   TextField,
   ToggleButton,
   ToggleGroup,
-} from "@jake-t-josephson/cartridge";
+} from "@longplay/cartridge";
 
 const meta: Meta = {
   title: "Phase 5 / shadcn parity",
@@ -47,11 +43,11 @@ export const AlertVariants: Story = {
   name: "Alert / All variants",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 480 }}>
-      <Alert variant="info" title="Info">Something you should know.</Alert>
-      <Alert variant="success" title="Success">Your changes were saved.</Alert>
-      <Alert variant="warning" title="Warning">This action is irreversible.</Alert>
-      <Alert variant="danger" title="Error">Failed to connect to the server.</Alert>
-      <Alert variant="info" title="Dismissible" onDismiss={() => alert("dismissed")}>
+      <Alert tone="info" title="Info">Something you should know.</Alert>
+      <Alert tone="success" title="Success">Your changes were saved.</Alert>
+      <Alert tone="warning" title="Warning">This action is irreversible.</Alert>
+      <Alert tone="danger" title="Error">Failed to connect to the server.</Alert>
+      <Alert tone="info" title="Dismissible" onDismiss={() => {}}>
         Click ✕ to dismiss.
       </Alert>
     </div>
@@ -69,8 +65,8 @@ export const AlertDialogDefault: Story = {
       description="This will permanently delete your account and all its data."
       confirmLabel="Delete"
       cancelLabel="Cancel"
-      variant="danger"
-      onConfirm={() => alert("confirmed")}
+      tone="danger"
+      onConfirm={() => new Promise((_, reject) => setTimeout(() => reject(new Error("Example failure")), 600))}
     />
   ),
 };
@@ -81,12 +77,11 @@ export const AvatarSizes: Story = {
   name: "Avatar / Sizes + fallback",
   render: () => (
     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      <Avatar size="xs" alt="Jake Josephson" />
-      <Avatar size="sm" alt="Jake Josephson" />
-      <Avatar size="md" alt="Jake Josephson" />
-      <Avatar size="lg" alt="Jake Josephson" />
-      <Avatar size="xl" alt="Jake Josephson" />
-      <Avatar size="md" src="https://github.com/github.png" alt="GitHub" />
+      <Avatar size="xs" alt="Sam Lee" />
+      <Avatar size="sm" alt="Sam Lee" />
+      <Avatar size="md" alt="Sam Lee" />
+      <Avatar size="lg" alt="Sam Lee" />
+      <Avatar size="xl" alt="Sam Lee" />
       <Avatar size="md" fallback="AB" />
     </div>
   ),
@@ -226,28 +221,6 @@ export const InputGroupDefault: Story = {
   ),
 };
 
-// ── HoverCard ─────────────────────────────────────────────────────────────────
-
-export const HoverCardDefault: Story = {
-  name: "HoverCard / Hover trigger",
-  render: () => (
-    <div style={{ padding: 40 }}>
-      <HoverCard
-        content={
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <strong>Jake Josephson</strong>
-            <span style={{ color: "var(--ct-fg-muted)", fontSize: 13 }}>
-              Building Amesbury Labs
-            </span>
-          </div>
-        }
-      >
-        <Link href="#">@jake</Link>
-      </HoverCard>
-    </div>
-  ),
-};
-
 // ── ContextMenu ────────────────────────────────────────────────────────────────
 
 export const ContextMenuDefault: Story = {
@@ -255,7 +228,7 @@ export const ContextMenuDefault: Story = {
   render: () => (
     <ContextMenu
       menu={
-        <Menu onAction={(key) => alert(key)}>
+        <Menu onAction={(key) => console.log(key)}>
           <MenuItem id="copy">Copy</MenuItem>
           <MenuItem id="cut">Cut</MenuItem>
           <MenuItem id="paste">Paste</MenuItem>
@@ -278,45 +251,21 @@ export const ContextMenuDefault: Story = {
   ),
 };
 
-// ── Drawer ───────────────────────────────────────────────────────────────────
+// ── Dialog from an edge ──────────────────────────────────────────────────────
 
-export const DrawerRight: Story = {
-  name: "Drawer / Right side",
+export const Drawers: Story = {
+  name: "Dialog / From each edge",
   render: () => (
-    <DrawerTrigger>
-      <Button>Open drawer</Button>
-      <Drawer aria-label="Settings" side="right">
-        {({ close }) => (
-          <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
-            <h2 style={{ margin: 0, fontFamily: "var(--ct-font-display)" }}>Settings</h2>
-            <p style={{ color: "var(--ct-fg-muted)", fontSize: 14, margin: 0 }}>
-              Your preferences are saved automatically.
-            </p>
-            <Button variant="ghost" onPress={close}>Close</Button>
-          </div>
-        )}
-      </Drawer>
-    </DrawerTrigger>
-  ),
-};
-
-export const DrawerBottom: Story = {
-  name: "Drawer / Bottom sheet",
-  render: () => (
-    <DrawerTrigger>
-      <Button>Open sheet</Button>
-      <Drawer aria-label="Share" side="bottom">
-        {({ close }) => (
-          <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
-            <h2 style={{ margin: 0, fontFamily: "var(--ct-font-display)" }}>Share</h2>
-            <div style={{ display: "flex", gap: 8 }}>
-              <Button variant="outline" onPress={close}>Copy link</Button>
-              <Button variant="ghost" onPress={close}>Cancel</Button>
-            </div>
-          </div>
-        )}
-      </Drawer>
-    </DrawerTrigger>
+    <div style={{ display: "flex", gap: 8 }}>
+      {(["left", "right", "top", "bottom"] as const).map((placement) => (
+        <DialogTrigger key={placement}>
+          <Button variant="outline">{placement}</Button>
+          <Dialog title="Settings" placement={placement}>
+            {({ close }) => <Button onPress={close}>Done</Button>}
+          </Dialog>
+        </DialogTrigger>
+      ))}
+    </div>
   ),
 };
 
@@ -342,23 +291,23 @@ export const MenubarDefault: Story = {
   render: () => (
     <Menubar aria-label="Application menu">
       <MenubarMenu label="File">
-        <MenubarItem id="new" shortcut="⌘N">New</MenubarItem>
-        <MenubarItem id="open" shortcut="⌘O">Open</MenubarItem>
-        <MenubarSeparator />
-        <MenubarItem id="save" shortcut="⌘S">Save</MenubarItem>
-        <MenubarItem id="saveas" shortcut="⇧⌘S">Save as…</MenubarItem>
+        <MenuItem id="new" shortcut="⌘N">New</MenuItem>
+        <MenuItem id="open" shortcut="⌘O">Open</MenuItem>
+        <Separator />
+        <MenuItem id="save" shortcut="⌘S">Save</MenuItem>
+        <MenuItem id="saveas" shortcut="⇧⌘S">Save as…</MenuItem>
       </MenubarMenu>
       <MenubarMenu label="Edit">
-        <MenubarItem id="undo" shortcut="⌘Z">Undo</MenubarItem>
-        <MenubarItem id="redo" shortcut="⌘Y">Redo</MenubarItem>
-        <MenubarSeparator />
-        <MenubarItem id="cut" shortcut="⌘X">Cut</MenubarItem>
-        <MenubarItem id="copy" shortcut="⌘C">Copy</MenubarItem>
-        <MenubarItem id="paste" shortcut="⌘V">Paste</MenubarItem>
+        <MenuItem id="undo" shortcut="⌘Z">Undo</MenuItem>
+        <MenuItem id="redo" shortcut="⌘Y">Redo</MenuItem>
+        <Separator />
+        <MenuItem id="cut" shortcut="⌘X">Cut</MenuItem>
+        <MenuItem id="copy" shortcut="⌘C">Copy</MenuItem>
+        <MenuItem id="paste" shortcut="⌘V">Paste</MenuItem>
       </MenubarMenu>
       <MenubarMenu label="View">
-        <MenubarItem id="sidebar">Toggle Sidebar</MenubarItem>
-        <MenubarItem id="fullscreen" shortcut="F11">Full Screen</MenubarItem>
+        <MenuItem id="sidebar">Toggle Sidebar</MenuItem>
+        <MenuItem id="fullscreen" shortcut="F11">Full Screen</MenuItem>
       </MenubarMenu>
     </Menubar>
   ),

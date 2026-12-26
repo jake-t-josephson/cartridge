@@ -1,6 +1,6 @@
 import type { Preview, Decorator } from "@storybook/react";
-import { UIProvider } from "@jake-t-josephson/cartridge";
-import "@jake-t-josephson/cartridge/styles.css";
+import { UIProvider } from "@longplay/cartridge";
+import "@longplay/cartridge/styles.css";
 
 const withProvider: Decorator = (Story, context) => {
   const { theme, density, intensity } = context.globals as {
@@ -10,7 +10,8 @@ const withProvider: Decorator = (Story, context) => {
   };
   return (
     <UIProvider theme={theme as "light" | "dark"} density={density as "default" | "compact" | "touch"} intensity={intensity as "expressive" | "calm"}>
-      <Story />
+      {/* Storybook's page stays white, so paint the surface components sit on in an app */}
+      <div style={{ background: "var(--ct-surface)", color: "var(--ct-fg)", padding: 16, minHeight: "100vh" }}><Story /></div>
     </UIProvider>
   );
 };
