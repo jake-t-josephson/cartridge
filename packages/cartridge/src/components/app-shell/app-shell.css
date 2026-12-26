@@ -1,8 +1,11 @@
 @layer cartridge.components {
   .ct-app-shell {
     display: flex;
+    box-sizing: border-box;
     background: var(--ct-bg);
+    padding-block-start: env(safe-area-inset-top);
     block-size: 100vh;
+    block-size: 100dvh;
     overflow: hidden;
     color: var(--ct-fg);
     font-family: var(--ct-font-body);
@@ -42,6 +45,10 @@
   .ct-app-shell__bar[data-bar="header"] {
     border-block-end: var(--ct-box-w) solid var(--ct-rule);
     padding-inline: var(--ct-space-5);
+  }
+
+  .ct-app-shell__bar[data-bar="bottom"] {
+    display: none;
   }
 
   .ct-app-shell__bar img,
@@ -119,8 +126,59 @@
 
   @media (max-width: 767px) {
     .ct-sidebar,
-    .ct-app-shell__bar:not([data-bar="top"]) {
+    .ct-app-shell__bar:is([data-bar="header"], [data-bar="footer"]) {
       display: none;
+    }
+
+    .ct-app-shell__bar[data-bar="bottom"] {
+      display: block;
+      border-block-start: var(--ct-box-w) solid var(--ct-rule);
+      padding-block-end: env(safe-area-inset-bottom);
+      block-size: auto;
+    }
+
+    .ct-app-shell__bar[data-bar="bottom"] .ct-nav-menu__list {
+      display: grid;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      gap: 0;
+      inline-size: 100%;
+    }
+
+    .ct-app-shell__bar[data-bar="bottom"] .ct-nav-menu {
+      display: block;
+    }
+
+    .ct-app-shell__bar[data-bar="bottom"]
+      .ct-nav-menu__item
+      > :is(.ct-nav-menu__link, .ct-nav-menu__trigger) {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      box-sizing: border-box;
+      background: none;
+      padding: 0;
+      inline-size: 100%;
+      block-size: 56px;
+      font-size: var(--ct-text-xs);
+    }
+
+    .ct-app-shell__bar[data-bar="bottom"]
+      :is(
+        .ct-nav-menu__link[aria-current="page"],
+        .ct-nav-menu__trigger[aria-expanded="true"]
+      ) {
+      color: var(--ct-primary);
+    }
+
+    .ct-app-shell__bar[data-bar="bottom"] .ct-nav-menu__chevron {
+      display: none;
+    }
+
+    body:has(.ct-app-shell__bar[data-bar="bottom"])
+      .ct-toast-region[data-placement^="bottom"] {
+      inset-block-end: calc(56px + env(safe-area-inset-bottom));
     }
   }
 

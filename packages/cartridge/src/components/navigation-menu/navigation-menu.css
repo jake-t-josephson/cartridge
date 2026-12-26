@@ -106,6 +106,12 @@
     gap: var(--ct-space-2);
   }
 
+  .ct-nav-menu__link img {
+    flex-shrink: 0;
+    inline-size: var(--ct-icon);
+    block-size: var(--ct-icon);
+  }
+
   .ct-nav-menu__link[data-focus-visible] {
     outline: var(--ct-focus-w) solid var(--ct-focus);
     outline-offset: var(--ct-focus-offset);

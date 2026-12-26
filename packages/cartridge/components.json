@@ -196,8 +196,8 @@
     "name": "AppShell",
     "group": "app-shell",
     "from": "@longplay/cartridge",
-    "description": "The frame around every page of an app: a sidebar, bars, and a panel that scrolls. Render\nit once, around your router. On a phone only the page and `topBar` show.",
-    "example": "<AppShell\n  sidebar={<Sidebar title=\"Loot\"><Text>Links</Text></Sidebar>}\n  header={<Text>Dashboard</Text>}\n>\n  <Page title=\"Dashboard\">Content</Page>\n</AppShell>",
+    "description": "The frame around every page of an app: a sidebar, bars, and a panel that scrolls. Render\nit once, around your router. On a phone only the page, `topBar` and `bottomBar` show.",
+    "example": "<AppShell\n  sidebar={<Sidebar title=\"Loot\"><Text>Links</Text></Sidebar>}\n  header={<Text>Dashboard</Text>}\n  bottomBar={\n    <NavigationMenu aria-label=\"Main pages\">\n      <NavigationMenuItem href=\"/henge\" aria-current=\"page\">Dashboard</NavigationMenuItem>\n      <NavigationMenuItem href=\"/henge/transactions\">Transactions</NavigationMenuItem>\n    </NavigationMenu>\n  }\n>\n  <Page title=\"Dashboard\">Content</Page>\n</AppShell>",
     "moreExamples": [],
     "props": [
       {
@@ -223,6 +223,12 @@
         "type": "ReactNode",
         "isRequired": false,
         "description": "The bar below the page"
+      },
+      {
+        "name": "bottomBar",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Links along the bottom on a phone, in place of the sidebar. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest."
       },
       {
         "name": "children",

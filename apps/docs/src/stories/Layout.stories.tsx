@@ -150,6 +150,25 @@ export const Collapsed: Story = {
   name: "AppShell / Collapsed",
   render: () => <AppShell sidebar={sidebar(true)}>{page}</AppShell>,
 };
+export const Phone: Story = {
+  name: "AppShell / Phone",
+  parameters: { viewport: { defaultViewport: "mobile1" } },
+  render: () => (
+    <AppShell
+      sidebar={sidebar()}
+      bottomBar={
+        <NavigationMenu aria-label="Main pages">
+          <NavigationMenuItem href="#" aria-current="page">
+            Dashboard
+          </NavigationMenuItem>
+          <NavigationMenuItem href="#">Transactions</NavigationMenuItem>
+        </NavigationMenu>
+      }
+    >
+      {page}
+    </AppShell>
+  ),
+};
 export const Private: Story = {
   name: "UIProvider / Amounts hidden",
   render: () => <UIProvider isPrivate>{page}</UIProvider>,

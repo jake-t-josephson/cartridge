@@ -176,18 +176,25 @@ Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
 ### AppShell
 
 The frame around every page of an app: a sidebar, bars, and a panel that scrolls. Render
-it once, around your router. On a phone only the page and `topBar` show.
+it once, around your router. On a phone only the page, `topBar` and `bottomBar` show.
 
 - `sidebar?`: `ReactNode` — A `Sidebar`
 - `topBar?`: `ReactNode` — The bar above the page, such as open pages
 - `header?`: `ReactNode` — The bar inside the page's panel, such as `Breadcrumbs`
 - `footer?`: `ReactNode` — The bar below the page
+- `bottomBar?`: `ReactNode` — Links along the bottom on a phone, in place of the sidebar. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest.
 - `children`: `ReactNode` — The page. Only this part scrolls.
 
 ```tsx
 <AppShell
   sidebar={<Sidebar title="Loot"><Text>Links</Text></Sidebar>}
   header={<Text>Dashboard</Text>}
+  bottomBar={
+    <NavigationMenu aria-label="Main pages">
+      <NavigationMenuItem href="/henge" aria-current="page">Dashboard</NavigationMenuItem>
+      <NavigationMenuItem href="/henge/transactions">Transactions</NavigationMenuItem>
+    </NavigationMenu>
+  }
 >
   <Page title="Dashboard">Content</Page>
 </AppShell>

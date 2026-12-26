@@ -17,6 +17,7 @@ import { ChevronDown } from "lucide-react";
 
 type Orientation = "horizontal" | "vertical";
 const OrientationContext = createContext<Orientation>("horizontal");
+const CloseContext = createContext<(() => void) | undefined>(undefined);
 
 export interface NavigationMenuProps extends ComponentProps<"nav"> {
   /** `vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page. */
@@ -75,12 +76,18 @@ export interface NavigationMenuItemProps extends Omit<LinkProps, "href"> {
 export function NavigationMenuItem({
   children,
   className,
+  onPress,
   ...props
 }: NavigationMenuItemProps) {
+  const close = useContext(CloseContext);
   return (
     <li className="ct-nav-menu__item">
       <Link
         {...(props as LinkProps)}
+        onPress={(event) => {
+          onPress?.(event);
+          close?.();
+        }}
         className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}
       >
         {children}
@@ -149,7 +156,9 @@ export function NavigationMenuTrigger({
           className="ct-nav-menu__panel"
           isNonModal
         >
-          <div id={panelId}>{children}</div>
+          <CloseContext value={() => setIsOpen(false)}>
+            <div id={panelId}>{children}</div>
+          </CloseContext>
         </Popover>
       )}
     </li>

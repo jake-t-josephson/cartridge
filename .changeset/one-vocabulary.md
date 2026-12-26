@@ -75,6 +75,9 @@ Shipped as one file per component, so an app only loads the ones a page uses.
 - `UIProvider isPrivate` blurs everything marked `isSensitive`.
 - A neutral `Badge` is a soft fill instead of a thick outline.
 
+- `AppShell` takes `bottomBar`: a `NavigationMenu` that replaces the sidebar on a phone. It keeps clear of the phone's own bars.
+- A `NavigationMenu` panel closes after a link in it is pressed.
+
 **For coding agents**
 
 - `npx cartridge mcp` is an MCP server: find a component, read its props, and check code against the real ones.

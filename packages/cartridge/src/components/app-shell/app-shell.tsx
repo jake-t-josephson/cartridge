@@ -10,18 +10,26 @@ export interface AppShellProps extends ComponentProps<"div"> {
   header?: ReactNode;
   /** The bar below the page */
   footer?: ReactNode;
+  /** Links along the bottom on a phone, in place of the sidebar. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest. */
+  bottomBar?: ReactNode;
   /** The page. Only this part scrolls. */
   children: ReactNode;
 }
 
 /**
  * The frame around every page of an app: a sidebar, bars, and a panel that scrolls. Render
- * it once, around your router. On a phone only the page and `topBar` show.
+ * it once, around your router. On a phone only the page, `topBar` and `bottomBar` show.
  *
  * @example
  * <AppShell
  *   sidebar={<Sidebar title="Loot"><Text>Links</Text></Sidebar>}
  *   header={<Text>Dashboard</Text>}
+ *   bottomBar={
+ *     <NavigationMenu aria-label="Main pages">
+ *       <NavigationMenuItem href="/henge" aria-current="page">Dashboard</NavigationMenuItem>
+ *       <NavigationMenuItem href="/henge/transactions">Transactions</NavigationMenuItem>
+ *     </NavigationMenu>
+ *   }
  * >
  *   <Page title="Dashboard">Content</Page>
  * </AppShell>
@@ -31,6 +39,7 @@ export function AppShell({
   topBar,
   header,
   footer,
+  bottomBar,
   className,
   children,
   ...props
@@ -56,6 +65,11 @@ export function AppShell({
           <footer className="ct-app-shell__bar" data-bar="footer">
             {footer}
           </footer>
+        )}
+        {bottomBar && (
+          <div className="ct-app-shell__bar" data-bar="bottom">
+            {bottomBar}
+          </div>
         )}
       </div>
     </div>
