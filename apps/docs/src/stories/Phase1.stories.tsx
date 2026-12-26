@@ -2,8 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 import {
   Badge,
   Button,
-  IconButton,
-  LinkButton,
   ToggleButton,
   Card,
   Stripe,
@@ -86,12 +84,12 @@ export const Buttons: Story = {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <Button isDisabled>Disabled</Button>
         <Button isPending>Loading</Button>
-        <IconButton aria-label="Settings" variant="outline">⚙</IconButton>
-        <IconButton aria-label="Syncing" variant="outline" isPending>⚙</IconButton>
+        <Button isIconOnly aria-label="Settings" variant="outline">⚙</Button>
+        <Button isIconOnly aria-label="Syncing" variant="outline" isPending>⚙</Button>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <ToggleButton>Toggle me</ToggleButton>
-        <LinkButton href="#">Link button</LinkButton>
+        <Button href="#">Link button</Button>
       </div>
     </div>
   ),

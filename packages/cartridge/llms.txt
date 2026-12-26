@@ -59,7 +59,7 @@ Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name
 
 | You want | Use |
 |---|---|
-| Do something / go somewhere | `Button` / `Link`, or `LinkButton` |
+| Do something / go somewhere | `Button` / `Button href`, or `Link` in a sentence |
 | A panel from the side | `Dialog placement="right"` |
 | Ask before something destructive | `AlertDialog tone="danger"` |
 | A small panel by a button | `DialogTrigger` with `Popover` |
@@ -184,47 +184,27 @@ One step in `Breadcrumbs`. Put a `Link` in all but the last.
 
 ### Button
 
-Does something when pressed. Use `onPress`, not `onClick`; `isPending` shows a spinner
-and blocks presses. Icons go in the children. To go to another page use `LinkButton`.
+Does something with `onPress`, or goes to a page with `href`. Icons go in the children;
+for an icon alone add `isIconOnly`. `isPending` shows a spinner and blocks presses.
+Inside a sentence use `Link`.
 
 - `variant?`: `"link" | "solid" | "outline" | "ghost"` — `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
 - `tone?`: `"neutral" | "danger"` — `danger` when it destroys something. Works with every variant.
 - `size?`: `"sm" | "md" | "lg"`
+- `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
+- `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
+- `href?`: `string` — Where it goes. Makes it a real link, which can't be `isPending`.
 
-Also: `isPending`, `autoFocus`, `isDisabled`, `onPress: (e: PressEvent) => void`, `type: "button" | "submit" | "reset"`, `name: string`, `value: string`
-
-```tsx
-<Button variant="outline" tone="danger" onPress={() => console.log("remove")}>Remove</Button>
-```
-
-### IconButton
-
-A square button with only an icon, for actions people already recognise.
-If the icon needs explaining, use `Button` with text.
-
-- `aria-label`: `string` — What it does, for screen readers. Required because there is no visible text.
-- `variant?`: `"link" | "solid" | "outline" | "ghost"` — `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
-- `tone?`: `"neutral" | "danger"` — `danger` when it destroys something. Works with every variant.
-- `size?`: `"sm" | "md" | "lg"`
-
-Also: `isPending`, `autoFocus`, `isDisabled`, `onPress: (e: PressEvent) => void`, `type: "button" | "submit" | "reset"`, `name: string`, `value: string`
+Also: `autoFocus`, `isDisabled`, `onPress: (e: PressEvent) => void`, `type: "button" | "submit" | "reset"`, `name: string`, `value: string`, `isPending`, `rel: string`, `target: HTMLAttributeAnchorTarget`, `hrefLang: string`, `download: string | boolean`
 
 ```tsx
-<IconButton aria-label="Close" variant="ghost" size="sm">✕</IconButton>
-```
+<Button variant="outline" onPress={() => console.log("saved")}>Save</Button>
 
-### LinkButton
+<Button variant="outline" tone="danger" onPress={() => console.log("removed")}>Remove</Button>
 
-Goes to another page but looks like a button. For a link inside a sentence use `Link`.
+<Button href="/henge/budgeting">Open budget</Button>
 
-- `variant?`: `"link" | "solid" | "outline" | "ghost"` — `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
-- `tone?`: `"neutral" | "danger"` — `danger` when it destroys something. Works with every variant.
-- `size?`: `"sm" | "md" | "lg"`
-
-Also: `autoFocus`, `rel: string`, `href: string`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `onPress: (e: PressEvent) => void`, `hrefLang: string`, `download: string | boolean`
-
-```tsx
-<LinkButton href="/henge/budgeting" variant="outline">Open budget</LinkButton>
+<Button isIconOnly aria-label="Close" variant="ghost">✕</Button>
 ```
 
 ### ToggleButton
@@ -582,7 +562,7 @@ Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: bo
 
 ```tsx
 <MenuTrigger>
-  <IconButton aria-label="More">…</IconButton>
+  <Button isIconOnly aria-label="More">…</Button>
   <Menu>
     <MenuItem onAction={() => console.log("copy")} shortcut="⌘C">Copy</MenuItem>
   </Menu>
@@ -1215,7 +1195,7 @@ Also: `triggerRef: RefObject<Element | null>`, `isEntering`, `isExiting`, `place
 
 ```tsx
 <TooltipTrigger>
-  <IconButton aria-label="Refresh">↻</IconButton>
+  <Button isIconOnly aria-label="Refresh">↻</Button>
   <Tooltip>Refresh</Tooltip>
 </TooltipTrigger>
 ```

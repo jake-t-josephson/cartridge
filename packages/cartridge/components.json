@@ -5,6 +5,7 @@
     "from": "@longplay/cartridge",
     "description": "Sets theme, density, intensity and language for everything inside it. Render it once,\nat the root. Pass `navigate` and `useHref` together to use your router for links.",
     "example": "<UIProvider theme=\"dark\" density=\"compact\" intensity=\"calm\">\n  <Button>Save</Button>\n</UIProvider>",
+    "moreExamples": [],
     "props": [
       {
         "name": "locale",
@@ -56,6 +57,7 @@
     "from": "@longplay/cartridge",
     "description": "The current theme, density and intensity as attributes. Spread them on anything you\nrender outside the page tree, so it looks the same. Cartridge does this for its own.",
     "example": "",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -64,6 +66,7 @@
     "from": "@longplay/cartridge",
     "description": "Joins class names, filtering falsy values.",
     "example": "",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -72,6 +75,7 @@
     "from": "@longplay/cartridge",
     "description": "A message that stays on the page, next to what it is about. For a confirmation that\ngoes away by itself, use `toastQueue`; to ask a question, use `AlertDialog`.",
     "example": "<Alert tone=\"danger\" title=\"Sync failed\">Your bank needs you to sign in again.</Alert>",
+    "moreExamples": [],
     "props": [
       {
         "name": "tone",
@@ -99,6 +103,7 @@
     "from": "@longplay/cartridge",
     "description": "Asks before doing one thing that matters. It runs `onConfirm` once, waits for it,\nand closes only if it worked. For forms or anything longer, use `Dialog`.",
     "example": "<AlertDialog\n  trigger={<Button variant=\"outline\" tone=\"danger\">Delete</Button>}\n  title=\"Delete this budget?\"\n  description=\"This can't be undone.\"\n  confirmLabel=\"Delete\"\n  tone=\"danger\"\n  onConfirm={async () => { await Promise.resolve(); }}\n/>",
+    "moreExamples": [],
     "props": [
       {
         "name": "trigger",
@@ -174,6 +179,7 @@
     "from": "@longplay/cartridge",
     "description": "A person or household as a picture, or initials when there is none.",
     "example": "<Avatar alt=\"Sam Lee\" src=\"/avatars/sam.png\" size=\"lg\" />",
+    "moreExamples": [],
     "props": [
       {
         "name": "src",
@@ -207,6 +213,7 @@
     "from": "@longplay/cartridge",
     "description": "A short status, such as \"Overdue\" or \"3 new\". Not pressable. For labels people pick\nor remove, use `Tag`; for a sentence, use `Alert`.",
     "example": "<Badge tone=\"warning\">Due soon</Badge>",
+    "moreExamples": [],
     "props": [
       {
         "name": "tone",
@@ -228,6 +235,7 @@
     "from": "@longplay/cartridge",
     "description": "Where this page sits, from the top down. The last item is the current page.",
     "example": "<Breadcrumbs>\n  <BreadcrumbItem><Link href=\"/settings\">Settings</Link></BreadcrumbItem>\n  <BreadcrumbItem>Categories</BreadcrumbItem>\n</Breadcrumbs>",
+    "moreExamples": [],
     "props": [
       {
         "name": "isDisabled",
@@ -261,21 +269,21 @@
     "from": "@longplay/cartridge",
     "description": "One step in `Breadcrumbs`. Put a `Link` in all but the last.",
     "example": "<Breadcrumbs>\n  <BreadcrumbItem>Settings</BreadcrumbItem>\n</Breadcrumbs>",
+    "moreExamples": [],
     "props": []
   },
   {
     "name": "Button",
     "group": "button",
     "from": "@longplay/cartridge",
-    "description": "Does something when pressed. Use `onPress`, not `onClick`; `isPending` shows a spinner\nand blocks presses. Icons go in the children. To go to another page use `LinkButton`.",
-    "example": "<Button variant=\"outline\" tone=\"danger\" onPress={() => console.log(\"remove\")}>Remove</Button>",
+    "description": "Does something with `onPress`, or goes to a page with `href`. Icons go in the children;\nfor an icon alone add `isIconOnly`. `isPending` shows a spinner and blocks presses.\nInside a sentence use `Link`.",
+    "example": "<Button variant=\"outline\" onPress={() => console.log(\"saved\")}>Save</Button>",
+    "moreExamples": [
+      "<Button variant=\"outline\" tone=\"danger\" onPress={() => console.log(\"removed\")}>Remove</Button>",
+      "<Button href=\"/henge/budgeting\">Open budget</Button>",
+      "<Button isIconOnly aria-label=\"Close\" variant=\"ghost\">✕</Button>"
+    ],
     "props": [
-      {
-        "name": "isPending",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the button is in a pending state. This disables press and hover events\nwhile retaining focusability, and announces the pending state to screen readers."
-      },
       {
         "name": "autoFocus",
         "type": "boolean",
@@ -313,6 +321,12 @@
         "description": "The value associated with the button's name when it's submitted with the form data."
       },
       {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the button is in a pending state. This disables press and hover events\nwhile retaining focusability, and announces the pending state to screen readers."
+      },
+      {
         "name": "variant",
         "type": "\"link\" | \"solid\" | \"outline\" | \"ghost\"",
         "isRequired": false,
@@ -329,96 +343,24 @@
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
         "description": ""
-      }
-    ]
-  },
-  {
-    "name": "IconButton",
-    "group": "button",
-    "from": "@longplay/cartridge",
-    "description": "A square button with only an icon, for actions people already recognise.\nIf the icon needs explaining, use `Button` with text.",
-    "example": "<IconButton aria-label=\"Close\" variant=\"ghost\" size=\"sm\">✕</IconButton>",
-    "props": [
+      },
+      {
+        "name": "isIconOnly",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Square, for just an icon people already recognise. Needs an `aria-label`."
+      },
       {
         "name": "aria-label",
         "type": "string",
-        "isRequired": true,
-        "description": "What it does, for screen readers. Required because there is no visible text."
-      },
-      {
-        "name": "isPending",
-        "type": "boolean",
         "isRequired": false,
-        "description": "Whether the button is in a pending state. This disables press and hover events\nwhile retaining focusability, and announces the pending state to screen readers."
+        "description": "What it does, for screen readers. Required with `isIconOnly`."
       },
       {
-        "name": "autoFocus",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the element should receive focus on render."
-      },
-      {
-        "name": "isDisabled",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the button is disabled."
-      },
-      {
-        "name": "onPress",
-        "type": "(e: PressEvent) => void",
-        "isRequired": false,
-        "description": "Handler that is called when the press is released over the target."
-      },
-      {
-        "name": "type",
-        "type": "\"button\" | \"submit\" | \"reset\"",
-        "isRequired": false,
-        "description": "The behavior of the button when used in an HTML form."
-      },
-      {
-        "name": "name",
+        "name": "href",
         "type": "string",
         "isRequired": false,
-        "description": "Submitted as a pair with the button's value as part of the form data."
-      },
-      {
-        "name": "value",
-        "type": "string",
-        "isRequired": false,
-        "description": "The value associated with the button's name when it's submitted with the form data."
-      },
-      {
-        "name": "variant",
-        "type": "\"link\" | \"solid\" | \"outline\" | \"ghost\"",
-        "isRequired": false,
-        "description": "`solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text"
-      },
-      {
-        "name": "tone",
-        "type": "\"neutral\" | \"danger\"",
-        "isRequired": false,
-        "description": "`danger` when it destroys something. Works with every variant."
-      },
-      {
-        "name": "size",
-        "type": "\"sm\" | \"md\" | \"lg\"",
-        "isRequired": false,
-        "description": ""
-      }
-    ]
-  },
-  {
-    "name": "LinkButton",
-    "group": "button",
-    "from": "@longplay/cartridge",
-    "description": "Goes to another page but looks like a button. For a link inside a sentence use `Link`.",
-    "example": "<LinkButton href=\"/henge/budgeting\" variant=\"outline\">Open budget</LinkButton>",
-    "props": [
-      {
-        "name": "autoFocus",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the element should receive focus on render."
+        "description": "Where it goes. Makes it a real link, which can't be `isPending`."
       },
       {
         "name": "rel",
@@ -427,28 +369,10 @@
         "description": "The relationship between the linked resource and the current page. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel)."
       },
       {
-        "name": "href",
-        "type": "string",
-        "isRequired": false,
-        "description": "A URL to link to. See [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#href)."
-      },
-      {
         "name": "target",
         "type": "HTMLAttributeAnchorTarget",
         "isRequired": false,
         "description": "The target window for the link. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#target)."
-      },
-      {
-        "name": "isDisabled",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the link is disabled."
-      },
-      {
-        "name": "onPress",
-        "type": "(e: PressEvent) => void",
-        "isRequired": false,
-        "description": "Handler that is called when the press is released over the target."
       },
       {
         "name": "hrefLang",
@@ -461,24 +385,6 @@
         "type": "string | boolean",
         "isRequired": false,
         "description": "Causes the browser to download the linked URL. A string may be provided to suggest a file name.\nSee [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#download)."
-      },
-      {
-        "name": "variant",
-        "type": "\"link\" | \"solid\" | \"outline\" | \"ghost\"",
-        "isRequired": false,
-        "description": "`solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text"
-      },
-      {
-        "name": "tone",
-        "type": "\"neutral\" | \"danger\"",
-        "isRequired": false,
-        "description": "`danger` when it destroys something. Works with every variant."
-      },
-      {
-        "name": "size",
-        "type": "\"sm\" | \"md\" | \"lg\"",
-        "isRequired": false,
-        "description": ""
       }
     ]
   },
@@ -488,6 +394,7 @@
     "from": "@longplay/cartridge",
     "description": "Stays pressed until pressed again. Put several in a `ToggleGroup`. For a setting that\ntakes effect at once, use `Switch`.",
     "example": "<ToggleButton onChange={(isSelected) => console.log(isSelected)}>Show hidden</ToggleButton>",
+    "moreExamples": [],
     "props": [
       {
         "name": "autoFocus",
@@ -545,6 +452,7 @@
     "from": "@longplay/cartridge",
     "description": "Joins buttons that belong together. If one stays chosen, use `ToggleGroup`.",
     "example": "<ButtonGroup aria-label=\"Zoom\">\n  <Button variant=\"outline\">In</Button>\n  <Button variant=\"outline\">Out</Button>\n</ButtonGroup>",
+    "moreExamples": [],
     "props": [
       {
         "name": "orientation",
@@ -560,6 +468,7 @@
     "from": "@longplay/cartridge",
     "description": "A month that is always visible, for picking one day. In a form, use `DatePicker`.\nDates come from `@internationalized/date`.",
     "example": "<Calendar aria-label=\"Payment date\" onChange={(date) => console.log(date.toString())} />",
+    "moreExamples": [],
     "props": [
       {
         "name": "errorMessage",
@@ -689,6 +598,7 @@
     "from": "@longplay/cartridge",
     "description": "Groups related content on a flat surface. It is not pressable.",
     "example": "<Card showStripe>\n  <Badge tone=\"success\">On track</Badge>\n</Card>",
+    "moreExamples": [],
     "props": [
       {
         "name": "showStripe",
@@ -710,6 +620,7 @@
     "from": "@longplay/cartridge",
     "description": "The four-colour bar, decoration only. For the top of a card use `showStripe` on `Card`.",
     "example": "<Stripe />",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -718,6 +629,7 @@
     "from": "@longplay/cartridge",
     "description": "Yes or no, applied when the form is saved. For a setting that applies at once, use `Switch`.",
     "example": "<Checkbox onChange={(isSelected) => console.log(isSelected)}>Split this transaction</Checkbox>",
+    "moreExamples": [],
     "props": [
       {
         "name": "inputRef",
@@ -817,6 +729,7 @@
     "from": "@longplay/cartridge",
     "description": "Pick any number from a short list. For one choice use `RadioGroup`.",
     "example": "<CheckboxGroup label=\"Accounts\" defaultValue={[\"checking\"]}>\n  <Checkbox value=\"checking\">Checking</Checkbox>\n  <Checkbox value=\"savings\">Savings</Checkbox>\n</CheckboxGroup>",
+    "moreExamples": [],
     "props": [
       {
         "name": "defaultValue",
@@ -904,6 +817,7 @@
     "from": "@longplay/cartridge",
     "description": "Pick from a long list by typing to filter it. Pass `defaultItems` to have it filter for\nyou, or `items` to filter yourself. For a handful of options use `Select`.",
     "example": "<ComboBox label=\"Merchant\" defaultItems={[{ id: \"1\", name: \"Coffee Bar\" }]}>\n  {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}\n</ComboBox>",
+    "moreExamples": [],
     "props": [
       {
         "name": "placeholder",
@@ -1111,6 +1025,7 @@
     "from": "@longplay/cartridge",
     "description": "A `Menu` that opens on right-click or the keyboard's menu key. It is easy to miss,\nso offer the same actions somewhere visible too.",
     "example": "<ContextMenu\n  menu={<Menu aria-label=\"Row actions\"><MenuItem id=\"hide\">Hide</MenuItem></Menu>}\n>\n  <Button variant=\"ghost\">Coffee, $4.50</Button>\n</ContextMenu>",
+    "moreExamples": [],
     "props": [
       {
         "name": "children",
@@ -1132,6 +1047,7 @@
     "from": "@longplay/cartridge",
     "description": "Type or pick one date. For a start and end, use `DateRangePicker`.\nDates come from `@internationalized/date`.",
     "example": "<DatePicker label=\"Due date\" onChange={(date) => console.log(date?.toString())} />",
+    "moreExamples": [],
     "props": [
       {
         "name": "size",
@@ -1321,6 +1237,7 @@
     "from": "@longplay/cartridge",
     "description": "Type or pick a start and end date.",
     "example": "<DateRangePicker label=\"Period\" onChange={(range) => console.log(range?.start, range?.end)} />",
+    "moreExamples": [],
     "props": [
       {
         "name": "size",
@@ -1516,6 +1433,7 @@
     "from": "@longplay/cartridge",
     "description": "Opens a `Dialog` or `Popover` when its button is pressed.\nNot needed when you control `Dialog` yourself with `isOpen`.",
     "example": "<DialogTrigger>\n  <Button>Edit</Button>\n  <Dialog title=\"Edit account\">Form goes here</Dialog>\n</DialogTrigger>",
+    "moreExamples": [],
     "props": [
       {
         "name": "children",
@@ -1549,6 +1467,7 @@
     "from": "@longplay/cartridge",
     "description": "A task or detail that needs the whole attention, over the page. Set `placement`\nto an edge for a drawer. To confirm one action, use `AlertDialog`; for something\nsmall beside its button, use `Popover`.",
     "example": "<DialogTrigger>\n  <Button variant=\"outline\">Filters</Button>\n  <Dialog title=\"Filters\" placement=\"right\">\n    {({ close }) => <Button onPress={close}>Done</Button>}\n  </Dialog>\n</DialogTrigger>",
+    "moreExamples": [],
     "props": [
       {
         "name": "title",
@@ -1618,6 +1537,7 @@
     "from": "@longplay/cartridge",
     "description": "A heading that opens to show more. To switch between equal views, use `Tabs`.",
     "example": "<Disclosure title=\"Advanced\">Extra settings</Disclosure>",
+    "moreExamples": [],
     "props": [
       {
         "name": "title",
@@ -1657,6 +1577,7 @@
     "from": "@longplay/cartridge",
     "description": "Several `Disclosure`s where opening one closes the others.",
     "example": "<DisclosureGroup allowsMultipleExpanded>\n  <Disclosure id=\"a\" title=\"Income\">Pay</Disclosure>\n  <Disclosure id=\"b\" title=\"Spending\">Bills</Disclosure>\n</DisclosureGroup>",
+    "moreExamples": [],
     "props": [
       {
         "name": "allowsMultipleExpanded",
@@ -1696,6 +1617,7 @@
     "from": "@longplay/cartridge",
     "description": "A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;\nfor columns use `Table`.",
     "example": "<GridList aria-label=\"Rules\" items={[{ id: \"1\", name: \"Coffee\" }]}>\n  {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}\n</GridList>",
+    "moreExamples": [],
     "props": [
       {
         "name": "disallowTypeAhead",
@@ -1825,6 +1747,7 @@
     "from": "@longplay/cartridge",
     "description": "One row in a `GridList`. Pass `textValue` when the content is not plain text.",
     "example": "<GridList aria-label=\"Rules\">\n  <GridListItem id=\"coffee\">Coffee</GridListItem>\n</GridList>",
+    "moreExamples": [],
     "props": [
       {
         "name": "value",
@@ -1906,6 +1829,7 @@
     "from": "@longplay/cartridge",
     "description": "Joins a field with text or a button on either side. Put help text and errors below the group.",
     "example": "<InputGroup>\n  <InputAddon>$</InputAddon>\n  <TextField aria-label=\"Amount\" />\n</InputGroup>",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -1914,6 +1838,7 @@
     "from": "@longplay/cartridge",
     "description": "The text beside a field in an `InputGroup`. Say the unit in the field's label too.",
     "example": "<InputGroup>\n  <TextField aria-label=\"Rate, percent\" />\n  <InputAddon>%</InputAddon>\n</InputGroup>",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -1922,6 +1847,7 @@
     "from": "@longplay/cartridge",
     "description": "A key on the keyboard. In a menu use `shortcut` on `MenuItem`.",
     "example": "<Kbd>⌘K</Kbd>",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -1930,6 +1856,7 @@
     "from": "@longplay/cartridge",
     "description": "Goes to another page. If it does something instead, use `Button`.",
     "example": "<Link href=\"/henge/transactions\" isQuiet>All transactions</Link>",
+    "moreExamples": [],
     "props": [
       {
         "name": "isQuiet",
@@ -1993,6 +1920,7 @@
     "from": "@longplay/cartridge",
     "description": "Options that stay visible, to pick one or several. When space is tight use `Select`;\nfor rows with buttons inside use `GridList`.",
     "example": "<ListBox aria-label=\"Accounts\" selectionMode=\"single\">\n  <ListBoxItem id=\"checking\">Checking</ListBoxItem>\n  <ListBoxItem id=\"savings\">Savings</ListBoxItem>\n</ListBox>",
+    "moreExamples": [],
     "props": [
       {
         "name": "selectionBehavior",
@@ -2116,6 +2044,7 @@
     "from": "@longplay/cartridge",
     "description": "One option in a `ListBox`, `Select` or `ComboBox`. `id` is the value you get back.\nSet `textValue` when the children are not plain text.",
     "example": "<Select label=\"Month\">\n  <ListBoxItem id=\"2026-12\">December</ListBoxItem>\n</Select>",
+    "moreExamples": [],
     "props": [
       {
         "name": "value",
@@ -2185,6 +2114,7 @@
     "from": "@longplay/cartridge",
     "description": "A titled group of `ListBoxItem`s, in a `ListBox`, `Select` or `ComboBox`.",
     "example": "<ListBox aria-label=\"Accounts\">\n  <ListBoxSection title=\"Cash\">\n    <ListBoxItem id=\"checking\">Checking</ListBoxItem>\n  </ListBoxSection>\n</ListBox>",
+    "moreExamples": [],
     "props": [
       {
         "name": "title",
@@ -2218,6 +2148,7 @@
     "from": "@longplay/cartridge",
     "description": "Opens a `Menu` when its button is pressed.",
     "example": "<MenuTrigger>\n  <Button variant=\"outline\">Actions</Button>\n  <Menu onAction={(id) => console.log(id)}>\n    <MenuItem id=\"rename\">Rename</MenuItem>\n    <MenuItem id=\"delete\" tone=\"danger\">Delete</MenuItem>\n  </Menu>\n</MenuTrigger>",
+    "moreExamples": [],
     "props": [
       {
         "name": "children",
@@ -2256,7 +2187,8 @@
     "group": "menu",
     "from": "@longplay/cartridge",
     "description": "A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` and\n`ContextMenu`. To choose a value in a form, use `Select`.",
-    "example": "<MenuTrigger>\n  <IconButton aria-label=\"More\">…</IconButton>\n  <Menu>\n    <MenuItem onAction={() => console.log(\"copy\")} shortcut=\"⌘C\">Copy</MenuItem>\n  </Menu>\n</MenuTrigger>",
+    "example": "<MenuTrigger>\n  <Button isIconOnly aria-label=\"More\">…</Button>\n  <Menu>\n    <MenuItem onAction={() => console.log(\"copy\")} shortcut=\"⌘C\">Copy</MenuItem>\n  </Menu>\n</MenuTrigger>",
+    "moreExamples": [],
     "props": [
       {
         "name": "placement",
@@ -2356,6 +2288,7 @@
     "from": "@longplay/cartridge",
     "description": "One action in a `Menu`. Shows a tick when the menu has a selection, and an arrow\nwhen it opens a submenu.",
     "example": "<MenuTrigger>\n  <Button variant=\"outline\">File</Button>\n  <Menu>\n    <MenuItem id=\"save\" shortcut=\"⌘S\">Save</MenuItem>\n  </Menu>\n</MenuTrigger>",
+    "moreExamples": [],
     "props": [
       {
         "name": "tone",
@@ -2443,6 +2376,7 @@
     "from": "@longplay/cartridge",
     "description": "A titled group inside a `Menu`. To split without a title, use `Separator`.",
     "example": "<MenuTrigger>\n  <Button variant=\"outline\">Edit</Button>\n  <Menu>\n    <MenuSection title=\"Clipboard\">\n      <MenuItem id=\"copy\">Copy</MenuItem>\n    </MenuSection>\n    <Separator />\n    <MenuItem id=\"delete\" tone=\"danger\">Delete</MenuItem>\n  </Menu>\n</MenuTrigger>",
+    "moreExamples": [],
     "props": [
       {
         "name": "title",
@@ -2512,6 +2446,7 @@
     "from": "@longplay/cartridge",
     "description": "Opens a second `Menu` from a `MenuItem`.",
     "example": "<MenuTrigger>\n  <Button variant=\"outline\">File</Button>\n  <Menu>\n    <SubmenuTrigger>\n      <MenuItem>Share</MenuItem>\n      <Menu>\n        <MenuItem id=\"email\">Email</MenuItem>\n      </Menu>\n    </SubmenuTrigger>\n  </Menu>\n</MenuTrigger>",
+    "moreExamples": [],
     "props": [
       {
         "name": "delay",
@@ -2527,6 +2462,7 @@
     "from": "@longplay/cartridge",
     "description": "A row of menus, as in a desktop app. Arrow keys move between them.\nFor links between pages, use `NavigationMenu`.",
     "example": "<Menubar aria-label=\"Editor\">\n  <MenubarMenu label=\"File\">\n    <MenuItem id=\"save\" shortcut=\"⌘S\">Save</MenuItem>\n  </MenubarMenu>\n</Menubar>",
+    "moreExamples": [],
     "props": [
       {
         "name": "orientation",
@@ -2542,6 +2478,7 @@
     "from": "@longplay/cartridge",
     "description": "One menu in a `Menubar`.",
     "example": "<Menubar aria-label=\"Editor\">\n  <MenubarMenu label=\"Edit\" onAction={(id) => console.log(id)}>\n    <MenuItem id=\"undo\">Undo</MenuItem>\n  </MenubarMenu>\n</Menubar>",
+    "moreExamples": [],
     "props": [
       {
         "name": "label",
@@ -2587,6 +2524,7 @@
     "from": "@longplay/cartridge",
     "description": "How full something is, such as a budget or a goal. For work in progress use\n`ProgressBar`; for a ranked list use `BarList` from the charts.",
     "example": "<Meter label=\"Groceries\" value={92} valueLabel=\"$460 of $500\" tone=\"warning\" />",
+    "moreExamples": [],
     "props": [
       {
         "name": "label",
@@ -2644,6 +2582,7 @@
     "from": "@longplay/cartridge",
     "description": "The main links of a site or app. For commands use `Menubar`.",
     "example": "<NavigationMenu aria-label=\"Main\">\n  <NavigationMenuItem href=\"/\" aria-current=\"page\">Home</NavigationMenuItem>\n  <NavigationMenuTrigger label=\"More\">\n    <NavigationMenuContent>\n      <NavigationMenuItem href=\"/rules\">Rules</NavigationMenuItem>\n    </NavigationMenuContent>\n  </NavigationMenuTrigger>\n</NavigationMenu>",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -2652,6 +2591,7 @@
     "from": "@longplay/cartridge",
     "description": "One link. Set `aria-current=\"page\"` on the page people are on.",
     "example": "<NavigationMenu>\n  <NavigationMenuItem href=\"/\" aria-current=\"page\">Home</NavigationMenuItem>\n</NavigationMenu>",
+    "moreExamples": [],
     "props": [
       {
         "name": "isQuiet",
@@ -2715,6 +2655,7 @@
     "from": "@longplay/cartridge",
     "description": "Opens a panel with more links.",
     "example": "<NavigationMenu>\n  <NavigationMenuTrigger label=\"More\">\n    <NavigationMenuContent>\n      <NavigationMenuItem href=\"/rules\">Rules</NavigationMenuItem>\n    </NavigationMenuContent>\n  </NavigationMenuTrigger>\n</NavigationMenu>",
+    "moreExamples": [],
     "props": [
       {
         "name": "label",
@@ -2742,6 +2683,7 @@
     "from": "@longplay/cartridge",
     "description": "The list of links inside a `NavigationMenuTrigger`.",
     "example": "<NavigationMenu>\n  <NavigationMenuTrigger label=\"More\">\n    <NavigationMenuContent>\n      <NavigationMenuItem href=\"/tags\">Tags</NavigationMenuItem>\n    </NavigationMenuContent>\n  </NavigationMenuTrigger>\n</NavigationMenu>",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -2750,6 +2692,7 @@
     "from": "@longplay/cartridge",
     "description": "An exact number, with step buttons. `formatOptions` handles money and percent.",
     "example": "<NumberField\n  label=\"Budget\"\n  minValue={0}\n  formatOptions={{ style: \"currency\", currency: \"USD\" }}\n  onChange={(value) => console.log(value)}\n/>",
+    "moreExamples": [],
     "props": [
       {
         "name": "size",
@@ -2897,6 +2840,7 @@
     "from": "@longplay/cartridge",
     "description": "Moves through numbered pages of results. You hold `page` and update it in `onChange`.",
     "example": "<Pagination page={3} totalPages={12} onChange={(page) => console.log(page)} />",
+    "moreExamples": [],
     "props": [
       {
         "name": "page",
@@ -2930,6 +2874,7 @@
     "from": "@longplay/cartridge",
     "description": "A small panel beside the button that opened it. Goes inside `DialogTrigger`.\nFor a list of actions use `Menu`; for a hint use `Tooltip`; for a real task use `Dialog`.",
     "example": "<DialogTrigger>\n  <Button variant=\"outline\">Details</Button>\n  <Popover aria-label=\"Details\" placement=\"bottom\">Last synced today</Popover>\n</DialogTrigger>",
+    "moreExamples": [],
     "props": [
       {
         "name": "aria-label",
@@ -3089,6 +3034,7 @@
     "from": "@longplay/cartridge",
     "description": "How far along some work is. Leave `value` out and set `isIndeterminate` when unknown.\nFor a level such as a budget, use `Meter`.",
     "example": "<ProgressBar label=\"Importing\" value={40} />",
+    "moreExamples": [],
     "props": [
       {
         "name": "label",
@@ -3152,6 +3098,7 @@
     "from": "@longplay/cartridge",
     "description": "One choice in a `RadioGroup`.",
     "example": "<RadioGroup label=\"Repeats\">\n  <Radio value=\"monthly\">Monthly</Radio>\n</RadioGroup>",
+    "moreExamples": [],
     "props": [
       {
         "name": "inputRef",
@@ -3191,6 +3138,7 @@
     "from": "@longplay/cartridge",
     "description": "Pick one from a few choices that should all be visible. For many, use `Select`.",
     "example": "<RadioGroup label=\"Repeats\" defaultValue=\"monthly\" onChange={(value) => console.log(value)}>\n  <Radio value=\"weekly\">Weekly</Radio>\n  <Radio value=\"monthly\">Monthly</Radio>\n</RadioGroup>",
+    "moreExamples": [],
     "props": [
       {
         "name": "defaultValue",
@@ -3284,6 +3232,7 @@
     "from": "@longplay/cartridge",
     "description": "Scrolls its content inside a fixed size. Give it an `aria-label`.",
     "example": "<ScrollArea maxHeight={240} aria-label=\"Activity\">Long content</ScrollArea>",
+    "moreExamples": [],
     "props": [
       {
         "name": "orientation",
@@ -3311,6 +3260,7 @@
     "from": "@longplay/cartridge",
     "description": "Text that filters or searches, with a clear button. Escape clears it.",
     "example": "<SearchField label=\"Search\" onChange={(text) => console.log(text)} />",
+    "moreExamples": [],
     "props": [
       {
         "name": "size",
@@ -3482,6 +3432,7 @@
     "from": "@longplay/cartridge",
     "description": "Pick one value from a short list. Read it with `value` and `onChange`, which use the\nitem's `id`. When people need to search the list use `ComboBox`; for actions use `Menu`.",
     "example": "<Select label=\"Account\" items={[{ id: \"a\", name: \"Checking\" }]} onChange={(id) => console.log(id)}>\n  {(account) => <ListBoxItem>{account.name}</ListBoxItem>}\n</Select>",
+    "moreExamples": [],
     "props": [
       {
         "name": "placeholder",
@@ -3653,6 +3604,7 @@
     "from": "@longplay/cartridge",
     "description": "A line between groups. Works in a `Menu` and a `Menubar` too.",
     "example": "<Separator orientation=\"horizontal\" />",
+    "moreExamples": [],
     "props": [
       {
         "name": "orientation",
@@ -3674,6 +3626,7 @@
     "from": "@longplay/cartridge",
     "description": "A grey shape where content is about to appear. For a wait with no known shape, use `Spinner`.",
     "example": "<Skeleton width=\"60%\" height={16} />",
+    "moreExamples": [],
     "props": [
       {
         "name": "width",
@@ -3701,6 +3654,7 @@
     "from": "@longplay/cartridge",
     "description": "Pick a rough amount by dragging. Give it two numbers for a range. When the exact\nnumber matters, use `NumberField`.",
     "example": "<Slider label=\"Amount\" defaultValue={[20, 80]} maxValue={200} onChange={(range) => console.log(range)} />",
+    "moreExamples": [],
     "props": [
       {
         "name": "label",
@@ -3788,6 +3742,7 @@
     "from": "@longplay/cartridge",
     "description": "Something is loading. `Button` shows its own with `isPending`.",
     "example": "<Spinner label=\"Loading accounts\" />",
+    "moreExamples": [],
     "props": [
       {
         "name": "label",
@@ -3809,6 +3764,7 @@
     "from": "@longplay/cartridge",
     "description": "Turns a setting on or off at once. In a form that gets saved, use `Checkbox`.",
     "example": "<Switch defaultSelected onChange={(isSelected) => console.log(isSelected)}>Dark mode</Switch>",
+    "moreExamples": [],
     "props": [
       {
         "name": "inputRef",
@@ -3878,6 +3834,7 @@
     "from": "@longplay/cartridge",
     "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.",
     "example": "<Table aria-label=\"Transactions\" selectionMode=\"multiple\">\n  <TableHeader>\n    <Column isRowHeader>Merchant</Column>\n    <Column isNumeric>Amount</Column>\n  </TableHeader>\n  <TableBody items={[{ id: \"1\", merchant: \"Coffee Bar\", amount: \"$4.50\" }]}>\n    {(row) => <Row><Cell>{row.merchant}</Cell><Cell isNumeric>{row.amount}</Cell></Row>}\n  </TableBody>\n</Table>",
+    "moreExamples": [],
     "props": [
       {
         "name": "isStriped",
@@ -4013,6 +3970,7 @@
     "from": "@longplay/cartridge",
     "description": "The `Column`s of a `Table`.",
     "example": "<Table aria-label=\"Accounts\">\n  <TableHeader><Column isRowHeader>Account</Column></TableHeader>\n  <TableBody><Row><Cell>Checking</Cell></Row></TableBody>\n</Table>",
+    "moreExamples": [],
     "props": [
       {
         "name": "columns",
@@ -4034,6 +3992,7 @@
     "from": "@longplay/cartridge",
     "description": "One column heading. Mark the column that names the row with `isRowHeader`.\n`allowsSorting` shows an arrow; you sort the rows, using `onSortChange` on the `Table`.",
     "example": "<Table aria-label=\"Accounts\" onSortChange={(sort) => console.log(sort.column, sort.direction)}>\n  <TableHeader><Column id=\"name\" isRowHeader allowsSorting>Account</Column></TableHeader>\n  <TableBody><Row><Cell>Checking</Cell></Row></TableBody>\n</Table>",
+    "moreExamples": [],
     "props": [
       {
         "name": "isNumeric",
@@ -4103,6 +4062,7 @@
     "from": "@longplay/cartridge",
     "description": "The `Row`s of a `Table`. Pass `renderEmptyState` for when there are none.",
     "example": "<Table aria-label=\"Accounts\">\n  <TableHeader><Column isRowHeader>Account</Column></TableHeader>\n  <TableBody renderEmptyState={() => \"No accounts yet\"}>{[]}</TableBody>\n</Table>",
+    "moreExamples": [],
     "props": [
       {
         "name": "renderEmptyState",
@@ -4130,6 +4090,7 @@
     "from": "@longplay/cartridge",
     "description": "One row, with one `Cell` per `Column`. `id` is what selection gives you back.",
     "example": "<Table aria-label=\"Accounts\" onRowAction={(id) => console.log(id)}>\n  <TableHeader><Column isRowHeader>Account</Column></TableHeader>\n  <TableBody><Row id=\"checking\"><Cell>Checking</Cell></Row></TableBody>\n</Table>",
+    "moreExamples": [],
     "props": [
       {
         "name": "columns",
@@ -4223,6 +4184,7 @@
     "from": "@longplay/cartridge",
     "description": "One value in a `Row`.",
     "example": "<Table aria-label=\"Accounts\">\n  <TableHeader><Column isRowHeader>Account</Column><Column isNumeric>Balance</Column></TableHeader>\n  <TableBody><Row><Cell>Checking</Cell><Cell isNumeric>$2,140.00</Cell></Row></TableBody>\n</Table>",
+    "moreExamples": [],
     "props": [
       {
         "name": "isNumeric",
@@ -4262,6 +4224,7 @@
     "from": "@longplay/cartridge",
     "description": "Switches between views in the same place. For separate pages use `NavigationMenu`;\nfor filtering one view use `ToggleGroup`.",
     "example": "<Tabs defaultSelectedKey=\"spending\">\n  <TabList aria-label=\"Report\">\n    <Tab id=\"spending\">Spending</Tab>\n    <Tab id=\"income\">Income</Tab>\n  </TabList>\n  <TabPanel id=\"spending\">Spending chart</TabPanel>\n  <TabPanel id=\"income\">Income chart</TabPanel>\n</Tabs>",
+    "moreExamples": [],
     "props": [
       {
         "name": "disabledKeys",
@@ -4313,6 +4276,7 @@
     "from": "@longplay/cartridge",
     "description": "The row of `Tab`s. Needs an `aria-label`.",
     "example": "<Tabs defaultSelectedKey=\"all\">\n  <TabList aria-label=\"Accounts\">\n    <Tab id=\"all\">All</Tab>\n  </TabList>\n  <TabPanel id=\"all\">Every account</TabPanel>\n</Tabs>",
+    "moreExamples": [],
     "props": [
       {
         "name": "items",
@@ -4334,6 +4298,7 @@
     "from": "@longplay/cartridge",
     "description": "One tab. Its `id` matches a `TabPanel`.",
     "example": "<Tabs defaultSelectedKey=\"open\">\n  <TabList aria-label=\"Bills\">\n    <Tab id=\"open\">Open</Tab>\n  </TabList>\n  <TabPanel id=\"open\">Open bills</TabPanel>\n</Tabs>",
+    "moreExamples": [],
     "props": [
       {
         "name": "isDisabled",
@@ -4385,6 +4350,7 @@
     "from": "@longplay/cartridge",
     "description": "What a `Tab` shows. Its `id` matches the tab.",
     "example": "<Tabs defaultSelectedKey=\"paid\">\n  <TabList aria-label=\"Bills\">\n    <Tab id=\"paid\">Paid</Tab>\n  </TabList>\n  <TabPanel id=\"paid\">Paid bills</TabPanel>\n</Tabs>",
+    "moreExamples": [],
     "props": [
       {
         "name": "shouldForceMount",
@@ -4400,6 +4366,7 @@
     "from": "@longplay/cartridge",
     "description": "One label in a `TagGroup`; it does not work outside one. For a status, use `Badge`.",
     "example": "<TagGroup label=\"Tags\" onRemove={(ids) => console.log(ids)}>\n  <Tag id=\"trip\">Trip</Tag>\n</TagGroup>",
+    "moreExamples": [],
     "props": [
       {
         "name": "textValue",
@@ -4463,6 +4430,7 @@
     "from": "@longplay/cartridge",
     "description": "Labels people can pick (`selectionMode`) or remove (`onRemove`). Put `Tag`s directly inside.",
     "example": "<TagGroup label=\"Show\" selectionMode=\"multiple\" items={[{ id: \"food\", name: \"Food\" }]}>\n  {(tag) => <Tag>{tag.name}</Tag>}\n</TagGroup>",
+    "moreExamples": [],
     "props": [
       {
         "name": "label",
@@ -4556,6 +4524,7 @@
     "from": "@longplay/cartridge",
     "description": "Several lines of text. For one line use `TextField`.",
     "example": "<TextArea label=\"Notes\" onChange={(text) => console.log(text)} />",
+    "moreExamples": [],
     "props": [
       {
         "name": "rows",
@@ -4721,6 +4690,7 @@
     "from": "@longplay/cartridge",
     "description": "One line of text. Numbers go in `NumberField`, searches in `SearchField`.",
     "example": "<TextField label=\"Name\" description=\"Shown on your budget\" isRequired onChange={(text) => console.log(text)} />",
+    "moreExamples": [],
     "props": [
       {
         "name": "size",
@@ -4880,6 +4850,7 @@
     "from": "@longplay/cartridge",
     "description": "Where toasts appear. Render it once, near the root of the app.",
     "example": "<UIProvider>\n  <ToastRegion placement=\"bottom end\" />\n</UIProvider>",
+    "moreExamples": [],
     "props": [
       {
         "name": "placement",
@@ -4895,6 +4866,7 @@
     "from": "@longplay/cartridge",
     "description": "Shows a short message that goes away by itself, from anywhere in the app. Needs one\n`ToastRegion` on the page. If people must act on it, use `Alert` or `AlertDialog`.",
     "example": "<Button onPress={() => { toastQueue.add(\"Budget saved\", { tone: \"success\" }); }}>Save</Button>",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -4903,6 +4875,7 @@
     "from": "@longplay/cartridge",
     "description": "A row of `ToggleButton`s where one or more stay chosen. To switch pages of content use `Tabs`.",
     "example": "<ToggleGroup aria-label=\"Period\" selectionMode=\"single\" disallowEmptySelection defaultSelectedKeys={[\"month\"]}>\n  <ToggleButton id=\"month\">Month</ToggleButton>\n  <ToggleButton id=\"year\">Year</ToggleButton>\n</ToggleGroup>",
+    "moreExamples": [],
     "props": [
       {
         "name": "orientation",
@@ -4953,7 +4926,8 @@
     "group": "tooltip",
     "from": "@longplay/cartridge",
     "description": "A short hint on hover or focus. Touch screens never show it, so nothing essential goes here.\nFor content people press, use `Popover`.",
-    "example": "<TooltipTrigger>\n  <IconButton aria-label=\"Refresh\">↻</IconButton>\n  <Tooltip>Refresh</Tooltip>\n</TooltipTrigger>",
+    "example": "<TooltipTrigger>\n  <Button isIconOnly aria-label=\"Refresh\">↻</Button>\n  <Tooltip>Refresh</Tooltip>\n</TooltipTrigger>",
+    "moreExamples": [],
     "props": [
       {
         "name": "triggerRef",
@@ -5035,6 +5009,7 @@
     "from": "@longplay/cartridge",
     "description": "Pairs one focusable element with its `Tooltip`.",
     "example": "<TooltipTrigger delay={300}>\n  <Button>Sync</Button>\n  <Tooltip placement=\"top\">Last synced today</Tooltip>\n</TooltipTrigger>",
+    "moreExamples": [],
     "props": [
       {
         "name": "isDisabled",
@@ -5092,6 +5067,7 @@
     "from": "@longplay/cartridge",
     "description": "Nested items that open and close. For one level use `GridList`.",
     "example": "<Tree aria-label=\"Categories\" selectionMode=\"single\">\n  <TreeItem id=\"food\" textValue=\"Food\">\n    Food\n    <TreeItem id=\"coffee\" textValue=\"Coffee\">Coffee</TreeItem>\n  </TreeItem>\n</Tree>",
+    "moreExamples": [],
     "props": [
       {
         "name": "selectionBehavior",
@@ -5221,6 +5197,7 @@
     "from": "@longplay/cartridge",
     "description": "One item in a `Tree`. Nest `TreeItem`s inside it. `textValue` is its plain name.",
     "example": "<Tree aria-label=\"Categories\">\n  <TreeItem id=\"food\" textValue=\"Food\">Food</TreeItem>\n</Tree>",
+    "moreExamples": [],
     "props": [
       {
         "name": "children",
@@ -5314,6 +5291,7 @@
     "from": "@longplay/cartridge",
     "description": "The checkbox for a `TreeItem` when the `Tree` allows several selections.",
     "example": "<Tree aria-label=\"Categories\" selectionMode=\"multiple\">\n  <TreeItem id=\"food\" textValue=\"Food\"><TreeItemCheckbox /> Food</TreeItem>\n</Tree>",
+    "moreExamples": [],
     "props": [
       {
         "name": "slot",
@@ -5329,6 +5307,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "A blank, responsive SVG for drawing a chart Cartridge doesn't have. Try the ready-made\ncharts first.",
     "example": "<ChartFrame label=\"Custom\" height={120}>\n  {({ innerWidth }) => <rect width={innerWidth} height={8} fill=\"var(--ct-chart-1)\" />}\n</ChartFrame>",
+    "moreExamples": [],
     "props": [
       {
         "name": "height",
@@ -5362,6 +5341,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "How amounts change over time. Point at it, or use the arrow keys, to read every line at\nonce. For totals per month use `BarChart`; for a tiny trend beside a number use `Sparkline`.",
     "example": "<LineChart\n  label=\"Spending so far\"\n  data={[{ day: \"2026-12-01\", now: 40, before: 55 }, { day: \"2026-12-02\", now: 90, before: 80 }]}\n  x={(d) => new Date(`${d.day}T00:00`)}\n  series={[\n    { key: \"now\", label: \"This month\", y: (d) => d.now },\n    { key: \"before\", label: \"Last month\", y: (d) => d.before, isDashed: true },\n  ]}\n  showArea\n/>",
+    "moreExamples": [],
     "props": [
       {
         "name": "data",
@@ -5449,6 +5429,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "Compares amounts between categories or months. Point at it, or use the arrow keys, to\nread every value. For many points over time use `LineChart`; for long names use\n`BarList`; for how a total is reached use `WaterfallChart`.",
     "example": "<BarChart\n  label=\"Income and spending\"\n  data={[{ month: \"Nov\", income: 6200, spending: 4100 }, { month: \"Dec\", income: 6200, spending: 5300 }]}\n  x={(d) => d.month}\n  series={[\n    { key: \"in\", label: \"Income\", y: (d) => d.income },\n    { key: \"out\", label: \"Spending\", y: (d) => d.spending },\n  ]}\n  line={{ key: \"net\", label: \"Net\", y: (d) => d.income - d.spending }}\n  formatY={(v) => `$${v}`}\n/>",
+    "moreExamples": [],
     "props": [
       {
         "name": "data",
@@ -5554,6 +5535,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "A tiny trend without axes, to sit beside a number. To let people read values, use `LineChart`.",
     "example": "<Sparkline\n  label=\"Balance, last 3 days\"\n  data={[{ day: 1, value: 10 }, { day: 2, value: 14 }, { day: 3, value: 12 }]}\n  x={(d) => new Date(2026, 11, d.day)}\n  y={(d) => d.value}\n/>",
+    "moreExamples": [],
     "props": [
       {
         "name": "data",
@@ -5605,6 +5587,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "One headline number with how it changed. Direction and tone are separate, because up is\nnot always good.",
     "example": "<StatTile label=\"Spending\" value=\"$4,120\" delta=\"+12%\" direction=\"up\" tone=\"danger\" />",
+    "moreExamples": [],
     "props": [
       {
         "name": "label",
@@ -5650,6 +5633,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "Parts of a whole, at most eight. Every slice is listed with its value and share. To\ncompare sizes closely use `BarList`; for many parts use `Treemap`.",
     "example": "<DonutChart\n  label=\"Spending by category\"\n  data={[{ label: \"Rent\", value: 1850 }, { label: \"Food\", value: 940 }]}\n  formatValue={(v) => `$${v}`}\n/>",
+    "moreExamples": [],
     "props": [
       {
         "name": "data",
@@ -5701,6 +5685,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "A ranked list with a bar per row, for long names or comparing each row with its own\nlimit. For one amount against one limit use `Meter`.",
     "example": "<BarList\n  label=\"Budgets\"\n  data={[{ label: \"Food\", value: 940, target: 800 }, { label: \"Travel\", value: 120, target: 300 }]}\n  formatValue={(v) => `$${v}`}\n/>",
+    "moreExamples": [],
     "props": [
       {
         "name": "data",
@@ -5746,6 +5731,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "How a total is reached: each change floats from where the last one ended. For parts\nwithout an order use `DonutChart`.",
     "example": "<WaterfallChart\n  label=\"Where income went\"\n  data={[\n    { label: \"Income\", value: 6200 },\n    { label: \"Rent\", value: -1850 },\n    { label: \"Left over\", isTotal: true },\n  ]}\n  formatY={(v) => `$${v}`}\n/>",
+    "moreExamples": [],
     "props": [
       {
         "name": "data",
@@ -5791,6 +5777,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "Many parts of a whole at once: area is size, colour is change. Suits holdings. For up to\neight parts without a change use `DonutChart`.",
     "example": "<Treemap\n  label=\"Holdings\"\n  data={[{ label: \"VTI\", value: 42000, change: 0.18 }, { label: \"BND\", value: 12000, change: -0.03 }]}\n  formatValue={(v) => `$${v}`}\n/>",
+    "moreExamples": [],
     "props": [
       {
         "name": "data",
@@ -5830,6 +5817,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "One month, darker on bigger days, with each amount printed. For a trend across months\nuse `LineChart`.",
     "example": "<CalendarHeatmap\n  label=\"Spending by day in December\"\n  month=\"2026-12\"\n  values={{ \"2026-12-01\": 1850, \"2026-12-04\": 62 }}\n  formatValue={(v) => `$${v}`}\n/>",
+    "moreExamples": [],
     "props": [
       {
         "name": "month",
@@ -5881,6 +5869,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "CSS variable references for the 8-slot categorical palette.",
     "example": "",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -5889,6 +5878,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "Returns the CSS variable for a series by index (wraps after 8).",
     "example": "",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -5897,6 +5887,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "Colour of grid lines, for a custom `ChartFrame`.",
     "example": "",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -5905,6 +5896,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "Colour of axis lines, for a custom `ChartFrame`.",
     "example": "",
+    "moreExamples": [],
     "props": []
   },
   {
@@ -5913,6 +5905,7 @@
     "from": "@longplay/cartridge/charts",
     "description": "Colour for marks that should recede, for a custom `ChartFrame`.",
     "example": "",
+    "moreExamples": [],
     "props": []
   }
 ]

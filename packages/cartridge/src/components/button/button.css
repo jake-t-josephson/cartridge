@@ -16,7 +16,8 @@
     text-decoration: none;
 
     border: var(--ct-outline-w) solid var(--ct-outline);
-    box-shadow: var(--ct-shadow);
+    --ct-button-edge: var(--ct-outline);
+    box-shadow: 0 var(--ct-shadow-offset) 0 var(--ct-button-edge);
 
     transition:
       box-shadow var(--ct-dur-fast) var(--ct-ease),
@@ -98,7 +99,8 @@
 
   .ct-button[data-tone="danger"]:not([data-variant="solid"]) {
     background-color: transparent;
-    border-color: var(--ct-tone-fill);
+    border-color: var(--ct-tone-text);
+    --ct-button-edge: var(--ct-tone-text);
     color: var(--ct-tone-text);
   }
 
@@ -134,7 +136,7 @@
 
   /* ── Icon-only button (square) ─────────────────────────────────── */
 
-  .ct-button--icon {
+  .ct-button[data-icon-only] {
     padding-inline: 0;
     inline-size: var(--ct-control-h);
   }

@@ -18,7 +18,7 @@ export interface TooltipProps extends RACTooltipProps, RefAttributes<HTMLDivElem
  *
  * @example
  * <TooltipTrigger>
- *   <IconButton aria-label="Refresh">↻</IconButton>
+ *   <Button isIconOnly aria-label="Refresh">↻</Button>
  *   <Tooltip>Refresh</Tooltip>
  * </TooltipTrigger>
  */

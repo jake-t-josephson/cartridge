@@ -56,7 +56,7 @@ Adding a word to the vocabulary, a prop React Aria does not have, adding a depen
 | Phase | Scope |
 |---|---|
 | 0. Bootstrap | Workspace, build, Storybook with toolbar, tokens, base, fonts, UIProvider |
-| 1. Core controls | Button, IconButton, LinkButton, ToggleButton, Link, TextField, TextArea, NumberField, SearchField, Checkbox, Radio, Switch, Select, ComboBox, Tag, Badge, Card, Stripe, Spinner |
+| 1. Core controls | Button, ToggleButton, Link, TextField, TextArea, NumberField, SearchField, Checkbox, Radio, Switch, Select, ComboBox, Tag, Badge, Card, Stripe, Spinner |
 | 2. Overlays + nav | Popover, Tooltip, Menu, Dialog, Tabs, Toast, Disclosure |
 | 3. Data | Table, ListBox, GridList, Tree, Calendar, DatePicker, DateRangePicker, Slider, ProgressBar, Meter, Pagination |
 | 4. Charts | ChartFrame, ChartPalette, LineChart, BarChart, StatTile, Sparkline, DonutChart, BarList, WaterfallChart, Treemap, CalendarHeatmap |

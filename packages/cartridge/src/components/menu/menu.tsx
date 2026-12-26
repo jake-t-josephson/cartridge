@@ -54,7 +54,7 @@ export interface MenuProps<T extends object> extends RACMenuProps<T>, RefAttribu
  *
  * @example
  * <MenuTrigger>
- *   <IconButton aria-label="More">…</IconButton>
+ *   <Button isIconOnly aria-label="More">…</Button>
  *   <Menu>
  *     <MenuItem onAction={() => console.log("copy")} shortcut="⌘C">Copy</MenuItem>
  *   </Menu>

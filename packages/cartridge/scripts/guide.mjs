@@ -36,16 +36,23 @@ function readProps(symbol, declaration) {
   const parameter = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures()[0]?.parameters[0];
   if (!parameter) return [];
   const type = checker.getTypeOfSymbolAtLocation(parameter, declaration);
-  return checker.getPropertiesOfType(type).map((p) => {
+  // A union such as Button's: list every prop, and require only what all of its forms require.
+  const forms = type.isUnion() ? type.types : [type];
+  const isUsed = (p) => !(checker.getTypeOfSymbolAtLocation(p, declaration).flags & ts.TypeFlags.Undefined);
+  const byName = new Map();
+  for (const p of forms.flatMap((f) => checker.getPropertiesOfType(f)).filter(isUsed)) byName.set(p.name, [...(byName.get(p.name) ?? []), p]);
+  return [...byName.values()].map((same) => {
+    const p = same.find((s) => s.getDocumentationComment(checker).length) ?? same[0];
     const d = p.declarations?.[0];
     let of = checker.getTypeOfSymbolAtLocation(p, declaration);
     if (p.flags & ts.SymbolFlags.Optional) of = checker.getNonNullableType(of);
     // Spell out unions such as Tone, so nobody has to look them up.
+    const isOnOff = same.every((s) => /^(true|false|boolean)$/.test(checker.typeToString(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(s, declaration)))));
     const isWords = of.isUnion() && of.types.every((t) => t.isStringLiteral());
     return {
       name: p.name,
-      type: isWords ? of.types.map((t) => JSON.stringify(t.value)).join(" | ") : printType(p, d, of, declaration),
-      isRequired: !(p.flags & ts.SymbolFlags.Optional),
+      type: isWords ? of.types.map((t) => JSON.stringify(t.value)).join(" | ") : isOnOff ? "boolean" : printType(p, d, of, declaration),
+      isRequired: same.length === forms.length && same.every((s) => !(s.flags & ts.SymbolFlags.Optional)),
       isOwn: Boolean(d?.getSourceFile().fileName.startsWith(src)),
       isHtml: Boolean(d?.getSourceFile().fileName.includes("@types/react")),
       description: text(p.getDocumentationComment(checker)),
@@ -60,7 +67,7 @@ export function readComponents() {
       if (!(symbol.flags & ts.SymbolFlags.Value)) return [];
       const declaration = symbol.valueDeclaration;
       const isComponent = /^[A-Z][a-z]|^UI/.test(exported.name);
-      const example = symbol.getJsDocTags(checker).find((t) => t.name === "example");
+      const [example = "", ...moreExamples] = symbol.getJsDocTags(checker).filter((t) => t.name === "example").map((t) => text(t.text));
       return [{
         name: exported.name,
         // Components that share a folder belong together, such as Tabs and Tab
@@ -68,7 +75,8 @@ export function readComponents() {
         from,
         isComponent,
         description: text(symbol.getDocumentationComment(checker)),
-        example: example ? text(example.text) : "",
+        example,
+        moreExamples,
         props: isComponent ? readProps(symbol, declaration) : [],
       }];
     }),
@@ -92,7 +100,7 @@ export function readShapes() {
 
 /** One file per example, with its imports, so TypeScript can check them. */
 export function exampleFiles(components) {
-  return components.filter((c) => c.example).map((c) => {
+  return components.flatMap((c) => [c.example, ...c.moreExamples].filter(Boolean).map((example, i) => ({ name: `${c.name}${i || ""}`, example }))).map((c) => {
     const imports = Object.keys(ENTRIES).flatMap((from) => {
       const names = components.filter((o) => o.from === from && new RegExp(`\\b${o.name}\\b`).test(c.example.replace(/"[^"]*"/g, ""))).map((o) => o.name);
       return names.length ? [`import { ${names.join(", ")} } from "${ENTRIES[from].replace(/\.ts$/, "")}";`] : [];
@@ -169,7 +177,7 @@ ${TOKENS}
 
 | You want | Use |
 |---|---|
-| Do something / go somewhere | \`Button\` / \`Link\`, or \`LinkButton\` |
+| Do something / go somewhere | \`Button\` / \`Button href\`, or \`Link\` in a sentence |
 | A panel from the side | \`Dialog placement="right"\` |
 | Ask before something destructive | \`AlertDialog tone="danger"\` |
 | A small panel by a button | \`DialogTrigger\` with \`Popover\` |
@@ -193,7 +201,7 @@ export function buildGuide(components) {
         `- \`${p.name}${p.isRequired ? "" : "?"}\`: \`${p.type.replace(/\s+/g, " ")}\`${p.description ? ` — ${p.description.replace(/\s+/g, " ")}` : ""}`);
       const rest = listed.filter((p) => !p.isOwn && !p.isRequired)
         .map((p) => `\`${p.name}${p.type.length < 90 && p.type !== "boolean" ? `: ${p.type}` : ""}\``);
-      return [`### ${c.name}`, c.description, own.join("\n"), rest.length ? `Also: ${rest.join(", ")}` : "", `\`\`\`tsx\n${c.example}\n\`\`\``].filter(Boolean).join("\n\n");
+      return [`### ${c.name}`, c.description, own.join("\n"), rest.length ? `Also: ${rest.join(", ")}` : "", `\`\`\`tsx\n${[c.example, ...c.moreExamples].join("\n\n")}\n\`\`\``].filter(Boolean).join("\n\n");
     });
     const helpers = list.filter((c) => !c.isComponent && !c.example).map((c) => `- \`${c.name}\`: ${c.description.replace(/\s+/g, " ")}`);
     const shapes = readShapes().filter((t) => t.from === from).map((t) => t.text);

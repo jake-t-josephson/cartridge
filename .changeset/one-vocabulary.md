@@ -6,6 +6,7 @@ One vocabulary for every component, and a guide for coding agents in `llms.txt` 
 
 **Renamed**
 
+- `IconButton` is `<Button isIconOnly>` and `LinkButton` is `<Button href>`.
 - `Button`, `Badge`, `Alert`, `AlertDialog` and toasts take `tone` for meaning: neutral, info, success, warning, danger. Buttons take neutral and danger. `variant="danger"` is now `tone="danger"`; `critical` and `serious` are `danger`.
 - `Card`: `stripe` is `showStripe`, `padded` is `isPadded`. `Table`: `striped` is `isStriped`, `borderless` is `isBorderless`. `Popover`: `arrow` is `showArrow`.
 - `Link`: `variant="muted"` is `isQuiet`. `variant="nav"` is gone; use `NavigationMenuItem`.
@@ -33,7 +34,7 @@ One vocabulary for every component, and a guide for coding agents in `llms.txt` 
 
 - `Table` with selection or dragging no longer crashes, and shows its checkboxes.
 - `ContextMenu` shows its items. `AlertDialog` confirms once, and stays open with a message when the action fails.
-- Toasts wait while pointed at or focused. `IconButton` shows a spinner while pending. Tags have a real remove button.
+- Toasts wait while pointed at or focused. Icon buttons show a spinner while pending. Tags have a real remove button.
 - `Calendar` no longer draws a single day as part of a range. `Pagination` keeps to its page limit.
 - `ref`, `className` and other props work on every component that has an element, and lists accept `items` with a function.
 - `react-aria-components` 1.22 or later is now required.

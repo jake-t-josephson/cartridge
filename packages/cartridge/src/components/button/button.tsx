@@ -20,81 +20,67 @@ interface ButtonLook {
   size?: Size;
 }
 
-export interface ButtonProps extends RACButtonProps, ButtonLook, RefAttributes<HTMLButtonElement> {}
+type ButtonLabel =
+  | {
+      /** Square, for just an icon people already recognise. Needs an `aria-label`. */
+      isIconOnly?: false;
+      /** What it does, for screen readers. Required with `isIconOnly`. */
+      "aria-label"?: string;
+    }
+  | { isIconOnly: true; "aria-label": string };
+
+interface PressProps extends Omit<RACButtonProps, "aria-label">, ButtonLook, RefAttributes<HTMLButtonElement> {
+  href?: undefined;
+}
+
+interface GoProps extends Omit<RACLinkProps, "aria-label" | "href">, ButtonLook, RefAttributes<HTMLAnchorElement> {
+  /** Where it goes. Makes it a real link, which can't be `isPending`. */
+  href: string;
+}
+
+export type ButtonProps = (PressProps | GoProps) & ButtonLabel;
 
 /**
- * Does something when pressed. Use `onPress`, not `onClick`; `isPending` shows a spinner
- * and blocks presses. Icons go in the children. To go to another page use `LinkButton`.
+ * Does something with `onPress`, or goes to a page with `href`. Icons go in the children;
+ * for an icon alone add `isIconOnly`. `isPending` shows a spinner and blocks presses.
+ * Inside a sentence use `Link`.
  *
  * @example
- * <Button variant="outline" tone="danger" onPress={() => console.log("remove")}>Remove</Button>
+ * <Button variant="outline" onPress={() => console.log("saved")}>Save</Button>
+ *
+ * @example
+ * <Button variant="outline" tone="danger" onPress={() => console.log("removed")}>Remove</Button>
+ *
+ * @example
+ * <Button href="/henge/budgeting">Open budget</Button>
+ *
+ * @example
+ * <Button isIconOnly aria-label="Close" variant="ghost">✕</Button>
  */
-export function Button({ variant = "solid", tone = "neutral", size = "md", className, children, ...props }: ButtonProps) {
+export function Button({ variant = "solid", tone = "neutral", size = "md", isIconOnly, ...props }: ButtonProps) {
+  const look = {
+    // Both forms take a string or a function; the types just can't say so together.
+    className: composeRenderProps(props.className as string, (cls) => cx("ct-button", cls)),
+    "data-variant": variant,
+    "data-tone": tone,
+    "data-size": size,
+    "data-icon-only": isIconOnly || undefined,
+  };
+  if (props.href !== undefined) return <RACLink {...props} {...look} />;
+  const { href: _, children, ...rest } = props;
   return (
-    <RACButton
-      {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-button", cls))}
-      data-variant={variant}
-      data-tone={tone}
-      data-size={size}
-    >
+    <RACButton {...rest} {...look}>
       {composeRenderProps(children, (content, { isPending }) =>
         isPending ? (
           <>
             <Spinner size="sm" />
-            <span className="ct-button__pending">{content}</span>
+            {!isIconOnly && <span className="ct-button__pending">{content}</span>}
           </>
         ) : (
           content
         ),
       )}
     </RACButton>
-  );
-}
-
-export interface IconButtonProps extends RACButtonProps, ButtonLook, RefAttributes<HTMLButtonElement> {
-  /** What it does, for screen readers. Required because there is no visible text. */
-  "aria-label": string;
-}
-
-/**
- * A square button with only an icon, for actions people already recognise.
- * If the icon needs explaining, use `Button` with text.
- *
- * @example
- * <IconButton aria-label="Close" variant="ghost" size="sm">✕</IconButton>
- */
-export function IconButton({ variant = "solid", tone = "neutral", size = "md", className, children, ...props }: IconButtonProps) {
-  return (
-    <RACButton
-      {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-button", "ct-button--icon", cls))}
-      data-variant={variant}
-      data-tone={tone}
-      data-size={size}
-    >
-      {composeRenderProps(children, (content, { isPending }) => (isPending ? <Spinner size="sm" /> : content))}
-    </RACButton>
-  );
-}
-
-export interface LinkButtonProps extends RACLinkProps, ButtonLook, RefAttributes<HTMLAnchorElement> {}
-
-/**
- * Goes to another page but looks like a button. For a link inside a sentence use `Link`.
- *
- * @example
- * <LinkButton href="/henge/budgeting" variant="outline">Open budget</LinkButton>
- */
-export function LinkButton({ variant = "solid", tone = "neutral", size = "md", className, ...props }: LinkButtonProps) {
-  return (
-    <RACLink
-      {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-button", cls))}
-      data-variant={variant}
-      data-tone={tone}
-      data-size={size}
-    />
   );
 }
 
