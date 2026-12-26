@@ -32,14 +32,14 @@
     background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
   }
 
+  /* A tint, not a solid fill: badges, icons and muted text inside must stay readable */
   .ct-listbox__item[data-selected] {
-    background-color: var(--ct-primary);
-    color: var(--ct-on-primary);
+    background-color: color-mix(in srgb, var(--ct-primary) 16%, transparent);
     font-weight: var(--ct-weight-strong);
   }
 
   .ct-listbox__item[data-selected][data-focused] {
-    filter: brightness(1.1);
+    background-color: color-mix(in srgb, var(--ct-primary) 26%, transparent);
   }
 
   .ct-listbox__item[data-disabled] {
