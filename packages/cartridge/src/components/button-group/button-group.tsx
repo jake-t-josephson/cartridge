@@ -6,7 +6,8 @@ export interface ButtonGroupProps extends ComponentProps<"div"> {
 }
 
 /**
- * Joins buttons that belong together. If one stays chosen, use `ToggleGroup`.
+ * Joins buttons for separate actions that belong together, such as back and forward.
+ * Each press does something. If a choice should stay on, use `ToggleGroup`.
  *
  * @example
  * <ButtonGroup aria-label="Zoom">

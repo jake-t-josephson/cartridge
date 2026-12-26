@@ -226,7 +226,8 @@ Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `isDisabled`, `onP
 
 ### ButtonGroup
 
-Joins buttons that belong together. If one stays chosen, use `ToggleGroup`.
+Joins buttons for separate actions that belong together, such as back and forward.
+Each press does something. If a choice should stay on, use `ToggleGroup`.
 
 - `orientation?`: `"horizontal" | "vertical"`
 
@@ -745,6 +746,7 @@ The list of links inside a `NavigationMenuTrigger`.
 An exact number, with step buttons. `formatOptions` handles money and percent.
 
 - `size?`: `"sm" | "md" | "lg"`
+- `showSteppers?`: `boolean` — The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work.
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.

@@ -35,6 +35,13 @@
     background-color: var(--ct-field);
   }
 
+  /* Without the buttons it is a plain money field */
+  .ct-field--number .ct-field__input:only-child {
+    border-inline: none;
+    text-align: end;
+    padding-inline: var(--ct-space-3);
+  }
+
   .ct-field--number .ct-field__stepper {
     display: flex;
     align-items: center;

@@ -13,6 +13,8 @@ import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
 export interface NumberFieldProps extends RACNumberFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
   size?: Size;
+  /** The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work. */
+  showSteppers?: boolean;
 }
 
 /**
@@ -31,6 +33,7 @@ export function NumberField({
   description,
   errorMessage,
   size = "md",
+  showSteppers = true,
   className,
   ...props
 }: NumberFieldProps) {
@@ -44,9 +47,9 @@ export function NumberField({
     >
       <FieldLabel>{label}</FieldLabel>
       <Group className="ct-field__group">
-        <Button slot="decrement" className="ct-field__stepper ct-field__stepper--dec">−</Button>
+        {showSteppers && <Button slot="decrement" className="ct-field__stepper ct-field__stepper--dec">−</Button>}
         <Input className="ct-field__input" />
-        <Button slot="increment" className="ct-field__stepper ct-field__stepper--inc">+</Button>
+        {showSteppers && <Button slot="increment" className="ct-field__stepper ct-field__stepper--inc">+</Button>}
       </Group>
       <FieldHelp description={description} errorMessage={errorMessage} />
     </RACNumberField>

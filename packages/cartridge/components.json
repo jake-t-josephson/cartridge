@@ -456,7 +456,7 @@
     "name": "ButtonGroup",
     "group": "button-group",
     "from": "@longplay/cartridge",
-    "description": "Joins buttons that belong together. If one stays chosen, use `ToggleGroup`.",
+    "description": "Joins buttons for separate actions that belong together, such as back and forward.\nEach press does something. If a choice should stay on, use `ToggleGroup`.",
     "example": "<ButtonGroup aria-label=\"Zoom\">\n  <Button variant=\"outline\">In</Button>\n  <Button variant=\"outline\">Out</Button>\n</ButtonGroup>",
     "moreExamples": [],
     "props": [
@@ -2705,6 +2705,12 @@
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
         "description": ""
+      },
+      {
+        "name": "showSteppers",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work."
       },
       {
         "name": "defaultValue",
