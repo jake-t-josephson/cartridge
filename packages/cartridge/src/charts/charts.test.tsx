@@ -154,5 +154,22 @@ describe("markup", () => {
     );
     expect(out).toContain("Spending by day");
     expect(out).toContain(">42<");
+    expect(out).not.toContain("<button");
+  });
+
+  it("makes only days with an amount pressable, and names them", () => {
+    const out = html(
+      <CalendarHeatmap
+        month="2026-12"
+        label="Sets by day"
+        values={{ "2026-12-25": 6 }}
+        formatValue={(v) => `${v} sets`}
+        showValue={false}
+        onAction={() => {}}
+      />,
+    );
+    expect(out.match(/<button/g)).toHaveLength(1);
+    expect(out).toContain("Friday, December 25, 6 sets");
+    expect(out).not.toContain(">6 sets<");
   });
 });

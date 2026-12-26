@@ -78,6 +78,7 @@ Shipped as one file per component, so an app only loads the ones a page uses.
 - `AppShell` takes `bottomBar`: a `NavigationMenu` that replaces the sidebar on a phone. It keeps clear of the phone's own bars.
 - New: `TitleBar`, the top bar on a phone, with the page's title and a link one level up.
 - Text boxes use 16px letters on touch screens, so an iPhone doesn't zoom in on them.
+- `CalendarHeatmap` days look like Cartridge. `onAction` makes days with an amount keys to press, and `showValue` hides the numbers.
 - A `NavigationMenu` panel closes after a link in it is pressed.
 
 **For coding agents**

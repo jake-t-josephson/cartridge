@@ -6607,9 +6607,11 @@
     "name": "CalendarHeatmap",
     "group": "calendar-heatmap",
     "from": "@longplay/cartridge/charts",
-    "description": "One month, darker on bigger days, with each amount printed. For a trend across months\nuse `LineChart`.",
+    "description": "One month, darker on bigger days. With `onAction` those days are keys to press. For a\ntrend across months use `LineChart`; to pick a date use `Calendar`.",
     "example": "<CalendarHeatmap\n  label=\"Spending by day in December\"\n  month=\"2026-12\"\n  values={{ \"2026-12-01\": 1850, \"2026-12-04\": 62 }}\n  formatValue={(v) => `$${v}`}\n/>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<CalendarHeatmap\n  label=\"Sets by day in December\"\n  month=\"2026-12\"\n  values={{ \"2026-12-01\": 12, \"2026-12-04\": 18 }}\n  formatValue={(v) => `${v} sets`}\n  showValue={false}\n  onAction={(date) => console.log(date)}\n/>"
+    ],
     "props": [
       {
         "name": "month",
@@ -6653,6 +6655,19 @@
         "type": "string",
         "isRequired": false,
         "description": "\"YYYY-MM-DD\" to outline"
+      },
+      {
+        "name": "showValue",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Prints each amount under its day. Turn off when the shade says enough.",
+        "default": "true"
+      },
+      {
+        "name": "onAction",
+        "type": "(date: string) => void",
+        "isRequired": false,
+        "description": "Makes days with an amount pressable, to open what is behind it. Gets \"YYYY-MM-DD\"."
       },
       {
         "name": "isSensitive",

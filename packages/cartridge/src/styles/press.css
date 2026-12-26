@@ -1,5 +1,11 @@
 @layer cartridge.components {
-  :where(.ct-button, .ct-pagination__btn, .ct-calendar__nav, .ct-field__trigger) {
+  :where(
+    .ct-button,
+    .ct-pagination__btn,
+    .ct-calendar__nav,
+    .ct-field__trigger,
+    button.ct-calendar-heatmap__cell
+  ) {
     --ct-press-bg: var(--ct-raised);
     --ct-press-ink: var(--ct-fg);
     --ct-press-edge: var(--ct-outline);
@@ -18,7 +24,8 @@
     .ct-button,
     .ct-pagination__btn,
     .ct-calendar__nav,
-    .ct-field__trigger
+    .ct-field__trigger,
+    button.ct-calendar-heatmap__cell
   )[data-hovered] {
     background-color: color-mix(in srgb, var(--ct-press-bg), var(--ct-press-ink) 10%);
   }
@@ -27,7 +34,8 @@
     .ct-button,
     .ct-pagination__btn,
     .ct-calendar__nav,
-    .ct-field__trigger
+    .ct-field__trigger,
+    button.ct-calendar-heatmap__cell
   )[data-pressed] {
     translate: 0 var(--ct-press-depth);
     box-shadow: 0 0 0 var(--ct-press-edge);
@@ -38,7 +46,8 @@
       .ct-button,
       .ct-pagination__btn,
       .ct-calendar__nav,
-      .ct-field__trigger
+      .ct-field__trigger,
+      button.ct-calendar-heatmap__cell
     )[data-pressed]::before {
     position: absolute;
     inset: calc(-1 * var(--ct-press-depth) - var(--ct-outline-w))

@@ -1865,8 +1865,8 @@ eight parts without a change use `DonutChart`.
 
 ### CalendarHeatmap
 
-One month, darker on bigger days, with each amount printed. For a trend across months
-use `LineChart`.
+One month, darker on bigger days. With `onAction` those days are keys to press. For a
+trend across months use `LineChart`; to pick a date use `Calendar`.
 
 - `month`: `string` — "YYYY-MM"
 - `values`: `Record<string, number>` — Amount per "YYYY-MM-DD". Missing days are blank.
@@ -1875,6 +1875,8 @@ use `LineChart`.
 - `formatValue?`: `(v: number) => string`
 - `max?`: `number` — The amount that gets the strongest shade. Defaults to the month's biggest.
 - `today?`: `string` — "YYYY-MM-DD" to outline
+- `showValue?`: `boolean`, default `true` — Prints each amount under its day. Turn off when the shade says enough.
+- `onAction?`: `(date: string) => void` — Makes days with an amount pressable, to open what is behind it. Gets "YYYY-MM-DD".
 - `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
@@ -1883,6 +1885,15 @@ use `LineChart`.
   month="2026-12"
   values={{ "2026-12-01": 1850, "2026-12-04": 62 }}
   formatValue={(v) => `$${v}`}
+/>
+
+<CalendarHeatmap
+  label="Sets by day in December"
+  month="2026-12"
+  values={{ "2026-12-01": 12, "2026-12-04": 18 }}
+  formatValue={(v) => `${v} sets`}
+  showValue={false}
+  onAction={(date) => console.log(date)}
 />
 ```
 

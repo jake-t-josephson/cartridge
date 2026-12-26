@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Button } from "react-aria-components";
 import { monthGrid } from "../_utils/month-grid";
 
 export interface CalendarHeatmapProps {
@@ -14,6 +15,10 @@ export interface CalendarHeatmapProps {
   max?: number;
   /** "YYYY-MM-DD" to outline */
   today?: string;
+  /** Prints each amount under its day. Turn off when the shade says enough. */
+  showValue?: boolean;
+  /** Makes days with an amount pressable, to open what is behind it. Gets "YYYY-MM-DD". */
+  onAction?: (date: string) => void;
   /** Blurs the amounts while `UIProvider` has `isPrivate` */
   isSensitive?: boolean;
 }
@@ -28,9 +33,16 @@ const WEEKDAYS = [
   "Saturday",
 ];
 
+const dayName = (date: string) =>
+  new Date(`${date}T00:00`).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+
 /**
- * One month, darker on bigger days, with each amount printed. For a trend across months
- * use `LineChart`.
+ * One month, darker on bigger days. With `onAction` those days are keys to press. For a
+ * trend across months use `LineChart`; to pick a date use `Calendar`.
  *
  * @example
  * <CalendarHeatmap
@@ -38,6 +50,16 @@ const WEEKDAYS = [
  *   month="2026-12"
  *   values={{ "2026-12-01": 1850, "2026-12-04": 62 }}
  *   formatValue={(v) => `$${v}`}
+ * />
+ *
+ * @example
+ * <CalendarHeatmap
+ *   label="Sets by day in December"
+ *   month="2026-12"
+ *   values={{ "2026-12-01": 12, "2026-12-04": 18 }}
+ *   formatValue={(v) => `${v} sets`}
+ *   showValue={false}
+ *   onAction={(date) => console.log(date)}
  * />
  */
 export function CalendarHeatmap({
@@ -49,6 +71,8 @@ export function CalendarHeatmap({
   formatValue = String,
   max,
   today,
+  showValue = true,
+  onAction,
 }: CalendarHeatmapProps) {
   const weeks = monthGrid(month);
   const biggest =
@@ -80,22 +104,39 @@ export function CalendarHeatmap({
                 biggest > 0
                   ? Math.sqrt(Math.min(1, Math.max(0, value ?? 0) / biggest))
                   : 0;
+              const cell = {
+                className: "ct-calendar-heatmap__cell",
+                style: {
+                  "--ct-strength": `${Math.round(15 + strength * 40)}%`,
+                } as CSSProperties,
+                children: (
+                  <>
+                    <span className="ct-calendar-heatmap__day">
+                      {Number(date.slice(8))}
+                    </span>
+                    {showValue && (
+                      <span className="ct-calendar-heatmap__value">
+                        {value ? formatValue(value) : ""}
+                      </span>
+                    )}
+                  </>
+                ),
+              };
               return (
                 <td
                   key={i}
                   data-today={date === today ? "" : undefined}
-                  style={
-                    {
-                      "--ct-strength": `${strength > 0 ? Math.round(8 + strength * 27) : 0}%`,
-                    } as CSSProperties
-                  }
+                  data-filled={value ? "" : undefined}
                 >
-                  <span className="ct-calendar-heatmap__day">
-                    {Number(date.slice(8))}
-                  </span>
-                  <span className="ct-calendar-heatmap__value">
-                    {value ? formatValue(value) : ""}
-                  </span>
+                  {value && onAction ? (
+                    <Button
+                      {...cell}
+                      aria-label={`${dayName(date)}, ${formatValue(value)}`}
+                      onPress={() => onAction(date)}
+                    />
+                  ) : (
+                    <div {...cell} />
+                  )}
                 </td>
               );
             })}
