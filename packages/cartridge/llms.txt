@@ -1631,6 +1631,7 @@ Also: `selectionBehavior: "toggle" | "replace"`, `renderEmptyState: (props: Tree
 One item in a `Tree`. Nest `TreeItem`s inside it. `textValue` is its plain name.
 
 - `children`: `ReactNode` — The content of the tree item along with any nested children. Supports static nested tree items or use of a Collection to dynamically render nested tree items.
+- `aria-current?`: `"page"` — `page` marks the item for the page you're on
 - `textValue`: `string` — A string representation of the tree item's contents, used for features like typeahead.
 
 Also: `value: object`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`, `hasChildItems`, `focusMode: "row" | "child"`, `allowsArrowNavigation`

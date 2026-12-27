@@ -5989,6 +5989,12 @@
         "description": "The content of the tree item along with any nested children. Supports static nested tree items\nor use of a Collection to dynamically render nested tree items."
       },
       {
+        "name": "aria-current",
+        "type": "\"page\"",
+        "isRequired": false,
+        "description": "`page` marks the item for the page you're on"
+      },
+      {
         "name": "value",
         "type": "object",
         "isRequired": false,
@@ -6726,7 +6732,7 @@
     "name": "Editor",
     "group": "editor",
     "from": "@longplay/cartridge/editor",
-    "description": "Writing with headings, checklists, tables and links. Typing `/` adds a block, and Markdown\nsuch as `# ` or `- ` works as you type. For a short plain note use `TextArea`.",
+    "description": "Writing with headings, checklists, tables and links. Typing `/` adds a block, and Markdown\nsuch as `# ` or `- ` works as you type. With `onAddImage`, images can be picked, pasted or\ndropped in. For a short plain note use `TextArea`.",
     "example": "<Editor\n  aria-label=\"Page\"\n  placeholder=\"Write something, or type / to add a block\"\n  onChange={(value) => console.log(value)}\n/>",
     "moreExamples": [
       "<Editor aria-label=\"Brief\" isReadOnly defaultValue={fromMarkdown(\"# Goal\\n\\n- [ ] Run a 5k\")} />"
@@ -6767,6 +6773,18 @@
         "type": "(href: string) => void",
         "isRequired": false,
         "description": "Runs when a link to your own site is pressed, so your router can open it"
+      },
+      {
+        "name": "onAddImage",
+        "type": "(file: File) => Promise<string>",
+        "isRequired": false,
+        "description": "Saves an image someone adds, and returns the address to keep in the page. Without it people can't add images. If it fails, tell them why."
+      },
+      {
+        "name": "onLoadImage",
+        "type": "(src: string) => Promise<string>",
+        "isRequired": false,
+        "description": "Turns an address from `onAddImage` into one the browser can open, for private images"
       },
       {
         "name": "isReadOnly",

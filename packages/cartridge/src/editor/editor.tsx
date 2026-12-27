@@ -5,6 +5,7 @@ import { cx } from "../utils/cx";
 import { BlockMenu, type BlockMenuState, blockMenu, optionId } from "./block-menu";
 import { findBlocks } from "./blocks";
 import { contentExtensions, type EditorValue } from "./document";
+import { ImageBlock, ImagesWaiting, addImages, hasWords, imagesIn } from "./images";
 import { EditorToolbar } from "./toolbar";
 
 /** Something people can link to by typing `/` and part of its name. */
@@ -25,6 +26,10 @@ export interface EditorProps extends RefAttributes<HTMLDivElement> {
   links?: EditorLink[];
   /** Runs when a link to your own site is pressed, so your router can open it */
   onLinkPress?: (href: string) => void;
+  /** Saves an image someone adds, and returns the address to keep in the page. Without it people can't add images. If it fails, tell them why. */
+  onAddImage?: (file: File) => Promise<string>;
+  /** Turns an address from `onAddImage` into one the browser can open, for private images */
+  onLoadImage?: (src: string) => Promise<string>;
   /** Shows the text without letting anyone change it */
   isReadOnly?: boolean;
   /** Puts the cursor in it as soon as it appears */
@@ -34,7 +39,8 @@ export interface EditorProps extends RefAttributes<HTMLDivElement> {
 
 /**
  * Writing with headings, checklists, tables and links. Typing `/` adds a block, and Markdown
- * such as `# ` or `- ` works as you type. For a short plain note use `TextArea`.
+ * such as `# ` or `- ` works as you type. With `onAddImage`, images can be picked, pasted or
+ * dropped in. For a short plain note use `TextArea`.
  *
  * @example
  * <Editor
@@ -53,6 +59,8 @@ export function Editor({
   placeholder,
   links = [],
   onLinkPress,
+  onAddImage,
+  onLoadImage,
   isReadOnly = false,
   shouldFocusOnOpen = false,
   className,
@@ -60,17 +68,29 @@ export function Editor({
 }: EditorProps) {
   const menuId = useId();
   const [menu, setMenu] = useState<BlockMenuState | null>(null);
-  const latest = useRef({ onChange, links, onLinkPress });
+  const picker = useRef<HTMLInputElement>(null);
+  const canAddImages = Boolean(onAddImage) && !isReadOnly;
+  const pickImages = () => picker.current?.click();
+  const latest = useRef({ onChange, links, onLinkPress, onAddImage, onLoadImage });
   useEffect(() => {
-    latest.current = { onChange, links, onLinkPress };
+    latest.current = { onChange, links, onLinkPress, onAddImage, onLoadImage };
   });
 
   const editor = useEditor({
     extensions: [
-      ...contentExtensions,
+      ...contentExtensions.filter(({ name }) => name !== "image"),
+      ImageBlock.configure({
+        load: (src) => latest.current.onLoadImage?.(src) ?? Promise.resolve(src),
+      }),
+      ImagesWaiting,
       Placeholder.configure({ placeholder: placeholder ?? "" }),
       blockMenu({
-        find: (query) => findBlocks(query, latest.current.links),
+        find: (query) =>
+          findBlocks(
+            query,
+            latest.current.links,
+            latest.current.onAddImage && pickImages,
+          ),
         show: setMenu,
       }),
     ],
@@ -83,6 +103,24 @@ export function Editor({
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": label,
+      },
+      handlePaste: (_view, event) => {
+        const images = imagesIn(event.clipboardData?.files);
+        const save = latest.current.onAddImage;
+        if (!save || images.length === 0) return false;
+        if (hasWords(event.clipboardData?.getData("text/html") ?? "")) return false;
+        void addImages(editor, images, save);
+        return true;
+      },
+      handleDrop: (view, event) => {
+        const files = event.dataTransfer?.files;
+        if (view.dragging || !files?.length) return false;
+        event.preventDefault();
+        const images = imagesIn(files);
+        const save = latest.current.onAddImage;
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        if (save && images.length > 0) void addImages(editor, images, save, at?.pos);
+        return true;
       },
       handleClick: (view, _at, event) => {
         const link = (event.target as HTMLElement).closest("a");
@@ -122,7 +160,28 @@ export function Editor({
       className={cx("ct-editor", className)}
       data-readonly={isReadOnly || undefined}
     >
-      {!isReadOnly && <EditorToolbar editor={editor} />}
+      {!isReadOnly && (
+        <EditorToolbar
+          editor={editor}
+          pickImages={canAddImages ? pickImages : undefined}
+        />
+      )}
+      {canAddImages && (
+        <input
+          ref={picker}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          aria-label="Choose images"
+          onChange={(event) => {
+            const images = imagesIn(event.target.files);
+            event.target.value = "";
+            if (onAddImage && images.length > 0)
+              void addImages(editor, images, onAddImage);
+          }}
+        />
+      )}
       <EditorContent editor={editor} />
       {menu && <BlockMenu id={menuId} {...menu} />}
     </div>

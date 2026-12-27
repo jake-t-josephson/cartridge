@@ -3,6 +3,7 @@ import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { TableKit } from "@tiptap/extension-table";
 import { MarkdownManager } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
+import { ImageBlock } from "./images";
 
 /** What an `Editor` holds. Save it as JSON; it is the original, and Markdown is a copy. */
 export type EditorValue = JSONContent;
@@ -31,6 +32,7 @@ export const contentExtensions = [
     a11y: { checkboxLabel: (node) => node.textContent || "Empty line" },
   }),
   TableKit.configure({ table: { resizable: false } }),
+  ImageBlock,
 ];
 
 let manager: MarkdownManager | undefined;

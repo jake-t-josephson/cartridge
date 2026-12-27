@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import { Editor as TiptapEditor } from "@tiptap/core";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { findBlocks } from "./blocks";
-import { checklistOf, fromMarkdown, toMarkdown } from "./document";
+import { checklistOf, contentExtensions, fromMarkdown, toMarkdown } from "./document";
 import { Editor } from "./editor";
+import { ImagesWaiting, addImages } from "./images";
 
 afterEach(cleanup);
 
@@ -50,6 +52,16 @@ describe("document", () => {
       { text: "Socks", isDone: false },
     ]);
   });
+  it("keeps images and what they show", () => {
+    const image = "![The old roof](sandbox:1/2.webp)";
+    expect(fromMarkdown(image).content?.[0]).toMatchObject({
+      type: "image",
+      attrs: { src: "sandbox:1/2.webp", alt: "The old roof" },
+    });
+    expect(toMarkdown(fromMarkdown(`Before\n\n${image}\n\nAfter`))).toBe(
+      `Before\n\n${image}\n\nAfter`,
+    );
+  });
   it("is empty Markdown for an empty page", () => {
     expect(toMarkdown({ type: "doc", content: [{ type: "paragraph" }] })).toBe("");
   });
@@ -61,6 +73,52 @@ describe("blocks", () => {
     expect(findBlocks("todo", links).map((b) => b.label)).toEqual(["Checklist"]);
     expect(findBlocks("oil", links).map((b) => b.label)).toEqual(["Oil change"]);
     expect(findBlocks("", links).some((b) => b.id.startsWith("link-"))).toBe(false);
+  });
+});
+
+describe("images", () => {
+  const photo = () => new File(["x"], "roof.jpg", { type: "image/jpeg" });
+  const start = (text = "First\n\nSecond") =>
+    new TiptapEditor({
+      extensions: [...contentExtensions, ImagesWaiting],
+      content: fromMarkdown(text),
+    });
+  it("go after the line you are on, in order, while you keep typing", async () => {
+    const editor = start();
+    const finish: ((src: string) => void)[] = [];
+    const save = () => new Promise<string>((resolve) => finish.push(resolve));
+    const adding = addImages(editor, [photo(), photo()], save, 3);
+    expect(editor.view.dom.textContent).toContain("Adding image…");
+    editor.commands.insertContentAt(1, "Very ");
+    const cursor = editor.state.selection.from;
+    finish[0]!("app:1");
+    await vi.waitFor(() => expect(finish).toHaveLength(2));
+    finish[1]!("app:2");
+    await adding;
+    expect(editor.state.selection.from).toBe(cursor);
+    expect(toMarkdown(editor.getJSON())).toBe(
+      "Very First\n\n![](app:1)\n\n![](app:2)\n\nSecond",
+    );
+    expect(editor.view.dom.textContent).not.toContain("Adding image…");
+    editor.destroy();
+  });
+  it("leave nothing behind when saving fails", async () => {
+    const editor = start();
+    await addImages(editor, [photo()], () => Promise.reject(new Error("offline")), 3);
+    expect(toMarkdown(editor.getJSON())).toBe("First\n\nSecond");
+    expect(editor.view.dom.textContent).not.toContain("Adding image…");
+    editor.destroy();
+  });
+  it("fit inside a checklist line", async () => {
+    const editor = start("- [ ] Roof");
+    await addImages(editor, [photo()], () => Promise.resolve("app:1"), 5);
+    expect(checklistOf(editor.getJSON())).toEqual([{ text: "Roof", isDone: false }]);
+    expect(JSON.stringify(editor.getJSON())).toContain("app:1");
+    editor.destroy();
+  });
+  it("are only offered when they can be saved", () => {
+    expect(findBlocks("photo", [])).toEqual([]);
+    expect(findBlocks("photo", [], () => {}).map((b) => b.label)).toEqual(["Image"]);
   });
 });
 

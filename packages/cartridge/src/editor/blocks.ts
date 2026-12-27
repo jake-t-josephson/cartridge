@@ -4,6 +4,7 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  ImagePlus,
   Link2,
   List,
   ListChecks,
@@ -98,9 +99,25 @@ const BLOCKS: Block[] = [
   },
 ];
 
-export function findBlocks(query: string, links: EditorLink[]): Block[] {
+const image = (pickImages: () => void): Block => ({
+  id: "image",
+  label: "Image",
+  words: "picture photo upload",
+  Icon: ImagePlus,
+  insert: (editor, range) => {
+    start(editor, range).run();
+    pickImages();
+  },
+});
+
+export function findBlocks(
+  query: string,
+  links: EditorLink[],
+  pickImages?: () => void,
+): Block[] {
   const wanted = query.trim().toLowerCase();
-  const blocks = BLOCKS.filter(({ label, words }) =>
+  const all = pickImages ? [...BLOCKS, image(pickImages)] : BLOCKS;
+  const blocks = all.filter(({ label, words }) =>
     `${label} ${words}`.toLowerCase().includes(wanted),
   );
   const pages = links

@@ -37,6 +37,8 @@ export function Tree<T extends object>({ className, ...props }: TreeProps<T>) {
 
 export interface TreeItemProps extends RACTreeItemProps, RefAttributes<HTMLDivElement> {
   children: ReactNode;
+  /** `page` marks the item for the page you're on */
+  "aria-current"?: "page";
 }
 
 /**
@@ -47,7 +49,12 @@ export interface TreeItemProps extends RACTreeItemProps, RefAttributes<HTMLDivEl
  *   <TreeItem id="food" textValue="Food">Food</TreeItem>
  * </Tree>
  */
-export function TreeItem({ className, children, ...props }: TreeItemProps) {
+export function TreeItem({
+  className,
+  children,
+  "aria-current": current,
+  ...props
+}: TreeItemProps) {
   const childArray = Children.toArray(children);
   const nestedItems = childArray.filter(
     (child) => isValidElement(child) && child.type === TreeItem,
@@ -62,7 +69,7 @@ export function TreeItem({ className, children, ...props }: TreeItemProps) {
       className={composeRenderProps(className, (cls) => cx("ct-tree__item", cls))}
     >
       <RACTreeItemContent>
-        <div className="ct-tree__content">
+        <div className="ct-tree__content" aria-current={current}>
           <Button slot="chevron" className="ct-tree__chevron">
             <ChevronRight size={12} aria-hidden="true" />
           </Button>

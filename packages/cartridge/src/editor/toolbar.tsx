@@ -12,6 +12,7 @@ import {
   Plus,
   Redo2,
   Strikethrough,
+  Trash2,
   Undo2,
 } from "lucide-react";
 import { DialogTrigger, Toolbar } from "react-aria-components";
@@ -107,6 +108,34 @@ function LinkDialog({ editor }: { editor: TiptapEditor }) {
   );
 }
 
+function DescribeDialog({ editor }: { editor: TiptapEditor }) {
+  const [alt, setAlt] = useState(String(editor.getAttributes("image").alt ?? ""));
+  return (
+    <Dialog title="Describe the image">
+      {({ close }) => (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            close();
+            editor.commands.updateAttributes("image", { alt: alt.trim() });
+          }}
+        >
+          <TextField
+            label="What it shows"
+            description="For people who can't see it, and for search."
+            value={alt}
+            onChange={setAlt}
+            autoFocus
+          />
+          <div className="ct-editor__dialog-actions">
+            <Button type="submit">Save</Button>
+          </div>
+        </form>
+      )}
+    </Dialog>
+  );
+}
+
 const tableActions = [
   { id: "addRowAfter", label: "Add a row" },
   { id: "addColumnAfter", label: "Add a column" },
@@ -115,7 +144,13 @@ const tableActions = [
   { id: "deleteTable", label: "Remove the table" },
 ] as const;
 
-export function EditorToolbar({ editor }: { editor: TiptapEditor }) {
+interface EditorToolbarProps {
+  editor: TiptapEditor;
+  pickImages?: () => void;
+}
+
+export function EditorToolbar({ editor, pickImages }: EditorToolbarProps) {
+  const blocks = findBlocks("", [], pickImages);
   const now = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -124,6 +159,7 @@ export function EditorToolbar({ editor }: { editor: TiptapEditor }) {
         .map(({ name }) => name),
       isLink: e.isActive("link"),
       isTable: e.isActive("table"),
+      isImage: e.isActive("image"),
       canUndo: e.can().undo(),
       canRedo: e.can().redo(),
     }),
@@ -139,12 +175,10 @@ export function EditorToolbar({ editor }: { editor: TiptapEditor }) {
         <Menu
           onAction={(id) => {
             const { from } = editor.state.selection;
-            findBlocks("", [])
-              .find((block) => block.id === id)
-              ?.insert(editor, { from, to: from });
+            blocks.find((block) => block.id === id)?.insert(editor, { from, to: from });
           }}
         >
-          {findBlocks("", []).map(({ id, label, Icon }) => (
+          {blocks.map(({ id, label, Icon }) => (
             <MenuItem key={id} id={id} textValue={label}>
               <span className="ct-editor__block">
                 <Icon size={16} aria-hidden="true" />
@@ -184,6 +218,25 @@ export function EditorToolbar({ editor }: { editor: TiptapEditor }) {
           </Button>
           <LinkDialog editor={editor} />
         </DialogTrigger>
+        {now.isImage && (
+          <>
+            <DialogTrigger>
+              <Button variant="ghost" size="sm">
+                Describe
+              </Button>
+              <DescribeDialog editor={editor} />
+            </DialogTrigger>
+            <Button
+              variant="ghost"
+              size="sm"
+              isIconOnly
+              aria-label="Remove image"
+              onPress={() => editor.chain().focus().deleteSelection().run()}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+            </Button>
+          </>
+        )}
         {now.isTable && (
           <MenuTrigger>
             <Button variant="ghost" size="sm">

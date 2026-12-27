@@ -21,6 +21,19 @@
     padding-block: var(--ct-space-2);
   }
 
+  .ct-tree__content[aria-current="page"] {
+    background-color: color-mix(in srgb, var(--ct-fg) 12%, transparent);
+    font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-tree__content > .ct-text {
+    min-inline-size: 0;
+  }
+
+  .ct-tree__item[data-href] > .ct-tree__content {
+    cursor: pointer;
+  }
+
   .ct-tree__chevron {
     display: inline-flex;
     flex-shrink: 0;
