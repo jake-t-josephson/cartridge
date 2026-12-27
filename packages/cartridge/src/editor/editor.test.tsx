@@ -1,9 +1,15 @@
 // @vitest-environment jsdom
 import { Editor as TiptapEditor } from "@tiptap/core";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { findBlocks } from "./blocks";
-import { checklistOf, contentExtensions, fromMarkdown, toMarkdown } from "./document";
+import {
+  checklistOf,
+  contentExtensions,
+  fromMarkdown,
+  linkChecklist,
+  toMarkdown,
+} from "./document";
 import { Editor } from "./editor";
 import { ImagesWaiting, addImages } from "./images";
 
@@ -47,9 +53,9 @@ describe("document", () => {
   });
   it("lists the lines of every checklist, nested ones too", () => {
     expect(checklistOf(fromMarkdown(PAGE))).toEqual([
-      { text: "Book flights", isDone: true },
-      { text: "Pack", isDone: false },
-      { text: "Socks", isDone: false },
+      { text: "Book flights", isDone: true, links: [] },
+      { text: "Pack", isDone: false, links: [] },
+      { text: "Socks", isDone: false, links: [] },
     ]);
   });
   it("keeps images and what they show", () => {
@@ -73,6 +79,54 @@ describe("blocks", () => {
     expect(findBlocks("todo", links).map((b) => b.label)).toEqual(["Checklist"]);
     expect(findBlocks("oil", links).map((b) => b.label)).toEqual(["Oil change"]);
     expect(findBlocks("", links).some((b) => b.id.startsWith("link-"))).toBe(false);
+  });
+});
+
+describe("linked lines", () => {
+  const LINES = "- [ ] [Roof](/t/1)\n- [ ] [Deck](/t/2)\n- [ ] Paint";
+  const page = (isLinkDone: (href: string) => boolean | undefined, tell = vi.fn()) => {
+    const onChange = vi.fn();
+    const view = (isDone: typeof isLinkDone) => (
+      <Editor
+        aria-label="Page"
+        defaultValue={fromMarkdown(LINES)}
+        isLinkDone={isDone}
+        onLinkDoneChange={tell}
+        onChange={onChange}
+      />
+    );
+    const { rerender } = render(view(isLinkDone));
+    return { tell, onChange, show: (next: typeof isLinkDone) => rerender(view(next)) };
+  };
+  const box = (name: string) => screen.getByRole<HTMLInputElement>("checkbox", { name });
+
+  it("can be made from plain ones, keeping links they already have", () => {
+    const value = fromMarkdown(
+      "- [ ] Pack\n  - [x] **Warm** socks\n- [ ] See [map](https://a.test)",
+    );
+    expect(toMarkdown(linkChecklist(value, { 1: "/t/1", 2: "/t/2" }))).toBe(
+      "- [ ] Pack\n  - [x] [**Warm** socks](/t/1)\n- [ ] See [map](https://a.test) [Open](/t/2)",
+    );
+  });
+  it("show what they link to, without counting that as a change", () => {
+    const { show, onChange, tell } = page((href) => (href === "/t/1" ? true : undefined));
+    expect(box("Roof").checked).toBe(true);
+    expect(box("Deck").checked).toBe(false);
+    show((href) => (href === "/t/2" ? true : href === "/t/1" ? false : undefined));
+    expect(box("Roof").checked).toBe(false);
+    expect(box("Deck").checked).toBe(true);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(tell).not.toHaveBeenCalled();
+  });
+  it("tell you when they are ticked, and go back if it didn't work", () => {
+    const { show, tell } = page((href) => (href.startsWith("/t/") ? false : undefined));
+    fireEvent.click(box("Roof"));
+    expect(tell.mock.calls).toEqual([["/t/1", true]]);
+    fireEvent.click(box("Paint"));
+    expect(tell).toHaveBeenCalledTimes(1);
+    show((href) => (href.startsWith("/t/") ? false : undefined));
+    expect(box("Roof").checked).toBe(false);
+    expect(box("Paint").checked).toBe(true);
   });
 });
 
@@ -112,7 +166,9 @@ describe("images", () => {
   it("fit inside a checklist line", async () => {
     const editor = start("- [ ] Roof");
     await addImages(editor, [photo()], () => Promise.resolve("app:1"), 5);
-    expect(checklistOf(editor.getJSON())).toEqual([{ text: "Roof", isDone: false }]);
+    expect(checklistOf(editor.getJSON())).toMatchObject([
+      { text: "Roof", isDone: false },
+    ]);
     expect(JSON.stringify(editor.getJSON())).toContain("app:1");
     editor.destroy();
   });

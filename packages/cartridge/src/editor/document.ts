@@ -12,6 +12,8 @@ export type EditorValue = JSONContent;
 export interface ChecklistLine {
   text: string;
   isDone: boolean;
+  /** Every address the line links to */
+  links: string[];
 }
 
 const SAFE_LINK = /^(https?:|mailto:|tel:|\/(?!\/))/i;
@@ -52,14 +54,63 @@ export function fromMarkdown(text: string): EditorValue {
 const plainText = (node: EditorValue): string =>
   node.text ?? (node.content ?? []).map(plainText).join("");
 
+const paragraphsOf = (line: EditorValue) =>
+  (line.content ?? []).filter((child) => child.type === "paragraph");
+
+/** Every address a checklist line links to, leaving out lines nested under it. */
+export const linksOf = (line: EditorValue): string[] =>
+  paragraphsOf(line)
+    .flatMap((paragraph) => paragraph.content ?? [])
+    .flatMap(({ marks }) => marks ?? [])
+    .filter(({ type }) => type === "link")
+    .map(({ attrs }) => String(attrs?.href));
+
 /** Every checklist line in the page, in order. */
 export function checklistOf(value: EditorValue): ChecklistLine[] {
   const inside = (value.content ?? []).flatMap(checklistOf);
   if (value.type !== "taskItem") return inside;
-  const text = (value.content ?? [])
-    .filter((child) => child.type === "paragraph")
-    .map(plainText)
-    .join(" ")
-    .trim();
-  return [{ text, isDone: value.attrs?.checked === true }, ...inside];
+  const text = paragraphsOf(value).map(plainText).join(" ").trim();
+  const isDone = value.attrs?.checked === true;
+  return [{ text, isDone, links: linksOf(value) }, ...inside];
+}
+
+function linkLine(line: EditorValue, href: string): EditorValue {
+  const link = { type: "link", attrs: { href } };
+  const first = line.content?.findIndex(({ type }) => type === "paragraph") ?? -1;
+  const hasLinks = linksOf(line).length > 0;
+  return {
+    ...line,
+    content: line.content?.map((child, index) => {
+      if (index !== first) return child;
+      const words = child.content ?? [];
+      return {
+        ...child,
+        content: hasLinks
+          ? [
+              ...words,
+              { type: "text", text: " " },
+              { type: "text", text: "Open", marks: [link] },
+            ]
+          : words.map((word) =>
+              word.type === "text"
+                ? { ...word, marks: [...(word.marks ?? []), link] }
+                : word,
+            ),
+      };
+    }),
+  };
+}
+
+/** Links checklist lines, by their place in `checklistOf`. A line that already has a link keeps it and gets another at the end. */
+export function linkChecklist(
+  value: EditorValue,
+  links: Record<number, string>,
+): EditorValue {
+  let index = -1;
+  const visit = (node: EditorValue): EditorValue => {
+    const href = node.type === "taskItem" ? links[++index] : undefined;
+    const next = node.content ? { ...node, content: node.content.map(visit) } : node;
+    return href ? linkLine(next, href) : next;
+  };
+  return visit(value);
 }

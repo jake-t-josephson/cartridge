@@ -6,6 +6,7 @@ import { BlockMenu, type BlockMenuState, blockMenu, optionId } from "./block-men
 import { findBlocks } from "./blocks";
 import { contentExtensions, type EditorValue } from "./document";
 import { ImageBlock, ImagesWaiting, addImages, hasWords, imagesIn } from "./images";
+import { type IsLinkDone, LinkedLines } from "./linked-lines";
 import { EditorToolbar } from "./toolbar";
 
 /** Something people can link to by typing `/` and part of its name. */
@@ -26,6 +27,10 @@ export interface EditorProps extends RefAttributes<HTMLDivElement> {
   links?: EditorLink[];
   /** Runs when a link to your own site is pressed, so your router can open it */
   onLinkPress?: (href: string) => void;
+  /** Whether what an address points to is finished, or `undefined` if it isn't something you can finish. A checklist line linking there shows this instead of its own tick. Keep the same function until an answer changes. */
+  isLinkDone?: IsLinkDone;
+  /** Runs when someone ticks or unticks such a line, so you can finish the real thing */
+  onLinkDoneChange?: (href: string, isDone: boolean) => void;
   /** Saves an image someone adds, and returns the address to keep in the page. Without it people can't add images. If it fails, tell them why. */
   onAddImage?: (file: File) => Promise<string>;
   /** Turns an address from `onAddImage` into one the browser can open, for private images */
@@ -59,6 +64,8 @@ export function Editor({
   placeholder,
   links = [],
   onLinkPress,
+  isLinkDone,
+  onLinkDoneChange,
   onAddImage,
   onLoadImage,
   isReadOnly = false,
@@ -71,9 +78,19 @@ export function Editor({
   const picker = useRef<HTMLInputElement>(null);
   const canAddImages = Boolean(onAddImage) && !isReadOnly;
   const pickImages = () => picker.current?.click();
-  const latest = useRef({ onChange, links, onLinkPress, onAddImage, onLoadImage });
+  const [linkedLines] = useState(() => new LinkedLines());
+  const now = {
+    onChange,
+    links,
+    onLinkPress,
+    isLinkDone,
+    onLinkDoneChange,
+    onAddImage,
+    onLoadImage,
+  };
+  const latest = useRef(now);
   useEffect(() => {
-    latest.current = { onChange, links, onLinkPress, onAddImage, onLoadImage };
+    latest.current = now;
   });
 
   const editor = useEditor({
@@ -134,8 +151,17 @@ export function Editor({
         return true;
       },
     },
-    onUpdate: ({ editor: e }) => latest.current.onChange?.(e.getJSON()),
+    onUpdate: ({ editor: e }) => {
+      const { isLinkDone: isDone, onLinkDoneChange: tell } = latest.current;
+      const ticked = isDone ? linkedLines.changed(e, isDone) : [];
+      latest.current.onChange?.(e.getJSON());
+      ticked.forEach(([href, done]) => tell?.(href, done));
+    },
   });
+
+  useEffect(() => {
+    if (isLinkDone) linkedLines.show(editor, isLinkDone);
+  }, [editor, isLinkDone, linkedLines]);
 
   useEffect(() => {
     editor.setEditable(!isReadOnly, false);

@@ -6775,6 +6775,18 @@
         "description": "Runs when a link to your own site is pressed, so your router can open it"
       },
       {
+        "name": "isLinkDone",
+        "type": "IsLinkDone",
+        "isRequired": false,
+        "description": "Whether what an address points to is finished, or `undefined` if it isn't something you can finish. A checklist line linking there shows this instead of its own tick. Keep the same function until an answer changes."
+      },
+      {
+        "name": "onLinkDoneChange",
+        "type": "(href: string, isDone: boolean) => void",
+        "isRequired": false,
+        "description": "Runs when someone ticks or unticks such a line, so you can finish the real thing"
+      },
+      {
         "name": "onAddImage",
         "type": "(file: File) => Promise<string>",
         "isRequired": false,
@@ -6825,6 +6837,15 @@
     "group": "editor",
     "from": "@longplay/cartridge/editor",
     "description": "Every checklist line in the page, in order.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "linkChecklist",
+    "group": "editor",
+    "from": "@longplay/cartridge/editor",
+    "description": "Links checklist lines, by their place in `checklistOf`. A line that already has a link keeps it and gets another at the end.",
     "example": "",
     "moreExamples": [],
     "props": []
