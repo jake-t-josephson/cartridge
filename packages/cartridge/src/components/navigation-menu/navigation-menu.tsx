@@ -129,11 +129,13 @@ export function NavigationMenuTrigger({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const scopeAttrs = useScopeAttrs();
   const panelId = useId();
+  const triggerId = useId();
 
   return (
     <li className="ct-nav-menu__item">
       <Button
         ref={triggerRef}
+        id={triggerId}
         className="ct-nav-menu__trigger"
         aria-expanded={isOpen}
         aria-controls={panelId}
@@ -154,7 +156,7 @@ export function NavigationMenuTrigger({
           onOpenChange={setIsOpen}
           placement={placement}
           className="ct-nav-menu__panel"
-          isNonModal
+          aria-labelledby={triggerId}
         >
           <CloseContext value={() => setIsOpen(false)}>
             <div id={panelId}>{children}</div>
