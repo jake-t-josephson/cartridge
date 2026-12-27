@@ -14,6 +14,10 @@
       "types": "./dist/charts/index.d.mts",
       "import": "./dist/charts/index.mjs"
     },
+    "./editor": {
+      "types": "./dist/editor/index.d.mts",
+      "import": "./dist/editor/index.mjs"
+    },
     "./llms.txt": "./llms.txt",
     "./components.json": "./components.json",
     "./styles.css": "./dist/styles.css",
@@ -54,9 +58,15 @@
     "lucide-react": "^1.0.0"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-aria-components": "^1.22.0",
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extension-list": "^3.35.0",
+    "@tiptap/extension-table": "^3.35.0",
+    "@tiptap/extensions": "^3.35.0",
+    "@tiptap/markdown": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/react": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
+    "@tiptap/suggestion": "^3.35.0",
     "@visx/axis": ">=3.0.0",
     "@visx/curve": ">=3.0.0",
     "@visx/grid": ">=3.0.0",
@@ -65,7 +75,10 @@
     "@visx/shape": ">=3.0.0",
     "@visx/tooltip": ">=3.0.0",
     "d3-format": ">=3.0.0",
-    "d3-time-format": ">=4.0.0"
+    "d3-time-format": ">=4.0.0",
+    "react": "^19.0.0",
+    "react-aria-components": "^1.22.0",
+    "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
     "@visx/axis": {
@@ -94,10 +107,52 @@
     },
     "d3-time-format": {
       "optional": true
+    },
+    "@tiptap/core": {
+      "optional": true
+    },
+    "@tiptap/extension-list": {
+      "optional": true
+    },
+    "@tiptap/extension-table": {
+      "optional": true
+    },
+    "@tiptap/extensions": {
+      "optional": true
+    },
+    "@tiptap/markdown": {
+      "optional": true
+    },
+    "@tiptap/pm": {
+      "optional": true
+    },
+    "@tiptap/react": {
+      "optional": true
+    },
+    "@tiptap/starter-kit": {
+      "optional": true
+    },
+    "@tiptap/suggestion": {
+      "optional": true
     }
   },
   "devDependencies": {
     "@fontsource/dela-gothic-one": "*",
+    "@fontsource/m-plus-rounded-1c": "*",
+    "@react-aria/test-utils": "*",
+    "@testing-library/react": "*",
+    "@testing-library/user-event": "*",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-list": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/markdown": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@tiptap/suggestion": "^3.35.3",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "@visx/axis": "^3.3.0",
     "@visx/curve": "^3.3.0",
     "@visx/grid": "^3.3.0",
@@ -107,16 +162,11 @@
     "@visx/tooltip": "^3.3.0",
     "d3-format": "^3.1.0",
     "d3-time-format": "^4.1.0",
-    "@fontsource/m-plus-rounded-1c": "*",
-    "@react-aria/test-utils": "*",
-    "@testing-library/react": "*",
-    "@testing-library/user-event": "*",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
+    "jsdom": "^31.3.0",
     "lightningcss-cli": "*",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
     "react-aria-components": "^1.0.0",
+    "react-dom": "^19.0.0",
     "stylelint": "*",
     "tsdown": "*",
     "typescript": "^5.5.0",

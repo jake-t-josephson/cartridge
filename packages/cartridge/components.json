@@ -6721,5 +6721,94 @@
     "example": "",
     "moreExamples": [],
     "props": []
+  },
+  {
+    "name": "Editor",
+    "group": "editor",
+    "from": "@longplay/cartridge/editor",
+    "description": "Writing with headings, checklists, tables and links. Typing `/` adds a block, and Markdown\nsuch as `# ` or `- ` works as you type. For a short plain note use `TextArea`.",
+    "example": "<Editor\n  aria-label=\"Page\"\n  placeholder=\"Write something, or type / to add a block\"\n  onChange={(value) => console.log(value)}\n/>",
+    "moreExamples": [
+      "<Editor aria-label=\"Brief\" isReadOnly defaultValue={fromMarkdown(\"# Goal\\n\\n- [ ] Run a 5k\")} />"
+    ],
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "What it's for, such as \"Page\". For screen readers."
+      },
+      {
+        "name": "defaultValue",
+        "type": "EditorValue | null",
+        "isRequired": false,
+        "description": "What it starts with. To open something else, change its `key`."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: EditorValue) => void",
+        "isRequired": false,
+        "description": "Runs after every change. Wait for a pause before you save."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "links",
+        "type": "EditorLink[]",
+        "isRequired": false,
+        "description": "Your own pages, offered in the `/` menu"
+      },
+      {
+        "name": "onLinkPress",
+        "type": "(href: string) => void",
+        "isRequired": false,
+        "description": "Runs when a link to your own site is pressed, so your router can open it"
+      },
+      {
+        "name": "isReadOnly",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Shows the text without letting anyone change it",
+        "default": "false"
+      },
+      {
+        "name": "shouldFocusOnOpen",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Puts the cursor in it as soon as it appears",
+        "default": "false"
+      }
+    ]
+  },
+  {
+    "name": "toMarkdown",
+    "group": "editor",
+    "from": "@longplay/cartridge/editor",
+    "description": "The Markdown copy of what an `Editor` holds, for search, export and agents.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "fromMarkdown",
+    "group": "editor",
+    "from": "@longplay/cartridge/editor",
+    "description": "Turns Markdown into something an `Editor` can open.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "checklistOf",
+    "group": "editor",
+    "from": "@longplay/cartridge/editor",
+    "description": "Every checklist line in the page, in order.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
   }
 ]

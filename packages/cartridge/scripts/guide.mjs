@@ -8,6 +8,7 @@ const src = path.join(root, "src") + path.sep;
 const ENTRIES = {
   "@longplay/cartridge": path.join(src, "index.ts"),
   "@longplay/cartridge/charts": path.join(src, "charts/index.ts"),
+  "@longplay/cartridge/editor": path.join(src, "editor/index.ts"),
 };
 const NOISE =
   /^(aria-|data-|on(?!(Press|Change|Action|Submit|Clear|SelectionChange|OpenChange|SortChange|ExpandedChange|InputChange|Remove|RowAction|ChangeEnd)$)|form(Action|EncType|Method|NoValidate|Target)?$|slot$|translate$|render$|dir$|lang$|hidden$|inert$|key$|ref$|style$|className$|children$|id$|dangerously|inputRef$|preventFocusOnPress|routerOptions|ping|referrerPolicy|UNSTABLE|suppressHydration|excludeFromTabOrder)/;
@@ -266,7 +267,7 @@ import { ToastRegion, UIProvider } from "@longplay/cartridge";
 <UIProvider theme="system"><App /><ToastRegion /></UIProvider>
 \`\`\`
 
-Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` packages.
+Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` packages. \`Editor\` comes from \`@longplay/cartridge/editor\` and needs the \`@tiptap/*\` packages.
 
 ## Words that mean the same everywhere
 
