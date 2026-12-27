@@ -2683,7 +2683,8 @@
     "description": "A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` and\n`ContextMenu`. To choose a value in a form, use `Select`.",
     "example": "<MenuTrigger>\n  <Button variant=\"outline\">Actions</Button>\n  <Menu onAction={(id) => console.log(id)}>\n    <MenuSection title=\"Budget\">\n      <MenuItem id=\"copy\" shortcut=\"⌘C\">Copy last month</MenuItem>\n      <MenuItem id=\"plan\" href=\"/henge/budgeting\">Plan the year</MenuItem>\n    </MenuSection>\n    <MenuItem id=\"delete\" tone=\"danger\">Delete</MenuItem>\n  </Menu>\n</MenuTrigger>",
     "moreExamples": [
-      "<MenuTrigger>\n  <Button variant=\"outline\">Sort by</Button>\n  <Menu selectionMode=\"single\" defaultSelectedKeys={[\"date\"]}>\n    <MenuItem id=\"date\">Date</MenuItem>\n    <MenuItem id=\"amount\">Amount</MenuItem>\n  </Menu>\n</MenuTrigger>"
+      "<MenuTrigger>\n  <Button variant=\"outline\">Sort by</Button>\n  <Menu selectionMode=\"single\" defaultSelectedKeys={[\"date\"]}>\n    <MenuItem id=\"date\">Date</MenuItem>\n    <MenuItem id=\"amount\">Amount</MenuItem>\n  </Menu>\n</MenuTrigger>",
+      "<MenuTrigger>\n  <Button variant=\"outline\">Food</Button>\n  <Menu searchLabel=\"Change category\" selectionMode=\"single\" defaultSelectedKeys={[\"food\"]}>\n    <MenuItem id=\"food\" textValue=\"Food\"><ColorSwatch value=\"#319751\" /> Food</MenuItem>\n    <MenuItem id=\"travel\" textValue=\"Travel\"><ColorSwatch value=\"#2961ce\" /> Travel</MenuItem>\n  </Menu>\n</MenuTrigger>"
     ],
     "props": [
       {
@@ -2691,6 +2692,12 @@
         "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"top start\" | \"top end\" | \"bottom start\" | \"bottom end\"",
         "isRequired": false,
         "description": "Which side it opens on"
+      },
+      {
+        "name": "searchLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items."
       },
       {
         "name": "renderEmptyState",

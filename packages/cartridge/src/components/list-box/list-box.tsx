@@ -63,10 +63,10 @@ export function ListBoxItem({
     >
       {composeRenderProps(children, (content, { isSelected }) => (
         <>
+          <span className="ct-listbox__item-label">{content}</span>
           <span className="ct-item-check">
             {isSelected && <Check size={14} aria-hidden="true" />}
           </span>
-          {content}
         </>
       ))}
     </RACListBoxItem>

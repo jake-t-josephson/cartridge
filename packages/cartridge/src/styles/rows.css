@@ -29,15 +29,16 @@
   }
 
   .ct-listbox__item[data-selected],
-  .ct-menu__item[data-selected],
+  .ct-menu__item[data-selected] {
+    font-weight: var(--ct-weight-strong);
+  }
+
   .ct-grid-list__item[data-selected],
   .ct-tree__item[data-selected] > .ct-tree__content {
     background-color: color-mix(in srgb, var(--ct-primary) 16%, transparent);
     font-weight: var(--ct-weight-strong);
   }
 
-  .ct-listbox__item[data-selected][data-focused],
-  .ct-menu__item[data-selected][data-focused],
   .ct-grid-list__item[data-selected][data-hovered],
   .ct-tree__item[data-selected][data-hovered] > .ct-tree__content {
     background-color: color-mix(in srgb, var(--ct-primary) 26%, transparent);
@@ -74,7 +75,7 @@
 
   .ct-listbox__section-label,
   .ct-menu__section-label {
-    padding-inline: calc(var(--ct-control-px) + var(--ct-space-1));
+    padding-inline: var(--ct-space-4);
     padding-block: var(--ct-space-1);
     color: var(--ct-fg-muted);
     font-weight: var(--ct-weight-strong);

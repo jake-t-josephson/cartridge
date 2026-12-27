@@ -49,6 +49,7 @@ interface CartridgeStrings {
   clearLabel: string;
   closeLabel: string;
   actionFailed: string;
+  noMatches: string;
 }
 
 const defaultStrings: CartridgeStrings = {
@@ -56,6 +57,7 @@ const defaultStrings: CartridgeStrings = {
   clearLabel: "Clear",
   closeLabel: "Close",
   actionFailed: "That didn’t work. Please try again.",
+  noMatches: "Nothing matches",
 };
 
 export const StringsContext = createContext<CartridgeStrings>(defaultStrings);

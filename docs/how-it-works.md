@@ -15,7 +15,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Cartridges** (`cartridges.css`) only change tokens, never layout. Tokens built from other tokens are declared again for each one, so a provider inside another still works.
 - **Pressing** (`press.css`): a thick bottom edge means "press me". What you type in is sunk. The pointer stays on a button after it sinks, so a press on its top edge still counts.
 - **Tone** (`tone.css`): components set `data-tone` and read three variables.
-- **Rows** (`rows.css`) give ListBox, Select, ComboBox, Menu, GridList and Tree one look. A picked row is a tint, not a solid fill, so badges and muted text stay readable. Space for the tick is always there, so labels line up.
+- **Rows** (`rows.css`) give ListBox, Select, ComboBox, Menu, GridList and Tree one look. A picked row is a tint in GridList and Tree, so badges and muted text stay readable. In lists you pick from it is bold with a tick on the right, and grey only shows where you are. Space for the tick is always there, so labels don't move.
 - `index.css` imports in a fixed order. Don't reorder it.
 - Resets have no specificity, so apps can override them without `!important`.
 - Every state that uses colour also uses something else: an icon, a weight or a stripe.
@@ -26,6 +26,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 
 - **Alert dialog:** has to be answered with one of its own buttons. An error in `onAction` keeps it open and still reaches the app's error logging.
 - **Toast:** both live regions stay mounted. One that arrives with its message is often not read out.
+- **Menu search** (`searchLabel`): the menu keeps its size while you type, so it doesn't jump to the other side of its button. On touch the search box waits for a tap, because the keyboard would cover the list. Escape never clears what was picked: React Aria's default would save an empty selection.
 - **Context menu:** gives the menu the same contexts as `MenuTrigger`, anchored to the pointer.
 - **Scroll area:** can be focused, so the keyboard can scroll it.
 - **Arrows on popovers and tooltips** are drawn pointing down. Turn the svg, not its wrapper, which React Aria positions.

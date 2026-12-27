@@ -836,6 +836,7 @@ A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` a
 `ContextMenu`. To choose a value in a form, use `Select`.
 
 - `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
+- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items.
 
 Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `shouldFocusWrap`, `onSelectionChange: (keys: Selection) => void`, `onAction: (key: Key, value: T) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `dependencies: readonly any[]`
 
@@ -856,6 +857,14 @@ Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: bo
   <Menu selectionMode="single" defaultSelectedKeys={["date"]}>
     <MenuItem id="date">Date</MenuItem>
     <MenuItem id="amount">Amount</MenuItem>
+  </Menu>
+</MenuTrigger>
+
+<MenuTrigger>
+  <Button variant="outline">Food</Button>
+  <Menu searchLabel="Change category" selectionMode="single" defaultSelectedKeys={["food"]}>
+    <MenuItem id="food" textValue="Food"><ColorSwatch value="#319751" /> Food</MenuItem>
+    <MenuItem id="travel" textValue="Travel"><ColorSwatch value="#2961ce" /> Travel</MenuItem>
   </Menu>
 </MenuTrigger>
 ```
