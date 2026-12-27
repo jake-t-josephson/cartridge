@@ -47,6 +47,9 @@ export type { ComboBoxProps } from "./components/combo-box";
 export { ContextMenu } from "./components/menu";
 export type { ContextMenuProps } from "./components/menu";
 
+export { CreditCard } from "./components/credit-card";
+export type { CreditCardProps } from "./components/credit-card";
+
 export { DatePicker } from "./components/date-picker";
 export type { DatePickerProps } from "./components/date-picker";
 

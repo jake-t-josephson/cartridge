@@ -456,6 +456,24 @@ so offer the same actions somewhere visible too.
 </ContextMenu>
 ```
 
+### CreditCard
+
+A picture of a bank card, so people know at a glance which one they are looking at. For a
+box to put things in, use `Card`. To list many cards, use `GridList`.
+
+- `title`: `string` — The bank or the card's own name
+- `lastDigits?`: `string | null` — The last digits only. There is no prop for a full number, so one is never shown.
+- `holder?`: `string` — Whose name is on it
+- `expires?`: `string` — When it runs out, such as "06/28"
+- `network?`: `string` — Who runs the payments, such as "Visa". Written, not drawn as a logo.
+- `background?`: `string`, default `var(--ct-chart-1)` — A chart colour, to tell cards apart. It is darkened so the white words stay readable.
+
+```tsx
+<CreditCard title="Everyday Rewards" lastDigits="4242" network="Visa" />
+
+<CreditCard title="Travel" lastDigits="1881" holder="Sam Lee" expires="06/28" background="var(--ct-chart-7)" />
+```
+
 ### DatePicker
 
 Type or pick one date. For a start and end, use `DateRangePicker`.

@@ -1269,6 +1269,55 @@
     ]
   },
   {
+    "name": "CreditCard",
+    "group": "credit-card",
+    "from": "@longplay/cartridge",
+    "description": "A picture of a bank card, so people know at a glance which one they are looking at. For a\nbox to put things in, use `Card`. To list many cards, use `GridList`.",
+    "example": "<CreditCard title=\"Everyday Rewards\" lastDigits=\"4242\" network=\"Visa\" />",
+    "moreExamples": [
+      "<CreditCard title=\"Travel\" lastDigits=\"1881\" holder=\"Sam Lee\" expires=\"06/28\" background=\"var(--ct-chart-7)\" />"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "isRequired": true,
+        "description": "The bank or the card's own name"
+      },
+      {
+        "name": "lastDigits",
+        "type": "string | null",
+        "isRequired": false,
+        "description": "The last digits only. There is no prop for a full number, so one is never shown."
+      },
+      {
+        "name": "holder",
+        "type": "string",
+        "isRequired": false,
+        "description": "Whose name is on it"
+      },
+      {
+        "name": "expires",
+        "type": "string",
+        "isRequired": false,
+        "description": "When it runs out, such as \"06/28\""
+      },
+      {
+        "name": "network",
+        "type": "string",
+        "isRequired": false,
+        "description": "Who runs the payments, such as \"Visa\". Written, not drawn as a logo."
+      },
+      {
+        "name": "background",
+        "type": "string",
+        "isRequired": false,
+        "description": "A chart colour, to tell cards apart. It is darkened so the white words stay readable.",
+        "default": "var(--ct-chart-1)"
+      }
+    ]
+  },
+  {
     "name": "DatePicker",
     "group": "date-picker",
     "from": "@longplay/cartridge",

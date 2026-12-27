@@ -1,0 +1,74 @@
+@layer cartridge.components {
+  .ct-credit-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: var(--ct-radius-card);
+    background: linear-gradient(
+      20deg,
+      color-mix(in oklab, var(--ct-credit-card-color) 45%, black),
+      color-mix(in oklab, var(--ct-credit-card-color) 60%, black)
+    );
+    padding: var(--ct-space-4);
+    aspect-ratio: 1.586;
+    inline-size: 100%;
+    max-inline-size: 20rem;
+    overflow: hidden;
+    color: white;
+  }
+
+  .ct-credit-card__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--ct-space-3);
+  }
+
+  .ct-credit-card__title {
+    min-inline-size: 0;
+    overflow: hidden;
+    font-weight: var(--ct-weight-heavy);
+    font-size: var(--ct-text-lg);
+    line-height: var(--ct-line-height-tight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ct-credit-card__contactless {
+    flex-shrink: 0;
+    block-size: 1.5rem;
+  }
+
+  .ct-credit-card__details {
+    min-inline-size: 0;
+  }
+
+  .ct-credit-card__small {
+    display: flex;
+    gap: var(--ct-space-4);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-xs);
+    letter-spacing: var(--ct-label-tracking);
+    text-transform: uppercase;
+  }
+
+  .ct-credit-card__holder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ct-credit-card__digits {
+    font-size: var(--ct-text-lg);
+    font-family: var(--ct-font-mono);
+    letter-spacing: var(--ct-label-tracking);
+    white-space: nowrap;
+  }
+
+  .ct-credit-card__network {
+    flex-shrink: 0;
+    font-style: italic;
+    font-weight: var(--ct-weight-heavy);
+    font-size: var(--ct-text-lg);
+  }
+}

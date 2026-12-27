@@ -112,11 +112,13 @@ export function MenuItem({
   tone = "neutral",
   shortcut,
   children,
+  textValue,
   ...props
 }: MenuItemProps) {
   return (
     <RACMenuItem
       {...props}
+      textValue={textValue ?? (typeof children === "string" ? children : undefined)}
       className={composeRenderProps(className, (cls) => cx("ct-menu__item", cls))}
       data-tone={tone}
     >
