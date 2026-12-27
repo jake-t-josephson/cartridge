@@ -13,12 +13,12 @@ import {
 import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import { Checkbox } from "../checkbox/checkbox";
-import { Check, GripVertical } from "lucide-react";
+import { Check, GripVertical, Image } from "lucide-react";
 
 export interface GridListProps<T extends object>
-  extends
-    Omit<RACGridListProps<T>, "layout" | "orientation">,
-    RefAttributes<HTMLDivElement> {
+  extends Omit<RACGridListProps<T>, "orientation">, RefAttributes<HTMLDivElement> {
+  /** `grid` shows cards side by side, such as book covers. Give each item an `image`. */
+  layout?: "stack" | "grid";
   /** A line between rows instead of space. For long lists. */
   isDivided?: boolean;
 }
@@ -39,6 +39,12 @@ export interface GridListProps<T extends object>
  *     <GridListItem textValue="Trader Joe's" onAction={() => {}}>Trader Joe's</GridListItem>
  *   </GridListSection>
  * </GridList>
+ *
+ * @example
+ * <GridList aria-label="Books" layout="grid">
+ *   <GridListItem id="dune" image={null} href="/books/dune">Dune</GridListItem>
+ *   <GridListItem id="emma" image={null} href="/books/emma">Emma</GridListItem>
+ * </GridList>
  */
 export function GridList<T extends object>({
   isDivided,
@@ -55,7 +61,13 @@ export function GridList<T extends object>({
 }
 
 export interface GridListItemProps
-  extends RACGridListItemProps, RefAttributes<HTMLDivElement> {}
+  extends RACGridListItemProps, RefAttributes<HTMLDivElement> {
+  /**
+   * Address of the picture on top of a card, for `layout="grid"`. `null` keeps its place when
+   * there is no picture. It is hidden from screen readers, so write the name as well.
+   */
+  image?: string | null;
+}
 
 /**
  * One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and buttons
@@ -81,6 +93,7 @@ export interface GridListItemProps
  * </GridList>
  */
 export function GridListItem({
+  image,
   className,
   children,
   textValue,
@@ -96,6 +109,11 @@ export function GridListItem({
         children,
         (ch, { allowsDragging, isSelected, selectionMode, selectionBehavior }) => (
           <>
+            {image !== undefined && (
+              <span className="ct-grid-list__image" aria-hidden="true">
+                {image ? <img src={image} alt="" loading="lazy" /> : <Image />}
+              </span>
+            )}
             {allowsDragging && (
               <Button slot="drag" className="ct-grid-list__drag" aria-label="Drag">
                 <GripVertical size={16} aria-hidden="true" />

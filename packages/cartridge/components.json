@@ -1955,9 +1955,17 @@
     "description": "A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;\nfor columns use `Table`. When picking a row shows it beside the list, set\n`selectionMode=\"single\" selectionBehavior=\"replace\"`: the row is tinted, without a tick.",
     "example": "<GridList aria-label=\"Rules\" selectionMode=\"multiple\" items={[{ id: \"1\", name: \"Coffee\" }, { id: \"2\", name: \"Rent\" }]}>\n  {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}\n</GridList>",
     "moreExamples": [
-      "<GridList aria-label=\"Transactions\" isDivided>\n  <GridListSection title=\"Yesterday\" detail=\"−$82.45\">\n    <GridListItem textValue=\"Trader Joe's\" onAction={() => {}}>Trader Joe's</GridListItem>\n  </GridListSection>\n</GridList>"
+      "<GridList aria-label=\"Transactions\" isDivided>\n  <GridListSection title=\"Yesterday\" detail=\"−$82.45\">\n    <GridListItem textValue=\"Trader Joe's\" onAction={() => {}}>Trader Joe's</GridListItem>\n  </GridListSection>\n</GridList>",
+      "<GridList aria-label=\"Books\" layout=\"grid\">\n  <GridListItem id=\"dune\" image={null} href=\"/books/dune\">Dune</GridListItem>\n  <GridListItem id=\"emma\" image={null} href=\"/books/emma\">Emma</GridListItem>\n</GridList>"
     ],
     "props": [
+      {
+        "name": "layout",
+        "type": "\"grid\" | \"stack\"",
+        "isRequired": false,
+        "description": "`grid` shows cards side by side, such as book covers. Give each item an `image`.",
+        "default": "stack"
+      },
       {
         "name": "isDivided",
         "type": "boolean",
@@ -2090,6 +2098,12 @@
     ],
     "props": [
       {
+        "name": "image",
+        "type": "string | null",
+        "isRequired": false,
+        "description": "Address of the picture on top of a card, for `layout=\"grid\"`. `null` keeps its place when\nthere is no picture. It is hidden from screen readers, so write the name as well."
+      },
+      {
         "name": "value",
         "type": "object",
         "isRequired": false,
@@ -2200,6 +2214,71 @@
         "type": "Iterable<T>",
         "isRequired": false,
         "description": "Item objects in the section."
+      }
+    ]
+  },
+  {
+    "name": "ImageField",
+    "group": "image-field",
+    "from": "@longplay/cartridge",
+    "description": "Pick one picture, such as a book's cover. On a phone it offers the camera too. To put\npictures between words, use `Editor`.",
+    "example": "<ImageField label=\"Cover\" onChange={(file) => console.log(file?.name)} />",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "src",
+        "type": "string | null",
+        "isRequired": false,
+        "description": "Address of the picture now. Leave out when there is none."
+      },
+      {
+        "name": "onChange",
+        "type": "(file: File | null) => void",
+        "isRequired": false,
+        "description": "The picture someone chose, or `null` when they remove it. You upload it and set `src`."
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "While you upload it"
+      },
+      {
+        "name": "role",
+        "type": "\"group\" | \"presentation\" | \"region\"",
+        "isRequired": false,
+        "description": "An accessibility role for the group. By default, this is set to `'group'`.\nUse `'region'` when the contents of the group is important enough to be\nincluded in the page table of contents. Use `'presentation'` if the group\nis visual only and does not represent a semantic grouping of controls.",
+        "default": "group"
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the group is disabled."
+      },
+      {
+        "name": "isReadOnly",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the group is read only."
+      },
+      {
+        "name": "isInvalid",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the group is invalid."
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Visible name. Without one, pass `aria-label`."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Help text under the field"
       }
     ]
   },

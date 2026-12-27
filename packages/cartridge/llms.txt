@@ -619,6 +619,7 @@ A list whose rows can hold buttons and be selected. For plain choices use `ListB
 for columns use `Table`. When picking a row shows it beside the list, set
 `selectionMode="single" selectionBehavior="replace"`: the row is tinted, without a tick.
 
+- `layout?`: `"grid" | "stack"`, default `stack` — `grid` shows cards side by side, such as book covers. Give each item an `image`.
 - `isDivided?`: `boolean` — A line between rows instead of space. For long lists.
 
 Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `disabledBehavior: "all" | "selection"`, `disallowTypeAhead`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`
@@ -633,12 +634,19 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
     <GridListItem textValue="Trader Joe's" onAction={() => {}}>Trader Joe's</GridListItem>
   </GridListSection>
 </GridList>
+
+<GridList aria-label="Books" layout="grid">
+  <GridListItem id="dune" image={null} href="/books/dune">Dune</GridListItem>
+  <GridListItem id="emma" image={null} href="/books/emma">Emma</GridListItem>
+</GridList>
 ```
 
 ### GridListItem
 
 One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and buttons
 inside still work. Pass `textValue` when the content is not plain text.
+
+- `image?`: `string | null` — Address of the picture on top of a card, for `layout="grid"`. `null` keeps its place when there is no picture. It is hidden from screen readers, so write the name as well.
 
 Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `focusMode: "row" | "child"`, `allowsArrowNavigation`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
@@ -676,6 +684,23 @@ Also: `value: T`, `dependencies: readonly any[]`, `items: Iterable<T>`
     <GridListItem id="checking">Checking</GridListItem>
   </GridListSection>
 </GridList>
+```
+
+### ImageField
+
+Pick one picture, such as a book's cover. On a phone it offers the camera too. To put
+pictures between words, use `Editor`.
+
+- `src?`: `string | null` — Address of the picture now. Leave out when there is none.
+- `onChange?`: `(file: File | null) => void` — The picture someone chose, or `null` when they remove it. You upload it and set `src`.
+- `isPending?`: `boolean` — While you upload it
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+
+Also: `role: "group" | "presentation" | "region"`, `isDisabled`, `isReadOnly`, `isInvalid`
+
+```tsx
+<ImageField label="Cover" onChange={(file) => console.log(file?.name)} />
 ```
 
 ### InputGroup
