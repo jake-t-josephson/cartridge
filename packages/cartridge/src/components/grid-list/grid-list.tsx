@@ -20,8 +20,8 @@ export interface GridListProps<T extends object>
   extends Omit<RACGridListProps<T>, "orientation">, RefAttributes<HTMLDivElement> {
   /** `grid` shows cards side by side, such as book covers. Give each item an `image`. */
   layout?: "stack" | "grid";
-  /** For `layout="grid"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box. */
-  imageShape?: "portrait" | "square";
+  /** For `layout="grid"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box. `icon` is for app logos: four across, with the name under each. */
+  imageShape?: "portrait" | "square" | "icon";
   /** A line between rows instead of space. For long lists. */
   isDivided?: boolean;
   /** `sm` makes low rows of one line, to see many at once */

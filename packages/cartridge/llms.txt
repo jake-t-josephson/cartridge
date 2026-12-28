@@ -182,7 +182,7 @@ it once, around your router. On a phone only the page, `topBar` and `bottomBar` 
 - `topBar?`: `ReactNode` — The bar above the page, such as open pages. On a phone, a `TitleBar`.
 - `header?`: `ReactNode` — The bar inside the page's panel, such as `Breadcrumbs`
 - `footer?`: `ReactNode` — The bar below the page
-- `bottomBar?`: `ReactNode` — Links in a glass bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest, which gets a bubble of its own. Anything else in here, such as a player, floats above the links.
+- `bottomBar?`: `ReactNode` — Links in a glass bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then a `NavigationMenuTrigger` for the rest. Anything else in here, such as a player, floats above the links.
 - `children`: `ReactNode` — The page. Only this part scrolls.
 
 ```tsx
@@ -224,9 +224,9 @@ The side of an `AppShell`: a logo, the links, and a footer. The links scroll.
 The top bar on a phone, in place of `Breadcrumbs`: the page's title, and a way back up.
 Pass it to the `topBar` of an `AppShell`.
 
-- `title`: `ReactNode` — The page people are on. On a main page, the app's name.
-- `logo?`: `ReactNode` — An `img`, beside the title. For main pages.
-- `backHref?`: `string` — The page one level up. Leave out on a main page. With it the title is the page's heading, so leave out `Page title`.
+- `title`: `ReactNode` — The page people are on, or the app's name on its home page. It is the page's heading: on a phone `Page` hides its own `title` under it.
+- `logo?`: `ReactNode` — An `img` beside the title, or a `Button` holding one, such as to switch apps. For main pages.
+- `backHref?`: `string` — The page one level up. Leave out on a main page.
 - `backLabel?`: `ReactNode`, default `Back` — The name of that page
 - `actions?`: `ReactNode` — One or two icon buttons, on the right
 
@@ -649,7 +649,7 @@ for columns use `Table`. When picking a row shows it beside the list, set
 `selectionMode="single" selectionBehavior="replace"`: the row is tinted, without a tick.
 
 - `layout?`: `"grid" | "stack"`, default `stack` — `grid` shows cards side by side, such as book covers. Give each item an `image`.
-- `imageShape?`: `"portrait" | "square"`, default `portrait` — For `layout="grid"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box.
+- `imageShape?`: `"portrait" | "square" | "icon"`, default `portrait` — For `layout="grid"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box. `icon` is for app logos: four across, with the name under each.
 - `isDivided?`: `boolean` — A line between rows instead of space. For long lists.
 - `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows of one line, to see many at once
 
@@ -1040,6 +1040,7 @@ Also: `autoFocus`, `rel: string`, `onPress: (e: PressEvent) => void`, `target: H
 Opens more links: in a panel, or in place when the menu is vertical.
 
 - `label`: `ReactNode` — Text on the button
+- `isCurrent?`: `boolean` — The page people are on is inside. Show that page's icon and name as the `label`.
 - `children`: `ReactNode` — One `NavigationMenuContent`
 - `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"`, default `bottom start` — Where the panel opens. Not used in a vertical menu.
 - `defaultOpen?`: `boolean`, default `false`

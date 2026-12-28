@@ -25,7 +25,7 @@ export interface AppShellProps extends ComponentProps<"div"> {
   header?: ReactNode;
   /** The bar below the page */
   footer?: ReactNode;
-  /** Links in a glass bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest, which gets a bubble of its own. Anything else in here, such as a player, floats above the links. */
+  /** Links in a glass bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then a `NavigationMenuTrigger` for the rest. Anything else in here, such as a player, floats above the links. */
   bottomBar?: ReactNode;
   /** The page. Only this part scrolls. */
   children: ReactNode;
@@ -142,11 +142,11 @@ export function Sidebar({
 }
 
 export interface TitleBarProps extends Omit<ComponentProps<"div">, "title"> {
-  /** The page people are on. On a main page, the app's name. */
+  /** The page people are on, or the app's name on its home page. It is the page's heading: on a phone `Page` hides its own `title` under it. */
   title: ReactNode;
-  /** An `img`, beside the title. For main pages. */
+  /** An `img` beside the title, or a `Button` holding one, such as to switch apps. For main pages. */
   logo?: ReactNode;
-  /** The page one level up. Leave out on a main page. With it the title is the page's heading, so leave out `Page title`. */
+  /** The page one level up. Leave out on a main page. */
   backHref?: string;
   /** The name of that page */
   backLabel?: ReactNode;
@@ -188,10 +188,10 @@ export function TitleBar({
           <h1 className="ct-title-bar__title ct-title-bar__text">{title}</h1>
         </>
       ) : (
-        <span className="ct-title-bar__title">
+        <div className="ct-title-bar__main">
           {logo}
-          <span className="ct-title-bar__text">{title}</span>
-        </span>
+          <h1 className="ct-title-bar__title ct-title-bar__text">{title}</h1>
+        </div>
       )}
       <div className="ct-title-bar__actions">{actions}</div>
     </div>

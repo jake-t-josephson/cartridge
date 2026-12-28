@@ -228,7 +228,7 @@
         "name": "bottomBar",
         "type": "ReactNode",
         "isRequired": false,
-        "description": "Links in a glass bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest, which gets a bubble of its own. Anything else in here, such as a player, floats above the links."
+        "description": "Links in a glass bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then a `NavigationMenuTrigger` for the rest. Anything else in here, such as a player, floats above the links."
       },
       {
         "name": "children",
@@ -292,19 +292,19 @@
         "name": "title",
         "type": "ReactNode",
         "isRequired": true,
-        "description": "The page people are on. On a main page, the app's name."
+        "description": "The page people are on, or the app's name on its home page. It is the page's heading: on a phone `Page` hides its own `title` under it."
       },
       {
         "name": "logo",
         "type": "ReactNode",
         "isRequired": false,
-        "description": "An `img`, beside the title. For main pages."
+        "description": "An `img` beside the title, or a `Button` holding one, such as to switch apps. For main pages."
       },
       {
         "name": "backHref",
         "type": "string",
         "isRequired": false,
-        "description": "The page one level up. Leave out on a main page. With it the title is the page's heading, so leave out `Page title`."
+        "description": "The page one level up. Leave out on a main page."
       },
       {
         "name": "backLabel",
@@ -2032,9 +2032,9 @@
       },
       {
         "name": "imageShape",
-        "type": "\"portrait\" | \"square\"",
+        "type": "\"portrait\" | \"square\" | \"icon\"",
         "isRequired": false,
-        "description": "For `layout=\"grid\"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box.",
+        "description": "For `layout=\"grid\"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box. `icon` is for app logos: four across, with the name under each.",
         "default": "portrait"
       },
       {
@@ -3238,6 +3238,12 @@
         "type": "ReactNode",
         "isRequired": true,
         "description": "Text on the button"
+      },
+      {
+        "name": "isCurrent",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "The page people are on is inside. Show that page's icon and name as the `label`."
       },
       {
         "name": "children",

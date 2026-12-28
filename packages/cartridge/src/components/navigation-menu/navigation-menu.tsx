@@ -99,6 +99,8 @@ export function NavigationMenuItem({
 export interface NavigationMenuTriggerProps {
   /** Text on the button */
   label: ReactNode;
+  /** The page people are on is inside. Show that page's icon and name as the `label`. */
+  isCurrent?: boolean;
   /** One `NavigationMenuContent` */
   children: ReactNode;
   /** Where the panel opens. Not used in a vertical menu. */
@@ -121,6 +123,7 @@ export interface NavigationMenuTriggerProps {
 export function NavigationMenuTrigger({
   label,
   children,
+  isCurrent,
   placement = "bottom start",
   defaultOpen = false,
 }: NavigationMenuTriggerProps) {
@@ -138,6 +141,7 @@ export function NavigationMenuTrigger({
         id={triggerId}
         className="ct-nav-menu__trigger"
         aria-expanded={isOpen}
+        aria-current={isCurrent ? "page" : undefined}
         aria-controls={panelId}
         onPress={() => setIsOpen((v) => !v)}
       >

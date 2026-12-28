@@ -141,6 +141,30 @@
     overflow: visible;
   }
 
+  .ct-grid-list[data-layout="grid"][data-image-shape="icon"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--ct-space-2);
+    padding: 0;
+  }
+
+  .ct-grid-list[data-image-shape="icon"] .ct-grid-list__item {
+    align-items: center;
+    border-color: transparent;
+    background: none;
+    padding-block: var(--ct-space-3) var(--ct-space-2);
+    text-align: center;
+  }
+
+  .ct-grid-list[data-image-shape="icon"] .ct-grid-list__image {
+    background: none;
+    aspect-ratio: 1;
+    inline-size: 52px;
+  }
+
+  .ct-grid-list[data-image-shape="icon"] .ct-grid-list__content {
+    padding: var(--ct-space-1) 0;
+  }
+
   .ct-grid-list[data-image-shape="square"] .ct-grid-list__item {
     position: relative;
     border-color: transparent;
