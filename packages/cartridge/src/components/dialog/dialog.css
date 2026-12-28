@@ -184,6 +184,30 @@
   }
 
   @media (max-width: 767px) {
+    .ct-dialog-overlay {
+      --ct-hidden: calc(100dvh - var(--visual-viewport-height, 100dvh));
+      --ct-keyboard: clamp(0px, (var(--ct-hidden) - 120px) * 999, var(--ct-hidden));
+      --ct-keyboard-bar: min(56px, var(--ct-keyboard));
+    }
+
+    .ct-dialog-overlay[data-placement="center"] {
+      padding-block-start: max(var(--ct-space-5), env(safe-area-inset-top));
+    }
+
+    .ct-dialog-overlay[data-placement="center"]:has(
+        :is(
+          textarea,
+          [contenteditable="true"],
+          input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])
+        )
+      ) {
+      align-items: flex-start;
+    }
+
+    .ct-dialog-panel[data-placement="center"] {
+      max-block-size: calc(100% - var(--ct-keyboard) - var(--ct-keyboard-bar));
+    }
+
     .ct-dialog-panel:is(
       [data-placement="left"],
       [data-placement="right"],
@@ -193,15 +217,18 @@
 
       top: auto;
       right: 0;
-      bottom: 0;
+      bottom: var(--ct-keyboard);
       left: 0;
       translate: 0 var(--ct-drag, 0px);
       transition: translate var(--ct-dur-base) var(--ct-ease);
       border-radius: var(--ct-radius-dialog) var(--ct-radius-dialog) 0 0;
       border-block-end: none;
-      padding-block-end: env(safe-area-inset-bottom);
+      padding-block-end: max(env(safe-area-inset-bottom), var(--ct-keyboard-bar));
       max-inline-size: none;
-      max-block-size: 85dvh;
+      max-block-size: min(
+        85dvh,
+        100dvh - var(--ct-keyboard) - max(var(--ct-space-5), env(safe-area-inset-top))
+      );
       overscroll-behavior: contain;
     }
 

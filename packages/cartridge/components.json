@@ -1808,7 +1808,7 @@
         "name": "placement",
         "type": "\"center\" | \"left\" | \"right\" | \"top\" | \"bottom\"",
         "isRequired": false,
-        "description": "`center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom.",
+        "description": "`center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.",
         "default": "center"
       },
       {

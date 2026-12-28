@@ -1,4 +1,8 @@
 @layer cartridge.components {
+  .ct-field--search .ct-field__input::-webkit-search-cancel-button {
+    display: none;
+  }
+
   .ct-field--search .ct-field__inner {
     display: flex;
     position: relative;

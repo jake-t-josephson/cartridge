@@ -129,7 +129,7 @@ export interface DialogProps
   children?: RACDialogProps["children"];
   /** Closes on a press outside. On unless you turn it off. */
   isDismissable?: boolean;
-  /** `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom. */
+  /** `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard. */
   placement?: "center" | "left" | "right" | "top" | "bottom";
   /** Colour stripe along the top. */
   showStripe?: boolean;

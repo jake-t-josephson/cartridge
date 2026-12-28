@@ -555,7 +555,7 @@ from the row that was picked, so the content doesn't vanish while it closes.
 - `title`: `ReactNode` — Heading, and the name screen readers announce
 - `children?`: `RACDialogProps["children"]` — The content, or a function that gets `close`
 - `isDismissable?`: `boolean`, default `true` — Closes on a press outside. On unless you turn it off.
-- `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom.
+- `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.
 - `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
 
 Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`
