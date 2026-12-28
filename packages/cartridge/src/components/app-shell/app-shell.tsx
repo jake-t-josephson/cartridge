@@ -25,7 +25,7 @@ export interface AppShellProps extends ComponentProps<"div"> {
   header?: ReactNode;
   /** The bar below the page */
   footer?: ReactNode;
-  /** Links in a glass bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then a `NavigationMenuTrigger` for the rest. Anything else in here, such as a player, floats above the links. */
+  /** Links in a bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then a `NavigationMenuTrigger` for the rest. Anything else in here, such as a player, floats above the links. */
   bottomBar?: ReactNode;
   /** The page. Only this part scrolls. */
   children: ReactNode;

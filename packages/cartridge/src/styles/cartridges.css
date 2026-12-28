@@ -35,6 +35,46 @@
   --ct-weight-strong: 600;
   --ct-weight-heavy: 700;
   --ct-weight-display: 700;
+
+  --ct-float-bar:
+    linear-gradient(
+      color-mix(in srgb, var(--ct-fg) 9%, transparent),
+      color-mix(in srgb, var(--ct-fg) 3%, transparent)
+    ),
+    color-mix(in srgb, var(--ct-surface) 42%, transparent);
+  --ct-float-panel: color-mix(in srgb, var(--ct-surface) 72%, transparent);
+  --ct-float-blur: blur(12px) saturate(1.8);
+  --ct-float-border: 1px solid color-mix(in srgb, var(--ct-fg) 22%, transparent);
+  --ct-float-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ct-fg) 16%, transparent),
+    0 8px 24px rgb(0 0 0 / 0.24);
+  --ct-float-radius: 34px;
+  --ct-key-gap: 4px;
+  --ct-key-radius: var(--ct-radius-pill);
+  --ct-key-divider: none;
+  --ct-key-current: color-mix(in srgb, var(--ct-fg) 12%, transparent);
+  --ct-key-on-current: var(--ct-link);
+  --ct-key-shadow: none;
+
+  --ct-chart-line-w: 2px;
+  --ct-chart-line-ledge: none;
+  --ct-chart-dash: 5 5;
+  --ct-chart-area: 0.12;
+  --ct-chart-edge: 0px;
+  --ct-chart-bar-ledge: none;
+  --ct-chart-point: var(--ct-surface);
+  --ct-chart-point-edge: initial;
+  --ct-chart-callout-shadow: none;
+  --ct-chart-key-h: 3px;
+  --ct-chart-key-radius: 2px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-cartridge="modern"] {
+    --ct-float-bar: var(--ct-surface);
+    --ct-float-panel: var(--ct-surface);
+    --ct-float-blur: none;
+  }
 }
 
 [data-cartridge="handheld"] {

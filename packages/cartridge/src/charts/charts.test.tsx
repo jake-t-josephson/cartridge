@@ -133,7 +133,7 @@ describe("markup", () => {
     );
     expect(out).toContain("$10 under");
     expect(out.match(/<stop/g)).toHaveLength(2);
-    expect(out).toContain('class="ct-line-end" stroke="red"');
+    expect(out).toContain('class="ct-line-end" style="--ct-swatch:red"');
     expect(out).not.toContain("ct-chart-axis");
   });
   it("draws negative bars with a positive height", () => {

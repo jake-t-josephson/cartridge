@@ -3,6 +3,9 @@
     position: relative;
     inline-size: 100%;
     overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .ct-chart-frame__svg {
@@ -67,14 +70,15 @@
   }
 
   .ct-line {
+    filter: var(--ct-chart-line-ledge);
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-width: 2;
+    stroke-width: var(--ct-chart-line-w);
   }
 
   .ct-area {
-    opacity: 0.12;
+    opacity: var(--ct-chart-area);
   }
 
   .ct-line-dot {
@@ -82,7 +86,8 @@
   }
 
   .ct-line-end {
-    fill: var(--ct-surface);
+    fill: var(--ct-chart-point);
+    stroke: var(--ct-chart-point-edge, var(--ct-swatch));
     stroke-width: 3;
   }
 
@@ -91,6 +96,7 @@
     transform: translate(calc(-1 * var(--ct-shift)), -100%);
     inset-block-start: calc(var(--ct-y) - var(--ct-space-4));
     inset-inline-start: var(--ct-x);
+    box-shadow: var(--ct-chart-callout-shadow);
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-radius-sm);
     background-color: var(--ct-tone-fill);
@@ -112,7 +118,10 @@
   }
 
   .ct-bar {
+    filter: var(--ct-chart-bar-ledge);
     transition: opacity var(--ct-dur-fast) var(--ct-ease);
+    stroke: var(--ct-outline);
+    stroke-width: var(--ct-chart-edge);
   }
 
   .ct-bar[data-dimmed] {
@@ -129,7 +138,7 @@
   .ct-chart-legend__item {
     display: flex;
     align-items: center;
-    gap: var(--ct-space-1);
+    gap: 6px;
     color: var(--ct-fg-muted);
     font-size: var(--ct-text-xs);
   }
@@ -137,18 +146,22 @@
   .ct-chart-legend__swatch {
     display: inline-block;
     flex-shrink: 0;
-    border-radius: 2px;
+    outline: var(--ct-chart-edge) solid var(--ct-outline);
+    border-radius: var(--ct-chart-key-radius);
     background-color: var(--ct-swatch);
     inline-size: 10px;
-    block-size: 3px;
+    block-size: var(--ct-chart-key-h);
   }
 
   .ct-chart-legend__swatch[data-dashed] {
+    outline: none;
+    border-radius: 0;
     background: repeating-linear-gradient(
       90deg,
       var(--ct-swatch) 0 4px,
       transparent 4px 6px
     );
+    block-size: 3px;
   }
 
   .ct-chart {
@@ -189,7 +202,8 @@
   }
 
   .ct-line[data-dashed] {
-    stroke-dasharray: 5 5;
+    filter: none;
+    stroke-dasharray: var(--ct-chart-dash);
   }
 
   .ct-line-dot {
@@ -334,6 +348,7 @@
     display: flex;
     position: relative;
     grid-column: 1 / -1;
+    outline: var(--ct-chart-edge) solid var(--ct-outline);
     border-radius: var(--ct-space-1);
     background-color: var(--ct-chart-grid);
     block-size: var(--ct-space-3);

@@ -81,10 +81,11 @@
   }
 
   .ct-nav-menu__panel {
-    box-shadow: var(--ct-shadow);
-    border: var(--ct-outline-w) solid var(--ct-outline);
+    backdrop-filter: var(--ct-float-blur);
+    box-shadow: var(--ct-float-shadow);
+    border: var(--ct-float-border);
     border-radius: var(--ct-radius-card);
-    background: var(--ct-surface);
+    background-color: var(--ct-float-panel);
     padding: var(--ct-space-3);
     min-width: 200px;
   }

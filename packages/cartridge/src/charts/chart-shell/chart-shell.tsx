@@ -1,4 +1,10 @@
-import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { ChartFrame, type ChartFrameRenderProps } from "../chart-frame/chart-frame";
 import type { Margin } from "../_utils/margin";
 
@@ -23,6 +29,17 @@ export interface ChartShellRenderProps extends ChartFrameRenderProps {
   /** Index being read, or null */
   active: number | null;
   setActive: (index: number | null) => void;
+  /** Handlers for the shape people point at or drag across, given px from its left edge */
+  track: (indexAt: (left: number) => number) => TrackHandlers;
+}
+
+type PointerHandler = (e: PointerEvent<SVGElement>) => void;
+
+interface TrackHandlers {
+  onPointerDown: PointerHandler;
+  onPointerMove: PointerHandler;
+  onPointerUp: PointerHandler;
+  onPointerCancel: PointerHandler;
 }
 
 interface ChartShellProps {
@@ -63,6 +80,22 @@ export function ChartShell({
   const [position, setActive] = useState<number | null>(null);
   const active = position !== null && position < count ? position : null;
 
+  function track(indexAt: (left: number) => number): TrackHandlers {
+    const read: PointerHandler = (e) => {
+      const left = e.clientX - e.currentTarget.getBoundingClientRect().left;
+      setActive(Math.min(count - 1, Math.max(0, indexAt(left))));
+    };
+    const lift: PointerHandler = (e) => {
+      if (e.pointerType !== "mouse") setActive(null);
+    };
+    return {
+      onPointerDown: read,
+      onPointerMove: read,
+      onPointerUp: lift,
+      onPointerCancel: lift,
+    };
+  }
+
   function handleKeyDown(e: KeyboardEvent) {
     if (count === 0) return;
     const last = count - 1;
@@ -93,7 +126,7 @@ export function ChartShell({
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onBlur={() => setActive(null)}
-      onMouseLeave={() => setActive(null)}
+      onPointerLeave={() => setActive(null)}
     >
       <ChartFrame
         height={height}
@@ -115,7 +148,7 @@ export function ChartShell({
       >
         {(frame) =>
           frame.innerWidth > 0 && frame.innerHeight > 0 && count > 0
-            ? children({ ...frame, active, setActive })
+            ? children({ ...frame, active, setActive, track })
             : null
         }
       </ChartFrame>

@@ -145,7 +145,7 @@ export function BarChart<D>({
         };
       }}
     >
-      {({ active, setActive, ...frame }) => {
+      {({ active, track, ...frame }) => {
         const { innerWidth, innerHeight, margin } = frame;
         const { band, group, yScale } = scales(frame);
         const zero = yScale(0);
@@ -243,26 +243,25 @@ export function BarChart<D>({
               />
             )}
 
-            {keys.map((k, i) => (
-              <rect
-                key={k}
-                x={(band(k) ?? 0) - (band.step() - band.bandwidth()) / 2}
-                width={band.step()}
-                height={innerHeight}
-                fill="transparent"
-                className="ct-chart-target"
-                data-selectable={onSelectionChange ? "" : undefined}
-                onMouseEnter={() => {
-                  setActive(i);
-                }}
-                onClick={
-                  onSelectionChange &&
-                  (() => {
-                    onSelectionChange(k);
-                  })
-                }
-              />
-            ))}
+            <g {...track((left) => Math.floor(left / band.step()))}>
+              {keys.map((k) => (
+                <rect
+                  key={k}
+                  x={(band(k) ?? 0) - (band.step() - band.bandwidth()) / 2}
+                  width={band.step()}
+                  height={innerHeight}
+                  fill="transparent"
+                  className="ct-chart-target"
+                  data-selectable={onSelectionChange ? "" : undefined}
+                  onClick={
+                    onSelectionChange &&
+                    (() => {
+                      onSelectionChange(k);
+                    })
+                  }
+                />
+              ))}
+            </g>
           </Group>
         );
       }}

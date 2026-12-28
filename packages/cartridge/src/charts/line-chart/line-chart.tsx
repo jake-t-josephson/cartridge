@@ -179,7 +179,7 @@ export function LineChart<D>({
           : undefined
       }
     >
-      {({ active, setActive, ...frame }) => {
+      {({ active, track, ...frame }) => {
         const { innerWidth, innerHeight, margin } = frame;
         const { xScale, yScale } = scales(frame);
         const activeX = active === null ? 0 : xScale(times[active]!);
@@ -265,7 +265,11 @@ export function LineChart<D>({
                     cy={yScale(s.y(data[lastOf(s)]!) ?? 0)}
                     r={5}
                     className="ct-line-end"
-                    stroke={colorOf(s, data[lastOf(s)]!)}
+                    style={
+                      {
+                        "--ct-swatch": colorOf(s, data[lastOf(s)]!),
+                      } as CSSProperties
+                    }
                   />
                 )}
               </Group>
@@ -300,15 +304,12 @@ export function LineChart<D>({
               width={innerWidth}
               height={innerHeight}
               fill="transparent"
-              onMouseMove={(e) => {
-                const left = e.clientX - e.currentTarget.getBoundingClientRect().left;
-                setActive(
-                  nearestIndex(
-                    times.map((t) => xScale(t)),
-                    left,
-                  ),
-                );
-              }}
+              {...track((left) =>
+                nearestIndex(
+                  times.map((t) => xScale(t)),
+                  left,
+                ),
+              )}
             />
           </Group>
         );

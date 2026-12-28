@@ -1,10 +1,11 @@
 @layer cartridge.components {
   .ct-popover {
+    backdrop-filter: var(--ct-float-blur);
     outline: none;
-    box-shadow: var(--ct-shadow);
-    border: var(--ct-outline-w) solid var(--ct-outline);
+    box-shadow: var(--ct-float-shadow);
+    border: var(--ct-float-border);
     border-radius: var(--ct-radius-menu);
-    background-color: var(--ct-surface);
+    background-color: var(--ct-float-panel);
   }
 
   .ct-popover[data-entering] {
@@ -39,7 +40,7 @@
 
   .ct-popover__arrow svg {
     display: block;
-    fill: var(--ct-surface);
+    fill: var(--ct-float-panel);
     stroke: var(--ct-outline);
     stroke-width: var(--ct-outline-w);
     inline-size: 14px;

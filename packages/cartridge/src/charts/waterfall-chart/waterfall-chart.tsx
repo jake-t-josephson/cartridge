@@ -100,7 +100,7 @@ export function WaterfallChart({
         };
       }}
     >
-      {({ active, setActive, ...frame }) => {
+      {({ active, track, ...frame }) => {
         const { innerWidth, innerHeight, margin } = frame;
         const { band, yScale } = scales(frame);
         const room = Math.floor(band.step() / CHAR_WIDTH);
@@ -179,16 +179,17 @@ export function WaterfallChart({
                 className="ct-chart-zero"
               />
             )}
-            {ids.map((id, i) => (
-              <rect
-                key={id}
-                x={(band(id) ?? 0) - (band.step() - band.bandwidth()) / 2}
-                width={band.step()}
-                height={innerHeight}
-                fill="transparent"
-                onMouseEnter={() => setActive(i)}
-              />
-            ))}
+            <g {...track((left) => Math.floor(left / band.step()))}>
+              {ids.map((id) => (
+                <rect
+                  key={id}
+                  x={(band(id) ?? 0) - (band.step() - band.bandwidth()) / 2}
+                  width={band.step()}
+                  height={innerHeight}
+                  fill="transparent"
+                />
+              ))}
+            </g>
           </Group>
         );
       }}

@@ -202,6 +202,37 @@
   --ct-select-fg: var(--ct-on-accent);
   --ct-shadow: 0 var(--ct-shadow-offset) 0 var(--ct-outline);
   --ct-control-radius: var(--ct-radius-md);
+
+  /* What floats over the page: the phone's menu, lists and pop-ups */
+  --ct-float-bar: var(--ct-raised);
+  --ct-float-panel: var(--ct-raised);
+  --ct-float-blur: none;
+  --ct-float-border: var(--ct-outline-w) solid var(--ct-outline);
+  --ct-float-shadow: var(--ct-shadow);
+  --ct-float-radius: var(--ct-radius-dialog);
+
+  /* The keys of the phone's menu */
+  --ct-key-gap: 0px;
+  --ct-key-radius: 0px;
+  --ct-key-divider: var(--ct-box-w) solid var(--ct-rule);
+  --ct-key-current: var(--ct-accent);
+  --ct-key-on-current: var(--ct-on-accent);
+  --ct-key-shadow: inset 0 3px 0 rgb(0 0 0 / 0.18);
+
+  /* How charts are drawn */
+  --ct-chart-line-w: 4px;
+  --ct-chart-line-ledge: drop-shadow(
+    0 3px 0 color-mix(in srgb, var(--ct-outline) 45%, transparent)
+  );
+  --ct-chart-dash: 1 8;
+  --ct-chart-area: 0.22;
+  --ct-chart-edge: 2px;
+  --ct-chart-bar-ledge: drop-shadow(0 3px 0 var(--ct-outline));
+  --ct-chart-point: var(--ct-accent);
+  --ct-chart-point-edge: var(--ct-outline);
+  --ct-chart-callout-shadow: 0 3px 0 var(--ct-outline);
+  --ct-chart-key-h: 10px;
+  --ct-chart-key-radius: 3px;
 }
 
 /* ── Density overrides ─────────────────────────────────────────────────────── */
