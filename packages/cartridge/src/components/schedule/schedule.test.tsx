@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { monthWeeks, placeDay, weekOf } from "./layout";
+import { Schedule, ScheduleMonth } from "./schedule";
+
+afterEach(cleanup);
+
+const at = (id: string, startTime: string, endTime?: string, extra = {}) => ({
+  id,
+  title: id,
+  date: "2027-01-12",
+  startTime,
+  endTime,
+  ...extra,
+});
+const lanes = (...items: ReturnType<typeof at>[]) =>
+  placeDay(items, "2027-01-12").map((p) => `${p.item.id} ${p.lane}/${p.lanes}`);
+
+describe("placeDay", () => {
+  it("shares the width only between items that overlap", () => {
+    expect(
+      lanes(
+        at("a", "09:00", "10:00"),
+        at("b", "09:30", "11:00"),
+        at("c", "10:00", "10:30"),
+        at("d", "11:00", "12:00"),
+      ),
+    ).toEqual(["a 0/2", "b 1/2", "c 0/2", "d 0/1"]);
+  });
+  it("splits a night over two days, and stops at midnight", () => {
+    const night = [at("n", "22:00", "02:00", { endDate: "2027-01-13" })];
+    expect(placeDay(night, "2027-01-12")[0]).toMatchObject({ from: 1320, to: 1440 });
+    expect(placeDay(night, "2027-01-13")[0]).toMatchObject({ from: 0, to: 120 });
+    const late = [at("n", "22:00", "00:00", { endDate: "2027-01-13" })];
+    expect(placeDay(late, "2027-01-13")).toEqual([]);
+  });
+});
+
+it("shows whole weeks of a month", () => {
+  const weeks = monthWeeks("2027-01");
+  expect([weeks[0]![0], weeks.at(-1)!.at(-1)]).toEqual(["2026-12-27", "2027-02-06"]);
+  expect(monthWeeks("2026-02")).toHaveLength(4);
+  expect(weekOf("2027-01-12")[0]).toBe("2027-01-10");
+});
+
+it("opens items, ticks tasks and adds at an hour", async () => {
+  const user = userEvent.setup();
+  const [onAction, onDoneChange, onAdd] = [vi.fn(), vi.fn(), vi.fn()];
+  render(
+    <Schedule
+      label="Week"
+      days={["2027-01-12"]}
+      items={[
+        at("Dentist", "12:00", "13:00"),
+        { id: "p", title: "Plants", date: "2027-01-12", isDone: false },
+        { id: "r", title: "Rent", date: "2027-01-12", href: "/bills" },
+      ]}
+      {...{ onAction, onDoneChange, onAdd }}
+    />,
+  );
+  await user.click(screen.getByRole("button", { name: "Dentist, 12 PM to 1 PM" }));
+  expect(onAction).toHaveBeenCalledWith("Dentist");
+  expect(screen.getByRole("link", { name: "Rent" })).toHaveProperty("pathname", "/bills");
+  await user.click(screen.getByRole("checkbox", { name: "Done: Plants" }));
+  expect(onDoneChange).toHaveBeenCalledWith("p", true);
+  await user.click(
+    screen.getByRole("button", { name: "Add on Tuesday, January 12 at 3 PM" }),
+  );
+  expect(onAdd).toHaveBeenCalledWith("2027-01-12", "15:00");
+});
+
+it("folds a full day into a count that opens it", async () => {
+  const onDayAction = vi.fn();
+  render(
+    <ScheduleMonth
+      label="January"
+      month="2027-01"
+      items={["a", "b", "c", "d"].map((id) => at(id, "09:00"))}
+      onDayAction={onDayAction}
+    />,
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "2 more on Tuesday, January 12" }),
+  );
+  expect(onDayAction).toHaveBeenCalledWith("2027-01-12");
+});

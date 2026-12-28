@@ -105,6 +105,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 | Pick a colour from a set / show the one picked | `ColorSwatchPicker` / `ColorSwatch` |
 | A status / a message on the page / a passing message | `Badge` / `Alert` / `toastQueue` |
 | A level / work in progress | `Meter` / `ProgressBar` |
+| A calendar of events by hour / of whole weeks | `Schedule` / `ScheduleMonth` |
 | Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
 
 ## Components
@@ -1229,6 +1230,74 @@ Scrolls its content inside a fixed size. Give it an `aria-label`.
 </ScrollArea>
 ```
 
+### Schedule
+
+Days hour by hour, with things that have no hour along the top. Overlapping items share
+the width. Needs a wide screen for a week; on a phone show one day, or a `GridList`.
+
+- `label`: `string` — Names it for screen readers
+- `days`: `string[]` — The days to show side by side, "YYYY-MM-DD". One for a day, seven for a week.
+- `items`: `ScheduleItem[]`
+- `firstHour?`: `number`, default `7` — The hour at the top when it opens
+- `now?`: `Date` — The current time. Defaults to the clock.
+- `onAdd?`: `(date: string, time: string) => void` — Pressing an empty hour. Gets "YYYY-MM-DD" and "HH:MM". Give another way to add, since keyboards skip these.
+- `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
+- `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
+- `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
+
+```tsx
+<Schedule
+  label="This week"
+  days={["2027-01-12", "2027-01-13"]}
+  items={[
+    { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00", endTime: "13:00" },
+    { id: "2", title: "Water plants", date: "2027-01-13", isDone: false },
+  ]}
+  onAction={(id) => console.log(id)}
+  onDoneChange={(id, isDone) => console.log(id, isDone)}
+/>
+```
+
+### ScheduleMonth
+
+Events on a calendar page, in whole weeks. Use `isCompact` on a phone. For amounts per day use
+`CalendarHeatmap`; to pick a date use `Calendar`.
+
+- `label`: `string` — Names it for screen readers
+- `month`: `string` — "YYYY-MM"
+- `weekOf?`: `string` — Shows only the week with this day, "YYYY-MM-DD", such as above that day's list
+- `items`: `ScheduleItem[]`
+- `selectedDay?`: `string` — The day that is open, "YYYY-MM-DD"
+- `isCompact?`: `boolean`, default `false` — Turns items into dots, for a phone or a narrow column. `onDayAction` then opens the day.
+- `maxItems?`: `number`, default `3` — Items in a day before the rest become "2 more"
+- `today?`: `string` — "YYYY-MM-DD". Defaults to the clock.
+- `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
+- `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
+- `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
+
+```tsx
+<ScheduleMonth
+  label="January 2027"
+  month="2027-01"
+  items={[
+    { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00" },
+    { id: "2", title: "Japan", date: "2027-01-20", endDate: "2027-01-28" },
+  ]}
+  onAction={(id) => console.log(id)}
+  onDayAction={(date) => console.log(date)}
+/>
+
+<ScheduleMonth
+  label="This week"
+  month="2027-01"
+  weekOf="2027-01-12"
+  selectedDay="2027-01-12"
+  isCompact
+  items={[{ id: "1", title: "Dentist", date: "2027-01-12" }]}
+  onDayAction={(date) => console.log(date)}
+/>
+```
+
 ### SearchField
 
 Text that filters or searches, with a clear button. Escape clears it.
@@ -1760,6 +1829,23 @@ The checkbox for a `TreeItem` when the `Tree` allows several selections.
   <TreeItem id="food" textValue="Food"><TreeItemCheckbox /> Food</TreeItem>
 </Tree>
 ```
+
+### ScheduleItem (type)
+
+One thing in a `Schedule` or `ScheduleMonth`.
+
+- `id: string`
+- `title: string`
+- `date: string` — "YYYY-MM-DD"
+- `endDate?: string` — The last day, "YYYY-MM-DD". Leave out for one day.
+- `startTime?: string` — "HH:MM". Leave out for something with a day and no hour.
+- `endTime?: string` — "HH:MM". Leave out for an hour.
+- `color?: string` — Whose or what kind it is, such as "var(--ct-chart-2)". Say it in `description` too.
+- `image?: ReactNode` — An `img` or icon before the title
+- `description?: string` — Read out after the title, such as "Alex, in Google Calendar"
+- `isOutlined?: boolean` — Draws an outline instead of a fill, for a second kind of item
+- `href?: string` — Where pressing it goes, instead of `onAction`
+- `isDone?: boolean` — Gives it a checkbox. Leave out for something you can't tick off.
 
 ### ToastOptions (type)
 

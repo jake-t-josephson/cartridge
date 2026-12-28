@@ -3967,6 +3967,151 @@
     ]
   },
   {
+    "name": "Schedule",
+    "group": "schedule",
+    "from": "@longplay/cartridge",
+    "description": "Days hour by hour, with things that have no hour along the top. Overlapping items share\nthe width. Needs a wide screen for a week; on a phone show one day, or a `GridList`.",
+    "example": "<Schedule\n  label=\"This week\"\n  days={[\"2027-01-12\", \"2027-01-13\"]}\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\", endTime: \"13:00\" },\n    { id: \"2\", title: \"Water plants\", date: \"2027-01-13\", isDone: false },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDoneChange={(id, isDone) => console.log(id, isDone)}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "isRequired": true,
+        "description": "Names it for screen readers"
+      },
+      {
+        "name": "days",
+        "type": "string[]",
+        "isRequired": true,
+        "description": "The days to show side by side, \"YYYY-MM-DD\". One for a day, seven for a week."
+      },
+      {
+        "name": "items",
+        "type": "ScheduleItem[]",
+        "isRequired": true,
+        "description": ""
+      },
+      {
+        "name": "firstHour",
+        "type": "number",
+        "isRequired": false,
+        "description": "The hour at the top when it opens",
+        "default": "7"
+      },
+      {
+        "name": "now",
+        "type": "Date",
+        "isRequired": false,
+        "description": "The current time. Defaults to the clock."
+      },
+      {
+        "name": "onAdd",
+        "type": "(date: string, time: string) => void",
+        "isRequired": false,
+        "description": "Pressing an empty hour. Gets \"YYYY-MM-DD\" and \"HH:MM\". Give another way to add, since keyboards skip these."
+      },
+      {
+        "name": "onAction",
+        "type": "(id: string) => void",
+        "isRequired": false,
+        "description": "Pressing an item. Gets its `id`."
+      },
+      {
+        "name": "onDoneChange",
+        "type": "(id: string, isDone: boolean) => void",
+        "isRequired": false,
+        "description": "Ticking an item that has `isDone`"
+      },
+      {
+        "name": "onDayAction",
+        "type": "(date: string) => void",
+        "isRequired": false,
+        "description": "Pressing a day's name or number. Gets \"YYYY-MM-DD\"."
+      }
+    ]
+  },
+  {
+    "name": "ScheduleMonth",
+    "group": "schedule",
+    "from": "@longplay/cartridge",
+    "description": "Events on a calendar page, in whole weeks. Use `isCompact` on a phone. For amounts per day use\n`CalendarHeatmap`; to pick a date use `Calendar`.",
+    "example": "<ScheduleMonth\n  label=\"January 2027\"\n  month=\"2027-01\"\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\" },\n    { id: \"2\", title: \"Japan\", date: \"2027-01-20\", endDate: \"2027-01-28\" },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDayAction={(date) => console.log(date)}\n/>",
+    "moreExamples": [
+      "<ScheduleMonth\n  label=\"This week\"\n  month=\"2027-01\"\n  weekOf=\"2027-01-12\"\n  selectedDay=\"2027-01-12\"\n  isCompact\n  items={[{ id: \"1\", title: \"Dentist\", date: \"2027-01-12\" }]}\n  onDayAction={(date) => console.log(date)}\n/>"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "isRequired": true,
+        "description": "Names it for screen readers"
+      },
+      {
+        "name": "month",
+        "type": "string",
+        "isRequired": true,
+        "description": "\"YYYY-MM\""
+      },
+      {
+        "name": "weekOf",
+        "type": "string",
+        "isRequired": false,
+        "description": "Shows only the week with this day, \"YYYY-MM-DD\", such as above that day's list"
+      },
+      {
+        "name": "items",
+        "type": "ScheduleItem[]",
+        "isRequired": true,
+        "description": ""
+      },
+      {
+        "name": "selectedDay",
+        "type": "string",
+        "isRequired": false,
+        "description": "The day that is open, \"YYYY-MM-DD\""
+      },
+      {
+        "name": "isCompact",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Turns items into dots, for a phone or a narrow column. `onDayAction` then opens the day.",
+        "default": "false"
+      },
+      {
+        "name": "maxItems",
+        "type": "number",
+        "isRequired": false,
+        "description": "Items in a day before the rest become \"2 more\"",
+        "default": "3"
+      },
+      {
+        "name": "today",
+        "type": "string",
+        "isRequired": false,
+        "description": "\"YYYY-MM-DD\". Defaults to the clock."
+      },
+      {
+        "name": "onAction",
+        "type": "(id: string) => void",
+        "isRequired": false,
+        "description": "Pressing an item. Gets its `id`."
+      },
+      {
+        "name": "onDoneChange",
+        "type": "(id: string, isDone: boolean) => void",
+        "isRequired": false,
+        "description": "Ticking an item that has `isDone`"
+      },
+      {
+        "name": "onDayAction",
+        "type": "(date: string) => void",
+        "isRequired": false,
+        "description": "Pressing a day's name or number. Gets \"YYYY-MM-DD\"."
+      }
+    ]
+  },
+  {
     "name": "SearchField",
     "group": "search-field",
     "from": "@longplay/cartridge",

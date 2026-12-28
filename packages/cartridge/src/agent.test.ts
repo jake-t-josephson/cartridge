@@ -117,6 +117,7 @@ describe("MCP server", () => {
     ["money input", "NumberField"],
     ["dropdown of actions", "MenuTrigger"],
     ["loading spinner", "Spinner"],
+    ["week calendar with events by hour", "Schedule"],
   ])("puts the right component first for “%s”", (need, name) => {
     const { text } = call("find_component", { need }).content[0]!;
     expect(/^- (\w+):/m.exec(text)?.[1]).toBe(name);

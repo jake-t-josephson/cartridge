@@ -1,0 +1,451 @@
+import {
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { Button, Link } from "react-aria-components";
+import { cx } from "../../utils/cx";
+import { Checkbox } from "../checkbox/checkbox";
+import {
+  atNoon,
+  DAY_MINUTES,
+  isoDay,
+  isOn,
+  minutesOf,
+  monthWeeks,
+  placeDay,
+  weekOf,
+} from "./layout";
+
+/** One thing in a `Schedule` or `ScheduleMonth`. */
+export interface ScheduleItem {
+  id: string;
+  title: string;
+  /** "YYYY-MM-DD" */
+  date: string;
+  /** The last day, "YYYY-MM-DD". Leave out for one day. */
+  endDate?: string;
+  /** "HH:MM". Leave out for something with a day and no hour. */
+  startTime?: string;
+  /** "HH:MM". Leave out for an hour. */
+  endTime?: string;
+  /** Whose or what kind it is, such as "var(--ct-chart-2)". Say it in `description` too. */
+  color?: string;
+  /** An `img` or icon before the title */
+  image?: ReactNode;
+  /** Read out after the title, such as "Alex, in Google Calendar" */
+  description?: string;
+  /** Draws an outline instead of a fill, for a second kind of item */
+  isOutlined?: boolean;
+  /** Where pressing it goes, instead of `onAction` */
+  href?: string;
+  /** Gives it a checkbox. Leave out for something you can't tick off. */
+  isDone?: boolean;
+}
+
+interface Actions {
+  /** Pressing an item. Gets its `id`. */
+  onAction?: (id: string) => void;
+  /** Ticking an item that has `isDone` */
+  onDoneChange?: (id: string, isDone: boolean) => void;
+  /** Pressing a day's name or number. Gets "YYYY-MM-DD". */
+  onDayAction?: (date: string) => void;
+}
+
+const clock = (time: string) => {
+  const at = minutesOf(time);
+  const hour = Math.floor(at / 60);
+  const minute = at % 60;
+  const half = hour < 12 ? "AM" : "PM";
+  return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, "0")}` : ""} ${half}`;
+};
+const longDay = (date: string) =>
+  atNoon(date).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+const nameOf = ({ title, startTime, endTime, description }: ScheduleItem) =>
+  [
+    title,
+    startTime && `${clock(startTime)}${endTime ? ` to ${clock(endTime)}` : ""}`,
+    description,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+interface EntryProps extends Pick<Actions, "onAction" | "onDoneChange"> {
+  item: ScheduleItem;
+  isTimed?: boolean;
+  style?: CSSProperties;
+}
+
+function Entry({ item, isTimed, style, onAction, onDoneChange }: EntryProps) {
+  const { id, title, color, image, href, isOutlined, isDone, startTime } = item;
+  const inside = {
+    className: "ct-schedule-item__open",
+    "aria-label": nameOf(item),
+    children: (
+      <>
+        {image && <span className="ct-schedule-item__image">{image}</span>}
+        <span className="ct-schedule-item__title">{title}</span>{" "}
+        {isTimed && startTime && (
+          <span className="ct-schedule-item__time">{clock(startTime)}</span>
+        )}
+      </>
+    ),
+  };
+  return (
+    <div
+      className="ct-schedule-item"
+      data-timed={isTimed || undefined}
+      data-outlined={isOutlined || undefined}
+      data-task={isDone !== undefined || undefined}
+      data-done={isDone || undefined}
+      style={{ "--ct-swatch": color, ...style } as CSSProperties}
+    >
+      {isDone !== undefined && (
+        <Checkbox
+          aria-label={`Done: ${title}`}
+          isSelected={isDone}
+          onChange={(next) => onDoneChange?.(id, next)}
+        />
+      )}
+      {href ? (
+        <Link {...inside} href={href} />
+      ) : (
+        <Button {...inside} onPress={() => onAction?.(id)} />
+      )}
+    </div>
+  );
+}
+
+function useNow(now?: Date) {
+  const [tick, setTick] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setTick(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  return now ?? tick;
+}
+
+export interface ScheduleProps extends Actions {
+  /** Names it for screen readers */
+  label: string;
+  /** The days to show side by side, "YYYY-MM-DD". One for a day, seven for a week. */
+  days: string[];
+  items: ScheduleItem[];
+  /** The hour at the top when it opens */
+  firstHour?: number;
+  /** The current time. Defaults to the clock. */
+  now?: Date;
+  /** Pressing an empty hour. Gets "YYYY-MM-DD" and "HH:MM". Give another way to add, since keyboards skip these. */
+  onAdd?: (date: string, time: string) => void;
+  className?: string;
+  ref?: Ref<HTMLDivElement>;
+}
+
+const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+
+/**
+ * Days hour by hour, with things that have no hour along the top. Overlapping items share
+ * the width. Needs a wide screen for a week; on a phone show one day, or a `GridList`.
+ *
+ * @example
+ * <Schedule
+ *   label="This week"
+ *   days={["2027-01-12", "2027-01-13"]}
+ *   items={[
+ *     { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00", endTime: "13:00" },
+ *     { id: "2", title: "Water plants", date: "2027-01-13", isDone: false },
+ *   ]}
+ *   onAction={(id) => console.log(id)}
+ *   onDoneChange={(id, isDone) => console.log(id, isDone)}
+ * />
+ */
+export function Schedule({
+  label,
+  days,
+  items,
+  firstHour = 7,
+  now: fixedNow,
+  onAction,
+  onDoneChange,
+  onDayAction,
+  onAdd,
+  className,
+  ref,
+}: ScheduleProps) {
+  const now = useNow(fixedNow);
+  const today = isoDay(now);
+  const hours = useRef<HTMLDivElement>(null);
+  const hasUntimed = items.some(
+    (item) => !item.startTime && days.some((date) => isOn(item, date)),
+  );
+  const entry = { onAction, onDoneChange };
+
+  useLayoutEffect(() => {
+    const element = hours.current;
+    if (element?.parentElement)
+      element.parentElement.scrollTop = (element.offsetHeight / 24) * firstHour;
+  }, [firstHour]);
+
+  return (
+    <div
+      ref={ref}
+      role="group"
+      aria-label={label}
+      className={cx("ct-schedule", className)}
+      style={{ "--ct-schedule-days": days.length } as CSSProperties}
+    >
+      <div className="ct-schedule__top">
+        <div className="ct-schedule__corner">{hasUntimed && "Any time"}</div>
+        {days.map((date) => {
+          const day = atNoon(date);
+          const name = `${day.toLocaleDateString("en-US", { weekday: "short" })} ${day.getDate()}`;
+          return (
+            <div
+              key={date}
+              role="group"
+              aria-label={longDay(date)}
+              className="ct-schedule__day-top"
+              data-today={date === today || undefined}
+            >
+              {onDayAction ? (
+                <Button
+                  className="ct-schedule__day-name"
+                  aria-label={`${name}, ${longDay(date)}`}
+                  onPress={() => onDayAction(date)}
+                >
+                  {name}
+                </Button>
+              ) : (
+                <span className="ct-schedule__day-name">{name}</span>
+              )}
+              {items
+                .filter((item) => !item.startTime && isOn(item, date))
+                .map((item) => (
+                  <Entry key={item.id} item={item} {...entry} />
+                ))}
+            </div>
+          );
+        })}
+      </div>
+      <div ref={hours} className="ct-schedule__hours">
+        <div className="ct-schedule__axis" aria-hidden="true">
+          {HOURS.map((hour) => (
+            <span key={hour}>{hour > 0 && clock(`${hour}:00`)}</span>
+          ))}
+        </div>
+        {days.map((date) => (
+          <div
+            key={date}
+            role="group"
+            aria-label={`${longDay(date)}, by hour`}
+            className="ct-schedule__day"
+          >
+            {onAdd &&
+              HOURS.map((hour) => (
+                <Button
+                  key={hour}
+                  excludeFromTabOrder
+                  className="ct-schedule__slot"
+                  aria-label={`Add on ${longDay(date)} at ${clock(`${hour}:00`)}`}
+                  onPress={() => onAdd(date, `${String(hour).padStart(2, "0")}:00`)}
+                />
+              ))}
+            {placeDay(items, date).map(({ item, from, to, lane, lanes }) => (
+              <Entry
+                key={item.id}
+                item={item}
+                isTimed
+                {...entry}
+                style={{
+                  insetBlockStart: `${(from / DAY_MINUTES) * 100}%`,
+                  blockSize: `calc(${((to - from) / DAY_MINUTES) * 100}% - 2px)`,
+                  insetInlineStart: `calc(${(lane / lanes) * 100}% + 2px)`,
+                  inlineSize: `calc(${100 / lanes}% - 4px)`,
+                }}
+              />
+            ))}
+            {date === today && (
+              <div
+                className="ct-schedule__now"
+                aria-hidden="true"
+                style={{
+                  insetBlockStart: `${((now.getHours() * 60 + now.getMinutes()) / DAY_MINUTES) * 100}%`,
+                }}
+              />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export interface ScheduleMonthProps extends Actions {
+  /** Names it for screen readers */
+  label: string;
+  /** "YYYY-MM" */
+  month: string;
+  /** Shows only the week with this day, "YYYY-MM-DD", such as above that day's list */
+  weekOf?: string;
+  items: ScheduleItem[];
+  /** The day that is open, "YYYY-MM-DD" */
+  selectedDay?: string;
+  /** Turns items into dots, for a phone or a narrow column. `onDayAction` then opens the day. */
+  isCompact?: boolean;
+  /** Items in a day before the rest become "2 more" */
+  maxItems?: number;
+  /** "YYYY-MM-DD". Defaults to the clock. */
+  today?: string;
+  className?: string;
+  ref?: Ref<HTMLTableElement>;
+}
+
+const WEEKDAYS = weekOf("2027-01-10").map((date) =>
+  atNoon(date).toLocaleDateString("en-US", { weekday: "long" }),
+);
+const byTime = (a: ScheduleItem, b: ScheduleItem) =>
+  (a.startTime ?? "").localeCompare(b.startTime ?? "");
+const DOTS = 3;
+
+/**
+ * Events on a calendar page, in whole weeks. Use `isCompact` on a phone. For amounts per day use
+ * `CalendarHeatmap`; to pick a date use `Calendar`.
+ *
+ * @example
+ * <ScheduleMonth
+ *   label="January 2027"
+ *   month="2027-01"
+ *   items={[
+ *     { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00" },
+ *     { id: "2", title: "Japan", date: "2027-01-20", endDate: "2027-01-28" },
+ *   ]}
+ *   onAction={(id) => console.log(id)}
+ *   onDayAction={(date) => console.log(date)}
+ * />
+ *
+ * @example
+ * <ScheduleMonth
+ *   label="This week"
+ *   month="2027-01"
+ *   weekOf="2027-01-12"
+ *   selectedDay="2027-01-12"
+ *   isCompact
+ *   items={[{ id: "1", title: "Dentist", date: "2027-01-12" }]}
+ *   onDayAction={(date) => console.log(date)}
+ * />
+ */
+export function ScheduleMonth({
+  label,
+  month,
+  weekOf: day,
+  items,
+  selectedDay,
+  isCompact = false,
+  maxItems = 3,
+  today: fixedToday,
+  onAction,
+  onDoneChange,
+  onDayAction,
+  className,
+  ref,
+}: ScheduleMonthProps) {
+  const today = fixedToday ?? isoDay(new Date());
+  const weeks = day ? [weekOf(day)] : monthWeeks(month);
+  return (
+    <table
+      ref={ref}
+      className={cx("ct-schedule-month", className)}
+      data-compact={isCompact || undefined}
+      data-week={day ? "" : undefined}
+    >
+      <caption className="ct-visually-hidden">{label}</caption>
+      <thead>
+        <tr>
+          {WEEKDAYS.map((name) => (
+            <th key={name} scope="col" abbr={name}>
+              {name.slice(0, 3)}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {weeks.map((week) => (
+          <tr key={week[0]}>
+            {week.map((date) => {
+              const own = items.filter((item) => isOn(item, date)).sort(byTime);
+              const shown = own.length > maxItems ? own.slice(0, maxItems - 1) : own;
+              const rest = own.length - shown.length;
+              const name = `${longDay(date)}, ${own.length} ${own.length === 1 ? "item" : "items"}`;
+              const inside = (
+                <>
+                  <span className="ct-schedule-month__number">
+                    {atNoon(date).getDate()}
+                  </span>
+                  {isCompact && (
+                    <span className="ct-schedule-month__dots" aria-hidden="true">
+                      {own.slice(0, DOTS).map((item) => (
+                        <span
+                          key={item.id}
+                          style={{ "--ct-swatch": item.color } as CSSProperties}
+                        />
+                      ))}
+                    </span>
+                  )}
+                </>
+              );
+              return (
+                <td
+                  key={date}
+                  data-outside={(!day && !date.startsWith(month)) || undefined}
+                  data-today={date === today || undefined}
+                  data-selected={date === selectedDay || undefined}
+                >
+                  <div className="ct-schedule-month__day">
+                    {onDayAction ? (
+                      <Button
+                        className="ct-schedule-month__open"
+                        aria-label={name}
+                        aria-current={date === selectedDay ? "date" : undefined}
+                        onPress={() => onDayAction(date)}
+                      >
+                        {inside}
+                      </Button>
+                    ) : (
+                      <span className="ct-schedule-month__open">{inside}</span>
+                    )}
+                    {!isCompact &&
+                      shown.map((item) => (
+                        <Entry
+                          key={item.id}
+                          item={item}
+                          onAction={onAction}
+                          onDoneChange={onDoneChange}
+                        />
+                      ))}
+                    {!isCompact && rest > 0 && (
+                      <Button
+                        className="ct-schedule-month__more"
+                        aria-label={`${rest} more on ${longDay(date)}`}
+                        onPress={() => onDayAction?.(date)}
+                      >
+                        {rest} more
+                      </Button>
+                    )}
+                  </div>
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

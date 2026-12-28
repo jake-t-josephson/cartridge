@@ -154,6 +154,13 @@ export type { RadioProps, RadioGroupProps } from "./components/radio";
 export { ScrollArea } from "./components/scroll-area";
 export type { ScrollAreaProps } from "./components/scroll-area";
 
+export { Schedule, ScheduleMonth } from "./components/schedule";
+export type {
+  ScheduleItem,
+  ScheduleMonthProps,
+  ScheduleProps,
+} from "./components/schedule";
+
 export { SearchField } from "./components/search-field";
 export type { SearchFieldProps } from "./components/search-field";
 

@@ -64,7 +64,7 @@ Adding a word to the vocabulary, a prop React Aria does not have, adding a depen
 | 0. Bootstrap | Workspace, build, Storybook with toolbar, tokens, base, fonts, UIProvider |
 | 1. Core controls | Button, ToggleButton, Link, TextField, TextArea, NumberField, SearchField, Checkbox, Radio, Switch, Select, ComboBox, Tag, Badge, Card, Stripe, Spinner |
 | 2. Overlays + nav | Popover, Tooltip, Menu, Dialog, Tabs, Toast, Disclosure |
-| 3. Data | Table, ListBox, GridList, Tree, Calendar, DatePicker, DateRangePicker, Slider, ProgressBar, Meter, Pagination |
+| 3. Data | Table, ListBox, GridList, Tree, Calendar, Schedule, ScheduleMonth, DatePicker, DateRangePicker, Slider, ProgressBar, Meter, Pagination |
 | 4. Charts | ChartFrame, ChartPalette, LineChart, BarChart, Sparkline, DonutChart, BarList, WaterfallChart, Treemap, CalendarHeatmap |
 | 5. Layout + agents | Page, Section, Stack, Grid, Text, Stat, DescriptionList, EmptyState, ColorSwatch, AppShell, Sidebar; MCP server and checker |
 | 6. Adoption | Migrate Henge (finance app), then second app. Cut 1.0. |
