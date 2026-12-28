@@ -133,4 +133,31 @@
     block-size: 100%;
     object-fit: contain;
   }
+
+  @media (max-width: 767px) {
+    :is(.ct-page, .ct-page > .ct-section, .ct-page > .ct-stack > .ct-section)
+      > .ct-card:has(> .ct-grid-list[data-divided]):not(:has(> .ct-heading)) {
+      margin-inline: calc(-1 * var(--ct-space-4));
+      border: none;
+      border-radius: 0;
+      background: none;
+
+      & .ct-grid-list__item,
+      & .ct-grid-list__header {
+        padding-inline: var(--ct-space-4);
+      }
+
+      & .ct-grid-list__header {
+        background: none;
+      }
+
+      & .ct-grid-list[data-size="sm"] :is(.ct-grid-list__item, .ct-grid-list__section) {
+        border-block-start: none;
+      }
+
+      & .ct-grid-list__section + .ct-grid-list__section {
+        padding-block-start: var(--ct-space-4);
+      }
+    }
+  }
 }
