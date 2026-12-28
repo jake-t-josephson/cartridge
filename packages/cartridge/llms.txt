@@ -182,7 +182,7 @@ it once, around your router. On a phone only the page, `topBar` and `bottomBar` 
 - `topBar?`: `ReactNode` — The bar above the page, such as open pages. On a phone, a `TitleBar`.
 - `header?`: `ReactNode` — The bar inside the page's panel, such as `Breadcrumbs`
 - `footer?`: `ReactNode` — The bar below the page
-- `bottomBar?`: `ReactNode` — Links along the bottom on a phone, in place of the sidebar. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest.
+- `bottomBar?`: `ReactNode` — Links in a glass bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest, which gets a bubble of its own. Anything else in here, such as a player, floats above the links.
 - `children`: `ReactNode` — The page. Only this part scrolls.
 
 ```tsx
@@ -649,6 +649,7 @@ for columns use `Table`. When picking a row shows it beside the list, set
 `selectionMode="single" selectionBehavior="replace"`: the row is tinted, without a tick.
 
 - `layout?`: `"grid" | "stack"`, default `stack` — `grid` shows cards side by side, such as book covers. Give each item an `image`.
+- `imageShape?`: `"portrait" | "square"`, default `portrait` — For `layout="grid"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box.
 - `isDivided?`: `boolean` — A line between rows instead of space. For long lists.
 - `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows of one line, to see many at once
 
@@ -668,6 +669,11 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
 <GridList aria-label="Books" layout="grid">
   <GridListItem id="dune" image={null} href="/books/dune">Dune</GridListItem>
   <GridListItem id="emma" image={null} href="/books/emma">Emma</GridListItem>
+</GridList>
+
+<GridList aria-label="Podcasts" layout="grid" imageShape="square">
+  <GridListItem id="daily" textValue="The Daily" image="/covers/daily.jpg" href="/podcasts/daily" />
+  <GridListItem id="local" image={null} href="/podcasts/local">Local News</GridListItem>
 </GridList>
 ```
 

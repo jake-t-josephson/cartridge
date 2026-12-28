@@ -20,6 +20,8 @@ export interface GridListProps<T extends object>
   extends Omit<RACGridListProps<T>, "orientation">, RefAttributes<HTMLDivElement> {
   /** `grid` shows cards side by side, such as book covers. Give each item an `image`. */
   layout?: "stack" | "grid";
+  /** For `layout="grid"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box. */
+  imageShape?: "portrait" | "square";
   /** A line between rows instead of space. For long lists. */
   isDivided?: boolean;
   /** `sm` makes low rows of one line, to see many at once */
@@ -48,9 +50,16 @@ export interface GridListProps<T extends object>
  *   <GridListItem id="dune" image={null} href="/books/dune">Dune</GridListItem>
  *   <GridListItem id="emma" image={null} href="/books/emma">Emma</GridListItem>
  * </GridList>
+ *
+ * @example
+ * <GridList aria-label="Podcasts" layout="grid" imageShape="square">
+ *   <GridListItem id="daily" textValue="The Daily" image="/covers/daily.jpg" href="/podcasts/daily" />
+ *   <GridListItem id="local" image={null} href="/podcasts/local">Local News</GridListItem>
+ * </GridList>
  */
 export function GridList<T extends object>({
   isDivided,
+  imageShape = "portrait",
   size = "md",
   className,
   ...props
@@ -59,6 +68,7 @@ export function GridList<T extends object>({
     <RACGridList
       data-divided={isDivided || undefined}
       data-size={size}
+      data-image-shape={imageShape}
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-grid-list", cls))}
     />
@@ -132,7 +142,7 @@ export function GridListItem({
                 {isSelected && <Check size={14} aria-hidden="true" />}
               </span>
             )}
-            <div className="ct-grid-list__content">{ch}</div>
+            {ch != null && <div className="ct-grid-list__content">{ch}</div>}
           </>
         ),
       )}

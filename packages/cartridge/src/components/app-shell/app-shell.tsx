@@ -3,6 +3,19 @@ import { ChevronLeft } from "lucide-react";
 import { cx } from "../../utils/cx";
 import { Link } from "../link";
 
+function measureBottomBar(bar: HTMLElement | null) {
+  if (!bar) return;
+  const root = document.documentElement;
+  const observer = new ResizeObserver(() => {
+    root.style.setProperty("--ct-bottom-bar", `${bar.offsetHeight}px`);
+  });
+  observer.observe(bar);
+  return () => {
+    observer.disconnect();
+    root.style.removeProperty("--ct-bottom-bar");
+  };
+}
+
 export interface AppShellProps extends ComponentProps<"div"> {
   /** A `Sidebar` */
   sidebar?: ReactNode;
@@ -12,7 +25,7 @@ export interface AppShellProps extends ComponentProps<"div"> {
   header?: ReactNode;
   /** The bar below the page */
   footer?: ReactNode;
-  /** Links along the bottom on a phone, in place of the sidebar. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest. */
+  /** Links in a glass bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest, which gets a bubble of its own. Anything else in here, such as a player, floats above the links. */
   bottomBar?: ReactNode;
   /** The page. Only this part scrolls. */
   children: ReactNode;
@@ -69,7 +82,7 @@ export function AppShell({
           </footer>
         )}
         {bottomBar && (
-          <div className="ct-app-shell__bar" data-bar="bottom">
+          <div className="ct-app-shell__bar" data-bar="bottom" ref={measureBottomBar}>
             {bottomBar}
           </div>
         )}

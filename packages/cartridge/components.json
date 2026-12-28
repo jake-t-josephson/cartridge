@@ -228,7 +228,7 @@
         "name": "bottomBar",
         "type": "ReactNode",
         "isRequired": false,
-        "description": "Links along the bottom on a phone, in place of the sidebar. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest."
+        "description": "Links in a glass bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with up to five icons and short names, the last one a `NavigationMenuTrigger` for the rest, which gets a bubble of its own. Anything else in here, such as a player, floats above the links."
       },
       {
         "name": "children",
@@ -2019,7 +2019,8 @@
     "example": "<GridList aria-label=\"Rules\" selectionMode=\"multiple\" items={[{ id: \"1\", name: \"Coffee\" }, { id: \"2\", name: \"Rent\" }]}>\n  {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}\n</GridList>",
     "moreExamples": [
       "<GridList aria-label=\"Transactions\" isDivided size=\"sm\">\n  <GridListSection title=\"Yesterday\" detail=\"−$82.45\">\n    <GridListItem textValue=\"Trader Joe's\" onAction={() => {}}>Trader Joe's</GridListItem>\n  </GridListSection>\n</GridList>",
-      "<GridList aria-label=\"Books\" layout=\"grid\">\n  <GridListItem id=\"dune\" image={null} href=\"/books/dune\">Dune</GridListItem>\n  <GridListItem id=\"emma\" image={null} href=\"/books/emma\">Emma</GridListItem>\n</GridList>"
+      "<GridList aria-label=\"Books\" layout=\"grid\">\n  <GridListItem id=\"dune\" image={null} href=\"/books/dune\">Dune</GridListItem>\n  <GridListItem id=\"emma\" image={null} href=\"/books/emma\">Emma</GridListItem>\n</GridList>",
+      "<GridList aria-label=\"Podcasts\" layout=\"grid\" imageShape=\"square\">\n  <GridListItem id=\"daily\" textValue=\"The Daily\" image=\"/covers/daily.jpg\" href=\"/podcasts/daily\" />\n  <GridListItem id=\"local\" image={null} href=\"/podcasts/local\">Local News</GridListItem>\n</GridList>"
     ],
     "props": [
       {
@@ -2028,6 +2029,13 @@
         "isRequired": false,
         "description": "`grid` shows cards side by side, such as book covers. Give each item an `image`.",
         "default": "stack"
+      },
+      {
+        "name": "imageShape",
+        "type": "\"portrait\" | \"square\"",
+        "isRequired": false,
+        "description": "For `layout=\"grid\"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box.",
+        "default": "portrait"
       },
       {
         "name": "isDivided",
