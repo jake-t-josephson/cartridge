@@ -112,8 +112,6 @@ export function DonutChart({
                     key={d.label}
                     startAngle={startAngle}
                     endAngle={angle}
-                    padAngle={slices.length > 1 ? 0.025 : 0}
-                    cornerRadius={3}
                     innerRadius={radius * 0.64}
                     outerRadius={radius}
                     fill={d.color}

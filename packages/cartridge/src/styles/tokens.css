@@ -227,6 +227,7 @@
   --ct-chart-dash: 1 8;
   --ct-chart-area: 0.22;
   --ct-chart-edge: 2px;
+  --ct-chart-slice-edge: var(--ct-outline);
   --ct-chart-bar-ledge: drop-shadow(0 3px 0 var(--ct-outline));
   --ct-chart-point: var(--ct-accent);
   --ct-chart-point-edge: var(--ct-outline);

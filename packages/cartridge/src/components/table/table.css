@@ -107,6 +107,10 @@
     inline-size: clamp(72px, 20vw, 280px);
   }
 
+  .ct-table__cell--num .ct-field__input {
+    inline-size: 6.5em;
+  }
+
   .ct-table__cell[data-tree-column] {
     inline-size: 100%;
     max-inline-size: 0;

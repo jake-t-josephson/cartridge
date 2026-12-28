@@ -26,6 +26,10 @@
   .ct-stack {
     display: flex;
     flex-direction: column;
+
+    & > svg {
+      flex-shrink: 0;
+    }
   }
 
   .ct-stack[data-orientation="horizontal"] {

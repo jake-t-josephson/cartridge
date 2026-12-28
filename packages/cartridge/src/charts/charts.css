@@ -255,8 +255,9 @@
 
   .ct-donut__arc,
   .ct-donut__track {
-    stroke: var(--ct-outline);
-    stroke-width: var(--ct-chart-edge);
+    stroke: var(--ct-chart-slice-edge);
+    stroke-linejoin: round;
+    stroke-width: 2px;
   }
 
   .ct-donut__track {

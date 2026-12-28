@@ -61,6 +61,7 @@
   --ct-chart-dash: 5 5;
   --ct-chart-area: 0.12;
   --ct-chart-edge: 0px;
+  --ct-chart-slice-edge: var(--ct-surface);
   --ct-chart-bar-ledge: none;
   --ct-chart-point: var(--ct-surface);
   --ct-chart-point-edge: initial;
