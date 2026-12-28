@@ -135,7 +135,15 @@
   }
 
   @media (max-width: 767px) {
-    :is(.ct-page, .ct-page > .ct-section, .ct-page > .ct-stack > .ct-section)
+    :is(
+        .ct-page,
+        .ct-page > .ct-section,
+        .ct-page > .ct-stack > .ct-section,
+        .ct-page
+          > .ct-grid:is([data-columns="main-side"], [data-columns="side-main"])
+          > .ct-stack
+          > .ct-section
+      )
       > .ct-card:has(> .ct-grid-list[data-divided]):not(:has(> .ct-heading)) {
       margin-inline: calc(-1 * var(--ct-space-4));
       border: none;

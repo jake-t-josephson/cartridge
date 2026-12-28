@@ -3058,8 +3058,23 @@
     "from": "@longplay/cartridge",
     "description": "How full something is, such as a budget or a goal. For work in progress use\n`ProgressBar`; for a ranked list use `BarList` from the charts.",
     "example": "<Meter label=\"Groceries\" value={92} valueLabel=\"$460 of $500\" tone=\"warning\" />",
-    "moreExamples": [],
+    "moreExamples": [
+      "<Stack orientation=\"horizontal\">\n  <Meter shape=\"ring\" label=\"Groceries\" value={92} valueLabel=\"$40 left\" tone=\"warning\">🥑</Meter>\n  <Meter shape=\"ring\" label=\"Clothes\" value={100} valueLabel=\"$12 over\" tone=\"danger\">👟</Meter>\n</Stack>"
+    ],
     "props": [
+      {
+        "name": "shape",
+        "type": "\"bar\" | \"ring\"",
+        "isRequired": false,
+        "description": "A `ring` is for several side by side, with an icon in the middle",
+        "default": "bar"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "In the middle of a ring, such as an icon"
+      },
       {
         "name": "label",
         "type": "ReactNode",
@@ -6308,7 +6323,9 @@
     "from": "@longplay/cartridge/charts",
     "description": "How amounts change over time. Point at it, or use the arrow keys, to read every line at\nonce. For totals per month use `BarChart`; for a tiny trend beside a number use `Sparkline`.",
     "example": "<LineChart\n  label=\"Spending so far\"\n  data={[{ day: \"2026-12-01\", now: 40, before: 55 }, { day: \"2026-12-02\", now: 90, before: 80 }]}\n  x={(d) => new Date(`${d.day}T00:00`)}\n  series={[\n    { key: \"now\", label: \"This month\", y: (d) => d.now },\n    { key: \"before\", label: \"Last month\", y: (d) => d.before, isDashed: true },\n  ]}\n  showArea\n/>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<LineChart\n  label=\"Spending against the budget\"\n  showAxes={false}\n  height={160}\n  data={[{ day: 1, spent: 40, pace: 30 }, { day: 2, spent: 50, pace: 60 }, { day: 3, spent: null, pace: 90 }]}\n  x={(d) => new Date(2026, 11, d.day)}\n  series={[\n    {\n      key: \"spent\",\n      label: \"Spent\",\n      y: (d) => d.spent,\n      color: \"var(--ct-delta-good)\",\n      colorAt: (d) => ((d.spent ?? 0) > d.pace ? \"var(--ct-warning-text)\" : \"var(--ct-delta-good)\"),\n      callout: { label: \"$10 under\", tone: \"success\" },\n    },\n    { key: \"pace\", label: \"Budget pace\", y: (d) => d.pace, color: \"var(--ct-fg-muted)\", isDashed: true },\n  ]}\n/>"
+    ],
     "props": [
       {
         "name": "data",
@@ -6346,6 +6363,13 @@
         "isRequired": false,
         "description": "Tint under the lines that are not dashed",
         "default": "false"
+      },
+      {
+        "name": "showAxes",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Turn off for a headline chart whose numbers are written beside it",
+        "default": "true"
       },
       {
         "name": "height",

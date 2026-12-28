@@ -1,3 +1,4 @@
+import { useId, type CSSProperties } from "react";
 import { LinePath, AreaClosed } from "@visx/shape";
 import { scaleTime, scaleLinear } from "@visx/scale";
 import { AxisBottom, AxisLeft } from "@visx/axis";
@@ -8,7 +9,7 @@ import type { ChartFrameRenderProps } from "../chart-frame/chart-frame";
 import { ChartShell } from "../chart-shell/chart-shell";
 import { CHART_GRID, CHART_AXIS } from "../_utils/chart-colors";
 import { nearestIndex } from "../_utils/scales";
-import { resolveSeries, type ChartSeries } from "../_utils/series";
+import { resolveSeries, type ChartSeries, type ColoredSeries } from "../_utils/series";
 
 export interface LineChartProps<D> {
   data: D[];
@@ -22,6 +23,8 @@ export interface LineChartProps<D> {
   series?: ChartSeries<D>[];
   /** Tint under the lines that are not dashed */
   showArea?: boolean;
+  /** Turn off for a headline chart whose numbers are written beside it */
+  showAxes?: boolean;
   height?: number;
   formatX?: (v: Date) => string;
   formatY?: (v: number) => string;
@@ -50,6 +53,26 @@ export interface LineChartProps<D> {
  *   ]}
  *   showArea
  * />
+ *
+ * @example
+ * <LineChart
+ *   label="Spending against the budget"
+ *   showAxes={false}
+ *   height={160}
+ *   data={[{ day: 1, spent: 40, pace: 30 }, { day: 2, spent: 50, pace: 60 }, { day: 3, spent: null, pace: 90 }]}
+ *   x={(d) => new Date(2026, 11, d.day)}
+ *   series={[
+ *     {
+ *       key: "spent",
+ *       label: "Spent",
+ *       y: (d) => d.spent,
+ *       color: "var(--ct-delta-good)",
+ *       colorAt: (d) => ((d.spent ?? 0) > d.pace ? "var(--ct-warning-text)" : "var(--ct-delta-good)"),
+ *       callout: { label: "$10 under", tone: "success" },
+ *     },
+ *     { key: "pace", label: "Budget pace", y: (d) => d.pace, color: "var(--ct-fg-muted)", isDashed: true },
+ *   ]}
+ * />
  */
 export function LineChart<D>({
   data,
@@ -57,6 +80,7 @@ export function LineChart<D>({
   y,
   series,
   showArea = false,
+  showAxes = true,
   height = 240,
   label,
   isSensitive,
@@ -68,13 +92,20 @@ export function LineChart<D>({
   numTicksX = 5,
 }: LineChartProps<D>) {
   const list = resolveSeries(series, y);
+  const id = useId();
+  const hasCallout = list.some((s) => s.callout);
+  const lastOf = (s: ColoredSeries<D>) =>
+    data.reduce((last, d, i) => (s.y(d) === null ? last : i), -1);
+  const colorOf = (s: ColoredSeries<D>, d: D) => s.colorAt?.(d) ?? s.color;
+  const strokeOf = (s: ColoredSeries<D>) =>
+    s.colorAt ? `url(#${id}-${s.key})` : s.color;
   const times = data.map((d) => x(d).getTime());
 
   const scales = ({ innerWidth, innerHeight }: ChartFrameRenderProps) => {
     const allY = list.flatMap((s) => data.map((d) => s.y(d) ?? 0));
     const yMin = Math.min(0, ...allY);
     const yMax = Math.max(...allY);
-    const yPad = (yMax - yMin) * 0.08;
+    const yPad = showAxes ? (yMax - yMin) * 0.08 : 0;
     return {
       xScale: scaleTime({
         domain: [Math.min(...times), Math.max(...times)],
@@ -83,7 +114,7 @@ export function LineChart<D>({
       yScale: scaleLinear({
         domain: [yMin - yPad, yMax + yPad],
         range: [innerHeight, 0],
-        nice: true,
+        nice: showAxes,
       }),
     };
   };
@@ -93,6 +124,11 @@ export function LineChart<D>({
       isSensitive={isSensitive}
       label={label}
       height={height}
+      margin={
+        showAxes
+          ? undefined
+          : { top: hasCallout ? 40 : 12, right: 12, bottom: 12, left: 12 }
+      }
       count={list.length ? data.length : 0}
       legend={list.length > 1 ? list : undefined}
       readout={(i) => ({
@@ -113,6 +149,35 @@ export function LineChart<D>({
           y: Math.min(...list.map((s) => yScale(s.y(data[i]!) ?? 0))),
         };
       }}
+      overlay={
+        hasCallout
+          ? (frame) => {
+              const { xScale, yScale } = scales(frame);
+              return list.map((s) => {
+                const last = lastOf(s);
+                if (!s.callout || last < 0) return null;
+                const left = frame.margin.left + xScale(times[last]!);
+                const top = frame.margin.top + yScale(s.y(data[last]!) ?? 0);
+                return (
+                  <div
+                    key={s.key}
+                    className="ct-chart-callout"
+                    data-tone={s.callout.tone ?? "neutral"}
+                    style={
+                      {
+                        "--ct-x": `${left}px`,
+                        "--ct-y": `${top}px`,
+                        "--ct-shift": `${(left / frame.width) * 100}%`,
+                      } as CSSProperties
+                    }
+                  >
+                    {s.callout.label}
+                  </div>
+                );
+              });
+            }
+          : undefined
+      }
     >
       {({ active, setActive, ...frame }) => {
         const { innerWidth, innerHeight, margin } = frame;
@@ -121,35 +186,57 @@ export function LineChart<D>({
 
         return (
           <Group left={margin.left} top={margin.top}>
-            <GridRows
-              scale={yScale}
-              width={innerWidth}
-              numTicks={numTicksY}
-              className="ct-chart-grid"
-              stroke={CHART_GRID}
-            />
-            <AxisLeft
-              scale={yScale}
-              numTicks={numTicksY}
-              axisClassName="ct-chart-axis"
-              stroke={CHART_AXIS}
-              tickStroke={CHART_AXIS}
-              tickFormat={formatY ? (v) => formatY(+v) : undefined}
-              hideTicks
-              hideAxisLine
-            />
-            <AxisBottom
-              top={innerHeight}
-              scale={xScale}
-              numTicks={numTicksX}
-              axisClassName="ct-chart-axis"
-              stroke={CHART_AXIS}
-              tickStroke={CHART_AXIS}
-              tickFormat={formatX ? (v) => formatX(new Date(+v)) : undefined}
-            />
+            {showAxes && (
+              <>
+                <GridRows
+                  scale={yScale}
+                  width={innerWidth}
+                  numTicks={numTicksY}
+                  className="ct-chart-grid"
+                  stroke={CHART_GRID}
+                />
+                <AxisLeft
+                  scale={yScale}
+                  numTicks={numTicksY}
+                  axisClassName="ct-chart-axis"
+                  stroke={CHART_AXIS}
+                  tickStroke={CHART_AXIS}
+                  tickFormat={formatY ? (v) => formatY(+v) : undefined}
+                  hideTicks
+                  hideAxisLine
+                />
+                <AxisBottom
+                  top={innerHeight}
+                  scale={xScale}
+                  numTicks={numTicksX}
+                  axisClassName="ct-chart-axis"
+                  stroke={CHART_AXIS}
+                  tickStroke={CHART_AXIS}
+                  tickFormat={formatX ? (v) => formatX(new Date(+v)) : undefined}
+                />
+              </>
+            )}
 
             {list.map((s) => (
               <Group key={s.key}>
+                {s.colorAt && (
+                  <linearGradient
+                    id={`${id}-${s.key}`}
+                    gradientUnits="userSpaceOnUse"
+                    x1={0}
+                    x2={innerWidth}
+                  >
+                    {data.map((d, i) =>
+                      s.y(d) === null ? null : (
+                        <stop
+                          key={i}
+                          offset={innerWidth && xScale(times[i]!) / innerWidth}
+                          style={{ stopColor: colorOf(s, d) }}
+                        />
+                      ),
+                    )}
+                  </linearGradient>
+                )}
                 {showArea && !s.isDashed && (
                   <AreaClosed
                     data={data}
@@ -159,7 +246,7 @@ export function LineChart<D>({
                     yScale={yScale}
                     curve={curveMonotoneX}
                     className="ct-area"
-                    fill={s.color}
+                    fill={strokeOf(s)}
                   />
                 )}
                 <LinePath
@@ -170,8 +257,17 @@ export function LineChart<D>({
                   curve={curveMonotoneX}
                   className="ct-line"
                   data-dashed={s.isDashed || undefined}
-                  stroke={s.color}
+                  stroke={strokeOf(s)}
                 />
+                {s.callout && active === null && lastOf(s) >= 0 && (
+                  <circle
+                    cx={xScale(times[lastOf(s)]!)}
+                    cy={yScale(s.y(data[lastOf(s)]!) ?? 0)}
+                    r={5}
+                    className="ct-line-end"
+                    stroke={colorOf(s, data[lastOf(s)]!)}
+                  />
+                )}
               </Group>
             ))}
 
@@ -192,7 +288,7 @@ export function LineChart<D>({
                       cx={activeX}
                       cy={yScale(v)}
                       r={4}
-                      fill={s.color}
+                      fill={colorOf(s, data[active]!)}
                       className="ct-line-dot"
                     />
                   );

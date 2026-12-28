@@ -979,6 +979,8 @@ Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `onAct
 How full something is, such as a budget or a goal. For work in progress use
 `ProgressBar`; for a ranked list use `BarList` from the charts.
 
+- `shape?`: `"bar" | "ring"`, default `bar` — A `ring` is for several side by side, with an icon in the middle
+- `children?`: `ReactNode` — In the middle of a ring, such as an icon
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `showValue?`: `boolean`, default `true`
 - `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — You decide what the level means: 90% of a budget is a warning, 90% of a goal is good.
@@ -988,6 +990,11 @@ Also: `value: number`, `minValue: number`, `maxValue: number`, `formatOptions: I
 
 ```tsx
 <Meter label="Groceries" value={92} valueLabel="$460 of $500" tone="warning" />
+
+<Stack orientation="horizontal">
+  <Meter shape="ring" label="Groceries" value={92} valueLabel="$40 left" tone="warning">🥑</Meter>
+  <Meter shape="ring" label="Clothes" value={100} valueLabel="$12 over" tone="danger">👟</Meter>
+</Stack>
 ```
 
 ### NavigationMenu
@@ -1773,6 +1780,7 @@ once. For totals per month use `BarChart`; for a tiny trend beside a number use 
 - `y?`: `ChartSeries<D>["y"]` — The value, when there is one series
 - `series?`: `ChartSeries<D>[]` — Several lines. Replaces `y`.
 - `showArea?`: `boolean`, default `false` — Tint under the lines that are not dashed
+- `showAxes?`: `boolean`, default `true` — Turn off for a headline chart whose numbers are written beside it
 - `height?`: `number`, default `240`
 - `formatX?`: `(v: Date) => string`
 - `formatY?`: `(v: number) => string`
@@ -1792,6 +1800,25 @@ once. For totals per month use `BarChart`; for a tiny trend beside a number use 
     { key: "before", label: "Last month", y: (d) => d.before, isDashed: true },
   ]}
   showArea
+/>
+
+<LineChart
+  label="Spending against the budget"
+  showAxes={false}
+  height={160}
+  data={[{ day: 1, spent: 40, pace: 30 }, { day: 2, spent: 50, pace: 60 }, { day: 3, spent: null, pace: 90 }]}
+  x={(d) => new Date(2026, 11, d.day)}
+  series={[
+    {
+      key: "spent",
+      label: "Spent",
+      y: (d) => d.spent,
+      color: "var(--ct-delta-good)",
+      colorAt: (d) => ((d.spent ?? 0) > d.pace ? "var(--ct-warning-text)" : "var(--ct-delta-good)"),
+      callout: { label: "$10 under", tone: "success" },
+    },
+    { key: "pace", label: "Budget pace", y: (d) => d.pace, color: "var(--ct-fg-muted)", isDashed: true },
+  ]}
 />
 ```
 
@@ -2009,6 +2036,8 @@ One set of values in a chart. The same shape for bars and lines.
 - `y: (d: D) => number | null` — Null leaves a gap
 - `color?: string` — A CSS colour. Defaults to the next chart colour.
 - `isDashed?: boolean` — Lines only: for a target, a forecast or last year
+- `colorAt?: (d: D) => string` — Lines only: a colour for each point, such as another one above a limit. Blends in between.
+- `callout?: { label: string; tone?: Tone }` — Lines only: a label on the last value, such as "$40 under"
 
 ### Helpers
 

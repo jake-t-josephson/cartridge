@@ -8,7 +8,12 @@ import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { Tone } from "../../vocabulary";
 
-export interface MeterProps extends RACMeterProps, RefAttributes<HTMLDivElement> {
+export interface MeterProps
+  extends Omit<RACMeterProps, "children">, RefAttributes<HTMLDivElement> {
+  /** A `ring` is for several side by side, with an icon in the middle */
+  shape?: "bar" | "ring";
+  /** In the middle of a ring, such as an icon */
+  children?: ReactNode;
   /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
   showValue?: boolean;
@@ -24,13 +29,21 @@ export interface MeterProps extends RACMeterProps, RefAttributes<HTMLDivElement>
  *
  * @example
  * <Meter label="Groceries" value={92} valueLabel="$460 of $500" tone="warning" />
+ *
+ * @example
+ * <Stack orientation="horizontal">
+ *   <Meter shape="ring" label="Groceries" value={92} valueLabel="$40 left" tone="warning">🥑</Meter>
+ *   <Meter shape="ring" label="Clothes" value={100} valueLabel="$12 over" tone="danger">👟</Meter>
+ * </Stack>
  */
 export function Meter({
+  shape = "bar",
   label,
   showValue = true,
   tone = "neutral",
   isSensitive,
   className,
+  children,
   ...props
 }: MeterProps) {
   return (
@@ -38,6 +51,7 @@ export function Meter({
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-meter", cls))}
       data-tone={tone}
+      data-shape={shape}
       data-sensitive={isSensitive || undefined}
     >
       {({ percentage, valueText }) => (
@@ -48,9 +62,29 @@ export function Meter({
               {showValue && <span className="ct-meter__value">{valueText}</span>}
             </div>
           )}
-          <div className="ct-meter__track">
-            <div className="ct-meter__fill" style={{ width: `${percentage}%` }} />
-          </div>
+          {shape === "ring" ? (
+            <div className="ct-meter__ring">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <circle className="ct-meter__ring-edge" cx="32" cy="32" r="27" />
+                <circle className="ct-meter__ring-track" cx="32" cy="32" r="27" />
+                {percentage !== undefined && percentage > 0 && (
+                  <circle
+                    className="ct-meter__ring-fill"
+                    cx="32"
+                    cy="32"
+                    r="27"
+                    pathLength="100"
+                    strokeDasharray={`${percentage} 100`}
+                  />
+                )}
+              </svg>
+              {children}
+            </div>
+          ) : (
+            <div className="ct-meter__track">
+              <div className="ct-meter__fill" style={{ width: `${percentage}%` }} />
+            </div>
+          )}
         </>
       )}
     </RACMeter>

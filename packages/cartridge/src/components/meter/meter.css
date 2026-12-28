@@ -45,4 +45,70 @@
   .ct-meter:not([data-tone="neutral"]) .ct-meter__fill {
     background-color: var(--ct-tone-fill);
   }
+
+  .ct-meter[data-shape="ring"] {
+    flex-shrink: 0;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: var(--ct-space-2);
+    inline-size: 80px;
+  }
+
+  .ct-meter[data-shape="ring"] .ct-meter__header {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 0;
+    inline-size: 100%;
+  }
+
+  .ct-meter[data-shape="ring"] .ct-meter__label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-regular);
+    font-size: var(--ct-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ct-meter[data-shape="ring"] .ct-meter__value {
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+    white-space: nowrap;
+  }
+
+  .ct-meter__ring {
+    display: grid;
+    position: relative;
+    place-items: center;
+    inline-size: 64px;
+    block-size: 64px;
+  }
+
+  .ct-meter__ring > svg:first-child {
+    position: absolute;
+    transform: rotate(-90deg);
+    fill: none;
+    inset: 0;
+  }
+
+  .ct-meter__ring-edge {
+    stroke: var(--ct-outline);
+    stroke-width: calc(6px + 2 * var(--ct-outline-w));
+  }
+
+  .ct-meter__ring-track {
+    stroke: var(--ct-bg);
+    stroke-width: 6px;
+  }
+
+  .ct-meter__ring-fill {
+    transition: stroke-dasharray var(--ct-dur-base) var(--ct-ease);
+    stroke: var(--ct-primary);
+    stroke-width: 6px;
+  }
+
+  .ct-meter:not([data-tone="neutral"]) .ct-meter__ring-fill {
+    stroke: var(--ct-tone-fill);
+  }
 }

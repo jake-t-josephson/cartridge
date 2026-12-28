@@ -81,6 +81,29 @@
     transition: r var(--ct-dur-fast) var(--ct-ease);
   }
 
+  .ct-line-end {
+    fill: var(--ct-surface);
+    stroke-width: 3;
+  }
+
+  .ct-chart-callout {
+    position: absolute;
+    transform: translate(calc(-1 * var(--ct-shift)), -100%);
+    inset-block-start: calc(var(--ct-y) - var(--ct-space-4));
+    inset-inline-start: var(--ct-x);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-sm);
+    background-color: var(--ct-tone-fill);
+    padding: 2px var(--ct-space-2);
+    pointer-events: none;
+    color: var(--ct-tone-on-fill);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-sm);
+    font-family: var(--ct-font-body);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
   .ct-crosshair {
     stroke: var(--ct-chart-axis);
     stroke-dasharray: 4 2;

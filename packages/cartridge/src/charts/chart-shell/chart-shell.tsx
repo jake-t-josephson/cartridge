@@ -36,6 +36,8 @@ interface ChartShellProps {
   readout: (index: number) => Readout;
   /** Where the readout points, in px inside the plot area */
   anchor: (index: number, frame: ChartFrameRenderProps) => { x: number; y: number };
+  /** HTML over the chart while nothing is being read */
+  overlay?: (frame: ChartFrameRenderProps) => ReactNode;
   /** Click, Enter or Space on a position */
   onSelect?: (index: number) => void;
   children: (props: ChartShellRenderProps) => ReactNode;
@@ -54,6 +56,7 @@ export function ChartShell({
   legend,
   readout,
   anchor,
+  overlay,
   onSelect,
   children,
 }: ChartShellProps) {
@@ -97,7 +100,7 @@ export function ChartShell({
         label={label}
         margin={margin}
         overlay={(frame) => {
-          if (active === null) return null;
+          if (active === null) return count > 0 ? overlay?.(frame) : null;
           const point = anchor(active, frame);
           const left = frame.margin.left + point.x;
           return (

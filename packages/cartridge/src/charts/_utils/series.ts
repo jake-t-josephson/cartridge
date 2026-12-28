@@ -1,3 +1,4 @@
+import type { Tone } from "../../vocabulary";
 import { chartColor } from "./chart-colors";
 
 /** One set of values in a chart. The same shape for bars and lines. */
@@ -12,6 +13,10 @@ export interface ChartSeries<D> {
   color?: string;
   /** Lines only: for a target, a forecast or last year */
   isDashed?: boolean;
+  /** Lines only: a colour for each point, such as another one above a limit. Blends in between. */
+  colorAt?: (d: D) => string;
+  /** Lines only: a label on the last value, such as "$40 under" */
+  callout?: { label: string; tone?: Tone };
 }
 
 export type ColoredSeries<D> = ChartSeries<D> & { color: string };

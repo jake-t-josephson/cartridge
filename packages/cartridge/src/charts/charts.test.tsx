@@ -113,6 +113,29 @@ describe("markup", () => {
       html(<LineChart label="Spending" data={months} x={x} series={two} />),
     ).toContain("Last year");
   });
+  it("labels the last value, not the days still to come", () => {
+    const out = html(
+      <LineChart
+        label="Spending"
+        showAxes={false}
+        data={[...months, { m: "2027-01", a: null, b: 0 }]}
+        x={(d) => new Date(`${d.m}-01T00:00`)}
+        series={[
+          {
+            key: "a",
+            label: "Spent",
+            y: (d) => d.a,
+            colorAt: (d) => (d.a === 20 ? "red" : "green"),
+            callout: { label: "$10 under", tone: "success" },
+          },
+        ]}
+      />,
+    );
+    expect(out).toContain("$10 under");
+    expect(out.match(/<stop/g)).toHaveLength(2);
+    expect(out).toContain('class="ct-line-end" stroke="red"');
+    expect(out).not.toContain("ct-chart-axis");
+  });
   it("draws negative bars with a positive height", () => {
     const out = html(
       <BarChart
