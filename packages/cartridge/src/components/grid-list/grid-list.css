@@ -32,6 +32,11 @@
     padding: var(--ct-space-3) var(--ct-space-5);
   }
 
+  .ct-grid-list[data-size="sm"] .ct-grid-list__item {
+    padding-block: var(--ct-space-1);
+    min-block-size: 40px;
+  }
+
   .ct-grid-list[data-divided]
     :is(.ct-grid-list__item, .ct-grid-list__section)
     + .ct-grid-list__item,

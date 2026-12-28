@@ -251,14 +251,25 @@ A person or household as a picture, or initials when there is none.
 
 ### Badge
 
-A short status, such as "Overdue" or "3 new". Not pressable. For labels people pick
-or remove, use `Tag`; for a sentence, use `Alert`.
+A short status, such as "Overdue" or "3 new". With `isPressable` it opens a `Menu` to
+change the value it shows. For labels people pick or remove, use `Tag`; for a
+sentence, use `Alert`; for an action, use `Button`.
 
 - `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — What the status means. Keep `success` for good news.
 - `size?`: `"sm" | "md"`, default `md`
+- `isPressable?`: `boolean` — Makes it a button, for a value people change in place. Put it in a `MenuTrigger`.
+- `onPress?`: `ButtonProps["onPress"]` — With `isPressable`, when it does something other than open a menu
 
 ```tsx
 <Badge tone="warning">Due soon</Badge>
+
+<MenuTrigger>
+  <Badge isPressable aria-label="Category: Food">Food</Badge>
+  <Menu searchLabel="Change category">
+    <MenuItem id="food">Food</MenuItem>
+    <MenuItem id="travel">Travel</MenuItem>
+  </Menu>
+</MenuTrigger>
 ```
 
 ### Breadcrumbs
@@ -298,7 +309,7 @@ Inside a sentence use `Link`.
 - `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
 - `href?`: `string` — Where it goes. Makes it a real link, which can't be `isPending`.
 
-Also: `autoFocus`, `isDisabled`, `onPress: (e: PressEvent) => void`, `type: "button" | "submit" | "reset"`, `name: string`, `value: string`, `isPending`, `rel: string`, `target: HTMLAttributeAnchorTarget`, `hrefLang: string`, `download: string | boolean`
+Also: `autoFocus`, `onPress: (e: PressEvent) => void`, `isDisabled`, `type: "button" | "submit" | "reset"`, `name: string`, `value: string`, `isPending`, `rel: string`, `target: HTMLAttributeAnchorTarget`, `hrefLang: string`, `download: string | boolean`
 
 ```tsx
 <Button variant="outline" onPress={() => console.log("saved")}>Save</Button>
@@ -320,7 +331,7 @@ takes effect at once, use `Switch`.
 - `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
 - `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
 
-Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `isDisabled`, `onPress: (e: PressEvent) => void`, `isSelected`, `defaultSelected`
+Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `isSelected`, `defaultSelected`
 
 ```tsx
 <ToggleButton onChange={(isSelected) => console.log(isSelected)}>Show hidden</ToggleButton>
@@ -384,7 +395,7 @@ The four-colour bar, decoration only. For the top of a card use `showStripe` on 
 
 Yes or no, applied when the form is saved. For a setting that applies at once, use `Switch`.
 
-Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `isDisabled`, `onPress: (e: PressEvent) => void`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`, `isInvalid`, `isIndeterminate`, `isRequired`, `validate: (value: boolean) => ValidationError | true | null | undefined`, `validationBehavior: "native" | "aria"`
+Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`, `isInvalid`, `isIndeterminate`, `isRequired`, `validate: (value: boolean) => ValidationError | true | null | undefined`, `validationBehavior: "native" | "aria"`
 
 ```tsx
 <Checkbox onChange={(isSelected) => console.log(isSelected)}>Split this transaction</Checkbox>
@@ -432,7 +443,7 @@ you, or `items` to filter yourself. For a handful of options use `Select`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: Key`, `autoFocus`, `onChange: (value: Key | null) => void`, `onOpenChange: (isOpen: boolean, menuTrigger?: MenuTriggerAction) => void`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `isDisabled`, `name: string`, `value: Key`, `selectionMode: "single"`, `isReadOnly`, `isInvalid`, `validationBehavior: "native" | "aria"`, `isRequired`, `validate: (value: ComboBoxValidationValue<"single">) => ValidationError | true | null | undefined`, `shouldFocusWrap`, `defaultItems: Iterable<T>`, `selectedKey: Key`, `defaultSelectedKey: Key`, `onSelectionChange: (key: Key | null) => void`, `inputValue: string`, `defaultInputValue: string`, `onInputChange: (value: string) => void`, `allowsCustomValue`, `menuTrigger: "input" | "manual" | "focus"`, `defaultFilter: (textValue: string, inputValue: string) => boolean`, `formValue: "text" | "key"`, `allowsEmptyCollection`
+Also: `defaultValue: Key`, `autoFocus`, `onChange: (value: Key | null) => void`, `onOpenChange: (isOpen: boolean, menuTrigger?: MenuTriggerAction) => void`, `isDisabled`, `name: string`, `value: Key`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "single"`, `isReadOnly`, `isInvalid`, `validationBehavior: "native" | "aria"`, `isRequired`, `validate: (value: ComboBoxValidationValue<"single">) => ValidationError | true | null | undefined`, `shouldFocusWrap`, `defaultItems: Iterable<T>`, `selectedKey: Key`, `defaultSelectedKey: Key`, `onSelectionChange: (key: Key | null) => void`, `inputValue: string`, `defaultInputValue: string`, `onInputChange: (value: string) => void`, `allowsCustomValue`, `menuTrigger: "input" | "manual" | "focus"`, `defaultFilter: (textValue: string, inputValue: string) => boolean`, `formValue: "text" | "key"`, `allowsEmptyCollection`
 
 ```tsx
 <ComboBox label="Merchant" defaultItems={[{ id: "1", name: "Coffee Bar" }]}>
@@ -639,6 +650,7 @@ for columns use `Table`. When picking a row shows it beside the list, set
 
 - `layout?`: `"grid" | "stack"`, default `stack` — `grid` shows cards side by side, such as book covers. Give each item an `image`.
 - `isDivided?`: `boolean` — A line between rows instead of space. For long lists.
+- `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows of one line, to see many at once
 
 Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `disabledBehavior: "all" | "selection"`, `disallowTypeAhead`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`
 
@@ -647,7 +659,7 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
   {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}
 </GridList>
 
-<GridList aria-label="Transactions" isDivided>
+<GridList aria-label="Transactions" isDivided size="sm">
   <GridListSection title="Yesterday" detail="−$82.45">
     <GridListItem textValue="Trader Joe's" onAction={() => {}}>Trader Joe's</GridListItem>
   </GridListSection>
@@ -759,7 +771,7 @@ use `Button onPress`, with `variant="link"` if it should look like this.
 - `href`: `string` — Where it goes
 - `isQuiet?`: `boolean` — Muted, and underlined only when pointed at
 
-Also: `autoFocus`, `rel: string`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `onPress: (e: PressEvent) => void`, `hrefLang: string`, `download: string | boolean`
+Also: `autoFocus`, `rel: string`, `onPress: (e: PressEvent) => void`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `hrefLang: string`, `download: string | boolean`
 
 ```tsx
 <Link href="/henge/transactions">All transactions</Link>
@@ -837,6 +849,7 @@ A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` a
 
 - `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
 - `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items.
+- `onCreate?`: `(name: string) => void` — With `searchLabel`, offers to create what was typed. Gives you the words, trimmed.
 
 Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `shouldFocusWrap`, `onSelectionChange: (keys: Selection) => void`, `onAction: (key: Key, value: T) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `dependencies: readonly any[]`
 
@@ -1001,7 +1014,7 @@ One link. Set `aria-current="page"` on the page people are on.
 - `href?`: `string` — Where it goes. Leave out, with `isDisabled`, for a page that isn't ready.
 - `isQuiet?`: `boolean` — Muted, and underlined only when pointed at
 
-Also: `autoFocus`, `rel: string`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `onPress: (e: PressEvent) => void`, `hrefLang: string`, `download: string | boolean`
+Also: `autoFocus`, `rel: string`, `onPress: (e: PressEvent) => void`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `hrefLang: string`, `download: string | boolean`
 
 ```tsx
 <NavigationMenu>
@@ -1158,7 +1171,7 @@ One choice in a `RadioGroup`.
 
 - `value`: `string` — The value of the radio button, used when submitting an HTML form. See [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/radio#Value).
 
-Also: `autoFocus`, `isDisabled`, `onPress: (e: PressEvent) => void`
+Also: `autoFocus`, `onPress: (e: PressEvent) => void`, `isDisabled`
 
 ```tsx
 <RadioGroup label="Repeats">
@@ -1243,7 +1256,7 @@ item's `id`. When people need to search the list use `ComboBox`; for actions use
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: Key`, `autoFocus`, `onChange: (value: Key | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `disabledKeys: Iterable<Key>`, `isDisabled`, `name: string`, `value: Key`, `selectionMode: "single"`, `isInvalid`, `validationBehavior: "native" | "aria"`, `isRequired`, `validate: (value: Key) => ValidationError | true | null | undefined`, `selectedKey: Key`, `defaultSelectedKey: Key`, `onSelectionChange: (key: Key | null) => void`, `allowsEmptyCollection`, `autoComplete: string`, `shouldCloseOnSelect`, `items: Iterable<T>`
+Also: `defaultValue: Key`, `autoFocus`, `onChange: (value: Key | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `value: Key`, `disabledKeys: Iterable<Key>`, `selectionMode: "single"`, `isInvalid`, `validationBehavior: "native" | "aria"`, `isRequired`, `validate: (value: Key) => ValidationError | true | null | undefined`, `selectedKey: Key`, `defaultSelectedKey: Key`, `onSelectionChange: (key: Key | null) => void`, `allowsEmptyCollection`, `autoComplete: string`, `shouldCloseOnSelect`, `items: Iterable<T>`
 
 ```tsx
 <Select label="Account" items={[{ id: "a", name: "Checking" }]} onChange={(id) => console.log(id)}>
@@ -1352,7 +1365,7 @@ separate, because up is not always good.
 
 Turns a setting on or off at once. In a form that gets saved, use `Checkbox`.
 
-Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `isDisabled`, `onPress: (e: PressEvent) => void`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`
+Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`
 
 ```tsx
 <Switch defaultSelected onChange={(isSelected) => console.log(isSelected)}>Dark mode</Switch>
@@ -1455,7 +1468,7 @@ Also: `textValue: string`, `colSpan: number`, `focusMode: "cell" | "child"`, `al
 Switches between views in the same place. For separate pages use `NavigationMenu`;
 for filtering one view use `ToggleGroup`.
 
-Also: `disabledKeys: Iterable<Key>`, `isDisabled`, `selectedKey: Key`, `defaultSelectedKey: Key`, `onSelectionChange: (key: Key) => void`, `orientation: "horizontal" | "vertical"`, `keyboardActivation: "manual" | "automatic"`
+Also: `isDisabled`, `disabledKeys: Iterable<Key>`, `selectedKey: Key`, `defaultSelectedKey: Key`, `onSelectionChange: (key: Key) => void`, `orientation: "horizontal" | "vertical"`, `keyboardActivation: "manual" | "automatic"`
 
 ```tsx
 <Tabs defaultSelectedKey="spending">

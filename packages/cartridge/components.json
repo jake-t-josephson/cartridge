@@ -361,9 +361,11 @@
     "name": "Badge",
     "group": "badge",
     "from": "@longplay/cartridge",
-    "description": "A short status, such as \"Overdue\" or \"3 new\". Not pressable. For labels people pick\nor remove, use `Tag`; for a sentence, use `Alert`.",
+    "description": "A short status, such as \"Overdue\" or \"3 new\". With `isPressable` it opens a `Menu` to\nchange the value it shows. For labels people pick or remove, use `Tag`; for a\nsentence, use `Alert`; for an action, use `Button`.",
     "example": "<Badge tone=\"warning\">Due soon</Badge>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<MenuTrigger>\n  <Badge isPressable aria-label=\"Category: Food\">Food</Badge>\n  <Menu searchLabel=\"Change category\">\n    <MenuItem id=\"food\">Food</MenuItem>\n    <MenuItem id=\"travel\">Travel</MenuItem>\n  </Menu>\n</MenuTrigger>"
+    ],
     "props": [
       {
         "name": "tone",
@@ -378,6 +380,18 @@
         "isRequired": false,
         "description": "",
         "default": "md"
+      },
+      {
+        "name": "isPressable",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Makes it a button, for a value people change in place. Put it in a `MenuTrigger`."
+      },
+      {
+        "name": "onPress",
+        "type": "ButtonProps[\"onPress\"]",
+        "isRequired": false,
+        "description": "With `isPressable`, when it does something other than open a menu"
       }
     ]
   },
@@ -443,16 +457,16 @@
         "description": "Whether the element should receive focus on render."
       },
       {
-        "name": "isDisabled",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the button is disabled."
-      },
-      {
         "name": "onPress",
         "type": "(e: PressEvent) => void",
         "isRequired": false,
         "description": "Handler that is called when the press is released over the target."
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the button is disabled."
       },
       {
         "name": "type",
@@ -579,16 +593,16 @@
         "description": "Handler that is called when the element's selection state changes."
       },
       {
-        "name": "isDisabled",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the button is disabled."
-      },
-      {
         "name": "onPress",
         "type": "(e: PressEvent) => void",
         "isRequired": false,
         "description": "Handler that is called when the press is released over the target."
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the button is disabled."
       },
       {
         "name": "isSelected",
@@ -854,16 +868,16 @@
         "description": "Handler that is called when the element's selection state changes."
       },
       {
-        "name": "isDisabled",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the input is disabled."
-      },
-      {
         "name": "onPress",
         "type": "(e: PressEvent) => void",
         "isRequired": false,
         "description": "Handler that is called when the press is released over the target."
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input is disabled."
       },
       {
         "name": "name",
@@ -1079,18 +1093,6 @@
         "description": "Method that is called when the open state of the menu changes. Returns the new open state and\nthe action that caused the opening of the menu."
       },
       {
-        "name": "disabledKeys",
-        "type": "Iterable<Key>",
-        "isRequired": false,
-        "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
-      },
-      {
-        "name": "items",
-        "type": "Iterable<T>",
-        "isRequired": false,
-        "description": "The list of ComboBox items (controlled)."
-      },
-      {
         "name": "isDisabled",
         "type": "boolean",
         "isRequired": false,
@@ -1107,6 +1109,18 @@
         "type": "Key",
         "isRequired": false,
         "description": "The current value (controlled)."
+      },
+      {
+        "name": "disabledKeys",
+        "type": "Iterable<Key>",
+        "isRequired": false,
+        "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
+      },
+      {
+        "name": "items",
+        "type": "Iterable<T>",
+        "isRequired": false,
+        "description": "The list of ComboBox items (controlled)."
       },
       {
         "name": "selectionMode",
@@ -2004,7 +2018,7 @@
     "description": "A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;\nfor columns use `Table`. When picking a row shows it beside the list, set\n`selectionMode=\"single\" selectionBehavior=\"replace\"`: the row is tinted, without a tick.",
     "example": "<GridList aria-label=\"Rules\" selectionMode=\"multiple\" items={[{ id: \"1\", name: \"Coffee\" }, { id: \"2\", name: \"Rent\" }]}>\n  {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}\n</GridList>",
     "moreExamples": [
-      "<GridList aria-label=\"Transactions\" isDivided>\n  <GridListSection title=\"Yesterday\" detail=\"−$82.45\">\n    <GridListItem textValue=\"Trader Joe's\" onAction={() => {}}>Trader Joe's</GridListItem>\n  </GridListSection>\n</GridList>",
+      "<GridList aria-label=\"Transactions\" isDivided size=\"sm\">\n  <GridListSection title=\"Yesterday\" detail=\"−$82.45\">\n    <GridListItem textValue=\"Trader Joe's\" onAction={() => {}}>Trader Joe's</GridListItem>\n  </GridListSection>\n</GridList>",
       "<GridList aria-label=\"Books\" layout=\"grid\">\n  <GridListItem id=\"dune\" image={null} href=\"/books/dune\">Dune</GridListItem>\n  <GridListItem id=\"emma\" image={null} href=\"/books/emma\">Emma</GridListItem>\n</GridList>"
     ],
     "props": [
@@ -2020,6 +2034,13 @@
         "type": "boolean",
         "isRequired": false,
         "description": "A line between rows instead of space. For long lists."
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\"",
+        "isRequired": false,
+        "description": "`sm` makes low rows of one line, to see many at once",
+        "default": "md"
       },
       {
         "name": "autoFocus",
@@ -2393,6 +2414,12 @@
         "description": "The relationship between the linked resource and the current page. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel)."
       },
       {
+        "name": "onPress",
+        "type": "(e: PressEvent) => void",
+        "isRequired": false,
+        "description": "Handler that is called when the press is released over the target."
+      },
+      {
         "name": "target",
         "type": "HTMLAttributeAnchorTarget",
         "isRequired": false,
@@ -2403,12 +2430,6 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the link is disabled."
-      },
-      {
-        "name": "onPress",
-        "type": "(e: PressEvent) => void",
-        "isRequired": false,
-        "description": "Handler that is called when the press is released over the target."
       },
       {
         "name": "hrefLang",
@@ -2698,6 +2719,12 @@
         "type": "string",
         "isRequired": false,
         "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items."
+      },
+      {
+        "name": "onCreate",
+        "type": "(name: string) => void",
+        "isRequired": false,
+        "description": "With `searchLabel`, offers to create what was typed. Gives you the words, trimmed."
       },
       {
         "name": "renderEmptyState",
@@ -3138,6 +3165,12 @@
         "description": "The relationship between the linked resource and the current page. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel)."
       },
       {
+        "name": "onPress",
+        "type": "(e: PressEvent) => void",
+        "isRequired": false,
+        "description": "Handler that is called when the press is released over the target."
+      },
+      {
         "name": "target",
         "type": "HTMLAttributeAnchorTarget",
         "isRequired": false,
@@ -3148,12 +3181,6 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the link is disabled."
-      },
-      {
-        "name": "onPress",
-        "type": "(e: PressEvent) => void",
-        "isRequired": false,
-        "description": "Handler that is called when the press is released over the target."
       },
       {
         "name": "hrefLang",
@@ -3766,16 +3793,16 @@
         "description": "Whether the element should receive focus on render."
       },
       {
-        "name": "isDisabled",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the radio button is disabled or not.\nShows that a selection exists, but is not available in that circumstance."
-      },
-      {
         "name": "onPress",
         "type": "(e: PressEvent) => void",
         "isRequired": false,
         "description": "Handler that is called when the press is released over the target."
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the radio button is disabled or not.\nShows that a selection exists, but is not available in that circumstance."
       },
       {
         "name": "value",
@@ -4172,12 +4199,6 @@
         "description": "Method that is called when the open state of the menu changes."
       },
       {
-        "name": "disabledKeys",
-        "type": "Iterable<Key>",
-        "isRequired": false,
-        "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
-      },
-      {
         "name": "isDisabled",
         "type": "boolean",
         "isRequired": false,
@@ -4194,6 +4215,12 @@
         "type": "Key",
         "isRequired": false,
         "description": "The current value (controlled)."
+      },
+      {
+        "name": "disabledKeys",
+        "type": "Iterable<Key>",
+        "isRequired": false,
+        "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
       },
       {
         "name": "selectionMode",
@@ -4595,16 +4622,16 @@
         "description": "Handler that is called when the element's selection state changes."
       },
       {
-        "name": "isDisabled",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the input is disabled."
-      },
-      {
         "name": "onPress",
         "type": "(e: PressEvent) => void",
         "isRequired": false,
         "description": "Handler that is called when the press is released over the target."
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input is disabled."
       },
       {
         "name": "name",
@@ -5041,16 +5068,16 @@
     "moreExamples": [],
     "props": [
       {
-        "name": "disabledKeys",
-        "type": "Iterable<Key>",
-        "isRequired": false,
-        "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
-      },
-      {
         "name": "isDisabled",
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the TabList is disabled.\nShows that a selection exists, but is not available in that circumstance."
+      },
+      {
+        "name": "disabledKeys",
+        "type": "Iterable<Key>",
+        "isRequired": false,
+        "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
       },
       {
         "name": "selectedKey",

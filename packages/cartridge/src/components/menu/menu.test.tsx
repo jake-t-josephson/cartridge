@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { Badge } from "../badge";
 import { Button } from "../button";
 import { Menu, MenuItem, MenuTrigger } from "./menu";
 
@@ -60,6 +61,33 @@ it("closes on Escape without losing what was picked", () => {
     </MenuTrigger>,
   );
   fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+  expect(onSelectionChange).not.toHaveBeenCalled();
+  expect(screen.queryByRole("menu")).toBeNull();
+});
+
+it("offers to create what was typed, without picking it", () => {
+  const onCreate = vi.fn();
+  const onSelectionChange = vi.fn();
+  render(
+    <MenuTrigger defaultOpen>
+      <Badge isPressable aria-label="Category: Food">
+        Food
+      </Badge>
+      <Menu
+        searchLabel="Change category"
+        selectionMode="single"
+        onSelectionChange={onSelectionChange}
+        onCreate={onCreate}
+      >
+        <MenuItem id="food">Food</MenuItem>
+      </Menu>
+    </MenuTrigger>,
+  );
+  const search = screen.getByRole("searchbox");
+  expect(screen.queryByText(/Create/)).toBeNull();
+  fireEvent.change(search, { target: { value: "Pets " } });
+  fireEvent.click(screen.getByText("Create “Pets”"));
+  expect(onCreate).toHaveBeenCalledWith("Pets");
   expect(onSelectionChange).not.toHaveBeenCalled();
   expect(screen.queryByRole("menu")).toBeNull();
 });

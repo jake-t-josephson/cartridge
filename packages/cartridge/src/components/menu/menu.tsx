@@ -26,7 +26,7 @@ import {
   type ReactNode,
   type RefAttributes,
 } from "react";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Plus } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import type { ActionTone, Placement } from "../../vocabulary";
@@ -56,7 +56,17 @@ export function MenuTrigger(props: MenuTriggerProps) {
   return <RACMenuTrigger {...props} />;
 }
 
-function MenuSearch({ label, children }: { label: string; children: ReactNode }) {
+function MenuSearch({
+  label,
+  text,
+  onTextChange,
+  children,
+}: {
+  label: string;
+  text: string;
+  onTextChange: (text: string) => void;
+  children: ReactNode;
+}) {
   const { contains } = useFilter({ sensitivity: "base", ignorePunctuation: true });
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ height: number; width: number }>();
@@ -75,9 +85,11 @@ function MenuSearch({ label, children }: { label: string; children: ReactNode })
     >
       <Autocomplete
         filter={contains}
-        onInputChange={() =>
-          setSize((before) => before ?? ref.current?.getBoundingClientRect())
-        }
+        inputValue={text}
+        onInputChange={(next) => {
+          setSize((before) => before ?? ref.current?.getBoundingClientRect());
+          onTextChange(next);
+        }}
       >
         <SearchField aria-label={label} autoFocus={!isTouch} className="ct-menu__search">
           <Input className="ct-menu__search-input" placeholder={`${label}…`} />
@@ -94,6 +106,8 @@ export interface MenuProps<T extends object>
   placement?: Placement;
   /** Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. */
   searchLabel?: string;
+  /** With `searchLabel`, offers to create what was typed. Gives you the words, trimmed. */
+  onCreate?: (name: string) => void;
 }
 
 /**
@@ -131,29 +145,71 @@ export interface MenuProps<T extends object>
  * </MenuTrigger>
  */
 export function Menu<T extends object>({
-  className,
   placement,
   searchLabel,
+  onCreate,
   ...props
 }: MenuProps<T>) {
   const scopeAttrs = useScopeAttrs();
-  const strings = useContext(StringsContext);
-  const list = (
+  const list = {
+    ...props,
+    escapeKeyBehavior: props.escapeKeyBehavior ?? "none",
+  } as const;
+  return (
+    <Popover {...scopeAttrs} {...(placement && { placement })} className="ct-menu">
+      {searchLabel ? (
+        <SearchableMenu {...list} searchLabel={searchLabel} onCreate={onCreate} />
+      ) : (
+        <MenuList {...list} />
+      )}
+    </Popover>
+  );
+}
+
+function MenuList<T extends object>({ className, ...props }: RACMenuProps<T>) {
+  return (
     <RACMenu
-      escapeKeyBehavior="none"
-      {...(searchLabel && {
-        renderEmptyState: () => (
-          <span className="ct-menu__empty">{strings.noMatches}</span>
-        ),
-      })}
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-menu__list", cls))}
     />
   );
+}
+
+function SearchableMenu<T extends object>({
+  searchLabel,
+  onCreate,
+  items,
+  children,
+  ...props
+}: RACMenuProps<T> & { searchLabel: string; onCreate?: (name: string) => void }) {
+  const strings = useContext(StringsContext);
+  const [text, setText] = useState("");
+  const name = text.trim();
   return (
-    <Popover {...scopeAttrs} {...(placement && { placement })} className="ct-menu">
-      {searchLabel ? <MenuSearch label={searchLabel}>{list}</MenuSearch> : list}
-    </Popover>
+    <MenuSearch label={searchLabel} text={text} onTextChange={setText}>
+      <MenuList
+        renderEmptyState={() => (
+          <span className="ct-menu__empty">{strings.noMatches}</span>
+        )}
+        {...props}
+      >
+        <Collection items={items}>{children}</Collection>
+        {onCreate && name && (
+          <RACMenuSection
+            aria-label={strings.createLabel}
+            selectionMode="none"
+            className="ct-menu__section"
+          >
+            <MenuItem id="ct-create" textValue={text} onAction={() => onCreate(name)}>
+              <span className="ct-menu__create">
+                <Plus size={14} aria-hidden="true" />
+                {`${strings.createLabel} “${name}”`}
+              </span>
+            </MenuItem>
+          </RACMenuSection>
+        )}
+      </MenuList>
+    </MenuSearch>
   );
 }
 

@@ -77,6 +77,12 @@
     display: none;
   }
 
+  .ct-menu__create {
+    display: flex;
+    align-items: center;
+    gap: var(--ct-space-2);
+  }
+
   .ct-menu__empty {
     display: block;
     padding-inline: var(--ct-space-4);

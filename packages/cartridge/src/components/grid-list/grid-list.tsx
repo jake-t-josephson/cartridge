@@ -12,6 +12,7 @@ import {
 } from "react-aria-components";
 import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
 import { Checkbox } from "../checkbox/checkbox";
 import { Check, GripVertical, Image } from "lucide-react";
 
@@ -21,6 +22,8 @@ export interface GridListProps<T extends object>
   layout?: "stack" | "grid";
   /** A line between rows instead of space. For long lists. */
   isDivided?: boolean;
+  /** `sm` makes low rows of one line, to see many at once */
+  size?: Extract<Size, "sm" | "md">;
 }
 
 /**
@@ -34,7 +37,7 @@ export interface GridListProps<T extends object>
  * </GridList>
  *
  * @example
- * <GridList aria-label="Transactions" isDivided>
+ * <GridList aria-label="Transactions" isDivided size="sm">
  *   <GridListSection title="Yesterday" detail="−$82.45">
  *     <GridListItem textValue="Trader Joe's" onAction={() => {}}>Trader Joe's</GridListItem>
  *   </GridListSection>
@@ -48,12 +51,14 @@ export interface GridListProps<T extends object>
  */
 export function GridList<T extends object>({
   isDivided,
+  size = "md",
   className,
   ...props
 }: GridListProps<T>) {
   return (
     <RACGridList
       data-divided={isDivided || undefined}
+      data-size={size}
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-grid-list", cls))}
     />

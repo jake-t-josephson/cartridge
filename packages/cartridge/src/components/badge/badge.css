@@ -30,4 +30,29 @@
     background-color: var(--ct-tone-fill);
     color: var(--ct-tone-on-fill);
   }
+
+  .ct-badge[data-pressable] {
+    position: relative;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
+    outline: none;
+    max-inline-size: 100%;
+    min-block-size: 24px;
+  }
+
+  .ct-badge[data-pressable]::after {
+    position: absolute;
+    inset: -6px 0;
+    content: "";
+  }
+
+  .ct-badge[data-hovered],
+  .ct-badge[aria-expanded="true"] {
+    background-color: color-mix(in srgb, var(--ct-fg) 20%, transparent);
+  }
+
+  .ct-badge[data-focus-visible] {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: 1px;
+  }
 }
