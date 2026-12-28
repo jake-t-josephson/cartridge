@@ -63,6 +63,12 @@
     padding-inline: var(--ct-space-5);
   }
 
+  @media (max-width: 767px) {
+    .ct-grid-list[data-divided] :is(.ct-grid-list__item, .ct-grid-list__header) {
+      padding-inline: var(--ct-space-3);
+    }
+  }
+
   .ct-grid-list__detail {
     font-weight: var(--ct-weight-regular);
     font-variant-numeric: tabular-nums;

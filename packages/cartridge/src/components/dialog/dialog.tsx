@@ -10,11 +10,87 @@ import {
   type ModalOverlayProps,
   composeRenderProps,
 } from "react-aria-components";
-import { useContext, type ReactNode, type RefAttributes } from "react";
+import {
+  useContext,
+  useRef,
+  type PointerEvent,
+  type ReactNode,
+  type RefAttributes,
+} from "react";
 import { X } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ButtonLookContext } from "../button/button";
+
+const DRAG_TO_CLOSE = 80;
+
+function useSheetDrag(isOn: boolean, close: () => void) {
+  const start = useRef<number | null>(null);
+  const panelOf = (e: PointerEvent<HTMLElement>) =>
+    e.currentTarget.closest<HTMLElement>(".ct-dialog-panel");
+  const distance = (e: PointerEvent) => Math.max(0, e.clientY - (start.current ?? 0));
+
+  function end(e: PointerEvent<HTMLElement>, isDone: boolean) {
+    if (start.current === null) return;
+    const panel = panelOf(e);
+    const isFar = isDone && distance(e) > DRAG_TO_CLOSE;
+    start.current = null;
+    panel?.removeAttribute("data-dragging");
+    if (isFar) close();
+    requestAnimationFrame(() => {
+      if (!panel?.hasAttribute("data-exiting")) panel?.style.removeProperty("--ct-drag");
+    });
+  }
+
+  return {
+    onPointerDown(e: PointerEvent<HTMLElement>) {
+      const handle = e.currentTarget.querySelector<HTMLElement>(".ct-dialog__handle");
+      if (!isOn || !e.isPrimary || !handle?.offsetParent) return;
+      if ((e.target as Element).closest("button")) return;
+      start.current = e.clientY;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      panelOf(e)?.setAttribute("data-dragging", "");
+    },
+    onPointerMove(e: PointerEvent<HTMLElement>) {
+      if (start.current === null) return;
+      panelOf(e)?.style.setProperty("--ct-drag", `${distance(e)}px`);
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => {
+      end(e, true);
+    },
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => {
+      end(e, false);
+    },
+  };
+}
+
+function DialogHeader({
+  title,
+  showClose,
+  isDraggable,
+  close,
+}: {
+  title: ReactNode;
+  showClose: boolean;
+  isDraggable: boolean;
+  close: () => void;
+}) {
+  const strings = useContext(StringsContext);
+  const drag = useSheetDrag(isDraggable, close);
+  return (
+    <div className="ct-dialog__header" {...drag}>
+      {isDraggable && <div className="ct-dialog__handle" aria-hidden="true" />}
+      <Heading slot="title" className="ct-dialog__title">
+        {title}
+      </Heading>
+      {showClose && (
+        <Button slot="close" aria-label={strings.closeLabel} className="ct-dialog__close">
+          <X size={16} aria-hidden="true" />
+        </Button>
+      )}
+    </div>
+  );
+}
 
 export interface DialogTriggerProps extends RACDialogTriggerProps {
   /** The button first, then the `Dialog` or `Popover` it opens */
@@ -53,7 +129,7 @@ export interface DialogProps
   children?: RACDialogProps["children"];
   /** Closes on a press outside. On unless you turn it off. */
   isDismissable?: boolean;
-  /** `center` is a dialog. The edges make it a drawer. */
+  /** `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom. */
   placement?: "center" | "left" | "right" | "top" | "bottom";
   /** Colour stripe along the top. */
   showStripe?: boolean;
@@ -63,7 +139,7 @@ export interface DialogProps
  * A task or detail that needs the whole attention, over the page. Set `placement`
  * to an edge for a drawer. To confirm one action, use `AlertDialog`; for something
  * small beside its button, use `Popover`. It has its own close button, and Escape or a
- * press outside closes it too. End the content with the buttons, in a
+ * press outside closes it too, and so does dragging a bottom drawer down on a phone. End the content with the buttons, in a
  * `Stack orientation="horizontal" justify="end"`. When a row opens it, keep `isOpen` apart
  * from the row that was picked, so the content doesn't vanish while it closes.
  *
@@ -102,7 +178,6 @@ export function Dialog({
   ...props
 }: DialogProps) {
   const scopeAttrs = useScopeAttrs();
-  const strings = useContext(StringsContext);
   const showClose = props.role !== "alertdialog";
 
   return (
@@ -119,25 +194,19 @@ export function Dialog({
       <Modal className="ct-dialog-panel" data-placement={placement}>
         <ButtonLookContext value={{}}>
           <RACDialog {...props} className={cx("ct-dialog", className)}>
-            {composeRenderProps(children, (content) => (
+            {composeRenderProps(children, (content, { close }) => (
               <>
                 {showStripe && (
                   <div className="ct-stripe" data-stripe aria-hidden="true" />
                 )}
-                <div className="ct-dialog__header">
-                  <Heading slot="title" className="ct-dialog__title">
-                    {title}
-                  </Heading>
-                  {showClose && (
-                    <Button
-                      slot="close"
-                      aria-label={strings.closeLabel}
-                      className="ct-dialog__close"
-                    >
-                      <X size={16} aria-hidden="true" />
-                    </Button>
-                  )}
-                </div>
+                <DialogHeader
+                  title={title}
+                  showClose={showClose}
+                  isDraggable={
+                    isDismissable && placement !== "center" && placement !== "top"
+                  }
+                  close={close}
+                />
                 <div className="ct-dialog__body">{content}</div>
               </>
             ))}

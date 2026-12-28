@@ -548,14 +548,14 @@ Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
 A task or detail that needs the whole attention, over the page. Set `placement`
 to an edge for a drawer. To confirm one action, use `AlertDialog`; for something
 small beside its button, use `Popover`. It has its own close button, and Escape or a
-press outside closes it too. End the content with the buttons, in a
+press outside closes it too, and so does dragging a bottom drawer down on a phone. End the content with the buttons, in a
 `Stack orientation="horizontal" justify="end"`. When a row opens it, keep `isOpen` apart
 from the row that was picked, so the content doesn't vanish while it closes.
 
 - `title`: `ReactNode` — Heading, and the name screen readers announce
 - `children?`: `RACDialogProps["children"]` — The content, or a function that gets `close`
 - `isDismissable?`: `boolean`, default `true` — Closes on a press outside. On unless you turn it off.
-- `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer.
+- `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom.
 - `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
 
 Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`
@@ -1221,6 +1221,8 @@ Text that filters or searches, with a clear button. Escape clears it.
 
 - `size?`: `"sm" | "md" | "lg"`, default `md`
 - `placeholder?`: `string`
+- `actions?`: `ReactNode` — Buttons inside the box at the end, such as one that opens the filters
+- `tags?`: `ReactNode` — The filters in use, inside the box before the text: a `TagGroup` that keeps one line
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
@@ -1229,6 +1231,17 @@ Also: `pattern: string`, `defaultValue: string`, `autoFocus`, `enterKeyHint: "se
 
 ```tsx
 <SearchField label="Search" onChange={(text) => console.log(text)} />
+
+<SearchField
+  aria-label="Search transactions"
+  placeholder="Search"
+  tags={
+    <TagGroup aria-label="Filters in use" isWrapped={false} onRemove={(ids) => console.log(ids)}>
+      <Tag id="account">Checking</Tag>
+    </TagGroup>
+  }
+  actions={<Button variant="ghost" size="sm">Filters</Button>}
+/>
 ```
 
 ### Section

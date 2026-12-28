@@ -71,7 +71,7 @@
     background: none;
   }
 
-  .ct-disclosure__panel[data-padded] {
+  .ct-disclosure[data-expanded] > .ct-disclosure__panel[data-padded] {
     padding-inline: var(--ct-space-5);
     padding-block-end: var(--ct-space-4);
     color: var(--ct-fg-muted);
@@ -91,5 +91,12 @@
   .ct-disclosure:not(.ct-disclosure-group .ct-disclosure) {
     border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
+  }
+
+  @media (max-width: 767px) {
+    .ct-disclosure__trigger,
+    .ct-disclosure[data-expanded] > .ct-disclosure__panel[data-padded] {
+      padding-inline: var(--ct-space-3);
+    }
   }
 }

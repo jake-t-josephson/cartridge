@@ -120,6 +120,17 @@
     padding: var(--ct-space-3) var(--ct-space-6);
   }
 
+  @media (max-width: 767px) {
+    .ct-page {
+      padding: var(--ct-space-5) var(--ct-space-4);
+    }
+
+    .ct-page__toolbar {
+      margin-inline: calc(-1 * var(--ct-space-4));
+      padding-inline: var(--ct-space-4);
+    }
+  }
+
   .ct-empty {
     display: flex;
     flex-direction: column;

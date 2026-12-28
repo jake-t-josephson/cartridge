@@ -3,6 +3,11 @@ import {
   type SearchFieldProps as RACSearchFieldProps,
   Input,
   Button,
+  ButtonContext,
+  GroupContext,
+  LabelContext,
+  Provider,
+  TextContext,
   composeRenderProps,
 } from "react-aria-components";
 import { X } from "lucide-react";
@@ -17,6 +22,25 @@ export interface SearchFieldProps
   extends RACSearchFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
   size?: Size;
   placeholder?: string;
+  /** Buttons inside the box at the end, such as one that opens the filters */
+  actions?: ReactNode;
+  /** The filters in use, inside the box before the text: a `TagGroup` that keeps one line */
+  tags?: ReactNode;
+}
+
+function Extras({ part, children }: { part: "tags" | "actions"; children: ReactNode }) {
+  return (
+    <Provider
+      values={[
+        [ButtonContext, null],
+        [GroupContext, null],
+        [LabelContext, null],
+        [TextContext, null],
+      ]}
+    >
+      <div className={`ct-field__${part}`}>{children}</div>
+    </Provider>
+  );
 }
 
 /**
@@ -24,12 +48,26 @@ export interface SearchFieldProps
  *
  * @example
  * <SearchField label="Search" onChange={(text) => console.log(text)} />
+ *
+ * @example
+ * <SearchField
+ *   aria-label="Search transactions"
+ *   placeholder="Search"
+ *   tags={
+ *     <TagGroup aria-label="Filters in use" isWrapped={false} onRemove={(ids) => console.log(ids)}>
+ *       <Tag id="account">Checking</Tag>
+ *     </TagGroup>
+ *   }
+ *   actions={<Button variant="ghost" size="sm">Filters</Button>}
+ * />
  */
 export function SearchField({
   label,
   description,
   errorMessage,
   size = "md",
+  actions,
+  tags,
   className,
   ...props
 }: SearchFieldProps) {
@@ -42,6 +80,7 @@ export function SearchField({
         cx("ct-field", "ct-field--search", cls),
       )}
       data-size={size}
+      data-joined={!!(actions || tags) || undefined}
     >
       <FieldLabel>{label}</FieldLabel>
       <div className="ct-field__inner">
@@ -69,10 +108,12 @@ export function SearchField({
             strokeLinecap="round"
           />
         </svg>
+        {tags && <Extras part="tags">{tags}</Extras>}
         <Input className="ct-field__input" />
         <Button aria-label={strings.clearLabel} className="ct-field__clear">
           <X size={14} aria-hidden="true" />
         </Button>
+        {actions && <Extras part="actions">{actions}</Extras>}
       </div>
       <FieldHelp description={description} errorMessage={errorMessage} />
     </RACSearchField>
