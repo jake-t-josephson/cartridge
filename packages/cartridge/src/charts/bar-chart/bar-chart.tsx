@@ -60,6 +60,24 @@ export interface BarChartProps<D> {
  *   line={{ key: "net", label: "Net", y: (d) => d.income - d.spending }}
  *   formatY={(v) => `$${v}`}
  * />
+ *
+ * @example
+ * <BarChart
+ *   label="Food by month"
+ *   data={[{ month: "Nov", spent: 480 }, { month: "Dec", spent: 560 }]}
+ *   x={(d) => d.month}
+ *   series={[
+ *     {
+ *       key: "spent",
+ *       label: "Spent",
+ *       y: (d) => d.spent,
+ *       color: "var(--ct-success)",
+ *       colorAt: (d) => (d.spent > 500 ? "var(--ct-danger)" : "var(--ct-success)"),
+ *     },
+ *   ]}
+ *   line={{ key: "budget", label: "Budget", y: () => 500 }}
+ *   isStepped
+ * />
  */
 export function BarChart<D>({
   data,
@@ -133,7 +151,7 @@ export function BarChart<D>({
           return {
             label: s.label,
             value: v === null ? "—" : formatValue(v),
-            color: s.color,
+            color: s.colorAt?.(data[i]!) ?? s.color,
           };
         }),
       })}
@@ -201,7 +219,7 @@ export function BarChart<D>({
                         width={group.bandwidth()}
                         height={isStacked ? Math.max(0, size - 2) : size}
                         rx={isStacked ? 2 : Math.min(4, group.bandwidth() / 2)}
-                        fill={bars[si]!.color}
+                        fill={bars[si]!.colorAt?.(data[i]!) ?? bars[si]!.color}
                         className="ct-bar"
                         data-dimmed={active !== null && active !== i ? "" : undefined}
                       />

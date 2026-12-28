@@ -4712,9 +4712,11 @@
     "name": "Table",
     "group": "table",
     "from": "@longplay/cartridge",
-    "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.",
+    "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.\nFor rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.",
     "example": "<Table aria-label=\"Transactions\" selectionMode=\"multiple\">\n  <TableHeader>\n    <Column isRowHeader>Merchant</Column>\n    <Column isNumeric>Amount</Column>\n  </TableHeader>\n  <TableBody items={[{ id: \"1\", merchant: \"Coffee Bar\", amount: \"$4.50\" }]}>\n    {(row) => <Row><Cell>{row.merchant}</Cell><Cell isNumeric>{row.amount}</Cell></Row>}\n  </TableBody>\n</Table>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<Table aria-label=\"Budgets\" size=\"sm\" treeColumn=\"name\" defaultExpandedKeys={[\"food\"]}>\n  <TableHeader>\n    <Column id=\"name\" isRowHeader>Category</Column>\n    <Column isNumeric>Spent</Column>\n  </TableHeader>\n  <TableBody>\n    <Row id=\"food\" textValue=\"Food\">\n      <Cell>Food</Cell><Cell isNumeric>$480</Cell>\n      <Row id=\"coffee\" textValue=\"Coffee\"><Cell>Coffee</Cell><Cell isNumeric>$35</Cell></Row>\n    </Row>\n  </TableBody>\n</Table>"
+    ],
     "props": [
       {
         "name": "isStriped",
@@ -4727,6 +4729,13 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Drop the lines between rows"
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\"",
+        "isRequired": false,
+        "description": "`sm` makes low rows, to see many at once. On a phone they reach the edges.",
+        "default": "md"
       },
       {
         "name": "selectionBehavior",
@@ -6444,7 +6453,9 @@
     "from": "@longplay/cartridge/charts",
     "description": "Compares amounts between categories or months. Point at it, or use the arrow keys, to\nread every value. For many points over time use `LineChart`; for long names use\n`BarList`; for how a total is reached use `WaterfallChart`.",
     "example": "<BarChart\n  label=\"Income and spending\"\n  data={[{ month: \"Nov\", income: 6200, spending: 4100 }, { month: \"Dec\", income: 6200, spending: 5300 }]}\n  x={(d) => d.month}\n  series={[\n    { key: \"in\", label: \"Income\", y: (d) => d.income },\n    { key: \"out\", label: \"Spending\", y: (d) => d.spending },\n  ]}\n  line={{ key: \"net\", label: \"Net\", y: (d) => d.income - d.spending }}\n  formatY={(v) => `$${v}`}\n/>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<BarChart\n  label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  series={[\n    {\n      key: \"spent\",\n      label: \"Spent\",\n      y: (d) => d.spent,\n      color: \"var(--ct-success)\",\n      colorAt: (d) => (d.spent > 500 ? \"var(--ct-danger)\" : \"var(--ct-success)\"),\n    },\n  ]}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n/>"
+    ],
     "props": [
       {
         "name": "data",
@@ -6614,7 +6625,9 @@
     "from": "@longplay/cartridge/charts",
     "description": "Parts of a whole, at most eight. Every slice is listed with its value and share. To\ncompare sizes closely use `BarList`; for many parts use `Treemap`.",
     "example": "<DonutChart\n  label=\"Spending by category\"\n  data={[{ label: \"Rent\", value: 1850 }, { label: \"Food\", value: 940 }]}\n  formatValue={(v) => `$${v}`}\n/>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<DonutChart\n  label=\"Spent of the budget\"\n  data={[{ label: \"Rent\", value: 1850 }, { label: \"Food\", value: 940 }]}\n  total={4000}\n  showList={false}\n  size={120}\n  center=\"70%\"\n  centerLabel=\"spent\"\n/>"
+    ],
     "props": [
       {
         "name": "data",
@@ -6660,6 +6673,20 @@
         "isRequired": false,
         "description": "",
         "default": "180"
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "isRequired": false,
+        "description": "The whole, when the slices only fill a part of it, such as a budget. The rest stays empty.",
+        "default": "0"
+      },
+      {
+        "name": "showList",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Turn off when the slices are listed beside the chart already",
+        "default": "true"
       },
       {
         "name": "isSensitive",

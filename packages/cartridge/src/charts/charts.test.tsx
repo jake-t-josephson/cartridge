@@ -196,3 +196,15 @@ describe("markup", () => {
     expect(out).not.toContain(">6 sets<");
   });
 });
+
+it("a donut fills only its part of a bigger total", () => {
+  const slices = [{ label: "Rent", value: 25 }];
+  const part = html(<DonutChart label="Budget" data={slices} total={100} />);
+  expect(part).toContain("ct-donut__track");
+  expect(part).toContain("25%");
+  const over = html(
+    <DonutChart label="Budget" data={slices} total={10} showList={false} />,
+  );
+  expect(over).not.toContain("ct-donut__track");
+  expect(over).not.toContain("ct-donut__list");
+});

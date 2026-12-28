@@ -102,4 +102,94 @@
     inline-size: 0;
     line-height: 0;
   }
+
+  .ct-table__cell > .ct-meter {
+    inline-size: clamp(72px, 20vw, 280px);
+  }
+
+  .ct-table__cell[data-tree-column] {
+    inline-size: 100%;
+    max-inline-size: 0;
+  }
+
+  .ct-table__tree {
+    display: flex;
+    align-items: center;
+    gap: var(--ct-space-1);
+    padding-inline-start: calc((var(--table-row-level, 1) - 1) * var(--ct-space-5));
+
+    & > .ct-text,
+    & > .ct-stack {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
+  .ct-table__chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    transition: rotate var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
+    outline: none;
+    border: none;
+    border-radius: var(--ct-radius-sm);
+    background: none;
+    padding: 0;
+    inline-size: 24px;
+    block-size: 24px;
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-table__chevron[data-focus-visible] {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+  }
+
+  .ct-table__row[data-expanded] .ct-table__chevron {
+    rotate: 90deg;
+  }
+
+  .ct-table__row:not([data-has-child-items]) .ct-table__chevron {
+    visibility: hidden;
+  }
+
+  .ct-table-wrap[data-size="sm"] {
+    & .ct-table {
+      font-size: var(--ct-text-sm);
+    }
+
+    & .ct-table__col {
+      padding-block: var(--ct-space-2);
+      font-size: var(--ct-text-xs);
+    }
+
+    & .ct-table__cell {
+      padding-block: var(--ct-space-1);
+      block-size: 40px;
+    }
+
+    @media (max-width: 767px) {
+      margin-inline: calc(-1 * var(--ct-space-4));
+      border: none;
+      border-radius: 0;
+      background: none;
+
+      & .ct-table__head {
+        background: none;
+      }
+
+      & :is(.ct-table__col, .ct-table__cell) {
+        padding-inline: var(--ct-space-1);
+      }
+
+      & :is(.ct-table__col, .ct-table__cell):first-child {
+        padding-inline-start: var(--ct-space-3);
+      }
+
+      & :is(.ct-table__col, .ct-table__cell):last-child {
+        padding-inline-end: var(--ct-space-4);
+      }
+    }
+  }
 }

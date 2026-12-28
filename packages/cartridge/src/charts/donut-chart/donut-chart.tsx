@@ -21,6 +21,10 @@ export interface DonutChartProps {
   /** Slices after this many are added up as "Other". At most 8, one per chart colour. */
   maxSlices?: number;
   size?: number;
+  /** The whole, when the slices only fill a part of it, such as a budget. The rest stays empty. */
+  total?: number;
+  /** Turn off when the slices are listed beside the chart already */
+  showList?: boolean;
   /** Blurs the amounts while `UIProvider` has `isPrivate` */
   isSensitive?: boolean;
 }
@@ -48,6 +52,17 @@ export function donutSlices(data: DonutSlice[], maxSlices: number): DonutSlice[]
  *   data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
  *   formatValue={(v) => `$${v}`}
  * />
+ *
+ * @example
+ * <DonutChart
+ *   label="Spent of the budget"
+ *   data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
+ *   total={4000}
+ *   showList={false}
+ *   size={120}
+ *   center="70%"
+ *   centerLabel="spent"
+ * />
  */
 export function DonutChart({
   data,
@@ -58,13 +73,16 @@ export function DonutChart({
   formatValue = String,
   maxSlices = 6,
   size = 180,
+  total: whole = 0,
+  showList = true,
 }: DonutChartProps) {
   const slices = donutSlices(data, Math.min(8, maxSlices)).map((d, i) => ({
     ...d,
     color: d.color ?? chartColor(i),
   }));
-  const total = slices.reduce((s, d) => s + d.value, 0);
-  const radius = size / 2;
+  const sum = slices.reduce((s, d) => s + d.value, 0);
+  const total = Math.max(sum, whole);
+  const radius = size / 2 - 1;
   let angle = 0;
 
   return (
@@ -76,14 +94,14 @@ export function DonutChart({
       <div className="ct-donut__ring">
         <ChartFrame height={size} label={label} margin={NO_MARGIN}>
           {() => (
-            <Group left={radius} top={radius}>
-              {total === 0 && (
+            <Group left={size / 2} top={size / 2}>
+              {(sum === 0 || sum < total) && (
                 <Arc
                   startAngle={0}
                   endAngle={Math.PI * 2}
                   innerRadius={radius * 0.64}
                   outerRadius={radius}
-                  fill={CHART_MUTED}
+                  className="ct-donut__track"
                 />
               )}
               {slices.map((d) => {
@@ -99,6 +117,7 @@ export function DonutChart({
                     innerRadius={radius * 0.64}
                     outerRadius={radius}
                     fill={d.color}
+                    className="ct-donut__arc"
                   />
                 );
               })}
@@ -106,23 +125,25 @@ export function DonutChart({
           )}
         </ChartFrame>
         <div className="ct-donut__center">
-          <span className="ct-donut__total">{center ?? formatValue(total)}</span>
+          <span className="ct-donut__total">{center ?? formatValue(sum)}</span>
           <span className="ct-donut__caption">{centerLabel}</span>
         </div>
       </div>
-      <ul className="ct-donut__list">
-        {slices.map((d) => (
-          <li key={d.label} className="ct-donut__item">
-            <span
-              className="ct-donut__swatch"
-              style={{ "--ct-swatch": d.color } as CSSProperties}
-            />
-            <span className="ct-donut__label">{d.label}</span>
-            <span className="ct-donut__value">{formatValue(d.value)}</span>
-            <span className="ct-donut__share">{share(d.value / total)}</span>
-          </li>
-        ))}
-      </ul>
+      {showList && (
+        <ul className="ct-donut__list">
+          {slices.map((d) => (
+            <li key={d.label} className="ct-donut__item">
+              <span
+                className="ct-donut__swatch"
+                style={{ "--ct-swatch": d.color } as CSSProperties}
+              />
+              <span className="ct-donut__label">{d.label}</span>
+              <span className="ct-donut__value">{formatValue(d.value)}</span>
+              <span className="ct-donut__share">{share(d.value / total)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

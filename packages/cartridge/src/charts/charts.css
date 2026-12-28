@@ -253,6 +253,16 @@
     inline-size: var(--ct-donut-size);
   }
 
+  .ct-donut__arc,
+  .ct-donut__track {
+    stroke: var(--ct-outline);
+    stroke-width: var(--ct-chart-edge);
+  }
+
+  .ct-donut__track {
+    fill: var(--ct-bg);
+  }
+
   .ct-donut__center {
     display: flex;
     position: absolute;

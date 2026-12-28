@@ -1402,9 +1402,11 @@ Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: Pres
 
 Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.
 `selectionMode="multiple"` adds the checkboxes for you. For a simple list use `GridList`.
+For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
 
 - `isStriped?`: `boolean` — Tint every other row
 - `isBorderless?`: `boolean` — Drop the lines between rows
+- `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows, to see many at once. On a phone they reach the edges.
 
 Also: `selectionBehavior: "toggle" | "replace"`, `disabledBehavior: "all" | "selection"`, `onRowAction: (key: Key) => void`, `dragAndDropHooks: DragAndDropHooks`, `disabledKeys: Iterable<Key>`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `shouldSelectOnPressUp`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onExpandedChange: (keys: Set<Key>) => any`, `keyboardNavigationBehavior: "tab" | "arrow"`, `treeColumn: Key`, `sortDescriptor: SortDescriptor`, `onSortChange: (descriptor: SortDescriptor) => any`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`
 
@@ -1416,6 +1418,19 @@ Also: `selectionBehavior: "toggle" | "replace"`, `disabledBehavior: "all" | "sel
   </TableHeader>
   <TableBody items={[{ id: "1", merchant: "Coffee Bar", amount: "$4.50" }]}>
     {(row) => <Row><Cell>{row.merchant}</Cell><Cell isNumeric>{row.amount}</Cell></Row>}
+  </TableBody>
+</Table>
+
+<Table aria-label="Budgets" size="sm" treeColumn="name" defaultExpandedKeys={["food"]}>
+  <TableHeader>
+    <Column id="name" isRowHeader>Category</Column>
+    <Column isNumeric>Spent</Column>
+  </TableHeader>
+  <TableBody>
+    <Row id="food" textValue="Food">
+      <Cell>Food</Cell><Cell isNumeric>$480</Cell>
+      <Row id="coffee" textValue="Coffee"><Cell>Coffee</Cell><Cell isNumeric>$35</Cell></Row>
+    </Row>
   </TableBody>
 </Table>
 ```
@@ -1865,6 +1880,23 @@ read every value. For many points over time use `LineChart`; for long names use
   line={{ key: "net", label: "Net", y: (d) => d.income - d.spending }}
   formatY={(v) => `$${v}`}
 />
+
+<BarChart
+  label="Food by month"
+  data={[{ month: "Nov", spent: 480 }, { month: "Dec", spent: 560 }]}
+  x={(d) => d.month}
+  series={[
+    {
+      key: "spent",
+      label: "Spent",
+      y: (d) => d.spent,
+      color: "var(--ct-success)",
+      colorAt: (d) => (d.spent > 500 ? "var(--ct-danger)" : "var(--ct-success)"),
+    },
+  ]}
+  line={{ key: "budget", label: "Budget", y: () => 500 }}
+  isStepped
+/>
 ```
 
 ### Sparkline
@@ -1900,6 +1932,8 @@ compare sizes closely use `BarList`; for many parts use `Treemap`.
 - `formatValue?`: `(v: number) => string`
 - `maxSlices?`: `number`, default `6` — Slices after this many are added up as "Other". At most 8, one per chart colour.
 - `size?`: `number`, default `180`
+- `total?`: `number`, default `0` — The whole, when the slices only fill a part of it, such as a budget. The rest stays empty.
+- `showList?`: `boolean`, default `true` — Turn off when the slices are listed beside the chart already
 - `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
@@ -1907,6 +1941,16 @@ compare sizes closely use `BarList`; for many parts use `Treemap`.
   label="Spending by category"
   data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
   formatValue={(v) => `$${v}`}
+/>
+
+<DonutChart
+  label="Spent of the budget"
+  data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
+  total={4000}
+  showList={false}
+  size={120}
+  center="70%"
+  centerLabel="spent"
 />
 ```
 
@@ -2043,7 +2087,7 @@ One set of values in a chart. The same shape for bars and lines.
 - `y: (d: D) => number | null` — Null leaves a gap
 - `color?: string` — A CSS colour. Defaults to the next chart colour.
 - `isDashed?: boolean` — Lines only: for a target, a forecast or last year
-- `colorAt?: (d: D) => string` — Lines only: a colour for each point, such as another one above a limit. Blends in between.
+- `colorAt?: (d: D) => string` — A colour for each point or bar, such as another one above a limit. A line blends in between.
 - `callout?: { label: string; tone?: Tone }` — Lines only: a label on the last value, such as "$40 under"
 
 ### Helpers

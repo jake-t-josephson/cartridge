@@ -17,8 +17,15 @@ import {
   useTableOptions,
 } from "react-aria-components";
 import type { RefAttributes } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronRight,
+  GripVertical,
+} from "lucide-react";
 import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
 import { Checkbox } from "../checkbox";
 
 export interface TableProps extends RACTableProps, RefAttributes<HTMLTableElement> {
@@ -26,11 +33,14 @@ export interface TableProps extends RACTableProps, RefAttributes<HTMLTableElemen
   isStriped?: boolean;
   /** Drop the lines between rows */
   isBorderless?: boolean;
+  /** `sm` makes low rows, to see many at once. On a phone they reach the edges. */
+  size?: Extract<Size, "sm" | "md">;
 }
 
 /**
  * Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.
  * `selectionMode="multiple"` adds the checkboxes for you. For a simple list use `GridList`.
+ * For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
  *
  * @example
  * <Table aria-label="Transactions" selectionMode="multiple">
@@ -42,10 +52,30 @@ export interface TableProps extends RACTableProps, RefAttributes<HTMLTableElemen
  *     {(row) => <Row><Cell>{row.merchant}</Cell><Cell isNumeric>{row.amount}</Cell></Row>}
  *   </TableBody>
  * </Table>
+ *
+ * @example
+ * <Table aria-label="Budgets" size="sm" treeColumn="name" defaultExpandedKeys={["food"]}>
+ *   <TableHeader>
+ *     <Column id="name" isRowHeader>Category</Column>
+ *     <Column isNumeric>Spent</Column>
+ *   </TableHeader>
+ *   <TableBody>
+ *     <Row id="food" textValue="Food">
+ *       <Cell>Food</Cell><Cell isNumeric>$480</Cell>
+ *       <Row id="coffee" textValue="Coffee"><Cell>Coffee</Cell><Cell isNumeric>$35</Cell></Row>
+ *     </Row>
+ *   </TableBody>
+ * </Table>
  */
-export function Table({ className, isStriped, isBorderless, ...props }: TableProps) {
+export function Table({
+  className,
+  isStriped,
+  isBorderless,
+  size = "md",
+  ...props
+}: TableProps) {
   return (
-    <div className="ct-table-wrap">
+    <div className="ct-table-wrap" data-size={size}>
       <RACTable
         {...props}
         className={composeRenderProps(className, (cls) => cx("ct-table", cls))}
@@ -219,13 +249,26 @@ export interface CellProps extends RACCellProps, RefAttributes<HTMLTableCellElem
  *   <TableBody><Row><Cell>Checking</Cell><Cell isNumeric>$2,140.00</Cell></Row></TableBody>
  * </Table>
  */
-export function Cell({ className, isNumeric, ...props }: CellProps) {
+export function Cell({ className, isNumeric, children, ...props }: CellProps) {
   return (
     <RACCell
       {...props}
       className={composeRenderProps(className, (cls) =>
         cx("ct-table__cell", isNumeric && "ct-table__cell--num", cls),
       )}
-    />
+    >
+      {composeRenderProps(children, (content, { isTreeColumn }) =>
+        isTreeColumn ? (
+          <div className="ct-table__tree">
+            <Button slot="chevron" className="ct-table__chevron">
+              <ChevronRight size={16} aria-hidden="true" />
+            </Button>
+            {content}
+          </div>
+        ) : (
+          content
+        ),
+      )}
+    </RACCell>
   );
 }
