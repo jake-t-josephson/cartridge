@@ -6,12 +6,14 @@ import {
 } from "react-aria-components";
 import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
-import type { Tone } from "../../vocabulary";
+import type { Size, Tone } from "../../vocabulary";
 
 export interface MeterProps
   extends Omit<RACMeterProps, "children">, RefAttributes<HTMLDivElement> {
   /** A `ring` is for several side by side, with an icon in the middle */
   shape?: "bar" | "ring";
+  /** `lg` is a big ring for one headline number */
+  size?: Extract<Size, "md" | "lg">;
   /** In the middle of a ring, such as an icon */
   children?: ReactNode;
   /** Visible name. Without one, pass `aria-label`. */
@@ -35,9 +37,13 @@ export interface MeterProps
  *   <Meter shape="ring" label="Groceries" value={92} valueLabel="$40 left" tone="warning">🥑</Meter>
  *   <Meter shape="ring" label="Clothes" value={100} valueLabel="$12 over" tone="danger">👟</Meter>
  * </Stack>
+ *
+ * @example
+ * <Meter shape="ring" size="lg" aria-label="Bills paid" value={60} showValue={false} />
  */
 export function Meter({
   shape = "bar",
+  size = "md",
   label,
   showValue = true,
   tone = "neutral",
@@ -52,6 +58,7 @@ export function Meter({
       className={composeRenderProps(className, (cls) => cx("ct-meter", cls))}
       data-tone={tone}
       data-shape={shape}
+      data-size={size}
       data-sensitive={isSensitive || undefined}
     >
       {({ percentage, valueText }) => (

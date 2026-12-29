@@ -150,6 +150,17 @@
     padding: var(--ct-space-3);
   }
 
+  .ct-grid-list[data-layout="grid"][data-size="sm"] {
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 28%), 1fr));
+    gap: var(--ct-space-3);
+    padding: 0;
+    overflow: visible;
+  }
+
+  .ct-grid-list[data-layout="grid"][data-size="sm"] .ct-grid-list__content {
+    padding: var(--ct-space-3) var(--ct-space-2);
+  }
+
   .ct-grid-list__image {
     display: flex;
     justify-content: center;

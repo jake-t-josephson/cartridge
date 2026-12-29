@@ -26,7 +26,7 @@ export interface GridListProps<T extends object>
   imageShape?: "portrait" | "square" | "icon";
   /** A line between rows instead of space. For long lists. */
   isDivided?: boolean;
-  /** `sm` makes low rows of one line, to see many at once */
+  /** `sm` makes low rows of one line, to see many at once. With `layout="grid"` it makes small tiles, three across on a phone. */
   size?: Extract<Size, "sm" | "md">;
   /** Pressing a row still opens it. Holding one with a finger, or ticking the box a mouse sees, picks it, and then a press picks more. Show an `ActionBar` with it. */
   allowsHoldToSelect?: boolean;
@@ -59,6 +59,13 @@ export interface GridListProps<T extends object>
  * <GridList aria-label="Books" layout="grid">
  *   <GridListItem id="dune" image={null} href="/books/dune">Dune</GridListItem>
  *   <GridListItem id="emma" image={null} href="/books/emma">Emma</GridListItem>
+ * </GridList>
+ *
+ * @example
+ * <GridList aria-label="Bills" layout="grid" size="sm">
+ *   <GridListItem id="rent" onAction={() => {}}>Rent</GridListItem>
+ *   <GridListItem id="water" onAction={() => {}}>Water</GridListItem>
+ *   <GridListItem id="phone" onAction={() => {}}>Phone</GridListItem>
  * </GridList>
  *
  * @example

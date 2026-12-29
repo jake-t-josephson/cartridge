@@ -680,7 +680,7 @@ for columns use `Table`. When picking a row shows it beside the list, set
 - `layout?`: `"grid" | "stack"`, default `stack` — `grid` shows cards side by side, such as book covers. Give each item an `image`.
 - `imageShape?`: `"portrait" | "square" | "icon"`, default `portrait` — For `layout="grid"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box. `icon` is for app logos: four across, with the name under each.
 - `isDivided?`: `boolean` — A line between rows instead of space. For long lists.
-- `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows of one line, to see many at once
+- `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows of one line, to see many at once. With `layout="grid"` it makes small tiles, three across on a phone.
 - `allowsHoldToSelect?`: `boolean` — Pressing a row still opens it. Holding one with a finger, or ticking the box a mouse sees, picks it, and then a press picks more. Show an `ActionBar` with it.
 
 Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `disabledBehavior: "all" | "selection"`, `disallowTypeAhead`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`
@@ -704,6 +704,12 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
 <GridList aria-label="Books" layout="grid">
   <GridListItem id="dune" image={null} href="/books/dune">Dune</GridListItem>
   <GridListItem id="emma" image={null} href="/books/emma">Emma</GridListItem>
+</GridList>
+
+<GridList aria-label="Bills" layout="grid" size="sm">
+  <GridListItem id="rent" onAction={() => {}}>Rent</GridListItem>
+  <GridListItem id="water" onAction={() => {}}>Water</GridListItem>
+  <GridListItem id="phone" onAction={() => {}}>Phone</GridListItem>
 </GridList>
 
 <GridList aria-label="Podcasts" layout="grid" imageShape="square">
@@ -1042,6 +1048,7 @@ How full something is, such as a budget or a goal. For work in progress use
 `ProgressBar`; for a ranked list use `BarList` from the charts.
 
 - `shape?`: `"bar" | "ring"`, default `bar` — A `ring` is for several side by side, with an icon in the middle
+- `size?`: `"md" | "lg"`, default `md` — `lg` is a big ring for one headline number
 - `children?`: `ReactNode` — In the middle of a ring, such as an icon
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `showValue?`: `boolean`, default `true`
@@ -1057,6 +1064,8 @@ Also: `value: number`, `minValue: number`, `maxValue: number`, `formatOptions: I
   <Meter shape="ring" label="Groceries" value={92} valueLabel="$40 left" tone="warning">🥑</Meter>
   <Meter shape="ring" label="Clothes" value={100} valueLabel="$12 over" tone="danger">👟</Meter>
 </Stack>
+
+<Meter shape="ring" size="lg" aria-label="Bills paid" value={60} showValue={false} />
 ```
 
 ### NavigationMenu
@@ -2105,6 +2114,7 @@ A tiny trend without axes, to sit beside a number. To let people read values, us
 - `color?`: `string`
 - `showArea?`: `boolean`, default `true` — Tint under the line
 - `height?`: `number`, default `48`
+- `width?`: `number` — Fills the space it is in without one. Set it beside words in a row.
 - `label`: `string` — Names the trend for screen readers
 
 ```tsx

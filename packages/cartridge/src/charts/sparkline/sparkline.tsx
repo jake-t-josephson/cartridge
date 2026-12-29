@@ -13,6 +13,8 @@ export interface SparklineProps<D> {
   /** Tint under the line */
   showArea?: boolean;
   height?: number;
+  /** Fills the space it is in without one. Set it beside words in a row. */
+  width?: number;
   /** Names the trend for screen readers */
   label: string;
 }
@@ -35,12 +37,18 @@ export function Sparkline<D>({
   color,
   showArea = true,
   height = 48,
+  width,
   label,
 }: SparklineProps<D>) {
   const lineColor = color ?? chartColor(0);
 
   return (
-    <ChartFrame height={height} margin={SPARKLINE_MARGIN} label={label}>
+    <ChartFrame
+      height={height}
+      margin={SPARKLINE_MARGIN}
+      label={label}
+      style={width ? { width, flexShrink: 0 } : undefined}
+    >
       {({ innerWidth, innerHeight }) => {
         if (innerWidth <= 0 || innerHeight <= 0 || data.length < 2) return null;
 

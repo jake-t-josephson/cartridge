@@ -2075,6 +2075,7 @@
       "<GridList aria-label=\"Transactions\" isDivided size=\"sm\">\n  <GridListSection title=\"Yesterday\" detail=\"−$82.45\">\n    <GridListItem textValue=\"Trader Joe's\" onAction={() => {}}>Trader Joe's</GridListItem>\n  </GridListSection>\n</GridList>",
       "<GridList aria-label=\"Transactions\" isDivided size=\"sm\" allowsHoldToSelect onSelectionChange={(keys) => console.log(keys)}>\n  <GridListItem id=\"1\" onAction={() => {}}>Coffee Shop</GridListItem>\n  <GridListItem id=\"2\" onAction={() => {}}>Book Store</GridListItem>\n</GridList>",
       "<GridList aria-label=\"Books\" layout=\"grid\">\n  <GridListItem id=\"dune\" image={null} href=\"/books/dune\">Dune</GridListItem>\n  <GridListItem id=\"emma\" image={null} href=\"/books/emma\">Emma</GridListItem>\n</GridList>",
+      "<GridList aria-label=\"Bills\" layout=\"grid\" size=\"sm\">\n  <GridListItem id=\"rent\" onAction={() => {}}>Rent</GridListItem>\n  <GridListItem id=\"water\" onAction={() => {}}>Water</GridListItem>\n  <GridListItem id=\"phone\" onAction={() => {}}>Phone</GridListItem>\n</GridList>",
       "<GridList aria-label=\"Podcasts\" layout=\"grid\" imageShape=\"square\">\n  <GridListItem id=\"daily\" textValue=\"The Daily\" image=\"/covers/daily.jpg\" href=\"/podcasts/daily\" />\n  <GridListItem id=\"local\" image={null} href=\"/podcasts/local\">Local News</GridListItem>\n</GridList>"
     ],
     "props": [
@@ -2102,7 +2103,7 @@
         "name": "size",
         "type": "\"sm\" | \"md\"",
         "isRequired": false,
-        "description": "`sm` makes low rows of one line, to see many at once",
+        "description": "`sm` makes low rows of one line, to see many at once. With `layout=\"grid\"` it makes small tiles, three across on a phone.",
         "default": "md"
       },
       {
@@ -3266,7 +3267,8 @@
     "description": "How full something is, such as a budget or a goal. For work in progress use\n`ProgressBar`; for a ranked list use `BarList` from the charts.",
     "example": "<Meter label=\"Groceries\" value={92} valueLabel=\"$460 of $500\" tone=\"warning\" />",
     "moreExamples": [
-      "<Stack orientation=\"horizontal\">\n  <Meter shape=\"ring\" label=\"Groceries\" value={92} valueLabel=\"$40 left\" tone=\"warning\">🥑</Meter>\n  <Meter shape=\"ring\" label=\"Clothes\" value={100} valueLabel=\"$12 over\" tone=\"danger\">👟</Meter>\n</Stack>"
+      "<Stack orientation=\"horizontal\">\n  <Meter shape=\"ring\" label=\"Groceries\" value={92} valueLabel=\"$40 left\" tone=\"warning\">🥑</Meter>\n  <Meter shape=\"ring\" label=\"Clothes\" value={100} valueLabel=\"$12 over\" tone=\"danger\">👟</Meter>\n</Stack>",
+      "<Meter shape=\"ring\" size=\"lg\" aria-label=\"Bills paid\" value={60} showValue={false} />"
     ],
     "props": [
       {
@@ -3275,6 +3277,13 @@
         "isRequired": false,
         "description": "A `ring` is for several side by side, with an icon in the middle",
         "default": "bar"
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "`lg` is a big ring for one headline number",
+        "default": "md"
       },
       {
         "name": "children",
@@ -7078,6 +7087,12 @@
         "isRequired": false,
         "description": "",
         "default": "48"
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "isRequired": false,
+        "description": "Fills the space it is in without one. Set it beside words in a row."
       },
       {
         "name": "label",

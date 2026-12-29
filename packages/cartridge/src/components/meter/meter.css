@@ -54,6 +54,10 @@
     inline-size: 80px;
   }
 
+  .ct-meter[data-shape="ring"][data-size="lg"] {
+    inline-size: 112px;
+  }
+
   .ct-meter[data-shape="ring"] .ct-meter__header {
     flex-direction: column-reverse;
     align-items: center;
@@ -83,6 +87,11 @@
     place-items: center;
     inline-size: 64px;
     block-size: 64px;
+  }
+
+  .ct-meter[data-size="lg"] .ct-meter__ring {
+    inline-size: 112px;
+    block-size: 112px;
   }
 
   .ct-meter__ring > svg:first-child {
