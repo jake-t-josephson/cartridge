@@ -115,6 +115,10 @@
       inset-block-start: var(--ct-space-5);
       max-block-size: calc(100dvh - 180px);
       overflow-y: auto;
+
+      & > * {
+        flex-shrink: 0;
+      }
     }
   }
 }

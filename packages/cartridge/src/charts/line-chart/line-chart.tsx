@@ -25,6 +25,8 @@ export interface LineChartProps<D> {
   showArea?: boolean;
   /** Turn off for a headline chart whose numbers are written beside it */
   showAxes?: boolean;
+  /** Fits the scale to the values instead of starting at zero, so a big balance that moves a little still shows it */
+  isZoomed?: boolean;
   height?: number;
   formatX?: (v: Date) => string;
   formatY?: (v: number) => string;
@@ -90,6 +92,7 @@ export function LineChart<D>({
   formatTitle = formatX ?? ((v) => v.toLocaleDateString()),
   numTicksY = 4,
   numTicksX = 5,
+  isZoomed = false,
 }: LineChartProps<D>) {
   const list = resolveSeries(series, y);
   const id = useId();
@@ -103,9 +106,9 @@ export function LineChart<D>({
 
   const scales = ({ innerWidth, innerHeight }: ChartFrameRenderProps) => {
     const allY = list.flatMap((s) => data.map((d) => s.y(d) ?? 0));
-    const yMin = Math.min(0, ...allY);
+    const yMin = Math.min(...(isZoomed ? [] : [0]), ...allY);
     const yMax = Math.max(...allY);
-    const yPad = showAxes ? (yMax - yMin) * 0.08 : 0;
+    const yPad = showAxes || isZoomed ? (yMax - yMin || 1) * 0.08 : 0;
     return {
       xScale: scaleTime({
         domain: [Math.min(...times), Math.max(...times)],

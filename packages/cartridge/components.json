@@ -6843,6 +6843,13 @@
         "default": "true"
       },
       {
+        "name": "isZoomed",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Fits the scale to the values instead of starting at zero, so a big balance that moves a little still shows it",
+        "default": "false"
+      },
+      {
         "name": "height",
         "type": "number",
         "isRequired": false,
