@@ -5,6 +5,9 @@ export type { ActionTone, Placement, Size, Space, Tone, Variant } from "./vocabu
 
 export { cx } from "./utils/cx";
 
+export { ActionBar } from "./components/action-bar";
+export type { ActionBarProps } from "./components/action-bar";
+
 export { Alert } from "./components/alert";
 export type { AlertProps } from "./components/alert";
 

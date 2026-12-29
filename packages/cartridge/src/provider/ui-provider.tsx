@@ -51,6 +51,7 @@ interface CartridgeStrings {
   actionFailed: string;
   noMatches: string;
   createLabel: string;
+  selectedLabel: string;
 }
 
 const defaultStrings: CartridgeStrings = {
@@ -60,6 +61,7 @@ const defaultStrings: CartridgeStrings = {
   actionFailed: "That didn’t work. Please try again.",
   noMatches: "Nothing matches",
   createLabel: "Create",
+  selectedLabel: "selected",
 };
 
 export const StringsContext = createContext<CartridgeStrings>(defaultStrings);

@@ -88,6 +88,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 | Words / one headline number / facts about one thing | `Text` / `Stat` / `DescriptionList` |
 | Many things: with columns / as rows / as plain choices | `Table` / `GridList` / `ListBox` |
 | A list beside what you pick from it | `Grid columns="side-main"` with `GridList selectionMode="single" selectionBehavior="replace"` |
+| Pick several rows, then act on them | `GridList allowsHoldToSelect` with `ActionBar` |
 | Nothing to show yet, or no search results | `EmptyState` |
 | Search and filters that stay visible (sticky) while scrolling | `Page toolbar` |
 | An edit form / money or another number / a date | `Dialog` with a `form` / `NumberField` / `DatePicker` |
@@ -133,6 +134,27 @@ inside another is fine and only changes what you set. Pass `navigate` and `useHr
 <UIProvider theme="dark" density="compact" cartridge="modern">
   <Button>Save</Button>
 </UIProvider>
+```
+
+### ActionBar
+
+Floats at the bottom with what you can do to the picked rows of a `GridList` or `Table`.
+On a phone it takes the place of the `AppShell`'s bottom bar while something is picked.
+Render one at a time.
+
+- `selectedCount`: `number` — How many are picked. The bar is gone at 0.
+- `detail?`: `ReactNode` — Under the count, such as their total
+- `onClear`: `() => void` — The ✕ and Escape
+- `children`: `ReactNode` — Up to three `Button`s. Put the rest in a `Menu`.
+
+```tsx
+<ActionBar selectedCount={3} detail="$77.64" onClear={() => {}}>
+  <Button>Review</Button>
+  <MenuTrigger>
+    <Button>More</Button>
+    <Menu><MenuItem id="all">Select all</MenuItem></Menu>
+  </MenuTrigger>
+</ActionBar>
 ```
 
 ### Alert
@@ -654,6 +676,7 @@ for columns use `Table`. When picking a row shows it beside the list, set
 - `imageShape?`: `"portrait" | "square" | "icon"`, default `portrait` — For `layout="grid"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box. `icon` is for app logos: four across, with the name under each.
 - `isDivided?`: `boolean` — A line between rows instead of space. For long lists.
 - `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows of one line, to see many at once
+- `allowsHoldToSelect?`: `boolean` — Pressing a row still opens it. Holding one with a finger, or ticking the box a mouse sees, picks it, and then a press picks more. Show an `ActionBar` with it.
 
 Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `disabledBehavior: "all" | "selection"`, `disallowTypeAhead`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`
 
@@ -666,6 +689,11 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
   <GridListSection title="Yesterday" detail="−$82.45">
     <GridListItem textValue="Trader Joe's" onAction={() => {}}>Trader Joe's</GridListItem>
   </GridListSection>
+</GridList>
+
+<GridList aria-label="Transactions" isDivided size="sm" allowsHoldToSelect onSelectionChange={(keys) => console.log(keys)}>
+  <GridListItem id="1" onAction={() => {}}>Coffee Shop</GridListItem>
+  <GridListItem id="2" onAction={() => {}}>Book Store</GridListItem>
 </GridList>
 
 <GridList aria-label="Books" layout="grid">
@@ -1082,7 +1110,7 @@ An exact number, with step buttons. `formatOptions` handles money and percent.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: number`, `autoFocus`, `onChange: (value: number) => void`, `step: number`, `isDisabled`, `value: number`, `minValue: number`, `maxValue: number`, `isReadOnly`, `isInvalid`, `isRequired`, `validate: (value: number) => ValidationError | true | null | undefined`, `formatOptions: Intl.NumberFormatOptions`, `decrementAriaLabel: string`, `incrementAriaLabel: string`, `isWheelDisabled`, `commitBehavior: "validate" | "snap"`, `validationBehavior: "native" | "aria"`, `name: string`
+Also: `step: number`, `defaultValue: number`, `autoFocus`, `onChange: (value: number) => void`, `isDisabled`, `value: number`, `minValue: number`, `maxValue: number`, `isReadOnly`, `isInvalid`, `isRequired`, `validate: (value: number) => ValidationError | true | null | undefined`, `formatOptions: Intl.NumberFormatOptions`, `decrementAriaLabel: string`, `incrementAriaLabel: string`, `isWheelDisabled`, `commitBehavior: "validate" | "snap"`, `validationBehavior: "native" | "aria"`, `name: string`
 
 ```tsx
 <NumberField
@@ -1443,7 +1471,7 @@ number matters, use `NumberField`.
 - `description?`: `ReactNode`
 - `showValue?`: `boolean`, default `true`
 
-Also: `formatOptions: Intl.NumberFormatOptions`, `defaultValue: T`, `onChange: (value: T) => void`, `step: number`, `isDisabled`, `value: T`, `minValue: number`, `maxValue: number`, `orientation: "horizontal" | "vertical"`, `onChangeEnd: (value: T) => void`
+Also: `formatOptions: Intl.NumberFormatOptions`, `step: number`, `defaultValue: T`, `onChange: (value: T) => void`, `isDisabled`, `value: T`, `minValue: number`, `maxValue: number`, `orientation: "horizontal" | "vertical"`, `onChangeEnd: (value: T) => void`
 
 ```tsx
 <Slider label="Amount" defaultValue={[20, 80]} maxValue={200} onChange={(range) => console.log(range)} />

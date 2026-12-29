@@ -338,6 +338,7 @@ ${TOKENS}
 | Words / one headline number / facts about one thing | \`Text\` / \`Stat\` / \`DescriptionList\` |
 | Many things: with columns / as rows / as plain choices | \`Table\` / \`GridList\` / \`ListBox\` |
 | A list beside what you pick from it | \`Grid columns="side-main"\` with \`GridList selectionMode="single" selectionBehavior="replace"\` |
+| Pick several rows, then act on them | \`GridList allowsHoldToSelect\` with \`ActionBar\` |
 | Nothing to show yet, or no search results | \`EmptyState\` |
 | Search and filters that stay visible (sticky) while scrolling | \`Page toolbar\` |
 | An edit form / money or another number / a date | \`Dialog\` with a \`form\` / \`NumberField\` / \`DatePicker\` |

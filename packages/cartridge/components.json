@@ -85,6 +85,40 @@
     "props": []
   },
   {
+    "name": "ActionBar",
+    "group": "action-bar",
+    "from": "@longplay/cartridge",
+    "description": "Floats at the bottom with what you can do to the picked rows of a `GridList` or `Table`.\nOn a phone it takes the place of the `AppShell`'s bottom bar while something is picked.\nRender one at a time.",
+    "example": "<ActionBar selectedCount={3} detail=\"$77.64\" onClear={() => {}}>\n  <Button>Review</Button>\n  <MenuTrigger>\n    <Button>More</Button>\n    <Menu><MenuItem id=\"all\">Select all</MenuItem></Menu>\n  </MenuTrigger>\n</ActionBar>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "selectedCount",
+        "type": "number",
+        "isRequired": true,
+        "description": "How many are picked. The bar is gone at 0."
+      },
+      {
+        "name": "detail",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Under the count, such as their total"
+      },
+      {
+        "name": "onClear",
+        "type": "() => void",
+        "isRequired": true,
+        "description": "The ✕ and Escape"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "Up to three `Button`s. Put the rest in a `Menu`."
+      }
+    ]
+  },
+  {
     "name": "Alert",
     "group": "alert",
     "from": "@longplay/cartridge",
@@ -2019,6 +2053,7 @@
     "example": "<GridList aria-label=\"Rules\" selectionMode=\"multiple\" items={[{ id: \"1\", name: \"Coffee\" }, { id: \"2\", name: \"Rent\" }]}>\n  {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}\n</GridList>",
     "moreExamples": [
       "<GridList aria-label=\"Transactions\" isDivided size=\"sm\">\n  <GridListSection title=\"Yesterday\" detail=\"−$82.45\">\n    <GridListItem textValue=\"Trader Joe's\" onAction={() => {}}>Trader Joe's</GridListItem>\n  </GridListSection>\n</GridList>",
+      "<GridList aria-label=\"Transactions\" isDivided size=\"sm\" allowsHoldToSelect onSelectionChange={(keys) => console.log(keys)}>\n  <GridListItem id=\"1\" onAction={() => {}}>Coffee Shop</GridListItem>\n  <GridListItem id=\"2\" onAction={() => {}}>Book Store</GridListItem>\n</GridList>",
       "<GridList aria-label=\"Books\" layout=\"grid\">\n  <GridListItem id=\"dune\" image={null} href=\"/books/dune\">Dune</GridListItem>\n  <GridListItem id=\"emma\" image={null} href=\"/books/emma\">Emma</GridListItem>\n</GridList>",
       "<GridList aria-label=\"Podcasts\" layout=\"grid\" imageShape=\"square\">\n  <GridListItem id=\"daily\" textValue=\"The Daily\" image=\"/covers/daily.jpg\" href=\"/podcasts/daily\" />\n  <GridListItem id=\"local\" image={null} href=\"/podcasts/local\">Local News</GridListItem>\n</GridList>"
     ],
@@ -2049,6 +2084,12 @@
         "isRequired": false,
         "description": "`sm` makes low rows of one line, to see many at once",
         "default": "md"
+      },
+      {
+        "name": "allowsHoldToSelect",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Pressing a row still opens it. Holding one with a finger, or ticking the box a mouse sees, picks it, and then a press picks more. Show an `ActionBar` with it."
       },
       {
         "name": "autoFocus",
@@ -3305,6 +3346,12 @@
         "description": "Blurs the number while `UIProvider` has `isPrivate`, until the field is focused"
       },
       {
+        "name": "step",
+        "type": "number",
+        "isRequired": false,
+        "description": "The amount that the input value changes with each increment or decrement \"tick\"."
+      },
+      {
         "name": "defaultValue",
         "type": "number",
         "isRequired": false,
@@ -3321,12 +3368,6 @@
         "type": "(value: number) => void",
         "isRequired": false,
         "description": "Handler that is called when the value changes."
-      },
-      {
-        "name": "step",
-        "type": "number",
-        "isRequired": false,
-        "description": "The amount that the input value changes with each increment or decrement \"tick\"."
       },
       {
         "name": "isDisabled",
@@ -4699,6 +4740,13 @@
         "description": "The display format of the value label."
       },
       {
+        "name": "step",
+        "type": "number",
+        "isRequired": false,
+        "description": "The slider's step value.",
+        "default": "1"
+      },
+      {
         "name": "defaultValue",
         "type": "T",
         "isRequired": false,
@@ -4709,13 +4757,6 @@
         "type": "(value: T) => void",
         "isRequired": false,
         "description": "Handler that is called when the value changes."
-      },
-      {
-        "name": "step",
-        "type": "number",
-        "isRequired": false,
-        "description": "The slider's step value.",
-        "default": "1"
       },
       {
         "name": "isDisabled",

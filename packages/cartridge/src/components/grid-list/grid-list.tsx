@@ -1,6 +1,7 @@
 import {
   GridList as RACGridList,
   type GridListProps as RACGridListProps,
+  type Selection,
   Collection,
   GridListHeader,
   GridListItem as RACGridListItem,
@@ -10,8 +11,9 @@ import {
   Button,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode, RefAttributes } from "react";
+import { useState, type ReactNode, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import { useHold } from "../../utils/use-hold";
 import type { Size } from "../../vocabulary";
 import { Checkbox } from "../checkbox/checkbox";
 import { Check, GripVertical, Image } from "lucide-react";
@@ -26,6 +28,8 @@ export interface GridListProps<T extends object>
   isDivided?: boolean;
   /** `sm` makes low rows of one line, to see many at once */
   size?: Extract<Size, "sm" | "md">;
+  /** Pressing a row still opens it. Holding one with a finger, or ticking the box a mouse sees, picks it, and then a press picks more. Show an `ActionBar` with it. */
+  allowsHoldToSelect?: boolean;
 }
 
 /**
@@ -46,6 +50,12 @@ export interface GridListProps<T extends object>
  * </GridList>
  *
  * @example
+ * <GridList aria-label="Transactions" isDivided size="sm" allowsHoldToSelect onSelectionChange={(keys) => console.log(keys)}>
+ *   <GridListItem id="1" onAction={() => {}}>Coffee Shop</GridListItem>
+ *   <GridListItem id="2" onAction={() => {}}>Book Store</GridListItem>
+ * </GridList>
+ *
+ * @example
  * <GridList aria-label="Books" layout="grid">
  *   <GridListItem id="dune" image={null} href="/books/dune">Dune</GridListItem>
  *   <GridListItem id="emma" image={null} href="/books/emma">Emma</GridListItem>
@@ -61,15 +71,39 @@ export function GridList<T extends object>({
   isDivided,
   imageShape = "portrait",
   size = "md",
+  allowsHoldToSelect,
   className,
   ...props
 }: GridListProps<T>) {
+  const [ownKeys, setOwnKeys] = useState<Selection>(
+    () => new Set(props.defaultSelectedKeys),
+  );
+  const keys = props.selectedKeys ?? ownKeys;
+  const select = (next: Selection) => {
+    setOwnKeys(next);
+    props.onSelectionChange?.(next);
+  };
+  const hold = useHold(
+    allowsHoldToSelect
+      ? (key) => {
+          if (keys !== "all") select(new Set([...keys, key]));
+        }
+      : undefined,
+  );
+  const isPicking = keys === "all" || [...keys].length > 0;
   return (
     <RACGridList
       data-divided={isDivided || undefined}
       data-size={size}
       data-image-shape={imageShape}
       {...props}
+      {...hold}
+      {...(allowsHoldToSelect && {
+        selectionMode: "multiple",
+        selectedKeys: keys,
+        onSelectionChange: select,
+        "data-hold": isPicking ? "picking" : "ready",
+      })}
       className={composeRenderProps(className, (cls) => cx("ct-grid-list", cls))}
     />
   );
