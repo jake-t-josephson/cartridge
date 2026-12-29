@@ -8,6 +8,8 @@
   }
 
   .ct-card[data-padded] {
+    --ct-bleed: 0px;
+
     padding: var(--ct-space-5);
   }
 
@@ -18,12 +20,6 @@
   .ct-card:not([data-padded]) > .ct-heading {
     margin-block-end: 0;
     padding: var(--ct-space-4) var(--ct-space-5);
-  }
-
-  @media (max-width: 767px) {
-    .ct-card:not([data-padded]) > .ct-heading {
-      padding-inline: var(--ct-space-3);
-    }
   }
 
   .ct-card[data-padded] > .ct-stripe {

@@ -5069,6 +5069,13 @@
         "description": ""
       },
       {
+        "name": "size",
+        "type": "\"sm\" | \"md\"",
+        "isRequired": false,
+        "description": "`sm` for the numbers under a headline one",
+        "default": "md"
+      },
+      {
         "name": "description",
         "type": "ReactNode",
         "isRequired": false,

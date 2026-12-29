@@ -22,6 +22,10 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .ct-stat[data-size="sm"] .ct-stat__value {
+    font-size: var(--ct-text-lg);
+  }
+
   .ct-stat__delta {
     color: var(--ct-fg-muted);
     font-weight: var(--ct-weight-strong);

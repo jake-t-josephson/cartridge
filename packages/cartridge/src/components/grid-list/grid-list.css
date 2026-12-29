@@ -238,37 +238,42 @@
   }
 
   @media (max-width: 767px) {
-    :is(
-        .ct-page,
-        .ct-page > .ct-section,
-        .ct-page > .ct-stack > .ct-section,
-        .ct-page
-          > .ct-grid:is([data-columns="main-side"], [data-columns="side-main"])
-          > .ct-stack
-          > .ct-section
-      )
-      > .ct-card:has(> .ct-grid-list[data-divided]):not(:has(> .ct-heading)) {
-      margin-inline: calc(-1 * var(--ct-space-4));
+    .ct-card:not([data-padded]):has(
+        :is(.ct-grid-list[data-divided], .ct-table-wrap, .ct-disclosure)
+      ),
+    .ct-grid-list[data-divided],
+    .ct-disclosure-group,
+    .ct-disclosure:not(.ct-disclosure-group .ct-disclosure) {
+      margin-inline: calc(-1 * var(--ct-bleed, 0px));
       border: none;
       border-radius: 0;
       background: none;
+    }
 
-      & .ct-grid-list__item,
-      & .ct-grid-list__header {
-        padding-inline: var(--ct-space-4);
-      }
+    :is(.ct-card:not([data-padded]), .ct-disclosure)
+      :is(
+        .ct-grid-list[data-divided],
+        .ct-disclosure-group,
+        .ct-disclosure:not(.ct-disclosure-group .ct-disclosure)
+      ) {
+      margin-inline: 0;
+    }
 
-      & .ct-grid-list__header {
-        background: none;
-      }
+    .ct-grid-list[data-divided] :is(.ct-grid-list__item, .ct-grid-list__header),
+    .ct-disclosure .ct-disclosure__trigger,
+    .ct-disclosure[data-expanded] > .ct-disclosure__panel[data-padded],
+    .ct-card:not([data-padded]) > .ct-heading {
+      background-color: transparent;
+      padding-inline: var(--ct-bleed, 0px);
+    }
 
-      & .ct-grid-list[data-size="sm"] :is(.ct-grid-list__item, .ct-grid-list__section) {
-        border-block-start: none;
-      }
+    .ct-grid-list[data-divided][data-size="sm"]
+      :is(.ct-grid-list__item, .ct-grid-list__section) {
+      border-block-start: none;
+    }
 
-      & .ct-grid-list__section + .ct-grid-list__section {
-        padding-block-start: var(--ct-space-4);
-      }
+    .ct-grid-list[data-divided] .ct-grid-list__section + .ct-grid-list__section {
+      padding-block-start: var(--ct-space-4);
     }
   }
 }

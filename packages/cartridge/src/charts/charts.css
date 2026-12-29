@@ -236,7 +236,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .ct-chart-axis [data-selected] {
+  .ct-chart-axis .ct-chart-selected-label {
     fill: var(--ct-fg);
     font-weight: var(--ct-weight-strong);
   }

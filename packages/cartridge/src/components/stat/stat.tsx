@@ -1,10 +1,12 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../../utils/cx";
-import type { Tone } from "../../vocabulary";
+import type { Size, Tone } from "../../vocabulary";
 
 export interface StatProps extends ComponentProps<"div"> {
   label: ReactNode;
   value: ReactNode;
+  /** `sm` for the numbers under a headline one */
+  size?: Extract<Size, "sm" | "md">;
   /** A line under the value, such as what it is out of */
   description?: ReactNode;
   /** How it changed, such as "+12% this month" */
@@ -42,6 +44,7 @@ export function Stat({
   description,
   delta,
   direction,
+  size = "md",
   tone = "neutral",
   isSensitive,
   className,
@@ -49,7 +52,7 @@ export function Stat({
   ...props
 }: StatProps) {
   return (
-    <div {...props} className={cx("ct-stat", className)}>
+    <div {...props} className={cx("ct-stat", className)} data-size={size}>
       <p className="ct-stat__label">{label}</p>
       <p
         className={cx("ct-stat__value", isSensitive && "ct-sensitive")}

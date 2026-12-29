@@ -229,7 +229,10 @@ export function BarChart<D>({
               tickLength={showAxes ? undefined : 4}
               tickValues={showAxes ? thinLabels(keys, innerWidth) : keys}
               tickLabelProps={(v) => ({
-                "data-selected": !showAxes && String(v) === selectedKey ? "" : undefined,
+                className:
+                  !showAxes && String(v) === selectedKey
+                    ? "ct-chart-selected-label"
+                    : undefined,
               })}
               tickFormat={(v) => formatX(String(v))}
             />

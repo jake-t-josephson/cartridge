@@ -1555,6 +1555,7 @@ separate, because up is not always good.
 
 - `label`: `ReactNode`
 - `value`: `ReactNode`
+- `size?`: `"sm" | "md"`, default `md` — `sm` for the numbers under a headline one
 - `description?`: `ReactNode` — A line under the value, such as what it is out of
 - `delta?`: `ReactNode` — How it changed, such as "+12% this month"
 - `direction?`: `"up" | "down" | "flat"` — Which way it moved. Draws the arrow.

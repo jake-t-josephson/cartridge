@@ -189,6 +189,8 @@
   }
 
   .ct-dialog__body {
+    --ct-bleed: var(--ct-space-5);
+
     padding: var(--ct-space-5);
   }
 
