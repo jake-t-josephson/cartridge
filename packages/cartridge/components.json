@@ -549,6 +549,12 @@
         "default": "md"
       },
       {
+        "name": "isGrowing",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Fills the row it's in, as tall as its content, which starts at the left and can be a `Stack`. For a summary that opens the whole thing, such as what's playing."
+      },
+      {
         "name": "isIconOnly",
         "type": "boolean",
         "isRequired": false,
@@ -1858,6 +1864,13 @@
         "isRequired": false,
         "description": "`center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.",
         "default": "center"
+      },
+      {
+        "name": "isFullScreen",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Fills the screen on a phone, for something to stay on, such as a player. Its content can grow to fill it. A swipe down still closes it.",
+        "default": "false"
       },
       {
         "name": "onBack",

@@ -117,6 +117,23 @@
     inline-size: var(--ct-control-h);
   }
 
+  .ct-button[data-growing] {
+    flex: 1;
+    justify-content: flex-start;
+    padding-block: var(--ct-space-1);
+    min-inline-size: 0;
+    block-size: auto;
+    min-block-size: var(--ct-control-h);
+    line-height: inherit;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .ct-button[data-growing] > * {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
   .ct-button--toggle[data-selected][data-variant] {
     --ct-press-bg: var(--ct-fg);
     --ct-press-ink: var(--ct-bg);

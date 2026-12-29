@@ -145,6 +145,8 @@ export interface DialogProps
   isDismissable?: boolean;
   /** `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard. */
   placement?: "center" | "left" | "right" | "top" | "bottom";
+  /** Fills the screen on a phone, for something to stay on, such as a player. Its content can grow to fill it. A swipe down still closes it. */
+  isFullScreen?: boolean;
   /** Shows a Back button before the title, for a drawer whose content changes in steps */
   onBack?: () => void;
   /** Colour stripe along the top. */
@@ -183,6 +185,7 @@ export interface DialogProps
 export function Dialog({
   title,
   placement = "center",
+  isFullScreen = false,
   showStripe = false,
   onBack,
   isOpen,
@@ -208,7 +211,11 @@ export function Dialog({
       className="ct-dialog-overlay"
       data-placement={placement}
     >
-      <Modal className="ct-dialog-panel" data-placement={placement}>
+      <Modal
+        className="ct-dialog-panel"
+        data-placement={placement}
+        data-full-screen={isFullScreen || undefined}
+      >
         <InDialogContext value>
           <ButtonLookContext value={{}}>
             <RACDialog {...props} className={cx("ct-dialog", className)}>

@@ -22,6 +22,8 @@ interface ButtonLook {
   tone?: ActionTone;
   /** @default "md" */
   size?: Size;
+  /** Fills the row it's in, as tall as its content, which starts at the left and can be a `Stack`. For a summary that opens the whole thing, such as what's playing. */
+  isGrowing?: boolean;
 }
 
 /** What a group sets for the buttons inside it. Overlays clear it for their own buttons. */
@@ -77,6 +79,7 @@ export function Button({
   tone = "neutral",
   size,
   isIconOnly,
+  isGrowing,
   ...props
 }: ButtonProps) {
   const group = useContext(ButtonLookContext);
@@ -88,6 +91,7 @@ export function Button({
     "data-tone": tone,
     "data-size": size ?? group.size ?? "md",
     "data-icon-only": isIconOnly || undefined,
+    "data-growing": isGrowing || undefined,
   };
   if (props.href !== undefined) return <RACLink {...props} {...look} />;
   const { href: _, children, ...rest } = props;

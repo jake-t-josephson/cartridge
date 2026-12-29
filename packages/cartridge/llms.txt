@@ -329,6 +329,7 @@ Inside a sentence use `Link`.
 - `variant?`: `"solid" | "outline" | "ghost" | "link"`, default `solid` — `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
 - `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` when it destroys something. Works with every variant.
 - `size?`: `"sm" | "md" | "lg"`, default `md`
+- `isGrowing?`: `boolean` — Fills the row it's in, as tall as its content, which starts at the left and can be a `Stack`. For a summary that opens the whole thing, such as what's playing.
 - `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
 - `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
 - `href?`: `string` — Where it goes. Makes it a real link, which can't be `isPending`.
@@ -584,6 +585,7 @@ from the row that was picked, so the content doesn't vanish while it closes.
 - `children?`: `RACDialogProps["children"]` — The content, or a function that gets `close`
 - `isDismissable?`: `boolean`, default `true` — Closes on a press outside. On unless you turn it off.
 - `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.
+- `isFullScreen?`: `boolean`, default `false` — Fills the screen on a phone, for something to stay on, such as a player. Its content can grow to fill it. A swipe down still closes it.
 - `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
 - `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
 

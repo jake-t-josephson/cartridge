@@ -275,5 +275,23 @@
       .ct-dialog__body {
       padding: var(--ct-space-4);
     }
+
+    .ct-dialog-panel[data-full-screen]:not([data-placement="center"]) {
+      border-inline: none;
+      block-size: calc(100dvh - max(var(--ct-space-2), env(safe-area-inset-top)));
+      max-block-size: none;
+    }
+
+    .ct-dialog-panel[data-full-screen] .ct-dialog {
+      display: flex;
+      flex-direction: column;
+      min-block-size: 100%;
+    }
+
+    .ct-dialog-panel[data-full-screen] .ct-dialog__body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
   }
 }
