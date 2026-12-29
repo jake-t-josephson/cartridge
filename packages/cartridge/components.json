@@ -1323,7 +1323,8 @@
     "description": "A picture of a bank card, so people know at a glance which one they are looking at. For a\nbox to put things in, use `Card`. To list many cards, use `GridList`.",
     "example": "<CreditCard title=\"Everyday Rewards\" lastDigits=\"4242\" network=\"Visa\" />",
     "moreExamples": [
-      "<CreditCard title=\"Travel\" lastDigits=\"1881\" holder=\"Sam Lee\" expires=\"06/28\" background=\"var(--ct-chart-7)\" />"
+      "<CreditCard title=\"Travel\" lastDigits=\"1881\" holder=\"Sam Lee\" expires=\"06/28\" background=\"var(--ct-chart-7)\" />",
+      "<CreditCard size=\"sm\" title=\"Everyday Rewards\" lastDigits=\"4242\" />"
     ],
     "props": [
       {
@@ -1362,6 +1363,13 @@
         "isRequired": false,
         "description": "A chart colour, to tell cards apart. It is darkened so the white words stay readable.",
         "default": "var(--ct-chart-1)"
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\"",
+        "isRequired": false,
+        "description": "`sm` is a small one for a row in a list, with only the name and the last digits",
+        "default": "md"
       }
     ]
   },

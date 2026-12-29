@@ -502,11 +502,14 @@ box to put things in, use `Card`. To list many cards, use `GridList`.
 - `expires?`: `string` — When it runs out, such as "06/28"
 - `network?`: `string` — Who runs the payments, such as "Visa". Written, not drawn as a logo.
 - `background?`: `string`, default `var(--ct-chart-1)` — A chart colour, to tell cards apart. It is darkened so the white words stay readable.
+- `size?`: `"sm" | "md"`, default `md` — `sm` is a small one for a row in a list, with only the name and the last digits
 
 ```tsx
 <CreditCard title="Everyday Rewards" lastDigits="4242" network="Visa" />
 
 <CreditCard title="Travel" lastDigits="1881" holder="Sam Lee" expires="06/28" background="var(--ct-chart-7)" />
+
+<CreditCard size="sm" title="Everyday Rewards" lastDigits="4242" />
 ```
 
 ### DatePicker
