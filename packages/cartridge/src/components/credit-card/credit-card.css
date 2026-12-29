@@ -24,6 +24,14 @@
     gap: var(--ct-space-3);
   }
 
+  .ct-credit-card:has(.ct-credit-card__logo) {
+    background-image: linear-gradient(
+      15deg,
+      color-mix(in oklab, var(--ct-credit-card-color) 72%, black),
+      color-mix(in oklab, var(--ct-credit-card-color) 88%, black)
+    );
+  }
+
   .ct-credit-card__logo {
     max-inline-size: 60%;
     block-size: 1.75rem;
