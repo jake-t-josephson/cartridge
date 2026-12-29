@@ -53,6 +53,7 @@
     margin-inline-start: var(--ct-space-1);
     color: var(--ct-fg-muted);
     font-size: var(--ct-text-xs);
+    white-space: nowrap;
   }
 
   .ct-table__col[data-sort-direction] .ct-table__sort {
