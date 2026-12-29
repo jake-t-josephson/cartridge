@@ -51,7 +51,7 @@
     display: none;
   }
 
-  .ct-app-shell__bar img,
+  .ct-app-shell__bar img:not(.ct-button[data-growing] img),
   .ct-sidebar__body img {
     flex-shrink: 0;
     inline-size: var(--ct-icon);
