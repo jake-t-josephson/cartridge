@@ -28,7 +28,7 @@
     background-color: var(--ct-field);
     padding-inline: var(--ct-space-2);
     min-inline-size: 0;
-    block-size: var(--ct-control-h);
+    block-size: calc(var(--ct-control-h) - 2 * var(--ct-outline-w));
     color: var(--ct-fg);
     font-size: var(--ct-text-md);
 
@@ -39,7 +39,7 @@
 
   .ct-field--number .ct-field__input:only-child {
     border-inline: none;
-    padding-inline: var(--ct-space-3);
+    padding-inline: var(--ct-control-px);
     text-align: start;
   }
 
@@ -54,7 +54,7 @@
     border: none;
     background-color: var(--ct-field);
     inline-size: var(--ct-control-h);
-    block-size: var(--ct-control-h);
+    block-size: auto;
     color: var(--ct-fg-muted);
     font-weight: var(--ct-weight-strong);
     font-size: var(--ct-text-lg);
