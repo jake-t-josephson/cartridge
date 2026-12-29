@@ -121,4 +121,8 @@
       }
     }
   }
+
+  .ct-stack > img {
+    flex-shrink: 0;
+  }
 }
