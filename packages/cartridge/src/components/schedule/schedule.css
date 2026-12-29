@@ -569,7 +569,10 @@
     .ct-schedule {
       max-block-size: max(
         420px,
-        calc(100dvh - env(safe-area-inset-top) - 80px - var(--ct-bottom-bar, 90px))
+        calc(
+          var(--ct-screen, 100dvh) - env(safe-area-inset-top) - 80px -
+            var(--ct-bottom-bar, 90px)
+        )
       );
     }
   }

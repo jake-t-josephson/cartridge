@@ -17,6 +17,12 @@
     text-rendering: optimizeLegibility;
   }
 
+  @media (display-mode: standalone) {
+    :where(html) {
+      --ct-screen: 100lvh;
+    }
+  }
+
   :where([data-cartridge], [data-theme]) {
     color: var(--ct-fg);
     font-weight: var(--ct-weight-regular);

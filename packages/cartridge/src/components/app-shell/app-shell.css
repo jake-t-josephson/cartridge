@@ -5,7 +5,7 @@
     background: var(--ct-bg);
     padding-block-start: env(safe-area-inset-top);
     block-size: 100vh;
-    block-size: 100dvh;
+    block-size: var(--ct-screen, 100dvh);
     overflow: hidden;
     color: var(--ct-fg);
     font-family: var(--ct-font-body);
@@ -276,7 +276,8 @@
       inset-inline: 0;
       padding: var(--ct-space-2) var(--ct-space-4)
         calc(
-          max(var(--ct-space-3), env(safe-area-inset-bottom)) + var(--ct-shadow-offset)
+          max(var(--ct-space-3), env(safe-area-inset-bottom) - var(--ct-space-3)) +
+            var(--ct-shadow-offset)
         );
       block-size: auto;
       pointer-events: none;
