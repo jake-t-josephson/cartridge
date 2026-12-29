@@ -18,13 +18,14 @@ import {
   Table2,
   TriangleAlert,
 } from "lucide-react";
+import type { ComponentType } from "react";
 import type { EditorBlock, EditorLink } from "./editor";
 
 export interface Block {
   id: string;
   label: string;
   words: string;
-  Icon: LucideIcon;
+  Icon: ComponentType<{ size?: number }>;
   /** `null` keeps the words, and changes the block they are in */
   insert: (editor: TiptapEditor, range: Range | null) => void;
 }

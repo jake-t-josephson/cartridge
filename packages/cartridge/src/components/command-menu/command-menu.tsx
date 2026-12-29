@@ -7,9 +7,10 @@ import {
   type MenuProps,
   SearchField,
 } from "react-aria-components";
-import { useContext } from "react";
+import { useContext, type Ref } from "react";
 import { Search } from "lucide-react";
 import { StringsContext } from "../../provider/ui-provider";
+import { cx } from "../../utils/cx";
 import { Dialog } from "../dialog/dialog";
 
 export interface CommandMenuProps<T extends object> extends Pick<
@@ -26,6 +27,8 @@ export interface CommandMenuProps<T extends object> extends Pick<
   /** Change the items to what matches: the menu doesn't filter by itself, so results from a server can be in it */
   onSearchChange: (search: string) => void;
   placeholder?: string;
+  className?: string;
+  ref?: Ref<HTMLElement>;
 }
 
 /**
@@ -51,6 +54,8 @@ export function CommandMenu<T extends object>({
   children,
   onAction,
   dependencies,
+  className,
+  ref,
 }: CommandMenuProps<T>) {
   const strings = useContext(StringsContext);
   return (
@@ -59,7 +64,8 @@ export function CommandMenu<T extends object>({
       isTitleHidden
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      className="ct-command-menu"
+      ref={ref}
+      className={cx("ct-command-menu", className)}
     >
       <Autocomplete inputValue={search} onInputChange={onSearchChange}>
         <SearchField aria-label={label} autoFocus className="ct-command-menu__search">

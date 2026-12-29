@@ -7907,7 +7907,7 @@
     "description": "Writing with headings, checklists, tables and links. Typing `/` adds a block, and Markdown\nsuch as `# ` or `- ` works as you type. With `onAddImage`, images can be picked, pasted or\ndropped in. Markdown can be pasted, `@` links to one of your `links`, and Alt+Shift with an\narrow moves a block. For a short plain note use `TextArea`.",
     "example": "<Editor\n  aria-label=\"Page\"\n  placeholder=\"Write something, or type / to add a block\"\n  onChange={(value) => console.log(value)}\n/>",
     "moreExamples": [
-      "<Editor\n  aria-label=\"Page\"\n  isPlain\n  blocks={[{ id: \"today\", label: \"Today's date\", Icon: Calendar, onInsert: () => ({ type: \"text\", text: \"January 12\" }) }]}\n/>",
+      "<Editor\n  aria-label=\"Page\"\n  isPlain\n  blocks={[{ id: \"today\", label: \"Today's date\", Icon: () => null, onInsert: () => ({ type: \"text\", text: \"January 12\" }) }]}\n/>",
       "<Editor aria-label=\"Brief\" isReadOnly defaultValue={fromMarkdown(\"# Goal\\n\\n- [ ] Run a 5k\")} />"
     ],
     "props": [

@@ -1,7 +1,13 @@
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
-import type { LucideIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState, type RefAttributes } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentType,
+  type RefAttributes,
+} from "react";
 import { cx } from "../utils/cx";
 import { useIsPhone } from "../utils/use-is-phone";
 import { BlockKeys } from "./block-actions";
@@ -26,7 +32,7 @@ export interface EditorBlock {
   label: string;
   /** Other words people may type to find it */
   words?: string;
-  Icon: LucideIcon;
+  Icon: ComponentType<{ size?: number }>;
   /** Runs when it's picked. What it returns goes where the cursor is. */
   onInsert: () => EditorValue | void | Promise<EditorValue | void>;
 }
@@ -91,7 +97,7 @@ const looksLikeMarkdown = (text: string) => MARKDOWN.some((mark) => mark.test(te
  * <Editor
  *   aria-label="Page"
  *   isPlain
- *   blocks={[{ id: "today", label: "Today's date", Icon: Calendar, onInsert: () => ({ type: "text", text: "January 12" }) }]}
+ *   blocks={[{ id: "today", label: "Today's date", Icon: () => null, onInsert: () => ({ type: "text", text: "January 12" }) }]}
  * />
  *
  * @example
