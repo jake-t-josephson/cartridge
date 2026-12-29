@@ -11,6 +11,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import {
+  createContext,
   useContext,
   useRef,
   type PointerEvent,
@@ -21,6 +22,8 @@ import { ChevronLeft, X } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ButtonLookContext } from "../button/button";
+
+export const InDialogContext = createContext(false);
 
 const DRAG_TO_CLOSE = 80;
 
@@ -206,27 +209,29 @@ export function Dialog({
       data-placement={placement}
     >
       <Modal className="ct-dialog-panel" data-placement={placement}>
-        <ButtonLookContext value={{}}>
-          <RACDialog {...props} className={cx("ct-dialog", className)}>
-            {composeRenderProps(children, (content, { close }) => (
-              <>
-                {showStripe && (
-                  <div className="ct-stripe" data-stripe aria-hidden="true" />
-                )}
-                <DialogHeader
-                  title={title}
-                  onBack={onBack}
-                  showClose={showClose}
-                  isDraggable={
-                    isDismissable && placement !== "center" && placement !== "top"
-                  }
-                  close={close}
-                />
-                <div className="ct-dialog__body">{content}</div>
-              </>
-            ))}
-          </RACDialog>
-        </ButtonLookContext>
+        <InDialogContext value>
+          <ButtonLookContext value={{}}>
+            <RACDialog {...props} className={cx("ct-dialog", className)}>
+              {composeRenderProps(children, (content, { close }) => (
+                <>
+                  {showStripe && (
+                    <div className="ct-stripe" data-stripe aria-hidden="true" />
+                  )}
+                  <DialogHeader
+                    title={title}
+                    onBack={onBack}
+                    showClose={showClose}
+                    isDraggable={
+                      isDismissable && placement !== "center" && placement !== "top"
+                    }
+                    close={close}
+                  />
+                  <div className="ct-dialog__body">{content}</div>
+                </>
+              ))}
+            </RACDialog>
+          </ButtonLookContext>
+        </InDialogContext>
       </Modal>
     </ModalOverlay>
   );

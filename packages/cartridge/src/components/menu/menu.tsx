@@ -31,7 +31,7 @@ import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { useIsPhone } from "../../utils/use-is-phone";
 import type { ActionTone, Placement } from "../../vocabulary";
-import { Dialog, type DialogProps } from "../dialog/dialog";
+import { Dialog, type DialogProps, InDialogContext } from "../dialog/dialog";
 
 export type { SubmenuTriggerProps };
 
@@ -106,7 +106,7 @@ export interface MenuProps<T extends object>
   extends RACMenuProps<T>, RefAttributes<HTMLDivElement> {
   /** Which side it opens on */
   placement?: Placement;
-  /** Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title. */
+  /** Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`. */
   searchLabel?: string;
   /** With `searchLabel`, offers to create what was typed. Gives you the words, trimmed. */
   onCreate?: (name: string) => void;
@@ -153,7 +153,8 @@ export function Menu<T extends object>({
   ...props
 }: MenuProps<T>) {
   const scopeAttrs = useScopeAttrs();
-  const isDrawer = useIsPhone() && !!searchLabel;
+  const isInDialog = useContext(InDialogContext);
+  const isDrawer = useIsPhone() && !!searchLabel && !isInDialog;
   const list = {
     ...props,
     escapeKeyBehavior: props.escapeKeyBehavior ?? "none",
