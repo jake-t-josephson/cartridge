@@ -934,7 +934,7 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
 
 ```tsx
 <MenuDrawer title="3 selected" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} onAction={(id) => console.log(id)}>
-  <MenuItem id="tags">Edit tags</MenuItem>
+  <MenuItem id="tags" showArrow>Edit tags</MenuItem>
   <MenuItem id="all">Select all</MenuItem>
 </MenuDrawer>
 ```
@@ -945,6 +945,7 @@ One action in a `Menu`. Shows a tick when the menu has a selection, and an arrow
 when it opens a submenu.
 
 - `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` for an action that destroys something
+- `showArrow?`: `boolean`, default `false` — Shows an arrow, for an item that changes a `MenuDrawer` to its next step. A submenu has one already.
 - `shortcut?`: `string` — Keys to show beside it. Display only: you still handle the keys.
 
 Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `shouldCloseOnSelect`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`

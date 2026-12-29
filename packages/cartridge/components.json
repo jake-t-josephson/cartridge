@@ -2873,7 +2873,7 @@
     "group": "menu",
     "from": "@longplay/cartridge",
     "description": "A `Menu` in a drawer from the bottom, for a phone. To go a step deeper, change its\n`title`, `onBack` and items instead of opening another one: the drawer stays, so menus\nnever stack. It doesn't close by itself after a choice.",
-    "example": "<MenuDrawer title=\"3 selected\" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} onAction={(id) => console.log(id)}>\n  <MenuItem id=\"tags\">Edit tags</MenuItem>\n  <MenuItem id=\"all\">Select all</MenuItem>\n</MenuDrawer>",
+    "example": "<MenuDrawer title=\"3 selected\" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} onAction={(id) => console.log(id)}>\n  <MenuItem id=\"tags\" showArrow>Edit tags</MenuItem>\n  <MenuItem id=\"all\">Select all</MenuItem>\n</MenuDrawer>",
     "moreExamples": [],
     "props": [
       {
@@ -3013,6 +3013,13 @@
         "isRequired": false,
         "description": "`danger` for an action that destroys something",
         "default": "neutral"
+      },
+      {
+        "name": "showArrow",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Shows an arrow, for an item that changes a `MenuDrawer` to its next step. A submenu has one already.",
+        "default": "false"
       },
       {
         "name": "shortcut",

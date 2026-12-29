@@ -226,7 +226,7 @@ export interface MenuDrawerProps<T extends object>
  *
  * @example
  * <MenuDrawer title="3 selected" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} onAction={(id) => console.log(id)}>
- *   <MenuItem id="tags">Edit tags</MenuItem>
+ *   <MenuItem id="tags" showArrow>Edit tags</MenuItem>
  *   <MenuItem id="all">Select all</MenuItem>
  * </MenuDrawer>
  */
@@ -266,6 +266,8 @@ export function MenuDrawer<T extends object>({
 export interface MenuItemProps extends RACMenuItemProps, RefAttributes<HTMLDivElement> {
   /** `danger` for an action that destroys something */
   tone?: ActionTone;
+  /** Shows an arrow, for an item that changes a `MenuDrawer` to its next step. A submenu has one already. */
+  showArrow?: boolean;
   /** Keys to show beside it. Display only: you still handle the keys. */
   shortcut?: string;
 }
@@ -285,6 +287,7 @@ export interface MenuItemProps extends RACMenuItemProps, RefAttributes<HTMLDivEl
 export function MenuItem({
   className,
   tone = "neutral",
+  showArrow = false,
   shortcut,
   children,
   textValue,
@@ -308,7 +311,7 @@ export function MenuItem({
               </span>
             )}
             {shortcut && <kbd className="ct-menu__item-shortcut">{shortcut}</kbd>}
-            {hasSubmenu && (
+            {(hasSubmenu || showArrow) && (
               <ChevronRight
                 size={14}
                 className="ct-menu__submenu-arrow"
