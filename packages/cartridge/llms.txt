@@ -1918,6 +1918,7 @@ Words on a page. Use it instead of styling a `p` or `span`. Headings come from `
 - `isNumeric?`: `boolean` — Digits of equal width, so amounts line up in a column
 - `isCode?`: `boolean` — Equal-width letters, for something to copy or type, such as an invite code
 - `isTruncated?`: `boolean` — One line, with … when it doesn't fit
+- `isMultiline?`: `boolean` — Keeps the line breaks people typed, such as in a comment
 - `isInline?`: `boolean` — Inside a sentence or beside other text, instead of a paragraph of its own
 - `isSensitive?`: `boolean` — Blurred while `UIProvider` has `isPrivate`, such as an amount
 

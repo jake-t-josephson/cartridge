@@ -6379,6 +6379,12 @@
         "description": "One line, with … when it doesn't fit"
       },
       {
+        "name": "isMultiline",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Keeps the line breaks people typed, such as in a comment"
+      },
+      {
         "name": "isInline",
         "type": "boolean",
         "isRequired": false,

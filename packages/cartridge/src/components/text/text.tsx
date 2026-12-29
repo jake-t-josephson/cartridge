@@ -15,6 +15,8 @@ export interface TextProps extends ComponentProps<"p"> {
   isCode?: boolean;
   /** One line, with … when it doesn't fit */
   isTruncated?: boolean;
+  /** Keeps the line breaks people typed, such as in a comment */
+  isMultiline?: boolean;
   /** Inside a sentence or beside other text, instead of a paragraph of its own */
   isInline?: boolean;
   /** Blurred while `UIProvider` has `isPrivate`, such as an amount */
@@ -39,6 +41,7 @@ export function Text({
   isNumeric,
   isCode,
   isTruncated,
+  isMultiline,
   isInline,
   isSensitive,
   className,
@@ -53,6 +56,7 @@ export function Text({
     "data-numeric": isNumeric || undefined,
     "data-code": isCode || undefined,
     "data-truncated": isTruncated || undefined,
+    "data-multiline": isMultiline || undefined,
   };
   return isInline ? (
     <span {...(props as ComponentProps<"span">)} {...look} />

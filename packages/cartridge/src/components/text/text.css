@@ -49,6 +49,10 @@
     white-space: nowrap;
   }
 
+  .ct-text[data-multiline] {
+    white-space: pre-line;
+  }
+
   :where([data-private]) .ct-sensitive,
   :where([data-private] [data-sensitive])
     :is(
