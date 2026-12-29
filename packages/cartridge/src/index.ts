@@ -34,6 +34,17 @@ export type { ButtonGroupProps } from "./components/button-group";
 
 export { Barcode } from "./components/barcode";
 export type { BarcodeProps } from "./components/barcode";
+export { Board, BoardCard, BoardColumn } from "./components/board";
+export type {
+  BoardCardProps,
+  BoardColumnProps,
+  BoardMove,
+  BoardProps,
+} from "./components/board";
+export { CommandMenu } from "./components/command-menu";
+export type { CommandMenuProps } from "./components/command-menu";
+export { TitleField } from "./components/title-field";
+export type { TitleFieldProps } from "./components/title-field";
 export { Calendar } from "./components/calendar";
 export type { CalendarProps } from "./components/calendar";
 

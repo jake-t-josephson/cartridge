@@ -393,6 +393,107 @@ white, in dark mode too, because scanners need that. Give it the whole width.
 <Barcode label="Gym pass" value="123456789" valueLabel="Client ID" />
 ```
 
+### Board
+
+Cards in columns, to drag from one step to the next. On a phone the columns slide sideways,
+one at a time; hold a card to drag it. Give each card another way to change its column too,
+such as a `Menu`. For one long list use `GridList`.
+
+- `aria-label`: `string` — What the board shows, for screen readers
+- `onMove?`: `(move: BoardMove) => void` — Runs when cards are dropped. Without it cards can't be dragged.
+
+```tsx
+<Board aria-label="Tasks" onMove={({ cards, column, before }) => console.log(cards, column, before)}>
+  <BoardColumn id="todo" title="To do" detail="2">
+    <BoardCard id="1" href="/tasks/1">Buy shoes</BoardCard>
+    <BoardCard id="2" href="/tasks/2">Sign up</BoardCard>
+  </BoardColumn>
+  <BoardColumn id="done" title="Done" detail="0" />
+</Board>
+```
+
+### BoardCard
+
+One card in a `BoardColumn`. `href` or `onAction` makes all of it pressable, and buttons
+inside still work. Pass `textValue` when the content is not plain text.
+
+- `id`: `string` — The unique id of the item.
+
+Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `focusMode: "row" | "child"`, `allowsArrowNavigation`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+
+```tsx
+<Board aria-label="Tasks">
+  <BoardColumn id="todo" title="To do">
+    <BoardCard id="1" textValue="Buy shoes" href="/tasks/1">
+      <Stack gap="xs">
+        <Text isStrong>Buy shoes</Text>
+        <Badge>Friday</Badge>
+      </Stack>
+    </BoardCard>
+  </BoardColumn>
+</Board>
+```
+
+### BoardColumn
+
+One step in a `Board`, with its `BoardCard`s.
+
+- `id`: `string`
+- `title`: `ReactNode`
+- `detail?`: `ReactNode` — Beside the title, such as how many there are
+- `actions?`: `ReactNode` — At the end of the title, such as a button that adds a card here
+
+Also: `items: Iterable<T>`, `dependencies: readonly any[]`
+
+```tsx
+<Board aria-label="Books">
+  <BoardColumn id="reading" title="Reading" detail="1" actions={<Button size="sm" variant="ghost">Add</Button>}>
+    <BoardCard id="dune">Dune</BoardCard>
+  </BoardColumn>
+</Board>
+```
+
+### CommandMenu
+
+Finds anything and goes there, from the keyboard: a search box over a list of places and
+actions. Open it with ⌘K. Fill it with `MenuItem`s in `MenuSection`s, with an `href` or an
+`onAction`; it closes after one is picked. For a few actions beside a button use `Menu`.
+
+- `onAction?`: `(id: Key) => void`
+- `aria-label`: `string` — What it's for, such as "Search Longplay"
+- `isOpen`: `boolean`
+- `onOpenChange`: `(isOpen: boolean) => void`
+- `search`: `string` — What is typed
+- `onSearchChange`: `(search: string) => void` — Change the items to what matches: the menu doesn't filter by itself, so results from a server can be in it
+- `placeholder?`: `string`
+
+Also: `items: Iterable<T>`, `dependencies: readonly any[]`
+
+```tsx
+<CommandMenu aria-label="Search" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} search="" onSearchChange={(text) => console.log(text)}>
+  <MenuSection title="Go to">
+    <MenuItem id="inbox" href="/inbox">Inbox</MenuItem>
+  </MenuSection>
+</CommandMenu>
+```
+
+### TitleField
+
+A page's own title, changed in place: it looks like a heading, without a box, and long ones
+continue on the next line. For any other text use `TextField`. Don't give the `Page` a
+`title` too.
+
+- `aria-label`: `string` — What it names, such as "Title". For screen readers.
+- `size?`: `"md" | "lg"`, default `lg` — `lg` is a page's title, `md` one in a dialog
+- `placeholder?`: `string`
+- `onSubmit?`: `() => void` — Runs on Enter, such as to go on to the text under it. A title is always one line of text.
+
+Also: `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `isDisabled`, `name: string`, `value: string`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`
+
+```tsx
+<TitleField aria-label="Title" placeholder="Untitled" defaultValue="Weekend plans" onChange={(text) => console.log(text)} />
+```
+
 ### Calendar
 
 A month that is always visible, for picking one day. In a form, use `DatePicker`.
@@ -400,7 +501,7 @@ Dates come from `@internationalized/date`.
 
 - `errorMessage?`: `ReactNode`
 
-Also: `visibleDuration: DateDuration`, `createCalendar: (identifier: CalendarIdentifier) => Calendar`, `defaultValue: T`, `autoFocus`, `onChange: (value: MappedDateValue<T>) => void`, `isDisabled`, `value: T`, `selectionMode: "single"`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `isReadOnly`, `focusedValue: DateValue`, `defaultFocusedValue: DateValue`, `isInvalid`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `selectionAlignment: "center" | "start" | "end"`, `weeksInMonth: number`
+Also: `visibleDuration: DateDuration`, `createCalendar: (identifier: CalendarIdentifier) => Calendar`, `defaultValue: T`, `autoFocus`, `onChange: (value: MappedDateValue<T>) => void`, `isDisabled`, `value: T`, `selectionMode: "single"`, `isReadOnly`, `isInvalid`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `focusedValue: DateValue`, `defaultFocusedValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `selectionAlignment: "center" | "start" | "end"`, `weeksInMonth: number`
 
 ```tsx
 <Calendar aria-label="Payment date" onChange={(date) => console.log(date.toString())} />
@@ -435,7 +536,7 @@ The four-colour bar, decoration only. For the top of a card use `showStripe` on 
 
 Yes or no, applied when the form is saved. For a setting that applies at once, use `Switch`.
 
-Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`, `isInvalid`, `isIndeterminate`, `isRequired`, `validate: (value: boolean) => ValidationError | true | null | undefined`, `validationBehavior: "native" | "aria"`
+Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: boolean) => ValidationError | true | null | undefined`, `isIndeterminate`, `validationBehavior: "native" | "aria"`
 
 ```tsx
 <Checkbox onChange={(isSelected) => console.log(isSelected)}>Split this transaction</Checkbox>
@@ -449,7 +550,7 @@ Pick any number from a short list. For one choice use `RadioGroup`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: string[]`, `onChange: (value: string[]) => void`, `isDisabled`, `name: string`, `value: string[]`, `isReadOnly`, `isInvalid`, `isRequired`, `validate: (value: string[]) => ValidationError | true | null | undefined`, `validationBehavior: "native" | "aria"`
+Also: `defaultValue: string[]`, `onChange: (value: string[]) => void`, `isDisabled`, `name: string`, `value: string[]`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string[]) => ValidationError | true | null | undefined`, `validationBehavior: "native" | "aria"`
 
 ```tsx
 <CheckboxGroup label="Accounts" defaultValue={["checking"]}>
@@ -483,7 +584,7 @@ you, or `items` to filter yourself. For a handful of options use `Select`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: Key`, `autoFocus`, `onChange: (value: Key | null) => void`, `onOpenChange: (isOpen: boolean, menuTrigger?: MenuTriggerAction) => void`, `isDisabled`, `name: string`, `value: Key`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "single"`, `isReadOnly`, `isInvalid`, `validationBehavior: "native" | "aria"`, `isRequired`, `validate: (value: ComboBoxValidationValue<"single">) => ValidationError | true | null | undefined`, `shouldFocusWrap`, `defaultItems: Iterable<T>`, `selectedKey: Key`, `defaultSelectedKey: Key`, `onSelectionChange: (key: Key | null) => void`, `inputValue: string`, `defaultInputValue: string`, `onInputChange: (value: string) => void`, `allowsCustomValue`, `menuTrigger: "input" | "manual" | "focus"`, `defaultFilter: (textValue: string, inputValue: string) => boolean`, `formValue: "text" | "key"`, `allowsEmptyCollection`
+Also: `defaultValue: Key`, `autoFocus`, `onChange: (value: Key | null) => void`, `onOpenChange: (isOpen: boolean, menuTrigger?: MenuTriggerAction) => void`, `isDisabled`, `name: string`, `value: Key`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "single"`, `onSelectionChange: (key: Key | null) => void`, `shouldFocusWrap`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: ComboBoxValidationValue<"single">) => ValidationError | true | null | undefined`, `defaultItems: Iterable<T>`, `selectedKey: Key`, `defaultSelectedKey: Key`, `inputValue: string`, `defaultInputValue: string`, `onInputChange: (value: string) => void`, `allowsCustomValue`, `menuTrigger: "input" | "manual" | "focus"`, `defaultFilter: (textValue: string, inputValue: string) => boolean`, `formValue: "text" | "key"`, `allowsEmptyCollection`
 
 ```tsx
 <ComboBox label="Merchant" defaultItems={[{ id: "1", name: "Coffee Bar" }]}>
@@ -539,7 +640,7 @@ Dates come from `@internationalized/date`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: T`, `autoFocus`, `onChange: (value: MappedDateValue<T> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `value: T`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `isReadOnly`, `isInvalid`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `isRequired`, `validate: (value: MappedDateValue<T>) => ValidationError | true | null | undefined`, `autoComplete: string`, `placeholderValue: T`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `shouldCloseOnSelect: boolean | (() => boolean)`, `validationBehavior: "native" | "aria"`
+Also: `defaultValue: T`, `autoFocus`, `onChange: (value: MappedDateValue<T> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `value: T`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: MappedDateValue<T>) => ValidationError | true | null | undefined`, `autoComplete: string`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `placeholderValue: T`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `shouldCloseOnSelect: boolean | (() => boolean)`, `validationBehavior: "native" | "aria"`
 
 ```tsx
 <DatePicker label="Due date" onChange={(date) => console.log(date?.toString())} />
@@ -554,7 +655,7 @@ Type or pick a start and end date.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: RangeValue<T>`, `autoFocus`, `onChange: (value: RangeValue<MappedDateValue<T>> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `value: RangeValue<T>`, `isDateUnavailable: (date: DateValue, anchorDate: CalendarDate | null) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `isReadOnly`, `isInvalid`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `isRequired`, `validate: (value: RangeValue<MappedDateValue<T>>) => ValidationError | true | null | undefined`, `placeholderValue: T`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `allowsNonContiguousRanges`, `startName: string`, `endName: string`, `shouldCloseOnSelect: boolean | (() => boolean)`, `validationBehavior: "native" | "aria"`
+Also: `defaultValue: RangeValue<T>`, `autoFocus`, `onChange: (value: RangeValue<MappedDateValue<T>> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `value: RangeValue<T>`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: RangeValue<MappedDateValue<T>>) => ValidationError | true | null | undefined`, `isDateUnavailable: (date: DateValue, anchorDate: CalendarDate | null) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `placeholderValue: T`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `allowsNonContiguousRanges`, `startName: string`, `endName: string`, `shouldCloseOnSelect: boolean | (() => boolean)`, `validationBehavior: "native" | "aria"`
 
 ```tsx
 <DateRangePicker label="Period" onChange={(range) => console.log(range?.start, range?.end)} />
@@ -566,9 +667,12 @@ Facts about one thing: a name on the left, its value on the right. For many thin
 the same facts use `Table`.
 
 - `items`: `{ label: ReactNode; value: ReactNode }[]`
+- `isEditable?`: `boolean` — Puts each value right beside its label, without lines, for values people change in place, such as a `Badge isPressable`
 
 ```tsx
 <DescriptionList items={[{ label: "Transactions", value: "128" }, { label: "Budget", value: "$600.00" }]} />
+
+<DescriptionList isEditable items={[{ label: "Status", value: <Badge isPressable>To do</Badge> }]} />
 ```
 
 ### DialogTrigger
@@ -701,7 +805,7 @@ for columns use `Table`. When picking a row shows it beside the list, set
 - `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows of one line, to see many at once. With `layout="grid"` it makes small tiles, three across on a phone.
 - `allowsHoldToSelect?`: `boolean` — Pressing a row still opens it. Holding one with a finger, or ticking the box a mouse sees, picks it, and then a press picks more. Show an `ActionBar` with it.
 
-Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `disabledBehavior: "all" | "selection"`, `disallowTypeAhead`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`
+Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `keyboardNavigationBehavior: "tab" | "arrow"`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key) => void`, `disabledBehavior: "all" | "selection"`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `disallowTypeAhead`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`
 
 ```tsx
 <GridList aria-label="Rules" selectionMode="multiple" items={[{ id: "1", name: "Coffee" }, { id: "2", name: "Rent" }]}>
@@ -849,7 +953,7 @@ Also: `autoFocus`, `rel: string`, `onPress: (e: PressEvent) => void`, `target: H
 Options that stay visible, to pick one or several. When space is tight use `Select`;
 for rows with buttons inside use `GridList`.
 
-Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `shouldFocusWrap`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `shouldFocusOnHover`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: ListBoxRenderProps) => ReactNode`
+Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key) => void`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `shouldFocusWrap`, `selectionBehavior: "toggle" | "replace"`, `shouldFocusOnHover`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: ListBoxRenderProps) => ReactNode`
 
 ```tsx
 <ListBox aria-label="Accounts" selectionMode="single" defaultSelectedKeys={["checking"]}>
@@ -916,7 +1020,7 @@ A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` a
 - `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`.
 - `onCreate?`: `(name: string) => void` — With `searchLabel`, offers to create what was typed. Gives you the words, trimmed.
 
-Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `shouldFocusWrap`, `onSelectionChange: (keys: Selection) => void`, `onAction: (key: Key, value: T) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `dependencies: readonly any[]`
+Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key, value: T) => void`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `shouldFocusWrap`, `dependencies: readonly any[]`
 
 ```tsx
 <MenuTrigger>
@@ -958,7 +1062,7 @@ never stack. It doesn't close by itself after a choice.
 - `title`: `ReactNode` — Heading, and the name screen readers announce
 - `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
 
-Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `shouldFocusWrap`, `onSelectionChange: (keys: Selection) => void`, `onAction: (key: Key, value: T) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `shouldCloseOnSelect`, `renderEmptyState: () => ReactNode`, `isOpen`, `onOpenChange: (isOpen: boolean) => void`
+Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key, value: T) => void`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `shouldFocusWrap`, `shouldCloseOnSelect`, `renderEmptyState: () => ReactNode`, `isOpen`, `onOpenChange: (isOpen: boolean) => void`
 
 ```tsx
 <MenuDrawer title="3 selected" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} onAction={(id) => console.log(id)}>
@@ -993,7 +1097,7 @@ A titled group inside a `Menu`. To split without a title, use `Separator`.
 
 - `title?`: `ReactNode`
 
-Also: `shouldCloseOnSelect`, `value: T`, `dependencies: readonly any[]`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`
+Also: `shouldCloseOnSelect`, `value: T`, `dependencies: readonly any[]`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`
 
 ```tsx
 <MenuTrigger>
@@ -1163,7 +1267,7 @@ An exact number. `formatOptions` handles money and percent.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `step: number`, `defaultValue: number`, `autoFocus`, `onChange: (value: number) => void`, `isDisabled`, `value: number`, `minValue: number`, `maxValue: number`, `isReadOnly`, `isInvalid`, `isRequired`, `validate: (value: number) => ValidationError | true | null | undefined`, `formatOptions: Intl.NumberFormatOptions`, `decrementAriaLabel: string`, `incrementAriaLabel: string`, `isWheelDisabled`, `commitBehavior: "validate" | "snap"`, `validationBehavior: "native" | "aria"`, `name: string`
+Also: `step: number`, `defaultValue: number`, `autoFocus`, `onChange: (value: number) => void`, `isDisabled`, `value: number`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: number) => ValidationError | true | null | undefined`, `minValue: number`, `maxValue: number`, `formatOptions: Intl.NumberFormatOptions`, `decrementAriaLabel: string`, `incrementAriaLabel: string`, `isWheelDisabled`, `commitBehavior: "validate" | "snap"`, `validationBehavior: "native" | "aria"`, `name: string`
 
 ```tsx
 <NumberField
@@ -1286,7 +1390,7 @@ Pick one from a few choices that should all be visible. For many, use `Select`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: string`, `onChange: (value: string) => void`, `isDisabled`, `name: string`, `value: string`, `isReadOnly`, `isInvalid`, `isRequired`, `validate: (value: string) => ValidationError | true | null | undefined`, `orientation: "horizontal" | "vertical"`, `validationBehavior: "native" | "aria"`
+Also: `defaultValue: string`, `onChange: (value: string) => void`, `isDisabled`, `name: string`, `value: string`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string) => ValidationError | true | null | undefined`, `orientation: "horizontal" | "vertical"`, `validationBehavior: "native" | "aria"`
 
 ```tsx
 <RadioGroup label="Repeats" defaultValue="monthly" onChange={(value) => console.log(value)}>
@@ -1445,7 +1549,7 @@ Text that filters or searches, with a clear button. Escape clears it.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `pattern: string`, `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `onSubmit: (value: string) => void`, `isDisabled`, `type: "search" | "text" | (string & {}) | "tel" | "url" | "email" | "password"`, `name: string`, `value: string`, `isReadOnly`, `isInvalid`, `isRequired`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`, `onClear: () => void`, `validationBehavior: "native" | "aria"`
+Also: `pattern: string`, `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `onSubmit: (value: string) => void`, `isDisabled`, `type: "search" | "text" | (string & {}) | "tel" | "url" | "email" | "password"`, `name: string`, `value: string`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`, `onClear: () => void`, `validationBehavior: "native" | "aria"`
 
 ```tsx
 <SearchField label="Search" onChange={(text) => console.log(text)} />
@@ -1487,7 +1591,7 @@ item's `id`. When people need to search the list use `ComboBox`; for actions use
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: Key`, `autoFocus`, `onChange: (value: Key | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `value: Key`, `disabledKeys: Iterable<Key>`, `selectionMode: "single"`, `isInvalid`, `validationBehavior: "native" | "aria"`, `isRequired`, `validate: (value: Key) => ValidationError | true | null | undefined`, `selectedKey: Key`, `defaultSelectedKey: Key`, `onSelectionChange: (key: Key | null) => void`, `allowsEmptyCollection`, `autoComplete: string`, `shouldCloseOnSelect`, `items: Iterable<T>`
+Also: `defaultValue: Key`, `autoFocus`, `onChange: (value: Key | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `value: Key`, `disabledKeys: Iterable<Key>`, `selectionMode: "single"`, `onSelectionChange: (key: Key | null) => void`, `validationBehavior: "native" | "aria"`, `isRequired`, `isInvalid`, `validate: (value: Key) => ValidationError | true | null | undefined`, `autoComplete: string`, `selectedKey: Key`, `defaultSelectedKey: Key`, `allowsEmptyCollection`, `shouldCloseOnSelect`, `items: Iterable<T>`
 
 ```tsx
 <Select label="Account" items={[{ id: "a", name: "Checking" }]} onChange={(id) => console.log(id)}>
@@ -1613,7 +1717,7 @@ For rows that open to show more, name the `treeColumn` and nest a `Row` after a 
 - `isBorderless?`: `boolean` — Drop the lines between rows
 - `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows, to see many at once. On a phone they reach the edges.
 
-Also: `selectionBehavior: "toggle" | "replace"`, `disabledBehavior: "all" | "selection"`, `onRowAction: (key: Key) => void`, `dragAndDropHooks: DragAndDropHooks`, `disabledKeys: Iterable<Key>`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `shouldSelectOnPressUp`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onExpandedChange: (keys: Set<Key>) => any`, `keyboardNavigationBehavior: "tab" | "arrow"`, `treeColumn: Key`, `sortDescriptor: SortDescriptor`, `onSortChange: (descriptor: SortDescriptor) => any`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`
+Also: `selectionBehavior: "toggle" | "replace"`, `disabledBehavior: "all" | "selection"`, `onRowAction: (key: Key) => void`, `dragAndDropHooks: DragAndDropHooks`, `disabledKeys: Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `escapeKeyBehavior: "none" | "clearSelection"`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `onExpandedChange: (keys: Set<Key>) => any`, `treeColumn: Key`, `sortDescriptor: SortDescriptor`, `onSortChange: (descriptor: SortDescriptor) => any`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`
 
 ```tsx
 <Table aria-label="Transactions" selectionMode="multiple">
@@ -1715,7 +1819,7 @@ Also: `textValue: string`, `colSpan: number`, `focusMode: "cell" | "child"`, `al
 Switches between views in the same place. For separate pages use `NavigationMenu`;
 for filtering one view use `ToggleGroup`.
 
-Also: `isDisabled`, `disabledKeys: Iterable<Key>`, `selectedKey: Key`, `defaultSelectedKey: Key`, `onSelectionChange: (key: Key) => void`, `orientation: "horizontal" | "vertical"`, `keyboardActivation: "manual" | "automatic"`
+Also: `isDisabled`, `disabledKeys: Iterable<Key>`, `onSelectionChange: (key: Key) => void`, `selectedKey: Key`, `defaultSelectedKey: Key`, `orientation: "horizontal" | "vertical"`, `keyboardActivation: "manual" | "automatic"`
 
 ```tsx
 <Tabs defaultSelectedKey="spending">
@@ -1794,7 +1898,7 @@ Labels people can pick, such as categories to filter a list by (`selectionMode`)
 - `variant?`: `"outline" | "ghost"`, default `outline` — `ghost` is quieter, such as for the open pages in a top bar
 - `isWrapped?`: `boolean`, default `true` — Turn off to keep one line that scrolls sideways
 
-Also: `disabledKeys: Iterable<Key>`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onRemove: (keys: Set<Key>) => void`, `items: Iterable<T>`, `renderEmptyState: (props: TagListRenderProps) => ReactNode`
+Also: `disabledKeys: Iterable<Key>`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key) => void`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `onRemove: (keys: Set<Key>) => void`, `items: Iterable<T>`, `renderEmptyState: (props: TagListRenderProps) => ReactNode`
 
 ```tsx
 <TagGroup label="Show" selectionMode="multiple" items={[{ id: "food", name: "Food" }]}>
@@ -1834,7 +1938,7 @@ Several lines of text. For one line use `TextField`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `isDisabled`, `name: string`, `value: string`, `isReadOnly`, `isInvalid`, `validationBehavior: "native" | "aria"`, `isRequired`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`
+Also: `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `isDisabled`, `name: string`, `value: string`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`
 
 ```tsx
 <TextArea label="Notes" onChange={(text) => console.log(text)} />
@@ -1927,7 +2031,7 @@ Also: `isDisabled`, `delay: number`, `closeDelay: number`, `trigger: "focus" | "
 
 Nested items that open and close. For one level use `GridList`.
 
-Also: `selectionBehavior: "toggle" | "replace"`, `renderEmptyState: (props: TreeEmptyStateRenderProps) => ReactNode`, `disabledBehavior: "all" | "selection"`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `onSelectionChange: (keys: Selection) => void`, `shouldSelectOnPressUp`, `onAction: (key: Key) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `dependencies: readonly any[]`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`, `onExpandedChange: (keys: Set<Key>) => any`
+Also: `selectionBehavior: "toggle" | "replace"`, `renderEmptyState: (props: TreeEmptyStateRenderProps) => ReactNode`, `disabledBehavior: "all" | "selection"`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key) => void`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `dependencies: readonly any[]`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`, `onExpandedChange: (keys: Set<Key>) => any`
 
 ```tsx
 <Tree aria-label="Categories" selectionMode="single" defaultExpandedKeys={["food"]}>
@@ -1965,6 +2069,14 @@ The checkbox for a `TreeItem` when the `Tree` allows several selections.
   <TreeItem id="food" textValue="Food"><TreeItemCheckbox /> Food</TreeItem>
 </Tree>
 ```
+
+### BoardMove (type)
+
+Where cards were dropped.
+
+- `cards: string[]`
+- `column: string` — The `id` of the column they are in now
+- `before: string | null` — The card they went above, or `null` for the end of the column
 
 ### ScheduleItem (type)
 

@@ -12,21 +12,24 @@ export interface BlockMenuState {
 }
 
 export interface BlockMenuHandlers {
+  /** The key that opens it */
+  char: "/" | "@";
   find: (query: string) => Block[];
   show: (state: BlockMenuState | null) => void;
 }
 
 export const optionId = (menuId: string, index: number) => `${menuId}-${index}`;
 
-export function blockMenu({ find, show }: BlockMenuHandlers) {
+export function blockMenu({ char, find, show }: BlockMenuHandlers) {
+  const name = char === "/" ? "blockMenu" : "linkMenu";
   return Extension.create({
-    name: "blockMenu",
+    name,
     addProseMirrorPlugins() {
       return [
         Suggestion<Block, Block>({
           editor: this.editor,
-          pluginKey: new PluginKey("blockMenu"),
-          char: "/",
+          pluginKey: new PluginKey(name),
+          char,
           allow: ({ state, range }) =>
             !state.doc.resolve(range.from).parent.type.spec.code,
           items: ({ query }) => find(query),
@@ -89,7 +92,12 @@ export function BlockMenu({ id, props, index }: BlockMenuState & { id: string })
   return createPortal(
     <div {...scopeAttrs} className="ct-editor-menu" style={place} ref={list}>
       <div className="ct-menu">
-        <div className="ct-menu__list" role="listbox" id={id} aria-label="Add a block">
+        <div
+          className="ct-menu__list"
+          role="listbox"
+          id={id}
+          aria-label={props.text.startsWith("@") ? "Link to" : "Add a block"}
+        >
           {props.items.map((block, i) => (
             <div
               key={block.id}

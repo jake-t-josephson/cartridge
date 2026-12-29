@@ -1,10 +1,12 @@
-import type { Editor as TiptapEditor, Range } from "@tiptap/core";
+import type { Editor as TiptapEditor, JSONContent, Range } from "@tiptap/core";
 import {
+  ChevronRight,
   Code2,
   Heading1,
   Heading2,
   Heading3,
   ImagePlus,
+  Info,
   Link2,
   List,
   ListChecks,
@@ -14,19 +16,47 @@ import {
   Pilcrow,
   Quote,
   Table2,
+  TriangleAlert,
 } from "lucide-react";
-import type { EditorLink } from "./editor";
+import type { EditorBlock, EditorLink } from "./editor";
 
 export interface Block {
   id: string;
   label: string;
   words: string;
   Icon: LucideIcon;
-  insert: (editor: TiptapEditor, range: Range) => void;
+  /** `null` keeps the words, and changes the block they are in */
+  insert: (editor: TiptapEditor, range: Range | null) => void;
 }
 
-const start = (editor: TiptapEditor, range: Range) =>
-  editor.chain().focus().deleteRange(range);
+const start = (editor: TiptapEditor, range: Range | null) =>
+  range ? editor.chain().focus().deleteRange(range) : editor.chain().focus();
+
+function insertToggle(editor: TiptapEditor, range: Range | null) {
+  start(editor, range).run();
+  const { $from } = editor.state.selection;
+  const { content } = $from.parent.toJSON() as JSONContent;
+  const title = $from.parent.isTextblock ? content : undefined;
+  const at = $from.depth > 0 ? { from: $from.before(), to: $from.after() } : $from.pos;
+  editor
+    .chain()
+    .insertContentAt(at, {
+      type: "toggle",
+      content: [{ type: "toggleTitle", content: title }, { type: "paragraph" }],
+    })
+    .setTextSelection(
+      (typeof at === "number" ? at : at.from) + 2 + $from.parent.content.size,
+    )
+    .run();
+}
+
+const callout = (id: string, label: string, tone: string, Icon: LucideIcon): Block => ({
+  id,
+  label,
+  words: "box note important info tip alert",
+  Icon,
+  insert: (editor, range) => start(editor, range).wrapIn("callout", { tone }).run(),
+});
 
 const heading = (level: 1 | 2 | 3, Icon: LucideIcon): Block => ({
   id: `heading-${level}`,
@@ -36,7 +66,7 @@ const heading = (level: 1 | 2 | 3, Icon: LucideIcon): Block => ({
   insert: (editor, range) => start(editor, range).setNode("heading", { level }).run(),
 });
 
-const BLOCKS: Block[] = [
+export const BLOCKS: Block[] = [
   {
     id: "text",
     label: "Text",
@@ -68,6 +98,15 @@ const BLOCKS: Block[] = [
     Icon: ListOrdered,
     insert: (editor, range) => start(editor, range).toggleOrderedList().run(),
   },
+  {
+    id: "toggle",
+    label: "Toggle",
+    words: "collapse hide details accordion",
+    Icon: ChevronRight,
+    insert: insertToggle,
+  },
+  callout("callout", "Callout", "info", Info),
+  callout("warning", "Warning", "warning", TriangleAlert),
   {
     id: "table",
     label: "Table",
@@ -110,25 +149,16 @@ const image = (pickImages: () => void): Block => ({
   },
 });
 
-export function findBlocks(
-  query: string,
-  links: EditorLink[],
-  pickImages?: () => void,
-): Block[] {
-  const wanted = query.trim().toLowerCase();
-  const all = pickImages ? [...BLOCKS, image(pickImages)] : BLOCKS;
-  const blocks = all.filter(({ label, words }) =>
-    `${label} ${words}`.toLowerCase().includes(wanted),
-  );
-  const pages = links
-    .filter(({ label }) => wanted !== "" && label.toLowerCase().includes(wanted))
-    .slice(0, 5)
+const matching = (wanted: string, links: EditorLink[], most: number): Block[] =>
+  links
+    .filter(({ label }) => label.toLowerCase().includes(wanted))
+    .slice(0, most)
     .map(({ label, href }) => ({
       id: `link-${href}`,
       label,
       words: "",
       Icon: Link2,
-      insert: (editor: TiptapEditor, range: Range) =>
+      insert: (editor, range) =>
         start(editor, range)
           .insertContent([
             { type: "text", text: label, marks: [{ type: "link", attrs: { href } }] },
@@ -136,5 +166,39 @@ export function findBlocks(
           ])
           .run(),
     }));
-  return [...blocks, ...pages];
+
+const own = ({ id, label, words = "", Icon, onInsert }: EditorBlock): Block => ({
+  id: `own-${id}`,
+  label,
+  words,
+  Icon,
+  insert: (editor, range) => {
+    start(editor, range).run();
+    void Promise.resolve(onInsert()).then(
+      (content) => {
+        if (content && !editor.isDestroyed)
+          editor.chain().focus().insertContent(content).run();
+      },
+      () => undefined,
+    );
+  },
+});
+
+const clean = (query: string) => query.trim().toLowerCase();
+
+export function findBlocks(
+  query: string,
+  links: EditorLink[],
+  pickImages?: () => void,
+  extra: EditorBlock[] = [],
+): Block[] {
+  const wanted = clean(query);
+  const all = [...extra.map(own), ...BLOCKS, ...(pickImages ? [image(pickImages)] : [])];
+  const blocks = all.filter(({ label, words }) =>
+    `${label} ${words}`.toLowerCase().includes(wanted),
+  );
+  return [...blocks, ...(wanted ? matching(wanted, links, 5) : [])];
 }
+
+export const findLinks = (query: string, links: EditorLink[]): Block[] =>
+  matching(clean(query), links, 8);

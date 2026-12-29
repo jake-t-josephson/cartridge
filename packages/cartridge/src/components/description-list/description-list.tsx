@@ -3,6 +3,8 @@ import { cx } from "../../utils/cx";
 
 export interface DescriptionListProps extends Omit<ComponentProps<"dl">, "children"> {
   items: { label: ReactNode; value: ReactNode }[];
+  /** Puts each value right beside its label, without lines, for values people change in place, such as a `Badge isPressable` */
+  isEditable?: boolean;
 }
 
 /**
@@ -11,10 +13,22 @@ export interface DescriptionListProps extends Omit<ComponentProps<"dl">, "childr
  *
  * @example
  * <DescriptionList items={[{ label: "Transactions", value: "128" }, { label: "Budget", value: "$600.00" }]} />
+ *
+ * @example
+ * <DescriptionList isEditable items={[{ label: "Status", value: <Badge isPressable>To do</Badge> }]} />
  */
-export function DescriptionList({ items, className, ...props }: DescriptionListProps) {
+export function DescriptionList({
+  items,
+  isEditable,
+  className,
+  ...props
+}: DescriptionListProps) {
   return (
-    <dl {...props} className={cx("ct-description-list", className)}>
+    <dl
+      {...props}
+      className={cx("ct-description-list", className)}
+      data-editable={isEditable || undefined}
+    >
       {items.map(({ label, value }, i) => (
         <div key={i}>
           <dt>{label}</dt>

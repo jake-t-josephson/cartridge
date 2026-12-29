@@ -4,6 +4,7 @@ import { TableKit } from "@tiptap/extension-table";
 import { MarkdownManager } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
 import { ImageBlock } from "./images";
+import { Callout, Highlight, Toggle, ToggleTitle } from "./rich-blocks";
 
 /** What an `Editor` holds. Save it as JSON; it is the original, and Markdown is a copy. */
 export type EditorValue = JSONContent;
@@ -35,6 +36,10 @@ export const contentExtensions = [
   }),
   TableKit.configure({ table: { resizable: false } }),
   ImageBlock,
+  Callout,
+  Toggle,
+  ToggleTitle,
+  Highlight,
 ];
 
 let manager: MarkdownManager | undefined;

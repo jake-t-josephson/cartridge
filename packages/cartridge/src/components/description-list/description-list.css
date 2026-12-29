@@ -23,4 +23,25 @@
     font-variant-numeric: tabular-nums;
     text-align: end;
   }
+
+  .ct-description-list[data-editable] > div {
+    justify-content: flex-start;
+    align-items: center;
+    gap: var(--ct-space-3);
+    border: none;
+    padding-block: var(--ct-space-1);
+    min-block-size: 32px;
+  }
+
+  .ct-description-list[data-editable] dt {
+    flex: 0 0 7em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ct-description-list[data-editable] dd {
+    flex: 1;
+    min-inline-size: 0;
+    text-align: start;
+  }
 }

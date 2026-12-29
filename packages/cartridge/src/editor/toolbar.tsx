@@ -2,7 +2,10 @@ import type { ChainedCommands, Editor as TiptapEditor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import {
   Bold,
+  ChevronDown,
   Code,
+  Ellipsis,
+  Highlighter,
   Italic,
   Link2,
   List,
@@ -22,7 +25,10 @@ import { Dialog } from "../components/dialog";
 import { Menu, MenuItem, MenuTrigger } from "../components/menu";
 import { Separator } from "../components/separator";
 import { TextField } from "../components/text-field";
+import { TURN_INTO, canTurn, currentBlock, turnInto } from "./block-actions";
+import { BlockActions } from "./block-handle";
 import { findBlocks } from "./blocks";
+import type { EditorBlock } from "./editor";
 
 interface Mark {
   name: string;
@@ -42,6 +48,12 @@ const TOGGLES: Mark[][] = [
       run: (c) => c.toggleStrike(),
     },
     { name: "code", label: "Code", Icon: Code, run: (c) => c.toggleCode() },
+    {
+      name: "highlight",
+      label: "Highlight",
+      Icon: Highlighter,
+      run: (c) => c.toggleMark("highlight"),
+    },
   ],
   [
     {
@@ -144,13 +156,140 @@ const tableActions = [
   { id: "deleteTable", label: "Remove the table" },
 ] as const;
 
+function ToggleGroupButtons({
+  editor,
+  marks,
+  active,
+}: {
+  editor: TiptapEditor;
+  marks: Mark[];
+  active: string[];
+}) {
+  return marks.map(({ name, label, Icon, run }) => (
+    <ToggleButton
+      key={name}
+      variant="ghost"
+      size="sm"
+      isIconOnly
+      aria-label={label}
+      isSelected={active.includes(name)}
+      onChange={() => run(editor.chain().focus()).run()}
+    >
+      <Icon size={16} aria-hidden="true" />
+    </ToggleButton>
+  ));
+}
+
+const NAMES: Record<string, string> = {
+  paragraph: "text",
+  taskList: "checklist",
+  bulletList: "bullets",
+  orderedList: "numbers",
+  blockquote: "quote",
+  codeBlock: "code",
+};
+
+/** The buttons over the words that are picked. */
+export function SelectionToolbar({ editor }: { editor: TiptapEditor }) {
+  const now = useEditorState({
+    editor,
+    selector: ({ editor: e }) => {
+      const node = e.state.doc.nodeAt(currentBlock(e));
+      const type = node?.type.name ?? "paragraph";
+      return {
+        active: TOGGLES[0]!.filter(({ name }) => e.isActive(name)).map((m) => m.name),
+        block:
+          type === "heading" ? `heading-${node!.attrs.level}` : (NAMES[type] ?? type),
+        isLink: e.isActive("link"),
+        isImage: e.isActive("image"),
+        canTurn: canTurn(e, currentBlock(e)),
+      };
+    },
+  });
+  if (now.isImage)
+    return (
+      <Toolbar aria-label="Image" className="ct-editor__toolbar">
+        <ImageButtons editor={editor} />
+      </Toolbar>
+    );
+  return (
+    <Toolbar aria-label="Formatting" className="ct-editor__toolbar">
+      {now.canTurn && (
+        <>
+          <MenuTrigger>
+            <Button variant="ghost" size="sm">
+              {TURN_INTO.find(({ id }) => id === now.block)?.label ?? "Turn into"}
+              <ChevronDown size={14} aria-hidden="true" />
+            </Button>
+            <Menu
+              aria-label="Turn into"
+              onAction={(id) => turnInto(editor, currentBlock(editor), String(id))}
+            >
+              {TURN_INTO.map(({ id, label, Icon }) => (
+                <MenuItem key={id} id={id} textValue={label}>
+                  <span className="ct-editor__block">
+                    <Icon size={16} aria-hidden="true" />
+                    {label}
+                  </span>
+                </MenuItem>
+              ))}
+            </Menu>
+          </MenuTrigger>
+          <Separator orientation="vertical" />
+        </>
+      )}
+      <ToggleGroupButtons editor={editor} marks={TOGGLES[0]!} active={now.active} />
+      <LinkButton editor={editor} isLink={now.isLink} />
+    </Toolbar>
+  );
+}
+
+function LinkButton({ editor, isLink }: { editor: TiptapEditor; isLink: boolean }) {
+  return (
+    <DialogTrigger>
+      <Button
+        variant="ghost"
+        size="sm"
+        isIconOnly
+        aria-label={isLink ? "Change link" : "Link"}
+      >
+        <Link2 size={16} aria-hidden="true" />
+      </Button>
+      <LinkDialog editor={editor} />
+    </DialogTrigger>
+  );
+}
+
+function ImageButtons({ editor }: { editor: TiptapEditor }) {
+  return (
+    <>
+      <DialogTrigger>
+        <Button variant="ghost" size="sm">
+          Describe
+        </Button>
+        <DescribeDialog editor={editor} />
+      </DialogTrigger>
+      <Button
+        variant="ghost"
+        size="sm"
+        isIconOnly
+        aria-label="Remove image"
+        onPress={() => editor.chain().focus().deleteSelection().run()}
+      >
+        <Trash2 size={16} aria-hidden="true" />
+      </Button>
+    </>
+  );
+}
+
 interface EditorToolbarProps {
   editor: TiptapEditor;
   pickImages?: () => void;
+  extra?: EditorBlock[];
 }
 
-export function EditorToolbar({ editor, pickImages }: EditorToolbarProps) {
-  const blocks = findBlocks("", [], pickImages);
+export function EditorToolbar({ editor, pickImages, extra }: EditorToolbarProps) {
+  const blocks = findBlocks("", [], pickImages, extra);
   const now = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -160,6 +299,7 @@ export function EditorToolbar({ editor, pickImages }: EditorToolbarProps) {
       isLink: e.isActive("link"),
       isTable: e.isActive("table"),
       isImage: e.isActive("image"),
+      block: currentBlock(e),
       canUndo: e.can().undo(),
       canRedo: e.can().redo(),
     }),
@@ -191,52 +331,25 @@ export function EditorToolbar({ editor, pickImages }: EditorToolbarProps) {
       {TOGGLES.map((group) => (
         <div className="ct-editor__group" key={group[0]!.name}>
           <Separator orientation="vertical" />
-          {group.map(({ name, label, Icon, run }) => (
-            <ToggleButton
-              key={name}
-              variant="ghost"
-              size="sm"
-              isIconOnly
-              aria-label={label}
-              isSelected={now.active.includes(name)}
-              onChange={() => run(editor.chain().focus()).run()}
-            >
-              <Icon size={16} aria-hidden="true" />
-            </ToggleButton>
-          ))}
+          <ToggleGroupButtons editor={editor} marks={group} active={now.active} />
         </div>
       ))}
       <div className="ct-editor__group">
-        <DialogTrigger>
+        <LinkButton editor={editor} isLink={now.isLink} />
+        {now.isImage && <ImageButtons editor={editor} />}
+        <MenuTrigger>
           <Button
             variant="ghost"
             size="sm"
             isIconOnly
-            aria-label={now.isLink ? "Change link" : "Link"}
+            aria-label="Move or change this block"
           >
-            <Link2 size={16} aria-hidden="true" />
+            <Ellipsis size={16} aria-hidden="true" />
           </Button>
-          <LinkDialog editor={editor} />
-        </DialogTrigger>
-        {now.isImage && (
-          <>
-            <DialogTrigger>
-              <Button variant="ghost" size="sm">
-                Describe
-              </Button>
-              <DescribeDialog editor={editor} />
-            </DialogTrigger>
-            <Button
-              variant="ghost"
-              size="sm"
-              isIconOnly
-              aria-label="Remove image"
-              onPress={() => editor.chain().focus().deleteSelection().run()}
-            >
-              <Trash2 size={16} aria-hidden="true" />
-            </Button>
-          </>
-        )}
+          <Menu aria-label="Move or change this block">
+            <BlockActions editor={editor} pos={now.block} />
+          </Menu>
+        </MenuTrigger>
         {now.isTable && (
           <MenuTrigger>
             <Button variant="ghost" size="sm">

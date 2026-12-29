@@ -1,0 +1,61 @@
+import {
+  TextArea,
+  TextField,
+  type TextFieldProps,
+  composeRenderProps,
+} from "react-aria-components";
+import type { RefAttributes } from "react";
+import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
+
+export interface TitleFieldProps
+  extends
+    Omit<TextFieldProps, "type" | "pattern" | "children">,
+    RefAttributes<HTMLDivElement> {
+  /** What it names, such as "Title". For screen readers. */
+  "aria-label": string;
+  /** `lg` is a page's title, `md` one in a dialog */
+  size?: Extract<Size, "md" | "lg">;
+  placeholder?: string;
+  /** Runs on Enter, such as to go on to the text under it. A title is always one line of text. */
+  onSubmit?: () => void;
+}
+
+/**
+ * A page's own title, changed in place: it looks like a heading, without a box, and long ones
+ * continue on the next line. For any other text use `TextField`. Don't give the `Page` a
+ * `title` too.
+ *
+ * @example
+ * <TitleField aria-label="Title" placeholder="Untitled" defaultValue="Weekend plans" onChange={(text) => console.log(text)} />
+ */
+export function TitleField({
+  size = "lg",
+  placeholder,
+  className,
+  onChange,
+  onSubmit,
+  ...props
+}: TitleFieldProps) {
+  return (
+    <TextField
+      {...props}
+      onChange={onChange && ((text) => onChange(text.replace(/\s*\n\s*/g, " ")))}
+      className={composeRenderProps(className, (cls) => cx("ct-title-field", cls))}
+      data-size={size}
+    >
+      <TextArea
+        className="ct-title-field__text"
+        rows={1}
+        placeholder={placeholder}
+        enterKeyHint="done"
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          if (onSubmit) onSubmit();
+          else event.currentTarget.blur();
+        }}
+      />
+    </TextField>
+  );
+}

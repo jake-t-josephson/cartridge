@@ -246,11 +246,187 @@
     background-color: color-mix(in srgb, var(--ct-primary) 16%, transparent);
   }
 
-  .ct-editor__text p.is-editor-empty:first-child::before {
+  .ct-editor__text :is(.is-empty, .is-editor-empty)[data-placeholder]::before {
     float: inline-start;
     block-size: 0;
     pointer-events: none;
     content: attr(data-placeholder);
     color: var(--ct-fg-muted);
+  }
+
+  .ct-editor__text mark {
+    border-radius: var(--ct-radius-check);
+    background-color: color-mix(in srgb, var(--ct-warning) 35%, transparent);
+    padding-inline: 2px;
+    color: inherit;
+  }
+
+  .ct-editor__callout {
+    --ct-callout: var(--ct-info);
+    border-radius: var(--ct-radius-md);
+
+    border-inline-start: var(--ct-space-1) solid var(--ct-callout);
+    background-color: color-mix(in srgb, var(--ct-callout) 10%, transparent);
+    padding: var(--ct-space-3) var(--ct-space-4);
+  }
+
+  .ct-editor__callout[data-tone="success"] {
+    --ct-callout: var(--ct-success);
+  }
+
+  .ct-editor__callout[data-tone="warning"] {
+    --ct-callout: var(--ct-warning);
+  }
+
+  .ct-editor__callout[data-tone="danger"] {
+    --ct-callout: var(--ct-danger);
+  }
+
+  .ct-editor__callout > * + * {
+    margin-block-start: var(--ct-space-2);
+  }
+
+  .ct-editor__toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-editor__toggle > div {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .ct-editor__toggle > div > * + * {
+    margin-block-start: var(--ct-space-2);
+  }
+
+  .ct-editor__toggle:not([data-open]) > div > :not(:first-child) {
+    display: none;
+  }
+
+  .ct-editor__toggle-title {
+    font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-editor__toggle-button {
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+    border: none;
+    border-radius: var(--ct-radius-check);
+    background: none;
+    padding: 0;
+    inline-size: 24px;
+    block-size: calc(1em * var(--ct-line-height-relaxed));
+    color: var(--ct-fg-muted);
+    font-size: inherit;
+  }
+
+  .ct-editor__toggle-button::before {
+    position: absolute;
+    transition: rotate var(--ct-dur-fast) var(--ct-ease);
+    margin: auto;
+    inset: 0;
+    border-inline-start: 7px solid currentcolor;
+    border-block: 5px solid transparent;
+    inline-size: 0;
+    block-size: 0;
+    content: "";
+  }
+
+  .ct-editor__toggle[data-open] > .ct-editor__toggle-button::before {
+    rotate: 90deg;
+  }
+
+  .ct-editor__toggle-button:focus-visible {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+  }
+
+  @media (hover: hover) {
+    .ct-editor__toggle-button:hover {
+      background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
+    }
+  }
+
+  .ct-editor[data-plain] {
+    position: relative;
+  }
+
+  .ct-editor__floating {
+    position: absolute;
+    visibility: hidden;
+    z-index: 3;
+    inline-size: max-content;
+    max-inline-size: 100%;
+  }
+
+  .ct-editor__floating[data-shown] {
+    visibility: visible;
+  }
+
+  .ct-editor__floating .ct-editor__toolbar {
+    position: static;
+    box-shadow: var(--ct-float-shadow);
+    border: var(--ct-float-border);
+    background-color: var(--ct-surface);
+  }
+
+  .ct-editor__floating .ct-separator {
+    block-size: var(--ct-space-4);
+  }
+
+  .ct-editor__handle {
+    display: flex;
+    position: absolute;
+    translate: 0 -50%;
+    z-index: 2;
+    inset-inline-end: 100%;
+    padding-inline-end: var(--ct-space-1);
+  }
+
+  .ct-editor__handle > button {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border: none;
+    border-radius: var(--ct-radius-check);
+    background: none;
+    padding: 0;
+    inline-size: 20px;
+    block-size: 24px;
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-editor__handle > button[draggable] {
+    cursor: grab;
+  }
+
+  .ct-editor__handle > button:hover,
+  .ct-editor__handle > button[aria-expanded="true"] {
+    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+  }
+
+  .ct-editor__text .ProseMirror-dropcursor,
+  .prosemirror-dropcursor-block {
+    color: var(--ct-primary);
+  }
+
+  @media (max-width: 767px) {
+    .ct-editor[data-plain] .ct-editor__toolbar {
+      flex-wrap: nowrap;
+      margin-inline: calc(-1 * var(--ct-bleed, 0px));
+      border: none;
+      border-radius: 0;
+      border-block-end: var(--ct-box-w) solid var(--ct-rule);
+      padding-inline: var(--ct-bleed, 0px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .ct-editor[data-plain] .ct-editor__toolbar > *,
+    .ct-editor[data-plain] .ct-editor__group > * {
+      flex-shrink: 0;
+    }
   }
 }

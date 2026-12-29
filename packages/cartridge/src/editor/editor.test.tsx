@@ -2,7 +2,8 @@
 import { Editor as TiptapEditor } from "@tiptap/core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { findBlocks } from "./blocks";
+import { duplicateBlock, moveBlock, turnInto } from "./block-actions";
+import { findBlocks, findLinks } from "./blocks";
 import {
   checklistOf,
   contentExtensions,
@@ -79,6 +80,85 @@ describe("blocks", () => {
     expect(findBlocks("todo", links).map((b) => b.label)).toEqual(["Checklist"]);
     expect(findBlocks("oil", links).map((b) => b.label)).toEqual(["Oil change"]);
     expect(findBlocks("", links).some((b) => b.id.startsWith("link-"))).toBe(false);
+  });
+});
+
+describe("richer blocks", () => {
+  const RICH = `<details>
+<summary>Packing **list**</summary>
+
+Socks
+
+- One
+- Two
+
+<details>
+<summary>Inside</summary>
+
+Deep
+
+</details>
+
+</details>
+
+> [!WARNING]
+> Passport runs out
+>
+> - Renew it
+
+> A plain quote
+
+Some ==bright== words`;
+  const open = (text: string) =>
+    new TiptapEditor({ extensions: contentExtensions, content: fromMarkdown(text) });
+  const wordsOf = (editor: TiptapEditor) => toMarkdown(editor.getJSON());
+
+  it("keeps toggles, callouts and highlights in Markdown", () => {
+    const value = fromMarkdown(RICH);
+    expect(value.content?.map(({ type }) => type)).toEqual([
+      "toggle",
+      "callout",
+      "blockquote",
+      "paragraph",
+    ]);
+    expect(value.content?.[1]?.attrs?.tone).toBe("warning");
+    expect(toMarkdown(value)).toBe(RICH);
+  });
+  it("moves and copies blocks, and stops at the ends", () => {
+    const editor = open("One\n\nTwo");
+    expect(moveBlock(editor, 0, -1)).toBe(false);
+    expect(moveBlock(editor, 0, 1)).toBe(true);
+    expect(wordsOf(editor)).toBe("Two\n\nOne");
+    expect(moveBlock(editor, 5, 1)).toBe(false);
+    duplicateBlock(editor, 0);
+    expect(wordsOf(editor)).toBe("Two\n\nTwo\n\nOne");
+    editor.destroy();
+  });
+  it("turns one kind into another and keeps the words", () => {
+    const editor = open("Pack **socks**\n\nAfter");
+    const steps: [string, string][] = [
+      ["heading-2", "## Pack **socks**"],
+      ["checklist", "- [ ] Pack **socks**"],
+      ["callout", "> [!NOTE]\n> Pack **socks**"],
+      ["toggle", "<details>\n<summary>Pack **socks**</summary>"],
+      ["text", "Pack **socks**"],
+    ];
+    for (const [id, expected] of steps) {
+      turnInto(editor, 0, id);
+      expect(wordsOf(editor), id).toContain(expected);
+      expect(wordsOf(editor), id).toContain("After");
+    }
+    editor.destroy();
+  });
+  it("links with @, and has room for your own blocks", () => {
+    const links = [{ label: "Oil change", href: "/w/1" }];
+    expect(findLinks("", links).map((b) => b.label)).toEqual(["Oil change"]);
+    const mine = { id: "page", label: "New page", Icon: () => null, onInsert: () => {} };
+    expect(findBlocks("", [], undefined, [mine as never])[0]?.label).toBe("New page");
+  });
+  it("has no bar until words are picked when it is plain", () => {
+    const { container } = render(<Editor aria-label="Page" isPlain />);
+    expect(container.querySelector(".ct-editor__floating[data-shown]")).toBeNull();
   });
 });
 

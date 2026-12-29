@@ -1,18 +1,34 @@
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
+import type { LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, type RefAttributes } from "react";
 import { cx } from "../utils/cx";
+import { useIsPhone } from "../utils/use-is-phone";
+import { BlockKeys } from "./block-actions";
+import { BlockHandle } from "./block-handle";
 import { BlockMenu, type BlockMenuState, blockMenu, optionId } from "./block-menu";
-import { findBlocks } from "./blocks";
-import { contentExtensions, type EditorValue } from "./document";
+import { findBlocks, findLinks } from "./blocks";
+import { contentExtensions, type EditorValue, fromMarkdown } from "./document";
+import { FloatingBar } from "./floating-bar";
 import { ImageBlock, ImagesWaiting, addImages, hasWords, imagesIn } from "./images";
 import { type IsLinkDone, LinkedLines } from "./linked-lines";
-import { EditorToolbar } from "./toolbar";
+import { EditorToolbar, SelectionToolbar } from "./toolbar";
 
 /** Something people can link to by typing `/` and part of its name. */
 export interface EditorLink {
   label: string;
   href: string;
+}
+
+/** A choice of your own in the `/` menu, such as a new page. */
+export interface EditorBlock {
+  id: string;
+  label: string;
+  /** Other words people may type to find it */
+  words?: string;
+  Icon: LucideIcon;
+  /** Runs when it's picked. What it returns goes where the cursor is. */
+  onInsert: () => EditorValue | void | Promise<EditorValue | void>;
 }
 
 export interface EditorProps extends RefAttributes<HTMLDivElement> {
@@ -23,8 +39,12 @@ export interface EditorProps extends RefAttributes<HTMLDivElement> {
   /** Runs after every change. Wait for a pause before you save. */
   onChange?: (value: EditorValue) => void;
   placeholder?: string;
-  /** Your own pages, offered in the `/` menu */
+  /** Your own pages, offered after `@` and in the `/` menu */
   links?: EditorLink[];
+  /** Your own choices, first in the `/` menu */
+  blocks?: EditorBlock[];
+  /** Makes it part of the page, for a page that is mostly writing: no bar on top, a small one over the words you pick, and a handle beside each block to move or change it. On a phone the bar is there, on one line. Don't put it in a `Card`. */
+  isPlain?: boolean;
   /** Runs when a link to your own site is pressed, so your router can open it */
   onLinkPress?: (href: string) => void;
   /** Whether what an address points to is finished, or `undefined` if it isn't something you can finish. A checklist line linking there shows this instead of its own tick. Keep the same function until an answer changes. */
@@ -42,16 +62,36 @@ export interface EditorProps extends RefAttributes<HTMLDivElement> {
   className?: string;
 }
 
+const MARKDOWN = [
+  /^#{1,3} \S/m,
+  /^\s*[-*] (\[[ x]\] )?\S.*\n\s*[-*] /m,
+  /^1\. \S.*\n2\. /m,
+  /^```/m,
+  /^> \S/m,
+  /\*\*\S[^*\n]*\*\*/,
+  /\[[^\]\n]+\]\([^)\s]+\)/,
+  /^\|.*\|\n\|[ :|-]+\|/m,
+];
+const looksLikeMarkdown = (text: string) => MARKDOWN.some((mark) => mark.test(text));
+
 /**
  * Writing with headings, checklists, tables and links. Typing `/` adds a block, and Markdown
  * such as `# ` or `- ` works as you type. With `onAddImage`, images can be picked, pasted or
- * dropped in. For a short plain note use `TextArea`.
+ * dropped in. Markdown can be pasted, `@` links to one of your `links`, and Alt+Shift with an
+ * arrow moves a block. For a short plain note use `TextArea`.
  *
  * @example
  * <Editor
  *   aria-label="Page"
  *   placeholder="Write something, or type / to add a block"
  *   onChange={(value) => console.log(value)}
+ * />
+ *
+ * @example
+ * <Editor
+ *   aria-label="Page"
+ *   isPlain
+ *   blocks={[{ id: "today", label: "Today's date", Icon: Calendar, onInsert: () => ({ type: "text", text: "January 12" }) }]}
  * />
  *
  * @example
@@ -63,6 +103,8 @@ export function Editor({
   onChange,
   placeholder,
   links = [],
+  blocks = [],
+  isPlain = false,
   onLinkPress,
   isLinkDone,
   onLinkDoneChange,
@@ -74,6 +116,8 @@ export function Editor({
   ref,
 }: EditorProps) {
   const menuId = useId();
+  const isPhone = useIsPhone();
+  const isBare = isPlain && !isPhone;
   const [menu, setMenu] = useState<BlockMenuState | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const canAddImages = Boolean(onAddImage) && !isReadOnly;
@@ -82,6 +126,7 @@ export function Editor({
   const now = {
     onChange,
     links,
+    blocks,
     onLinkPress,
     isLinkDone,
     onLinkDoneChange,
@@ -100,13 +145,28 @@ export function Editor({
         load: (src) => latest.current.onLoadImage?.(src) ?? Promise.resolve(src),
       }),
       ImagesWaiting,
-      Placeholder.configure({ placeholder: placeholder ?? "" }),
+      Placeholder.configure({
+        includeChildren: true,
+        placeholder: ({ node, editor: { isEmpty } }) => {
+          if (node.type.name === "heading") return `Heading ${node.attrs.level}`;
+          if (node.type.name === "toggleTitle") return "Toggle";
+          return isEmpty ? (placeholder ?? "") : "";
+        },
+      }),
+      BlockKeys,
       blockMenu({
+        char: "@",
+        find: (query) => findLinks(query, latest.current.links),
+        show: setMenu,
+      }),
+      blockMenu({
+        char: "/",
         find: (query) =>
           findBlocks(
             query,
             latest.current.links,
             latest.current.onAddImage && pickImages,
+            latest.current.blocks,
           ),
         show: setMenu,
       }),
@@ -121,7 +181,14 @@ export function Editor({
         "aria-multiline": "true",
         "aria-label": label,
       },
-      handlePaste: (_view, event) => {
+      handlePaste: (view, event) => {
+        const text = event.clipboardData?.getData("text/plain") ?? "";
+        const isRich = Boolean(event.clipboardData?.getData("text/html"));
+        const isCode = view.state.selection.$from.parent.type.spec.code;
+        if (!isRich && !isCode && looksLikeMarkdown(text)) {
+          editor.commands.insertContent(fromMarkdown(text).content ?? []);
+          return true;
+        }
         const images = imagesIn(event.clipboardData?.files);
         const save = latest.current.onAddImage;
         if (!save || images.length === 0) return false;
@@ -185,10 +252,20 @@ export function Editor({
       ref={ref}
       className={cx("ct-editor", className)}
       data-readonly={isReadOnly || undefined}
+      data-plain={isPlain || undefined}
     >
-      {!isReadOnly && (
+      {!isReadOnly && isBare && (
+        <>
+          <FloatingBar editor={editor}>
+            <SelectionToolbar editor={editor} />
+          </FloatingBar>
+          <BlockHandle editor={editor} />
+        </>
+      )}
+      {!isReadOnly && !isBare && (
         <EditorToolbar
           editor={editor}
+          extra={blocks}
           pickImages={canAddImages ? pickImages : undefined}
         />
       )}

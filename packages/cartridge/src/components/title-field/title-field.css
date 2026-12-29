@@ -1,0 +1,33 @@
+@layer cartridge.components {
+  .ct-title-field {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .ct-title-field__text {
+    display: block;
+    outline: none;
+    border: none;
+    border-radius: var(--ct-radius-check);
+    background: none;
+    padding: 0;
+    inline-size: 100%;
+    field-sizing: content;
+    overflow: hidden;
+    resize: none;
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-heavy);
+    font-size: var(--ct-text-2xl);
+    line-height: var(--ct-line-height-tight);
+    font-family: var(--ct-font-body);
+    overflow-wrap: anywhere;
+  }
+
+  .ct-title-field[data-size="md"] .ct-title-field__text {
+    font-size: var(--ct-text-xl);
+  }
+
+  .ct-title-field__text::placeholder {
+    color: var(--ct-fg-muted);
+  }
+}
