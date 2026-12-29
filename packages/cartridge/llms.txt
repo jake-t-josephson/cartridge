@@ -106,6 +106,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 | A status / a message on the page / a passing message | `Badge` / `Alert` / `toastQueue` |
 | A level / work in progress | `Meter` / `ProgressBar` |
 | A calendar of events by hour / of whole weeks / as a list by day | `Schedule` / `ScheduleMonth` / `ScheduleList` |
+| Swipe between weeks, months or pages on a phone | `SwipeView` |
 | Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
 
 ## Components
@@ -1230,6 +1231,27 @@ Scrolls its content inside a fixed size. Give it an `aria-label`.
 </ScrollArea>
 ```
 
+### SwipeView
+
+Swipe sideways on a phone to go back or forward, such as between weeks. Up and down still
+scrolls. With a mouse, show buttons too.
+
+- `previousLabel`: `string` — What swiping right goes to, such as "Previous week". Also a button for screen readers and keyboards.
+- `nextLabel`: `string` — What swiping left goes to, such as "Next week"
+- `onPrevious`: `() => void`
+- `onNext`: `() => void`
+
+```tsx
+<SwipeView
+  previousLabel="Previous month"
+  nextLabel="Next month"
+  onPrevious={() => console.log("previous")}
+  onNext={() => console.log("next")}
+>
+  <ScheduleMonth label="January 2027" month="2027-01" items={[]} />
+</SwipeView>
+```
+
 ### Schedule
 
 Days hour by hour, with things that have no hour along the top. Overlapping items share
@@ -1239,8 +1261,9 @@ the width. Seven days fit on a phone, with short names. To read a few days use `
 - `days`: `string[]` — The days to show side by side, "YYYY-MM-DD". One for a day, seven for a week.
 - `items`: `ScheduleItem[]`
 - `firstHour?`: `number`, default `7` — The hour at the top when it opens
+- `maxItems?`: `number` — Things without an hour in a day before the rest become "+2", which opens them. Leave out for all.
 - `now?`: `Date` — The current time. Defaults to the clock.
-- `onAdd?`: `(date: string, time: string) => void` — Pressing an empty hour. Gets "YYYY-MM-DD" and "HH:MM". Give another way to add, since keyboards skip these.
+- `onAdd?`: `(date: string, time: string, endTime?: string) => void` — Pressing an empty hour. Gets "YYYY-MM-DD" and "HH:MM". Dragging over a stretch (after a hold on touch) also gives its end, "00:00" for midnight. Give another way to add, since keyboards skip these.
 - `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
 - `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
 - `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".

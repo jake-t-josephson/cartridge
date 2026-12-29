@@ -10,6 +10,7 @@ import {
 } from "react";
 import { Button, Link } from "react-aria-components";
 import { cx } from "../../utils/cx";
+import { ChevronDown } from "lucide-react";
 import { Checkbox } from "../checkbox/checkbox";
 import {
   atNoon,
@@ -21,6 +22,7 @@ import {
   placeDay,
   weekOf,
 } from "./layout";
+import { useRange } from "./use-range";
 
 /** One thing in a `Schedule` or `ScheduleMonth`. */
 export interface ScheduleItem {
@@ -75,6 +77,8 @@ const clock = (time: string, isTwentyFourHour = false) => {
   const half = hour < 12 ? "AM" : "PM";
   return `${hour % 12 || 12}${minute ? `:${pad(minute)}` : ""} ${half}`;
 };
+const timeAt = (minutes: number) =>
+  `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
 const longDay = (date: string) =>
   atNoon(date).toLocaleDateString("en-US", {
     weekday: "long",
@@ -183,10 +187,16 @@ export interface ScheduleProps extends Actions, Clock {
   items: ScheduleItem[];
   /** The hour at the top when it opens */
   firstHour?: number;
+  /** Things without an hour in a day before the rest become "+2", which opens them. Leave out for all. */
+  maxItems?: number;
   /** The current time. Defaults to the clock. */
   now?: Date;
-  /** Pressing an empty hour. Gets "YYYY-MM-DD" and "HH:MM". Give another way to add, since keyboards skip these. */
-  onAdd?: (date: string, time: string) => void;
+  /**
+   * Pressing an empty hour. Gets "YYYY-MM-DD" and "HH:MM". Dragging over a stretch (after a hold
+   * on touch) also gives its end, "00:00" for midnight. Give another way to add, since keyboards
+   * skip these.
+   */
+  onAdd?: (date: string, time: string, endTime?: string) => void;
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }
@@ -215,6 +225,7 @@ export function Schedule({
   days,
   items,
   firstHour = 7,
+  maxItems = Infinity,
   isTwentyFourHour,
   now: fixedNow,
   onAction,
@@ -227,10 +238,15 @@ export function Schedule({
   const now = useNow(fixedNow);
   const today = isoDay(now);
   const hours = useRef<HTMLDivElement>(null);
-  const hasUntimed = items.some(
-    (item) => !item.startTime && days.some((date) => isOn(item, date)),
+  const { range, start, wasMarked } = useRange(
+    hours,
+    onAdd && (({ date, from, to }) => onAdd(date, timeAt(from), timeAt(to))),
   );
   const entry = { onAction, onDoneChange, isTwentyFourHour };
+  const [isAllShown, setIsAllShown] = useState(false);
+  const untimedOn = (date: string) =>
+    items.filter((item) => !item.startTime && isOn(item, date));
+  const isLong = days.some((date) => untimedOn(date).length > maxItems);
 
   useLayoutEffect(() => {
     const element = hours.current;
@@ -247,10 +263,25 @@ export function Schedule({
       style={{ "--ct-schedule-days": days.length } as CSSProperties}
     >
       <div className="ct-schedule__top">
-        <div className="ct-schedule__corner">{hasUntimed && "Any time"}</div>
+        <div className="ct-schedule__corner">
+          {days.some((date) => untimedOn(date).length > 0) && "Any time"}
+          {isLong && (
+            <Button
+              className="ct-schedule__fold"
+              aria-label="Show everything without an hour"
+              aria-expanded={isAllShown}
+              onPress={() => setIsAllShown(!isAllShown)}
+            >
+              <ChevronDown aria-hidden />
+            </Button>
+          )}
+        </div>
         {days.map((date) => {
           const day = atNoon(date);
           const weekday = day.toLocaleDateString("en-US", { weekday: "short" });
+          const own = untimedOn(date);
+          const shown =
+            isAllShown || own.length <= maxItems ? own : own.slice(0, maxItems - 1);
           const name = (
             <>
               <span>{weekday}</span> <span>{day.getDate()}</span>
@@ -275,11 +306,18 @@ export function Schedule({
               ) : (
                 <span className="ct-schedule__day-name">{name}</span>
               )}
-              {items
-                .filter((item) => !item.startTime && isOn(item, date))
-                .map((item) => (
-                  <Entry key={item.id} item={item} {...entry} />
-                ))}
+              {shown.map((item) => (
+                <Entry key={item.id} item={item} {...entry} />
+              ))}
+              {shown.length < own.length && (
+                <Button
+                  className="ct-schedule-month__more"
+                  aria-label={`+${own.length - shown.length} more on ${longDay(date)}`}
+                  onPress={() => setIsAllShown(true)}
+                >
+                  +{own.length - shown.length}
+                </Button>
+              )}
             </div>
           );
         })}
@@ -296,6 +334,7 @@ export function Schedule({
             role="group"
             aria-label={`${longDay(date)}, by hour`}
             className="ct-schedule__day"
+            onPointerDownCapture={(event) => start(date, event)}
           >
             {onAdd &&
               HOURS.map((hour) => (
@@ -304,7 +343,7 @@ export function Schedule({
                   excludeFromTabOrder
                   className="ct-schedule__slot"
                   aria-label={`Add on ${longDay(date)} at ${clock(`${hour}:00`, isTwentyFourHour)}`}
-                  onPress={() => onAdd(date, `${pad(hour)}:00`)}
+                  onPress={() => wasMarked.current || onAdd(date, `${pad(hour)}:00`)}
                 />
               ))}
             {placeDay(items, date).map(({ item, from, to, lane, lanes }) => (
@@ -322,6 +361,19 @@ export function Schedule({
                 }}
               />
             ))}
+            {range?.date === date && (
+              <div
+                className="ct-schedule__range"
+                aria-hidden="true"
+                style={{
+                  insetBlockStart: `${(range.from / DAY_MINUTES) * 100}%`,
+                  blockSize: `${((range.to - range.from) / DAY_MINUTES) * 100}%`,
+                }}
+              >
+                {clock(timeAt(range.from), isTwentyFourHour)} –{" "}
+                {clock(timeAt(range.to), isTwentyFourHour)}
+              </div>
+            )}
             {date === today && (
               <div
                 className="ct-schedule__now"

@@ -99,3 +99,12 @@ export function weekOf(date: string): string[] {
   const start = shiftDay(date, -atNoon(date).getDay());
   return Array.from({ length: 7 }, (_, d) => shiftDay(start, d));
 }
+
+const STEP = 15;
+
+/** The stretch between where a drag began and where it is, in quarter hours */
+export function rangeFrom(anchor: number, at: number) {
+  const end = Math.max(0, Math.min(DAY_MINUTES, Math.round(at / STEP) * STEP));
+  if (end < anchor) return { from: end, to: anchor };
+  return { from: anchor, to: Math.max(end, anchor + STEP) };
+}

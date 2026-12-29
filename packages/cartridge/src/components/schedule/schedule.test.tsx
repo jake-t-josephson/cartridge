@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { monthWeeks, placeDay, weekOf } from "./layout";
 import { Schedule, ScheduleList, ScheduleMonth } from "./schedule";
@@ -124,4 +124,89 @@ it("lists days with times on a 24-hour clock", async () => {
   expect(
     screen.getByRole("group", { name: "Wednesday, January 13" }).textContent,
   ).toContain("Nothing planned");
+});
+
+describe("marking a stretch of time", () => {
+  const point = (y: number, pointerType: string) => ({
+    clientX: 5,
+    clientY: y,
+    pointerId: 1,
+    pointerType,
+    button: 0,
+    isPrimary: true,
+  });
+  function open() {
+    const onAdd = vi.fn();
+    render(<Schedule label="Day" days={["2027-01-12"]} items={[]} onAdd={onAdd} />);
+    const day = screen.getByRole("group", { name: "Tuesday, January 12, by hour" });
+    day.getBoundingClientRect = () => ({ top: 0, height: 1440 }) as DOMRect;
+    const slot = screen.getByRole("button", {
+      name: "Add on Tuesday, January 12 at 3 PM",
+    });
+    return { onAdd, slot };
+  }
+  afterEach(() => vi.useRealTimers());
+
+  it("drags with a mouse, and doesn't also press the hour", () => {
+    const { onAdd, slot } = open();
+    fireEvent.pointerDown(slot, point(905, "mouse"));
+    fireEvent.pointerMove(window, point(932, "mouse"));
+    expect(screen.getByText(/3 PM – 3:30 PM/)).toBeTruthy();
+    fireEvent.pointerUp(slot, point(932, "mouse"));
+    fireEvent.click(slot);
+    expect(onAdd.mock.calls).toEqual([["2027-01-12", "15:00", "15:30"]]);
+  });
+
+  it("drags up, and to midnight", () => {
+    const { onAdd, slot } = open();
+    for (const y of [812, 1500]) {
+      fireEvent.pointerDown(slot, point(905, "mouse"));
+      fireEvent.pointerMove(window, point(y, "mouse"));
+      fireEvent.pointerUp(window, point(y, "mouse"));
+    }
+    expect(onAdd.mock.calls).toEqual([
+      ["2027-01-12", "13:30", "15:00"],
+      ["2027-01-12", "15:00", "00:00"],
+    ]);
+  });
+
+  it("needs a hold on touch, so scrolling adds nothing", () => {
+    vi.useFakeTimers();
+    const { onAdd, slot } = open();
+    fireEvent.pointerDown(slot, point(905, "touch"));
+    fireEvent.pointerMove(window, point(960, "touch"));
+    act(() => void vi.advanceTimersByTime(1000));
+    fireEvent.pointerUp(window, point(960, "touch"));
+    expect(onAdd).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(slot, point(905, "touch"));
+    act(() => void vi.advanceTimersByTime(400));
+    expect(screen.getByText(/3 PM – 4 PM/)).toBeTruthy();
+    fireEvent.pointerMove(window, point(1005, "touch"));
+    fireEvent.pointerUp(window, point(1005, "touch"));
+    expect(onAdd.mock.calls).toEqual([["2027-01-12", "15:00", "16:45"]]);
+  });
+
+  it("lets go with Escape", () => {
+    const { onAdd, slot } = open();
+    fireEvent.pointerDown(slot, point(905, "mouse"));
+    fireEvent.pointerMove(window, point(990, "mouse"));
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.pointerUp(window, point(990, "mouse"));
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+});
+
+it("folds a long list without hours, and opens it", async () => {
+  const items = ["a", "b", "c", "d"].map((id) => ({ id, title: id, date: "2027-01-12" }));
+  render(<Schedule label="Day" days={["2027-01-12"]} items={items} maxItems={3} />);
+  expect(screen.queryByRole("button", { name: "c" })).toBeNull();
+  await userEvent.click(
+    screen.getByRole("button", { name: "+2 more on Tuesday, January 12" }),
+  );
+  expect(screen.getByRole("button", { name: "d" })).toBeTruthy();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Show everything without an hour" }),
+  );
+  expect(screen.queryByRole("button", { name: "d" })).toBeNull();
 });

@@ -3967,6 +3967,40 @@
     ]
   },
   {
+    "name": "SwipeView",
+    "group": "swipe-view",
+    "from": "@longplay/cartridge",
+    "description": "Swipe sideways on a phone to go back or forward, such as between weeks. Up and down still\nscrolls. With a mouse, show buttons too.",
+    "example": "<SwipeView\n  previousLabel=\"Previous month\"\n  nextLabel=\"Next month\"\n  onPrevious={() => console.log(\"previous\")}\n  onNext={() => console.log(\"next\")}\n>\n  <ScheduleMonth label=\"January 2027\" month=\"2027-01\" items={[]} />\n</SwipeView>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "previousLabel",
+        "type": "string",
+        "isRequired": true,
+        "description": "What swiping right goes to, such as \"Previous week\". Also a button for screen readers and keyboards."
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "isRequired": true,
+        "description": "What swiping left goes to, such as \"Next week\""
+      },
+      {
+        "name": "onPrevious",
+        "type": "() => void",
+        "isRequired": true,
+        "description": ""
+      },
+      {
+        "name": "onNext",
+        "type": "() => void",
+        "isRequired": true,
+        "description": ""
+      }
+    ]
+  },
+  {
     "name": "Schedule",
     "group": "schedule",
     "from": "@longplay/cartridge",
@@ -4000,6 +4034,12 @@
         "default": "7"
       },
       {
+        "name": "maxItems",
+        "type": "number",
+        "isRequired": false,
+        "description": "Things without an hour in a day before the rest become \"+2\", which opens them. Leave out for all."
+      },
+      {
         "name": "now",
         "type": "Date",
         "isRequired": false,
@@ -4007,9 +4047,9 @@
       },
       {
         "name": "onAdd",
-        "type": "(date: string, time: string) => void",
+        "type": "(date: string, time: string, endTime?: string) => void",
         "isRequired": false,
-        "description": "Pressing an empty hour. Gets \"YYYY-MM-DD\" and \"HH:MM\". Give another way to add, since keyboards skip these."
+        "description": "Pressing an empty hour. Gets \"YYYY-MM-DD\" and \"HH:MM\". Dragging over a stretch (after a hold\non touch) also gives its end, \"00:00\" for midnight. Give another way to add, since keyboards\nskip these."
       },
       {
         "name": "onAction",

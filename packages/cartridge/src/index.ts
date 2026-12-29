@@ -154,6 +154,8 @@ export type { RadioProps, RadioGroupProps } from "./components/radio";
 export { ScrollArea } from "./components/scroll-area";
 export type { ScrollAreaProps } from "./components/scroll-area";
 
+export { SwipeView } from "./components/swipe-view";
+export type { SwipeViewProps } from "./components/swipe-view";
 export { Schedule, ScheduleList, ScheduleMonth } from "./components/schedule";
 export type {
   ScheduleItem,

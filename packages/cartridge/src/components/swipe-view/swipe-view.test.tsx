@@ -1,0 +1,52 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { SwipeView } from "./swipe-view";
+
+afterEach(cleanup);
+
+function open() {
+  const [onPrevious, onNext] = [vi.fn(), vi.fn()];
+  render(
+    <SwipeView
+      previousLabel="Previous week"
+      nextLabel="Next week"
+      {...{ onPrevious, onNext }}
+    >
+      <p>This week</p>
+    </SwipeView>,
+  );
+  const swipe = (x: number, y: number) => {
+    const page = screen.getByText("This week");
+    const at = (clientX: number, clientY: number) => ({
+      touches: [{ clientX, clientY }],
+    });
+    fireEvent.touchStart(page, at(500, 300));
+    fireEvent.touchMove(page, at(500 + x / 2, 300 + y / 2));
+    fireEvent.touchMove(page, at(500 + x, 300 + y));
+    fireEvent.touchEnd(page, { touches: [] });
+  };
+  return { onPrevious, onNext, swipe };
+}
+
+it("goes both ways, and leaves scrolling alone", async () => {
+  const { onPrevious, onNext, swipe } = open();
+  swipe(20, 400);
+  swipe(-20, 5);
+  await new Promise((done) => setTimeout(done, 10));
+  expect(onPrevious.mock.calls.length + onNext.mock.calls.length).toBe(0);
+  swipe(-400, 20);
+  await waitFor(() => expect(onNext).toHaveBeenCalledOnce());
+  await new Promise((done) => setTimeout(done, 10));
+  swipe(400, 20);
+  await waitFor(() => expect(onPrevious).toHaveBeenCalledOnce());
+});
+
+it("has buttons for those who can't swipe", async () => {
+  const { onPrevious, onNext } = open();
+  await userEvent.click(screen.getByRole("button", { name: "Previous week" }));
+  await userEvent.click(screen.getByRole("button", { name: "Next week" }));
+  expect(onPrevious).toHaveBeenCalledOnce();
+  expect(onNext).toHaveBeenCalledOnce();
+});
