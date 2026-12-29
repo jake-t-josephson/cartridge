@@ -355,7 +355,7 @@ ${TOKENS}
 | Pick a colour from a set / show the one picked | \`ColorSwatchPicker\` / \`ColorSwatch\` |
 | A status / a message on the page / a passing message | \`Badge\` / \`Alert\` / \`toastQueue\` |
 | A level / work in progress | \`Meter\` / \`ProgressBar\` |
-| A calendar of events by hour / of whole weeks | \`Schedule\` / \`ScheduleMonth\` |
+| A calendar of events by hour / of whole weeks / as a list by day | \`Schedule\` / \`ScheduleMonth\` / \`ScheduleList\` |
 | Per month, with a budget line / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |
 `;
 

@@ -3970,7 +3970,7 @@
     "name": "Schedule",
     "group": "schedule",
     "from": "@longplay/cartridge",
-    "description": "Days hour by hour, with things that have no hour along the top. Overlapping items share\nthe width. Needs a wide screen for a week; on a phone show one day, or a `GridList`.",
+    "description": "Days hour by hour, with things that have no hour along the top. Overlapping items share\nthe width. Seven days fit on a phone, with short names. To read a few days use `ScheduleList`.",
     "example": "<Schedule\n  label=\"This week\"\n  days={[\"2027-01-12\", \"2027-01-13\"]}\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\", endTime: \"13:00\" },\n    { id: \"2\", title: \"Water plants\", date: \"2027-01-13\", isDone: false },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDoneChange={(id, isDone) => console.log(id, isDone)}\n/>",
     "moreExamples": [],
     "props": [
@@ -4028,6 +4028,70 @@
         "type": "(date: string) => void",
         "isRequired": false,
         "description": "Pressing a day's name or number. Gets \"YYYY-MM-DD\"."
+      },
+      {
+        "name": "isTwentyFourHour",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Writes 19:00 instead of 7 PM"
+      }
+    ]
+  },
+  {
+    "name": "ScheduleList",
+    "group": "schedule",
+    "from": "@longplay/cartridge",
+    "description": "Days under each other, with the date at the side and room for long titles. Made for a phone. To see\nhow full the hours are use `Schedule`.",
+    "example": "<ScheduleList\n  label=\"Next days\"\n  days={[\"2027-01-12\", \"2027-01-13\"]}\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\", endTime: \"13:00\" },\n    { id: \"2\", title: \"Water plants\", date: \"2027-01-13\", detail: \"Every week\", isDone: false },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDoneChange={(id, isDone) => console.log(id, isDone)}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "isRequired": true,
+        "description": "Names it for screen readers"
+      },
+      {
+        "name": "days",
+        "type": "string[]",
+        "isRequired": true,
+        "description": "The days to show under each other, \"YYYY-MM-DD\""
+      },
+      {
+        "name": "items",
+        "type": "ScheduleItem[]",
+        "isRequired": true,
+        "description": ""
+      },
+      {
+        "name": "now",
+        "type": "Date",
+        "isRequired": false,
+        "description": "The current time. Defaults to the clock."
+      },
+      {
+        "name": "onAction",
+        "type": "(id: string) => void",
+        "isRequired": false,
+        "description": "Pressing an item. Gets its `id`."
+      },
+      {
+        "name": "onDoneChange",
+        "type": "(id: string, isDone: boolean) => void",
+        "isRequired": false,
+        "description": "Ticking an item that has `isDone`"
+      },
+      {
+        "name": "onDayAction",
+        "type": "(date: string) => void",
+        "isRequired": false,
+        "description": "Pressing a day's name or number. Gets \"YYYY-MM-DD\"."
+      },
+      {
+        "name": "isTwentyFourHour",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Writes 19:00 instead of 7 PM"
       }
     ]
   },
@@ -4035,7 +4099,7 @@
     "name": "ScheduleMonth",
     "group": "schedule",
     "from": "@longplay/cartridge",
-    "description": "Events on a calendar page, in whole weeks. Use `isCompact` on a phone. For amounts per day use\n`CalendarHeatmap`; to pick a date use `Calendar`.",
+    "description": "Events on a calendar page, in whole weeks. On a phone leave out `onAction`, so all of a day opens\nit. For amounts per day use `CalendarHeatmap`; to pick a date use `Calendar`.",
     "example": "<ScheduleMonth\n  label=\"January 2027\"\n  month=\"2027-01\"\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\" },\n    { id: \"2\", title: \"Japan\", date: \"2027-01-20\", endDate: \"2027-01-28\" },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDayAction={(date) => console.log(date)}\n/>",
     "moreExamples": [
       "<ScheduleMonth\n  label=\"This week\"\n  month=\"2027-01\"\n  weekOf=\"2027-01-12\"\n  selectedDay=\"2027-01-12\"\n  isCompact\n  items={[{ id: \"1\", title: \"Dentist\", date: \"2027-01-12\" }]}\n  onDayAction={(date) => console.log(date)}\n/>"
@@ -4075,7 +4139,7 @@
         "name": "isCompact",
         "type": "boolean",
         "isRequired": false,
-        "description": "Turns items into dots, for a phone or a narrow column. `onDayAction` then opens the day.",
+        "description": "Turns items into dots, for a side column or one week above a list. `onDayAction` then opens the day.",
         "default": "false"
       },
       {
@@ -4108,6 +4172,12 @@
         "type": "(date: string) => void",
         "isRequired": false,
         "description": "Pressing a day's name or number. Gets \"YYYY-MM-DD\"."
+      },
+      {
+        "name": "isTwentyFourHour",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Writes 19:00 instead of 7 PM"
       }
     ]
   },

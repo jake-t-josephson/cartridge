@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { monthWeeks, placeDay, weekOf } from "./layout";
-import { Schedule, ScheduleMonth } from "./schedule";
+import { Schedule, ScheduleList, ScheduleMonth } from "./schedule";
 
 afterEach(cleanup);
 
@@ -78,6 +78,7 @@ it("folds a full day into a count that opens it", async () => {
       label="January"
       month="2027-01"
       items={["a", "b", "c", "d"].map((id) => at(id, "09:00"))}
+      onAction={vi.fn()}
       onDayAction={onDayAction}
     />,
   );
@@ -85,4 +86,42 @@ it("folds a full day into a count that opens it", async () => {
     screen.getByRole("button", { name: "2 more on Tuesday, January 12" }),
   );
   expect(onDayAction).toHaveBeenCalledWith("2027-01-12");
+});
+
+it("opens the day from anywhere in it when items don't open", async () => {
+  const onDayAction = vi.fn();
+  render(
+    <ScheduleMonth
+      label="January"
+      month="2027-01"
+      items={[at("Dentist", "09:00")]}
+      onDayAction={onDayAction}
+    />,
+  );
+  expect(screen.queryByRole("button", { name: /^Dentist/ })).toBeNull();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Tuesday, January 12, 1 item" }),
+  );
+  expect(onDayAction).toHaveBeenCalledWith("2027-01-12");
+});
+
+it("lists days with times on a 24-hour clock", async () => {
+  const onAction = vi.fn();
+  render(
+    <ScheduleList
+      label="Next days"
+      days={["2027-01-12", "2027-01-13"]}
+      items={[at("Dinner", "19:00", "20:30", { detail: "Corner Cafe" })]}
+      isTwentyFourHour
+      onAction={onAction}
+    />,
+  );
+  const dinner = screen.getByRole("button", { name: /^Dinner/ });
+  expect(dinner.textContent).toContain("19:00 – 20:30");
+  expect(dinner.textContent).toContain("Corner Cafe");
+  await userEvent.click(dinner);
+  expect(onAction).toHaveBeenCalledWith("Dinner");
+  expect(
+    screen.getByRole("group", { name: "Wednesday, January 13" }).textContent,
+  ).toContain("Nothing planned");
 });

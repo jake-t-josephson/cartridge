@@ -105,7 +105,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 | Pick a colour from a set / show the one picked | `ColorSwatchPicker` / `ColorSwatch` |
 | A status / a message on the page / a passing message | `Badge` / `Alert` / `toastQueue` |
 | A level / work in progress | `Meter` / `ProgressBar` |
-| A calendar of events by hour / of whole weeks | `Schedule` / `ScheduleMonth` |
+| A calendar of events by hour / of whole weeks / as a list by day | `Schedule` / `ScheduleMonth` / `ScheduleList` |
 | Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
 
 ## Components
@@ -1233,7 +1233,7 @@ Scrolls its content inside a fixed size. Give it an `aria-label`.
 ### Schedule
 
 Days hour by hour, with things that have no hour along the top. Overlapping items share
-the width. Needs a wide screen for a week; on a phone show one day, or a `GridList`.
+the width. Seven days fit on a phone, with short names. To read a few days use `ScheduleList`.
 
 - `label`: `string` — Names it for screen readers
 - `days`: `string[]` — The days to show side by side, "YYYY-MM-DD". One for a day, seven for a week.
@@ -1244,6 +1244,7 @@ the width. Needs a wide screen for a week; on a phone show one day, or a `GridLi
 - `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
 - `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
 - `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
+- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM
 
 ```tsx
 <Schedule
@@ -1258,22 +1259,50 @@ the width. Needs a wide screen for a week; on a phone show one day, or a `GridLi
 />
 ```
 
+### ScheduleList
+
+Days under each other, with the date at the side and room for long titles. Made for a phone. To see
+how full the hours are use `Schedule`.
+
+- `label`: `string` — Names it for screen readers
+- `days`: `string[]` — The days to show under each other, "YYYY-MM-DD"
+- `items`: `ScheduleItem[]`
+- `now?`: `Date` — The current time. Defaults to the clock.
+- `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
+- `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
+- `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
+- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM
+
+```tsx
+<ScheduleList
+  label="Next days"
+  days={["2027-01-12", "2027-01-13"]}
+  items={[
+    { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00", endTime: "13:00" },
+    { id: "2", title: "Water plants", date: "2027-01-13", detail: "Every week", isDone: false },
+  ]}
+  onAction={(id) => console.log(id)}
+  onDoneChange={(id, isDone) => console.log(id, isDone)}
+/>
+```
+
 ### ScheduleMonth
 
-Events on a calendar page, in whole weeks. Use `isCompact` on a phone. For amounts per day use
-`CalendarHeatmap`; to pick a date use `Calendar`.
+Events on a calendar page, in whole weeks. On a phone leave out `onAction`, so all of a day opens
+it. For amounts per day use `CalendarHeatmap`; to pick a date use `Calendar`.
 
 - `label`: `string` — Names it for screen readers
 - `month`: `string` — "YYYY-MM"
 - `weekOf?`: `string` — Shows only the week with this day, "YYYY-MM-DD", such as above that day's list
 - `items`: `ScheduleItem[]`
 - `selectedDay?`: `string` — The day that is open, "YYYY-MM-DD"
-- `isCompact?`: `boolean`, default `false` — Turns items into dots, for a phone or a narrow column. `onDayAction` then opens the day.
+- `isCompact?`: `boolean`, default `false` — Turns items into dots, for a side column or one week above a list. `onDayAction` then opens the day.
 - `maxItems?`: `number`, default `3` — Items in a day before the rest become "2 more"
 - `today?`: `string` — "YYYY-MM-DD". Defaults to the clock.
 - `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
 - `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
 - `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
+- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM
 
 ```tsx
 <ScheduleMonth
@@ -1840,10 +1869,12 @@ One thing in a `Schedule` or `ScheduleMonth`.
 - `endDate?: string` — The last day, "YYYY-MM-DD". Leave out for one day.
 - `startTime?: string` — "HH:MM". Leave out for something with a day and no hour.
 - `endTime?: string` — "HH:MM". Leave out for an hour.
-- `color?: string` — Whose or what kind it is, such as "var(--ct-chart-2)". Say it in `description` too.
+- `color?: string` — Fills it. Whose or what kind it is, such as "var(--ct-chart-2)". Say it in `description` too.
 - `image?: ReactNode` — An `img` or icon before the title
 - `description?: string` — Read out after the title, such as "Alex, in Google Calendar"
+- `detail?: ReactNode` — Under the title in a `ScheduleList`, such as a place or an amount
 - `isOutlined?: boolean` — Draws an outline instead of a fill, for a second kind of item
+- `isQuiet?: boolean` — White with a border instead of a fill, for things that aren't events. Always so with `isDone`.
 - `href?: string` — Where pressing it goes, instead of `onAction`
 - `isDone?: boolean` — Gives it a checkbox. Leave out for something you can't tick off.
 
