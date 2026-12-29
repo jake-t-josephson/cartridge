@@ -48,6 +48,7 @@ interface CartridgeStrings {
   spinnerLabel: string;
   clearLabel: string;
   closeLabel: string;
+  backLabel: string;
   actionFailed: string;
   noMatches: string;
   createLabel: string;
@@ -58,6 +59,7 @@ const defaultStrings: CartridgeStrings = {
   spinnerLabel: "Loading",
   clearLabel: "Clear",
   closeLabel: "Close",
+  backLabel: "Back",
   actionFailed: "That didn’t work. Please try again.",
   noMatches: "Nothing matches",
   createLabel: "Create",

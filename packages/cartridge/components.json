@@ -1846,6 +1846,12 @@
         "default": "center"
       },
       {
+        "name": "onBack",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Shows a Back button before the title, for a drawer whose content changes in steps"
+      },
+      {
         "name": "showStripe",
         "type": "boolean",
         "isRequired": false,
@@ -2859,6 +2865,137 @@
         "type": "readonly any[]",
         "isRequired": false,
         "description": "Values that should invalidate the item cache when using dynamic collections."
+      }
+    ]
+  },
+  {
+    "name": "MenuDrawer",
+    "group": "menu",
+    "from": "@longplay/cartridge",
+    "description": "A `Menu` in a drawer from the bottom, for a phone. To go a step deeper, change its\n`title`, `onBack` and items instead of opening another one: the drawer stays, so menus\nnever stack. It doesn't close by itself after a choice.",
+    "example": "<MenuDrawer title=\"3 selected\" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} onAction={(id) => console.log(id)}>\n  <MenuItem id=\"tags\">Edit tags</MenuItem>\n  <MenuItem id=\"all\">Select all</MenuItem>\n</MenuDrawer>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "autoFocus",
+        "type": "boolean | FocusStrategy",
+        "isRequired": false,
+        "description": "Where the focus should be set."
+      },
+      {
+        "name": "disabledKeys",
+        "type": "Iterable<Key>",
+        "isRequired": false,
+        "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
+      },
+      {
+        "name": "items",
+        "type": "Iterable<T>",
+        "isRequired": false,
+        "description": "Item objects in the collection."
+      },
+      {
+        "name": "dependencies",
+        "type": "readonly any[]",
+        "isRequired": false,
+        "description": "Values that should invalidate the item cache when using dynamic collections."
+      },
+      {
+        "name": "selectionMode",
+        "type": "\"none\" | \"single\" | \"multiple\"",
+        "isRequired": false,
+        "description": "The type of selection that is allowed in the collection."
+      },
+      {
+        "name": "shouldFocusWrap",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether keyboard navigation is circular."
+      },
+      {
+        "name": "onSelectionChange",
+        "type": "(keys: Selection) => void",
+        "isRequired": false,
+        "description": "Handler that is called when the selection changes."
+      },
+      {
+        "name": "onAction",
+        "type": "(key: Key, value: T) => void",
+        "isRequired": false,
+        "description": "Handler that is called when an item is selected."
+      },
+      {
+        "name": "escapeKeyBehavior",
+        "type": "\"none\" | \"clearSelection\"",
+        "isRequired": false,
+        "description": "Whether pressing the escape key should clear selection in the menu or not.\n\nMost experiences should not modify this option as it eliminates a keyboard user's ability to\neasily clear selection. Only use if the escape key is being handled externally or should not\ntrigger selection clearing contextually.",
+        "default": "clearSelection"
+      },
+      {
+        "name": "disallowEmptySelection",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the collection allows empty selection."
+      },
+      {
+        "name": "selectedKeys",
+        "type": "\"all\" | Iterable<Key>",
+        "isRequired": false,
+        "description": "The currently selected keys in the collection (controlled)."
+      },
+      {
+        "name": "defaultSelectedKeys",
+        "type": "\"all\" | Iterable<Key>",
+        "isRequired": false,
+        "description": "The initial selected keys in the collection (uncontrolled)."
+      },
+      {
+        "name": "shouldCloseOnSelect",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the menu should close when the menu item is selected."
+      },
+      {
+        "name": "renderEmptyState",
+        "type": "() => ReactNode",
+        "isRequired": false,
+        "description": "Provides content to display when there are no items in the menu."
+      },
+      {
+        "name": "searchLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items."
+      },
+      {
+        "name": "onCreate",
+        "type": "(name: string) => void",
+        "isRequired": false,
+        "description": "With `searchLabel`, offers to create what was typed. Gives you the words, trimmed."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "Heading, and the name screen readers announce"
+      },
+      {
+        "name": "isOpen",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the overlay is open by default (controlled)."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(isOpen: boolean) => void",
+        "isRequired": false,
+        "description": "Handler that is called when the overlay's open state changes."
+      },
+      {
+        "name": "onBack",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Shows a Back button before the title, for a drawer whose content changes in steps"
       }
     ]
   },

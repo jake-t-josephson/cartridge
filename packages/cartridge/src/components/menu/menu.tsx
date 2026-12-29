@@ -30,6 +30,7 @@ import { Check, ChevronRight, Plus } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import type { ActionTone, Placement } from "../../vocabulary";
+import { Dialog, type DialogProps } from "../dialog/dialog";
 
 export type { SubmenuTriggerProps };
 
@@ -210,6 +211,55 @@ function SearchableMenu<T extends object>({
         )}
       </MenuList>
     </MenuSearch>
+  );
+}
+
+export interface MenuDrawerProps<T extends object>
+  extends
+    Omit<MenuProps<T>, "placement">,
+    Pick<DialogProps, "title" | "isOpen" | "onOpenChange" | "onBack"> {}
+
+/**
+ * A `Menu` in a drawer from the bottom, for a phone. To go a step deeper, change its
+ * `title`, `onBack` and items instead of opening another one: the drawer stays, so menus
+ * never stack. It doesn't close by itself after a choice.
+ *
+ * @example
+ * <MenuDrawer title="3 selected" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} onAction={(id) => console.log(id)}>
+ *   <MenuItem id="tags">Edit tags</MenuItem>
+ *   <MenuItem id="all">Select all</MenuItem>
+ * </MenuDrawer>
+ */
+export function MenuDrawer<T extends object>({
+  title,
+  isOpen,
+  onOpenChange,
+  onBack,
+  searchLabel,
+  onCreate,
+  ...props
+}: MenuDrawerProps<T>) {
+  const list = { "aria-label": typeof title === "string" ? title : undefined, ...props };
+  return (
+    <Dialog
+      title={title}
+      placement="bottom"
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      onBack={onBack}
+      className="ct-menu-drawer"
+    >
+      {searchLabel ? (
+        <SearchableMenu
+          key={searchLabel}
+          {...list}
+          searchLabel={searchLabel}
+          onCreate={onCreate}
+        />
+      ) : (
+        <MenuList {...list} />
+      )}
+    </Dialog>
   );
 }
 

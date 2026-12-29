@@ -103,6 +103,7 @@ export type {
 export {
   MenuTrigger,
   Menu,
+  MenuDrawer,
   MenuItem,
   MenuSection,
   SubmenuTrigger,
@@ -110,6 +111,7 @@ export {
 export type {
   MenuTriggerProps,
   MenuProps,
+  MenuDrawerProps,
   MenuItemProps,
   MenuSectionProps,
   SubmenuTriggerProps,

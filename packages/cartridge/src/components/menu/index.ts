@@ -1,7 +1,15 @@
-export { MenuTrigger, Menu, MenuItem, MenuSection, SubmenuTrigger } from "./menu";
+export {
+  MenuTrigger,
+  Menu,
+  MenuDrawer,
+  MenuItem,
+  MenuSection,
+  SubmenuTrigger,
+} from "./menu";
 export type {
   MenuTriggerProps,
   MenuProps,
+  MenuDrawerProps,
   MenuItemProps,
   MenuSectionProps,
   SubmenuTriggerProps,

@@ -17,7 +17,7 @@ import {
   type ReactNode,
   type RefAttributes,
 } from "react";
-import { X } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ButtonLookContext } from "../button/button";
@@ -68,11 +68,13 @@ function DialogHeader({
   title,
   showClose,
   isDraggable,
+  onBack,
   close,
 }: {
   title: ReactNode;
   showClose: boolean;
   isDraggable: boolean;
+  onBack?: () => void;
   close: () => void;
 }) {
   const strings = useContext(StringsContext);
@@ -80,6 +82,15 @@ function DialogHeader({
   return (
     <div className="ct-dialog__header" {...drag}>
       {isDraggable && <div className="ct-dialog__handle" aria-hidden="true" />}
+      {onBack && (
+        <Button
+          aria-label={strings.backLabel}
+          className="ct-dialog__back"
+          onPress={onBack}
+        >
+          <ChevronLeft size={20} aria-hidden="true" />
+        </Button>
+      )}
       <Heading slot="title" className="ct-dialog__title">
         {title}
       </Heading>
@@ -131,6 +142,8 @@ export interface DialogProps
   isDismissable?: boolean;
   /** `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard. */
   placement?: "center" | "left" | "right" | "top" | "bottom";
+  /** Shows a Back button before the title, for a drawer whose content changes in steps */
+  onBack?: () => void;
   /** Colour stripe along the top. */
   showStripe?: boolean;
 }
@@ -168,6 +181,7 @@ export function Dialog({
   title,
   placement = "center",
   showStripe = false,
+  onBack,
   isOpen,
   defaultOpen,
   onOpenChange,
@@ -201,6 +215,7 @@ export function Dialog({
                 )}
                 <DialogHeader
                   title={title}
+                  onBack={onBack}
                   showClose={showClose}
                   isDraggable={
                     isDismissable && placement !== "center" && placement !== "top"

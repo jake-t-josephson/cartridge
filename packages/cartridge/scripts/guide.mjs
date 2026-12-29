@@ -348,7 +348,7 @@ ${TOKENS}
 | A panel from the side | \`Dialog placement="right"\` |
 | Ask before something destructive | \`AlertDialog tone="danger"\` |
 | A small panel by a button | \`DialogTrigger\` with \`Popover\` |
-| A list of actions / the same on right-click | \`MenuTrigger\` with \`Menu\` / \`ContextMenu\` |
+| A list of actions / the same on right-click / from the bottom of a phone | \`MenuTrigger\` with \`Menu\` / \`ContextMenu\` / \`MenuDrawer\` |
 | Buttons that each act / buttons where one stays on | \`ButtonGroup\` / \`ToggleGroup\`. Set \`size\` on the group |
 | Several of a few, in a form / as a filter | \`CheckboxGroup\` / \`TagGroup selectionMode="multiple"\` |
 | One of a few / one of many / search many | \`RadioGroup\` / \`Select\` / \`ComboBox\` |

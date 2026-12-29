@@ -129,6 +129,20 @@
     color: var(--ct-fg-muted);
   }
 
+  .ct-menu-drawer .ct-dialog__body {
+    padding: var(--ct-space-2) 0;
+  }
+
+  .ct-menu-drawer .ct-menu__item {
+    padding-inline: var(--ct-space-4);
+    min-block-size: 48px;
+    font-size: var(--ct-text-md);
+  }
+
+  .ct-menu-drawer .ct-menu__search {
+    margin-inline: var(--ct-space-4);
+  }
+
   .ct-menu__list > .ct-separator {
     margin-inline: var(--ct-space-2);
     margin-block: var(--ct-space-1);

@@ -98,7 +98,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 | A panel from the side | `Dialog placement="right"` |
 | Ask before something destructive | `AlertDialog tone="danger"` |
 | A small panel by a button | `DialogTrigger` with `Popover` |
-| A list of actions / the same on right-click | `MenuTrigger` with `Menu` / `ContextMenu` |
+| A list of actions / the same on right-click / from the bottom of a phone | `MenuTrigger` with `Menu` / `ContextMenu` / `MenuDrawer` |
 | Buttons that each act / buttons where one stays on | `ButtonGroup` / `ToggleGroup`. Set `size` on the group |
 | Several of a few, in a form / as a filter | `CheckboxGroup` / `TagGroup selectionMode="multiple"` |
 | One of a few / one of many / search many | `RadioGroup` / `Select` / `ComboBox` |
@@ -580,6 +580,7 @@ from the row that was picked, so the content doesn't vanish while it closes.
 - `children?`: `RACDialogProps["children"]` — The content, or a function that gets `close`
 - `isDismissable?`: `boolean`, default `true` — Closes on a press outside. On unless you turn it off.
 - `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.
+- `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
 - `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
 
 Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`
@@ -916,6 +917,26 @@ Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: bo
     <MenuItem id="travel" textValue="Travel"><ColorSwatch value="#2961ce" /> Travel</MenuItem>
   </Menu>
 </MenuTrigger>
+```
+
+### MenuDrawer
+
+A `Menu` in a drawer from the bottom, for a phone. To go a step deeper, change its
+`title`, `onBack` and items instead of opening another one: the drawer stays, so menus
+never stack. It doesn't close by itself after a choice.
+
+- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items.
+- `onCreate?`: `(name: string) => void` — With `searchLabel`, offers to create what was typed. Gives you the words, trimmed.
+- `title`: `ReactNode` — Heading, and the name screen readers announce
+- `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
+
+Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `selectionMode: "none" | "single" | "multiple"`, `shouldFocusWrap`, `onSelectionChange: (keys: Selection) => void`, `onAction: (key: Key, value: T) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `shouldCloseOnSelect`, `renderEmptyState: () => ReactNode`, `isOpen`, `onOpenChange: (isOpen: boolean) => void`
+
+```tsx
+<MenuDrawer title="3 selected" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} onAction={(id) => console.log(id)}>
+  <MenuItem id="tags">Edit tags</MenuItem>
+  <MenuItem id="all">Select all</MenuItem>
+</MenuDrawer>
 ```
 
 ### MenuItem

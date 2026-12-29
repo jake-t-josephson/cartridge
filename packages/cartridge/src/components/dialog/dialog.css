@@ -141,6 +141,8 @@
   }
 
   .ct-dialog__title {
+    flex: 1;
+    min-inline-size: 0;
     color: var(--ct-fg);
     font-weight: var(--ct-weight-display);
     font-size: var(--ct-text-xl);
@@ -152,6 +154,11 @@
     display: none;
   }
 
+  .ct-dialog__back {
+    margin-inline-start: calc(-1 * var(--ct-space-2));
+  }
+
+  .ct-dialog__back,
   .ct-dialog__close {
     display: flex;
     flex-shrink: 0;
@@ -170,11 +177,13 @@
     font-size: var(--ct-text-md);
   }
 
+  .ct-dialog__back[data-hovered],
   .ct-dialog__close[data-hovered] {
     background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
     color: var(--ct-fg);
   }
 
+  .ct-dialog__back[data-pressed],
   .ct-dialog__close[data-pressed] {
     background-color: color-mix(in srgb, var(--ct-fg) 20%, transparent);
   }
