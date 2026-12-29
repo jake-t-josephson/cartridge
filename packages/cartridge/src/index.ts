@@ -32,6 +32,8 @@ export type { ButtonProps, ToggleButtonProps } from "./components/button";
 export { ButtonGroup } from "./components/button-group";
 export type { ButtonGroupProps } from "./components/button-group";
 
+export { Barcode } from "./components/barcode";
+export type { BarcodeProps } from "./components/barcode";
 export { Calendar } from "./components/calendar";
 export type { CalendarProps } from "./components/calendar";
 

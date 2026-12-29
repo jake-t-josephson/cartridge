@@ -1,0 +1,31 @@
+@layer cartridge.components {
+  .ct-barcode {
+    margin: 0;
+    border-radius: var(--ct-radius-card);
+    background-color: white;
+    padding-block: var(--ct-space-5) var(--ct-space-4);
+    inline-size: 100%;
+    overflow: hidden;
+    color: black;
+    forced-color-adjust: none;
+  }
+
+  .ct-barcode__bars {
+    display: block;
+    fill: black;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 128px;
+  }
+
+  .ct-barcode__value {
+    margin-block-start: var(--ct-space-3);
+    padding-inline: var(--ct-space-4);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-md);
+    font-family: var(--ct-font-body);
+    letter-spacing: 0.08em;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
