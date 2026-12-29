@@ -6960,6 +6960,13 @@
         "description": "Makes categories selectable by click, or by arrow keys and Enter"
       },
       {
+        "name": "showLegend",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Names the colours above the chart. Turn it off when a list beside it does that.",
+        "default": "true"
+      },
+      {
         "name": "height",
         "type": "number",
         "isRequired": false,
@@ -7142,7 +7149,9 @@
     "from": "@longplay/cartridge/charts",
     "description": "A ranked list with a bar per row, for long names or comparing each row with its own\nlimit. For one amount against one limit use `Meter`.",
     "example": "<BarList\n  label=\"Budgets\"\n  data={[{ label: \"Food\", value: 940, target: 800 }, { label: \"Travel\", value: 120, target: 300 }]}\n  formatValue={(v) => `$${v}`}\n/>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<BarList\n  isFilled\n  label=\"Biggest categories\"\n  data={[\n    { label: \"Home\", value: 1900, color: \"var(--ct-chart-3)\", href: \"#home\" },\n    { label: \"Food\", value: 640, color: \"var(--ct-chart-2)\", href: \"#food\" },\n  ]}\n  formatValue={(v) => `$${v}`}\n/>"
+    ],
     "props": [
       {
         "name": "data",
@@ -7179,6 +7188,13 @@
         "type": "number",
         "isRequired": false,
         "description": "The value of a full-width bar. Defaults to the biggest value or target."
+      },
+      {
+        "name": "isFilled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Puts the bar behind the label, for rows with their own `color` and `picture`. Leaves out targets.",
+        "default": "false"
       },
       {
         "name": "isSensitive",

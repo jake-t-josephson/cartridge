@@ -31,6 +31,8 @@ export interface BarChartProps<D> {
   selectedKey?: string;
   /** Makes categories selectable by click, or by arrow keys and Enter */
   onSelectionChange?: (key: string) => void;
+  /** Names the colours above the chart. Turn it off when a list beside it does that. */
+  showLegend?: boolean;
   height?: number;
   formatX?: (v: string) => string;
   formatY?: (v: number) => string;
@@ -91,6 +93,7 @@ export function BarChart<D>({
   isStepped = false,
   selectedKey,
   onSelectionChange,
+  showLegend = true,
   height = 260,
   formatX = String,
   formatY = String,
@@ -137,7 +140,7 @@ export function BarChart<D>({
       label={label}
       height={height}
       count={data.length}
-      legend={all.length > 1 ? all : undefined}
+      legend={showLegend && all.length > 1 ? all : undefined}
       onSelect={
         onSelectionChange &&
         ((i) => {

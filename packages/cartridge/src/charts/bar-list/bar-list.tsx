@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { Link } from "react-aria-components";
 import { chartColor } from "../_utils/chart-colors";
 
 export interface BarListItem {
@@ -6,6 +7,12 @@ export interface BarListItem {
   value: number;
   /** A limit to compare with, drawn as a tick. The part over it is striped. */
   target?: number;
+  /** This row's own colour, to match it with a chart */
+  color?: string;
+  /** A small picture before the label */
+  picture?: ReactNode;
+  /** Makes the row a link */
+  href?: string;
 }
 
 export interface BarListProps {
@@ -18,6 +25,8 @@ export interface BarListProps {
   detail?: (item: BarListItem) => string;
   /** The value of a full-width bar. Defaults to the biggest value or target. */
   max?: number;
+  /** Puts the bar behind the label, for rows with their own `color` and `picture`. Leaves out targets. */
+  isFilled?: boolean;
   /** Blurs the amounts while `UIProvider` has `isPrivate` */
   isSensitive?: boolean;
 }
@@ -32,6 +41,17 @@ export interface BarListProps {
  *   data={[{ label: "Food", value: 940, target: 800 }, { label: "Travel", value: 120, target: 300 }]}
  *   formatValue={(v) => `$${v}`}
  * />
+ *
+ * @example
+ * <BarList
+ *   isFilled
+ *   label="Biggest categories"
+ *   data={[
+ *     { label: "Home", value: 1900, color: "var(--ct-chart-3)", href: "#home" },
+ *     { label: "Food", value: 640, color: "var(--ct-chart-2)", href: "#food" },
+ *   ]}
+ *   formatValue={(v) => `$${v}`}
+ * />
  */
 export function BarList({
   data,
@@ -41,6 +61,7 @@ export function BarList({
   formatValue = String,
   detail,
   max,
+  isFilled = false,
 }: BarListProps) {
   const full = max ?? Math.max(0, ...data.map((d) => Math.max(d.value, d.target ?? 0)));
   const pct = (v: number) =>
@@ -49,20 +70,35 @@ export function BarList({
   return (
     <ul
       className="ct-bar-list"
+      data-filled={isFilled || undefined}
       data-sensitive={isSensitive || undefined}
       aria-label={label}
       style={{ "--ct-swatch": color } as CSSProperties}
     >
       {data.map((d) => {
-        const target = d.target ?? 0;
+        const target = isFilled ? 0 : (d.target ?? 0);
         const over = target > 0 ? d.value - target : 0;
         const text =
           target > 0
             ? `of ${formatValue(target)}${over > 0 ? `, ${formatValue(over)} over` : ""}`
             : detail?.(d);
         return (
-          <li key={d.label} className="ct-bar-list__row">
-            <span className="ct-bar-list__label">{d.label}</span>
+          <li
+            key={d.label}
+            className="ct-bar-list__row"
+            style={d.color ? ({ "--ct-swatch": d.color } as CSSProperties) : undefined}
+          >
+            <span className="ct-bar-list__label">
+              {isFilled && <span className="ct-bar-list__dot" aria-hidden="true" />}
+              {d.picture}
+              {d.href ? (
+                <Link href={d.href} className="ct-bar-list__link">
+                  {d.label}
+                </Link>
+              ) : (
+                <span className="ct-bar-list__name">{d.label}</span>
+              )}
+            </span>
             <span className="ct-bar-list__text">
               <span className="ct-bar-list__value">{formatValue(d.value)}</span> {text}
             </span>

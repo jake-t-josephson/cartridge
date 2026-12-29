@@ -2050,6 +2050,7 @@ read every value. For many points over time use `LineChart`; for long names use
 - `isStepped?`: `boolean`, default `false` — Draws `line` as a separate level across each category, for a budget that changes. Leave it off for one continuous line.
 - `selectedKey?`: `string` — The category to mark as selected
 - `onSelectionChange?`: `(key: string) => void` — Makes categories selectable by click, or by arrow keys and Enter
+- `showLegend?`: `boolean`, default `true` — Names the colours above the chart. Turn it off when a list beside it does that.
 - `height?`: `number`, default `260`
 - `formatX?`: `(v: string) => string`
 - `formatY?`: `(v: number) => string`
@@ -2155,12 +2156,23 @@ limit. For one amount against one limit use `Meter`.
 - `formatValue?`: `(v: number) => string`
 - `detail?`: `(item: BarListItem) => string` — Text after the value, such as a share. Targets are described for you.
 - `max?`: `number` — The value of a full-width bar. Defaults to the biggest value or target.
+- `isFilled?`: `boolean`, default `false` — Puts the bar behind the label, for rows with their own `color` and `picture`. Leaves out targets.
 - `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
 <BarList
   label="Budgets"
   data={[{ label: "Food", value: 940, target: 800 }, { label: "Travel", value: 120, target: 300 }]}
+  formatValue={(v) => `$${v}`}
+/>
+
+<BarList
+  isFilled
+  label="Biggest categories"
+  data={[
+    { label: "Home", value: 1900, color: "var(--ct-chart-3)", href: "#home" },
+    { label: "Food", value: 640, color: "var(--ct-chart-2)", href: "#food" },
+  ]}
   formatValue={(v) => `$${v}`}
 />
 ```
@@ -2255,6 +2267,9 @@ trend across months use `LineChart`; to pick a date use `Calendar`.
 - `label: string`
 - `value: number`
 - `target?: number` — A limit to compare with, drawn as a tick. The part over it is striped.
+- `color?: string` — This row's own colour, to match it with a chart
+- `picture?: ReactNode` — A small picture before the label
+- `href?: string` — Makes the row a link
 
 ### WaterfallStep (type)
 
