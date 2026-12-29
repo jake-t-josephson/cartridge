@@ -88,7 +88,7 @@
   @media (hover: hover) {
     .ct-grid-list[data-hold="ready"]
       .ct-grid-list__item:not([data-hovered], [data-focus-visible])
-      > .ct-checkbox:not([data-focus-visible]) {
+      .ct-checkbox:not([data-focus-visible]) {
       opacity: 0;
     }
   }
