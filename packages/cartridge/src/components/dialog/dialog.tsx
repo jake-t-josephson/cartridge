@@ -70,12 +70,14 @@ function useSheetDrag(isOn: boolean, close: () => void) {
 function DialogHeader({
   title,
   showClose,
+  isTitleHidden,
   isDraggable,
   onBack,
   close,
 }: {
   title: ReactNode;
   showClose: boolean;
+  isTitleHidden: boolean;
   isDraggable: boolean;
   onBack?: () => void;
   close: () => void;
@@ -83,7 +85,11 @@ function DialogHeader({
   const strings = useContext(StringsContext);
   const drag = useSheetDrag(isDraggable, close);
   return (
-    <div className="ct-dialog__header" {...drag}>
+    <div
+      className="ct-dialog__header"
+      data-title-hidden={isTitleHidden || undefined}
+      {...drag}
+    >
       {isDraggable && <div className="ct-dialog__handle" aria-hidden="true" />}
       {onBack && (
         <Button
@@ -147,6 +153,8 @@ export interface DialogProps
   placement?: "center" | "left" | "right" | "top" | "bottom";
   /** Fills the screen on a phone, for something to stay on, such as a player. Its content can grow to fill it. A swipe down still closes it. */
   isFullScreen?: boolean;
+  /** Leaves the title to screen readers and takes the X away, for a picture or a pass. Put a button that closes it in the content. */
+  isTitleHidden?: boolean;
   /** Shows a Back button before the title, for a drawer whose content changes in steps */
   onBack?: () => void;
   /** Colour stripe along the top. */
@@ -186,6 +194,7 @@ export function Dialog({
   title,
   placement = "center",
   isFullScreen = false,
+  isTitleHidden = false,
   showStripe = false,
   onBack,
   isOpen,
@@ -198,7 +207,7 @@ export function Dialog({
   ...props
 }: DialogProps) {
   const scopeAttrs = useScopeAttrs();
-  const showClose = props.role !== "alertdialog";
+  const showClose = props.role !== "alertdialog" && !isTitleHidden;
 
   return (
     <ModalOverlay
@@ -228,6 +237,7 @@ export function Dialog({
                     title={title}
                     onBack={onBack}
                     showClose={showClose}
+                    isTitleHidden={isTitleHidden}
                     isDraggable={
                       isDismissable && placement !== "center" && placement !== "top"
                     }

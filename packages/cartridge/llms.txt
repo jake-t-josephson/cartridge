@@ -384,10 +384,13 @@ A barcode to hold up to a scanner, such as a gym pass or a loyalty card. Always 
 white, in dark mode too, because scanners need that. Give it the whole width.
 
 - `value`: `string` — What a scanner reads: letters without accents, digits and signs. Drawn as Code 128, and written below.
+- `valueLabel?`: `string` — What the value is called, written before it, such as "Client ID"
 - `label`: `string` — What it is for, for screen readers, such as "Gym pass"
 
 ```tsx
 <Barcode label="Gym pass" value="123456789" />
+
+<Barcode label="Gym pass" value="123456789" valueLabel="Client ID" />
 ```
 
 ### Calendar
@@ -598,6 +601,7 @@ from the row that was picked, so the content doesn't vanish while it closes.
 - `isDismissable?`: `boolean`, default `true` — Closes on a press outside. On unless you turn it off.
 - `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.
 - `isFullScreen?`: `boolean`, default `false` — Fills the screen on a phone, for something to stay on, such as a player. Its content can grow to fill it. A swipe down still closes it.
+- `isTitleHidden?`: `boolean`, default `false` — Leaves the title to screen readers and takes the X away, for a picture or a pass. Put a button that closes it in the content.
 - `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
 - `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
 

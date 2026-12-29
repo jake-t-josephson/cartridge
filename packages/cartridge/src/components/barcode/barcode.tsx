@@ -7,6 +7,8 @@ const QUIET = 10;
 export interface BarcodeProps extends Omit<ComponentProps<"figure">, "children"> {
   /** What a scanner reads: letters without accents, digits and signs. Drawn as Code 128, and written below. */
   value: string;
+  /** What the value is called, written before it, such as "Client ID" */
+  valueLabel?: string;
   /** What it is for, for screen readers, such as "Gym pass" */
   label: string;
 }
@@ -17,8 +19,11 @@ export interface BarcodeProps extends Omit<ComponentProps<"figure">, "children">
  *
  * @example
  * <Barcode label="Gym pass" value="123456789" />
+ *
+ * @example
+ * <Barcode label="Gym pass" value="123456789" valueLabel="Client ID" />
  */
-export function Barcode({ value, label, className, ...props }: BarcodeProps) {
+export function Barcode({ value, valueLabel, label, className, ...props }: BarcodeProps) {
   const widths = code128(value);
   let x = QUIET;
   let path = "";
@@ -40,7 +45,10 @@ export function Barcode({ value, label, className, ...props }: BarcodeProps) {
           <path d={path} />
         </svg>
       )}
-      <figcaption className="ct-barcode__value">{value}</figcaption>
+      <figcaption className="ct-barcode__value">
+        {valueLabel && `${valueLabel}: `}
+        {value}
+      </figcaption>
     </figure>
   );
 }

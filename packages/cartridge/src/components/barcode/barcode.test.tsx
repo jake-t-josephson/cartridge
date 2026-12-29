@@ -13,6 +13,10 @@ describe("Barcode", () => {
     expect(screen.getByRole("img", { name: "Gym pass barcode" })).toBeTruthy();
     expect(screen.getByText("123456789")).toBeTruthy();
   });
+  it("says what the value is called", () => {
+    render(<Barcode label="Gym pass" value="1234" valueLabel="Client ID" />);
+    expect(screen.getByText("Client ID: 1234")).toBeTruthy();
+  });
   it("packs digits in pairs, with 11 units for each sign and 13 for the last", () => {
     expect(modules("1234")).toBe(11 * 4 + 13);
     expect(modules("12345")).toBe(11 * 6 + 13);

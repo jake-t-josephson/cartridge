@@ -707,13 +707,21 @@
     "from": "@longplay/cartridge",
     "description": "A barcode to hold up to a scanner, such as a gym pass or a loyalty card. Always black on\nwhite, in dark mode too, because scanners need that. Give it the whole width.",
     "example": "<Barcode label=\"Gym pass\" value=\"123456789\" />",
-    "moreExamples": [],
+    "moreExamples": [
+      "<Barcode label=\"Gym pass\" value=\"123456789\" valueLabel=\"Client ID\" />"
+    ],
     "props": [
       {
         "name": "value",
         "type": "string",
         "isRequired": true,
         "description": "What a scanner reads: letters without accents, digits and signs. Drawn as Code 128, and written below."
+      },
+      {
+        "name": "valueLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "What the value is called, written before it, such as \"Client ID\""
       },
       {
         "name": "label",
@@ -1892,6 +1900,13 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Fills the screen on a phone, for something to stay on, such as a player. Its content can grow to fill it. A swipe down still closes it.",
+        "default": "false"
+      },
+      {
+        "name": "isTitleHidden",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Leaves the title to screen readers and takes the X away, for a picture or a pass. Put a button that closes it in the content.",
         "default": "false"
       },
       {

@@ -150,6 +150,20 @@
     font-family: var(--ct-font-display);
   }
 
+  .ct-dialog__header[data-title-hidden] {
+    border: none;
+    padding-block: var(--ct-space-3) 0;
+  }
+
+  .ct-dialog__header[data-title-hidden] .ct-dialog__title {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
   .ct-dialog__handle {
     display: none;
   }
