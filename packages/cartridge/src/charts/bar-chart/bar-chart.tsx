@@ -224,6 +224,7 @@ export function BarChart<D>({
                         rx={isStacked ? 2 : Math.min(4, group.bandwidth() / 2)}
                         fill={bars[si]!.colorAt?.(data[i]!) ?? bars[si]!.color}
                         className="ct-bar"
+                        data-stacked={isStacked || undefined}
                         data-dimmed={active !== null && active !== i ? "" : undefined}
                       />
                     );

@@ -124,6 +124,11 @@
     stroke-width: var(--ct-chart-edge);
   }
 
+  .ct-bar[data-stacked] {
+    filter: none;
+    stroke: none;
+  }
+
   .ct-bar[data-dimmed] {
     opacity: 0.3;
   }
@@ -402,6 +407,7 @@
 
   .ct-bar-list[data-filled] .ct-bar-list__track {
     position: absolute;
+    grid-column: auto;
     z-index: -1;
     inset: 0;
     outline: none;
