@@ -14,14 +14,14 @@ import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 export interface NumberFieldProps
   extends RACNumberFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
   size?: Size;
-  /** The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work. */
+  /** Shows − and + buttons, for small counts such as sets. Leave off for money. Arrow keys always work. */
   showSteppers?: boolean;
   /** Blurs the number while `UIProvider` has `isPrivate`, until the field is focused */
   isSensitive?: boolean;
 }
 
 /**
- * An exact number, with step buttons. `formatOptions` handles money and percent.
+ * An exact number. `formatOptions` handles money and percent.
  *
  * @example
  * <NumberField
@@ -30,13 +30,16 @@ export interface NumberFieldProps
  *   formatOptions={{ style: "currency", currency: "USD" }}
  *   onChange={(value) => console.log(value)}
  * />
+ *
+ * @example
+ * <NumberField label="Sets" minValue={1} defaultValue={3} showSteppers />
  */
 export function NumberField({
   label,
   description,
   errorMessage,
   size = "md",
-  showSteppers = true,
+  showSteppers = false,
   isSensitive,
   className,
   ...props

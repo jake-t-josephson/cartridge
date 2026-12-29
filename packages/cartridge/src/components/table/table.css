@@ -108,8 +108,9 @@
     inline-size: clamp(72px, 20vw, 280px);
   }
 
-  .ct-table__cell--num .ct-field__input {
+  .ct-table__cell--num .ct-field .ct-field__group .ct-field__input {
     inline-size: 6.5em;
+    text-align: end;
   }
 
   .ct-table__cell[data-tree-column] {

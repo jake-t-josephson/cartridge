@@ -40,7 +40,7 @@
   .ct-field--number .ct-field__input:only-child {
     border-inline: none;
     padding-inline: var(--ct-space-3);
-    text-align: end;
+    text-align: start;
   }
 
   .ct-field--number .ct-field__stepper {
@@ -49,39 +49,23 @@
     justify-content: center;
     align-items: center;
 
-    transition:
-      background-color var(--ct-dur-fast) var(--ct-ease),
-      filter var(--ct-dur-fast) var(--ct-ease);
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
     cursor: pointer;
     border: none;
+    background-color: var(--ct-field);
     inline-size: var(--ct-control-h);
     block-size: var(--ct-control-h);
-    font-weight: var(--ct-weight-heavy);
-
+    color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-strong);
     font-size: var(--ct-text-lg);
   }
 
-  .ct-field--number .ct-field__stepper--dec {
-    background-color: var(--ct-danger);
-    color: var(--ct-on-primary);
+  .ct-field--number .ct-field__stepper[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 8%, var(--ct-field));
   }
 
-  .ct-field--number .ct-field__stepper--inc {
-    background-color: var(--ct-primary);
-    color: var(--ct-on-primary);
-  }
-
-  .ct-field--number .ct-field__stepper--dec[data-hovered] {
-    filter: brightness(1.15);
-  }
-
-  .ct-field--number .ct-field__stepper--inc[data-hovered] {
-    filter: brightness(1.15);
-  }
-
-  .ct-field--number .ct-field__stepper--dec[data-pressed],
-  .ct-field--number .ct-field__stepper--inc[data-pressed] {
-    filter: brightness(0.85);
+  .ct-field--number .ct-field__stepper[data-pressed] {
+    background-color: color-mix(in srgb, var(--ct-fg) 16%, var(--ct-field));
   }
 
   .ct-field--number[data-disabled] .ct-field__group {

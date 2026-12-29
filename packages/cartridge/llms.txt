@@ -1136,10 +1136,10 @@ The list of links inside a `NavigationMenuTrigger`.
 
 ### NumberField
 
-An exact number, with step buttons. `formatOptions` handles money and percent.
+An exact number. `formatOptions` handles money and percent.
 
 - `size?`: `"sm" | "md" | "lg"`, default `md`
-- `showSteppers?`: `boolean`, default `true` — The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work.
+- `showSteppers?`: `boolean`, default `false` — Shows − and + buttons, for small counts such as sets. Leave off for money. Arrow keys always work.
 - `isSensitive?`: `boolean` — Blurs the number while `UIProvider` has `isPrivate`, until the field is focused
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
@@ -1154,6 +1154,8 @@ Also: `step: number`, `defaultValue: number`, `autoFocus`, `onChange: (value: nu
   formatOptions={{ style: "currency", currency: "USD" }}
   onChange={(value) => console.log(value)}
 />
+
+<NumberField label="Sets" minValue={1} defaultValue={3} showSteppers />
 ```
 
 ### Page

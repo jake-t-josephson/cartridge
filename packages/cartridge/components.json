@@ -3488,9 +3488,11 @@
     "name": "NumberField",
     "group": "number-field",
     "from": "@longplay/cartridge",
-    "description": "An exact number, with step buttons. `formatOptions` handles money and percent.",
+    "description": "An exact number. `formatOptions` handles money and percent.",
     "example": "<NumberField\n  label=\"Budget\"\n  minValue={0}\n  formatOptions={{ style: \"currency\", currency: \"USD\" }}\n  onChange={(value) => console.log(value)}\n/>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<NumberField label=\"Sets\" minValue={1} defaultValue={3} showSteppers />"
+    ],
     "props": [
       {
         "name": "size",
@@ -3503,8 +3505,8 @@
         "name": "showSteppers",
         "type": "boolean",
         "isRequired": false,
-        "description": "The − and + buttons. Turn off where one more or less is no help, such as a budget. Arrow keys still work.",
-        "default": "true"
+        "description": "Shows − and + buttons, for small counts such as sets. Leave off for money. Arrow keys always work.",
+        "default": "false"
       },
       {
         "name": "isSensitive",
