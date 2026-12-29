@@ -2788,7 +2788,7 @@
         "name": "searchLabel",
         "type": "string",
         "isRequired": false,
-        "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items."
+        "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title."
       },
       {
         "name": "onCreate",
@@ -2980,7 +2980,7 @@
         "name": "searchLabel",
         "type": "string",
         "isRequired": false,
-        "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items."
+        "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title."
       },
       {
         "name": "onCreate",

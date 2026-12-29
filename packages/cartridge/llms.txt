@@ -895,7 +895,7 @@ A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` a
 `ContextMenu`. To choose a value in a form, use `Select`.
 
 - `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
-- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items.
+- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title.
 - `onCreate?`: `(name: string) => void` — With `searchLabel`, offers to create what was typed. Gives you the words, trimmed.
 
 Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `shouldFocusWrap`, `onSelectionChange: (keys: Selection) => void`, `onAction: (key: Key, value: T) => void`, `escapeKeyBehavior: "none" | "clearSelection"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `dependencies: readonly any[]`
@@ -935,7 +935,7 @@ A `Menu` in a drawer from the bottom, for a phone. To go a step deeper, change i
 `title`, `onBack` and items instead of opening another one: the drawer stays, so menus
 never stack. It doesn't close by itself after a choice.
 
-- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items.
+- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title.
 - `onCreate?`: `(name: string) => void` — With `searchLabel`, offers to create what was typed. Gives you the words, trimmed.
 - `title`: `ReactNode` — Heading, and the name screen readers announce
 - `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
