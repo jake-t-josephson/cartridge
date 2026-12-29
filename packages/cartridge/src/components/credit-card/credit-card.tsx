@@ -5,6 +5,8 @@ import type { Size } from "../../vocabulary";
 export interface CreditCardProps extends Omit<ComponentProps<"div">, "title"> {
   /** The bank or the card's own name */
   title: string;
+  /** Address of the bank's logo in white. It takes the place of the written title. */
+  logo?: string;
   /** The last digits only. There is no prop for a full number, so one is never shown. */
   lastDigits?: string | null;
   /** Whose name is on it */
@@ -34,6 +36,7 @@ export interface CreditCardProps extends Omit<ComponentProps<"div">, "title"> {
  */
 export function CreditCard({
   title,
+  logo,
   lastDigits,
   holder,
   expires,
@@ -53,7 +56,11 @@ export function CreditCard({
       style={{ ...style, "--ct-credit-card-color": background } as CSSProperties}
     >
       <div className="ct-credit-card__row">
-        <p className="ct-credit-card__title">{title}</p>
+        {logo ? (
+          <img className="ct-credit-card__logo" src={logo} alt={title} />
+        ) : (
+          <p className="ct-credit-card__title">{title}</p>
+        )}
         {!isSmall && (
           <svg
             className="ct-credit-card__contactless"

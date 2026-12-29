@@ -24,6 +24,13 @@
     gap: var(--ct-space-3);
   }
 
+  .ct-credit-card__logo {
+    max-inline-size: 60%;
+    block-size: 1.75rem;
+    object-fit: contain;
+    object-position: left center;
+  }
+
   .ct-credit-card__title {
     min-inline-size: 0;
     overflow: hidden;
@@ -78,6 +85,11 @@
     padding: var(--ct-space-2);
     aspect-ratio: 1.8;
     inline-size: 8.25rem;
+  }
+
+  .ct-credit-card[data-size="sm"] .ct-credit-card__logo {
+    max-inline-size: 100%;
+    block-size: 1.25rem;
   }
 
   .ct-credit-card[data-size="sm"] :is(.ct-credit-card__title, .ct-credit-card__digits) {

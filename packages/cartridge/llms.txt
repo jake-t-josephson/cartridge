@@ -497,6 +497,7 @@ A picture of a bank card, so people know at a glance which one they are looking 
 box to put things in, use `Card`. To list many cards, use `GridList`.
 
 - `title`: `string` — The bank or the card's own name
+- `logo?`: `string` — Address of the bank's logo in white. It takes the place of the written title.
 - `lastDigits?`: `string | null` — The last digits only. There is no prop for a full number, so one is never shown.
 - `holder?`: `string` — Whose name is on it
 - `expires?`: `string` — When it runs out, such as "06/28"
