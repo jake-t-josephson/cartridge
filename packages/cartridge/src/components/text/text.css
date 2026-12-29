@@ -43,6 +43,7 @@
 
   .ct-text[data-truncated] {
     min-inline-size: 0;
+    max-inline-size: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -55,6 +56,7 @@
       .ct-bar-list__text,
       .ct-calendar-heatmap__value,
       .ct-chart-callout,
+      .ct-chart-tag text,
       .ct-chart-tooltip__value,
       .ct-chart-value,
       .ct-donut__total,

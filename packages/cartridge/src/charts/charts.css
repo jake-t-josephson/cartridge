@@ -236,6 +236,29 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .ct-chart-axis [data-selected] {
+    fill: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+  }
+
+  .ct-chart-tag path {
+    fill: var(--ct-fg);
+  }
+
+  .ct-chart-tag text {
+    fill: var(--ct-surface);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-xs);
+    font-family: var(--ct-font-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ct-bar[data-empty] {
+    filter: none;
+    fill: var(--ct-chart-axis);
+    stroke: none;
+  }
+
   .ct-chart-selected {
     opacity: 0.45;
     fill: var(--ct-chart-muted);

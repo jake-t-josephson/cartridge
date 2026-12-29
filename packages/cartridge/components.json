@@ -6924,7 +6924,8 @@
     "description": "Compares amounts between categories or months. Point at it, or use the arrow keys, to\nread every value. For many points over time use `LineChart`; for long names use\n`BarList`; for how a total is reached use `WaterfallChart`.",
     "example": "<BarChart\n  label=\"Income and spending\"\n  data={[{ month: \"Nov\", income: 6200, spending: 4100 }, { month: \"Dec\", income: 6200, spending: 5300 }]}\n  x={(d) => d.month}\n  series={[\n    { key: \"in\", label: \"Income\", y: (d) => d.income },\n    { key: \"out\", label: \"Spending\", y: (d) => d.spending },\n  ]}\n  line={{ key: \"net\", label: \"Net\", y: (d) => d.income - d.spending }}\n  formatY={(v) => `$${v}`}\n/>",
     "moreExamples": [
-      "<BarChart\n  label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  series={[\n    {\n      key: \"spent\",\n      label: \"Spent\",\n      y: (d) => d.spent,\n      color: \"var(--ct-success)\",\n      colorAt: (d) => (d.spent > 500 ? \"var(--ct-danger)\" : \"var(--ct-success)\"),\n    },\n  ]}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n/>"
+      "<BarChart\n  label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  series={[\n    {\n      key: \"spent\",\n      label: \"Spent\",\n      y: (d) => d.spent,\n      color: \"var(--ct-success)\",\n      colorAt: (d) => (d.spent > 500 ? \"var(--ct-danger)\" : \"var(--ct-success)\"),\n    },\n  ]}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n/>",
+      "<BarChart\n  label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  y={(d) => d.spent}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n  showAxes={false}\n  selectedKey=\"Dec\"\n  onSelectionChange={(month) => console.log(month)}\n  formatX={(month) => month.slice(0, 1)}\n  formatY={(v) => `$${v}`}\n/>"
     ],
     "props": [
       {
@@ -6974,7 +6975,7 @@
         "name": "isStepped",
         "type": "boolean",
         "isRequired": false,
-        "description": "Draws `line` as a separate level across each category, for a budget that changes. Leave it off for one continuous line.",
+        "description": "Draws `line` as steps, for a budget that changes by month. Leave it off for a line from point to point.",
         "default": "false"
       },
       {
@@ -6994,6 +6995,13 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Names the colours above the chart. Turn it off when a list beside it does that.",
+        "default": "true"
+      },
+      {
+        "name": "showAxes",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Turn off in a small panel: no amounts beside the bars, every category named, and the selected category's `line` value in a tag. Use a short `formatX`, such as \"J\".",
         "default": "true"
       },
       {

@@ -2061,10 +2061,11 @@ read every value. For many points over time use `LineChart`; for long names use
 - `series?`: `ChartSeries<D>[]` — Several values per category. Replaces `y`.
 - `layout?`: `"grouped" | "stacked"`, default `grouped` — `grouped` compares the series; `stacked` shows what they add up to
 - `line?`: `ChartSeries<D>` — A line over the bars, in the same unit
-- `isStepped?`: `boolean`, default `false` — Draws `line` as a separate level across each category, for a budget that changes. Leave it off for one continuous line.
+- `isStepped?`: `boolean`, default `false` — Draws `line` as steps, for a budget that changes by month. Leave it off for a line from point to point.
 - `selectedKey?`: `string` — The category to mark as selected
 - `onSelectionChange?`: `(key: string) => void` — Makes categories selectable by click, or by arrow keys and Enter
 - `showLegend?`: `boolean`, default `true` — Names the colours above the chart. Turn it off when a list beside it does that.
+- `showAxes?`: `boolean`, default `true` — Turn off in a small panel: no amounts beside the bars, every category named, and the selected category's `line` value in a tag. Use a short `formatX`, such as "J".
 - `height?`: `number`, default `260`
 - `formatX?`: `(v: string) => string`
 - `formatY?`: `(v: number) => string`
@@ -2101,6 +2102,20 @@ read every value. For many points over time use `LineChart`; for long names use
   ]}
   line={{ key: "budget", label: "Budget", y: () => 500 }}
   isStepped
+/>
+
+<BarChart
+  label="Food by month"
+  data={[{ month: "Nov", spent: 480 }, { month: "Dec", spent: 560 }]}
+  x={(d) => d.month}
+  y={(d) => d.spent}
+  line={{ key: "budget", label: "Budget", y: () => 500 }}
+  isStepped
+  showAxes={false}
+  selectedKey="Dec"
+  onSelectionChange={(month) => console.log(month)}
+  formatX={(month) => month.slice(0, 1)}
+  formatY={(v) => `$${v}`}
 />
 ```
 

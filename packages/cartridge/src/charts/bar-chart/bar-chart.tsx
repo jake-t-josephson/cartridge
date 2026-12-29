@@ -25,7 +25,7 @@ export interface BarChartProps<D> {
   layout?: "grouped" | "stacked";
   /** A line over the bars, in the same unit */
   line?: ChartSeries<D>;
-  /** Draws `line` as a separate level across each category, for a budget that changes. Leave it off for one continuous line. */
+  /** Draws `line` as steps, for a budget that changes by month. Leave it off for a line from point to point. */
   isStepped?: boolean;
   /** The category to mark as selected */
   selectedKey?: string;
@@ -33,6 +33,8 @@ export interface BarChartProps<D> {
   onSelectionChange?: (key: string) => void;
   /** Names the colours above the chart. Turn it off when a list beside it does that. */
   showLegend?: boolean;
+  /** Turn off in a small panel: no amounts beside the bars, every category named, and the selected category's `line` value in a tag. Use a short `formatX`, such as "J". */
+  showAxes?: boolean;
   height?: number;
   formatX?: (v: string) => string;
   formatY?: (v: number) => string;
@@ -80,6 +82,21 @@ export interface BarChartProps<D> {
  *   line={{ key: "budget", label: "Budget", y: () => 500 }}
  *   isStepped
  * />
+ *
+ * @example
+ * <BarChart
+ *   label="Food by month"
+ *   data={[{ month: "Nov", spent: 480 }, { month: "Dec", spent: 560 }]}
+ *   x={(d) => d.month}
+ *   y={(d) => d.spent}
+ *   line={{ key: "budget", label: "Budget", y: () => 500 }}
+ *   isStepped
+ *   showAxes={false}
+ *   selectedKey="Dec"
+ *   onSelectionChange={(month) => console.log(month)}
+ *   formatX={(month) => month.slice(0, 1)}
+ *   formatY={(v) => `$${v}`}
+ * />
  */
 export function BarChart<D>({
   data,
@@ -94,6 +111,7 @@ export function BarChart<D>({
   selectedKey,
   onSelectionChange,
   showLegend = true,
+  showAxes = true,
   height = 260,
   formatX = String,
   formatY = String,
@@ -106,6 +124,10 @@ export function BarChart<D>({
   const all = overlay ? [...bars, overlay] : bars;
   const keys = data.map(x);
   const isStacked = layout === "stacked";
+  const picked = data.find((d) => x(d) === selectedKey);
+  const tagValue = showAxes || !overlay || !picked ? null : overlay.y(picked);
+  const tag = tagValue === null ? "" : formatY(tagValue);
+  const tagWidth = tag.length * 8 + 18;
   const spans = data.map((d) => {
     const values = bars.map((s) => s.y(d));
     return isStacked
@@ -139,6 +161,11 @@ export function BarChart<D>({
       isSensitive={isSensitive}
       label={label}
       height={height}
+      margin={
+        showAxes
+          ? undefined
+          : { top: 14, right: overlay ? Math.max(tagWidth, 58) : 4, bottom: 24, left: 4 }
+      }
       count={data.length}
       legend={showLegend && all.length > 1 ? all : undefined}
       onSelect={
@@ -173,28 +200,37 @@ export function BarChart<D>({
 
         return (
           <Group left={margin.left} top={margin.top}>
-            <GridRows
-              scale={yScale}
-              width={innerWidth}
-              numTicks={numTicksY}
-              className="ct-chart-grid"
-              stroke={CHART_GRID}
-            />
-            <AxisLeft
-              scale={yScale}
-              numTicks={numTicksY}
-              axisClassName="ct-chart-axis"
-              tickFormat={(v) => formatY(+v)}
-              hideTicks
-              hideAxisLine
-            />
+            {showAxes && (
+              <>
+                <GridRows
+                  scale={yScale}
+                  width={innerWidth}
+                  numTicks={numTicksY}
+                  className="ct-chart-grid"
+                  stroke={CHART_GRID}
+                />
+                <AxisLeft
+                  scale={yScale}
+                  numTicks={numTicksY}
+                  axisClassName="ct-chart-axis"
+                  tickFormat={(v) => formatY(+v)}
+                  hideTicks
+                  hideAxisLine
+                />
+              </>
+            )}
             <AxisBottom
               top={innerHeight}
               scale={band}
               axisClassName="ct-chart-axis"
               stroke={CHART_AXIS}
               tickStroke={CHART_AXIS}
-              tickValues={thinLabels(keys, innerWidth)}
+              hideTicks={!showAxes}
+              tickLength={showAxes ? undefined : 4}
+              tickValues={showAxes ? thinLabels(keys, innerWidth) : keys}
+              tickLabelProps={(v) => ({
+                "data-selected": !showAxes && String(v) === selectedKey ? "" : undefined,
+              })}
               tickFormat={(v) => formatX(String(v))}
             />
             {data.map((_, i) => {
@@ -214,16 +250,18 @@ export function BarChart<D>({
                     if (!span) return null;
                     const top = yScale(Math.max(span.start, span.end));
                     const size = Math.abs(yScale(span.start) - yScale(span.end));
+                    const isEmpty = !showAxes && size === 0;
                     return (
                       <rect
                         key={bars[si]!.key}
                         x={left + (group(isStacked ? "" : bars[si]!.key) ?? 0)}
-                        y={top}
+                        y={isEmpty ? top - 4 : top}
                         width={group.bandwidth()}
-                        height={isStacked ? Math.max(0, size - 2) : size}
+                        height={isEmpty ? 4 : isStacked ? Math.max(0, size - 2) : size}
                         rx={isStacked ? 2 : Math.min(4, group.bandwidth() / 2)}
                         fill={bars[si]!.colorAt?.(data[i]!) ?? bars[si]!.color}
                         className="ct-bar"
+                        data-empty={isEmpty || undefined}
                         data-stacked={isStacked || undefined}
                         data-dimmed={active !== null && active !== i ? "" : undefined}
                       />
@@ -236,23 +274,20 @@ export function BarChart<D>({
               <line x2={innerWidth} y1={zero} y2={zero} className="ct-chart-zero" />
             )}
 
-            {overlay &&
-              isStepped &&
-              data.map((d, i) => {
-                const v = overlay.y(d);
-                const left = band(keys[i]!) ?? 0;
-                return v === null ? null : (
-                  <line
-                    key={keys[i]}
-                    x1={left - band.bandwidth() * 0.1}
-                    x2={left + band.bandwidth() * 1.1}
-                    y1={yScale(v)}
-                    y2={yScale(v)}
-                    stroke={overlay.color}
-                    className="ct-line"
-                  />
-                );
-              })}
+            {overlay && isStepped && (
+              <path
+                d={steps(
+                  data.map((d) => {
+                    const v = overlay.y(d);
+                    return v === null ? null : yScale(v);
+                  }),
+                  band.step(),
+                  innerWidth,
+                )}
+                stroke={overlay.color}
+                className="ct-line"
+              />
+            )}
             {overlay && !isStepped && (
               <LinePath
                 data={data}
@@ -263,6 +298,20 @@ export function BarChart<D>({
                 className="ct-line"
                 data-dashed={overlay.isDashed || undefined}
               />
+            )}
+
+            {tagValue !== null && (
+              <g
+                className="ct-chart-tag"
+                transform={`translate(${innerWidth + 2} ${yScale(tagValue)})`}
+              >
+                <path
+                  d={`M0 0L8 -11H${tagWidth - 5}a3 3 0 0 1 3 3V8a3 3 0 0 1 -3 3H8Z`}
+                />
+                <text x={(tagWidth + 6) / 2} dy="0.35em" textAnchor="middle">
+                  {tag}
+                </text>
+              </g>
             )}
 
             <g {...track((left) => Math.floor(left / band.step()))}>
@@ -289,4 +338,17 @@ export function BarChart<D>({
       }}
     </ChartShell>
   );
+}
+
+function steps(levels: (number | null)[], step: number, width: number) {
+  const inset = (width - step * levels.length) / 2;
+  return levels
+    .map((level, i) => {
+      if (level === null) return "";
+      const left = i === 0 ? 0 : inset + i * step;
+      const right = i === levels.length - 1 ? width : inset + (i + 1) * step;
+      const isStart = i === 0 || levels[i - 1] === null;
+      return `${isStart ? "M" : "L"}${left} ${level}H${right}`;
+    })
+    .join("");
 }
