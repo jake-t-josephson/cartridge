@@ -1346,6 +1346,262 @@
     "props": []
   },
   {
+    "name": "Chat",
+    "group": "chat",
+    "from": "@longplay/cartridge",
+    "description": "A conversation with a person or an agent. It follows new messages, unless someone scrolled up\nto read; then a button goes back to the newest.",
+    "example": "<Chat aria-label=\"Claude\" footer={<ChatInput aria-label=\"Message\" onSubmit={(text) => console.log(text)} />}>\n  <ChatMessage isOwn>What's due this week?</ChatMessage>\n  <ChatStep title=\"Looked at your bills\" detail=\"3 found\" />\n  <ChatMessage title=\"Claude\">Rent, City Water and Netflix.</ChatMessage>\n</Chat>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "Who or what it is with, such as \"Claude\". For screen readers."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The messages, oldest first: `ChatMessage` and `ChatStep`"
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Stays under the messages, usually a `ChatInput`"
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Shows that an answer is on its way",
+        "default": "false"
+      },
+      {
+        "name": "maxHeight",
+        "type": "string | number",
+        "isRequired": false,
+        "description": "The messages scroll when they are taller than this",
+        "default": "70dvh"
+      }
+    ]
+  },
+  {
+    "name": "ChatInput",
+    "group": "chat",
+    "from": "@longplay/cartridge",
+    "description": "Where people type in a `Chat`. It grows with the text. Enter sends and Shift+Enter starts a new\nline; on a phone Enter starts a new line and the button sends.",
+    "example": "<ChatInput\n  aria-label=\"Message Claude\"\n  placeholder=\"Ask about your money\"\n  onSubmit={(text) => console.log(text)}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "What it's for, such as \"Message Claude\". For screen readers."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "isRequired": false,
+        "description": "What is typed"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "isRequired": false,
+        "description": "What is typed at first",
+        "default": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string) => void",
+        "isRequired": false,
+        "description": "Runs on every key, with the text"
+      },
+      {
+        "name": "onSubmit",
+        "type": "(value: string) => void | Promise<unknown>",
+        "isRequired": true,
+        "description": "Sends the text, without spaces around it. The field empties, and gets the text back if this fails."
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "While an answer is being written. People can type on, but not send.",
+        "default": "false"
+      },
+      {
+        "name": "onStop",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Stops the answer. Shows a stop button while `isPending`."
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Buttons at the start, such as a `FileButton` or a `Select` for the model"
+      },
+      {
+        "name": "tags",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Above the text, such as the files someone added in a `TagGroup`"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "isRequired": false,
+        "description": "A hint in the empty field, such as an example. Not a label."
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Can't be used",
+        "default": "false"
+      }
+    ]
+  },
+  {
+    "name": "ChatMessage",
+    "group": "chat",
+    "from": "@longplay/cartridge",
+    "description": "One message in a `Chat`. Your own is a bubble on the right; the others use the whole width, so\nlong answers stay easy to read.",
+    "example": "<ChatMessage title=\"Claude\" detail=\"9:41\">\n  <Markdown>{\"You have **three bills** this week.\"}</Markdown>\n</ChatMessage>",
+    "moreExamples": [
+      "<ChatMessage isOwn>What's due this week?</ChatMessage>"
+    ],
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "What it says. For an agent's reply, a `Markdown`."
+      },
+      {
+        "name": "isOwn",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Written by the person looking at it: on the right, in a bubble",
+        "default": "false"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "isRequired": false,
+        "description": "Who wrote it"
+      },
+      {
+        "name": "detail",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "On the right of the title, such as the time"
+      },
+      {
+        "name": "picture",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Beside the title, such as an `Avatar`"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Buttons under it, such as one that copies it"
+      }
+    ]
+  },
+  {
+    "name": "ChatStep",
+    "group": "chat",
+    "from": "@longplay/cartridge",
+    "description": "One thing an agent thought, looked up or changed, in a `Chat`. With `onApprove` it waits for a\nyes first: put what would change in its children, such as a `Diff`.",
+    "example": "<ChatStep title=\"Read the page Trip\" detail=\"2 seconds\">Found the list of things to pack.</ChatStep>",
+    "moreExamples": [
+      "<ChatStep\n  title=\"Change greet.ts?\"\n  onApprove={() => console.log(\"yes\")}\n  onDeny={() => console.log(\"no\")}\n>\n  <Diff title=\"greet.ts\" before={'const hi = \"Hello\";'} after={'const hi = \"Hi\";'} />\n</ChatStep>"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "What the agent does or did, such as \"Looked at your bills\""
+      },
+      {
+        "name": "detail",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "On the right of the title, such as how much it found"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What came out, or what it wants to do. Opens with a press."
+      },
+      {
+        "name": "tone",
+        "type": "\"neutral\" | \"warning\" | \"danger\"",
+        "isRequired": false,
+        "description": "`danger` when it failed, `warning` when something was off. Say it in words too.",
+        "default": "neutral"
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "While the agent is busy with it",
+        "default": "false"
+      },
+      {
+        "name": "isExpanded",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether what's inside shows"
+      },
+      {
+        "name": "defaultExpanded",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether what's inside shows at first. On when it waits for an answer."
+      },
+      {
+        "name": "onExpandedChange",
+        "type": "(isExpanded: boolean) => void",
+        "isRequired": false,
+        "description": "Runs when someone opens or closes it"
+      },
+      {
+        "name": "onApprove",
+        "type": "() => void | Promise<void>",
+        "isRequired": false,
+        "description": "Lets the agent go ahead. With it, the step waits for an answer. Leave it out once there is one."
+      },
+      {
+        "name": "approveLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "The words on the button that says yes"
+      },
+      {
+        "name": "onDeny",
+        "type": "() => void | Promise<void>",
+        "isRequired": false,
+        "description": "Tells the agent not to"
+      },
+      {
+        "name": "denyLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "The words on the button that says no"
+      }
+    ]
+  },
+  {
     "name": "Checkbox",
     "group": "checkbox",
     "from": "@longplay/cartridge",
@@ -1526,6 +1782,69 @@
         "type": "ReactNode",
         "isRequired": false,
         "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
+      }
+    ]
+  },
+  {
+    "name": "CodeBlock",
+    "group": "code-block",
+    "from": "@longplay/cartridge",
+    "description": "Code to read or copy, in colour. For what changed in it use `Diff`; for a word of code in a\nsentence use `Text isCode`.",
+    "example": "<CodeBlock title=\"greet.ts\" code={'export const greet = (name: string) => `Hi ${name}`;'} />",
+    "moreExamples": [
+      "<CodeBlock language=\"bash\" showLineNumbers markedLines={[2]} code={\"npm install\\nnpm run dev\"} />"
+    ],
+    "props": [
+      {
+        "name": "code",
+        "type": "string",
+        "isRequired": true,
+        "description": "The code to show"
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "isRequired": false,
+        "description": "What it is written in, such as `tsx`, `sql` or `bash`, for its colours. Read from the end of `title` when left out."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "isRequired": false,
+        "description": "Above the code, such as the name of the file"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Buttons on the right, before the one that copies"
+      },
+      {
+        "name": "showLineNumbers",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Numbers every line",
+        "default": "false"
+      },
+      {
+        "name": "firstLine",
+        "type": "number",
+        "isRequired": false,
+        "description": "The number of the first line",
+        "default": "1"
+      },
+      {
+        "name": "markedLines",
+        "type": "number[]",
+        "isRequired": false,
+        "description": "The numbers of the lines to point out"
+      },
+      {
+        "name": "isWrapped",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Breaks long lines instead of scrolling sideways",
+        "default": "false"
       }
     ]
   },
@@ -2488,6 +2807,112 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Colour stripe along the top."
+      }
+    ]
+  },
+  {
+    "name": "Diff",
+    "group": "diff",
+    "from": "@longplay/cartridge",
+    "description": "What changed in a file or any other plain text, line by line, with the changed words marked.\nFor several files use `DiffList`; for pages made with `Editor` use `DocumentDiff`.",
+    "example": "<Diff title=\"greet.ts\" before={'const hi = \"Hello\";'} after={'const hi = \"Hello there\";'} />",
+    "moreExamples": [
+      "<Diff\n  title=\"budget.sql\"\n  layout=\"split\"\n  before={\"select category\\nfrom spending\"}\n  after={\"select category\\nfrom monthly_spending\"}\n/>"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "isRequired": false,
+        "description": "Above the changes, such as the name of the file"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Buttons on the right of the title"
+      },
+      {
+        "name": "before",
+        "type": "string",
+        "isRequired": false,
+        "description": "The old text. Empty for a new file."
+      },
+      {
+        "name": "after",
+        "type": "string",
+        "isRequired": false,
+        "description": "The new text. Empty for a file that is gone."
+      },
+      {
+        "name": "patch",
+        "type": "string",
+        "isRequired": false,
+        "description": "One file's patch from Git or GitHub, instead of `before` and `after`"
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "isRequired": false,
+        "description": "What it is written in, such as `tsx`, for its colours. Read from the end of `title` when left out."
+      },
+      {
+        "name": "layout",
+        "type": "\"unified\" | \"split\"",
+        "isRequired": false,
+        "description": "`unified` is one column, `split` puts old and new side by side. A phone always shows one."
+      },
+      {
+        "name": "contextLines",
+        "type": "number",
+        "isRequired": false,
+        "description": "How many unchanged lines stay around each change. The rest open with a press."
+      }
+    ]
+  },
+  {
+    "name": "DiffList",
+    "group": "diff",
+    "from": "@longplay/cartridge",
+    "description": "Every file in a change, each with its `Diff`. Pressing a name closes the ones you have read.",
+    "example": "<DiffList\n  files={[\n    { title: \"greet.ts\", before: 'const hi = \"Hello\";', after: 'const hi = \"Hi\";' },\n    { title: \"notes.md\", before: \"\", after: \"Say hi.\" },\n  ]}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "files",
+        "type": "DiffFile[]",
+        "isRequired": true,
+        "description": "The files that changed. Each `title` can appear once."
+      },
+      {
+        "name": "expandedKeys",
+        "type": "Iterable<Key>",
+        "isRequired": false,
+        "description": "The `title`s of the files that are open"
+      },
+      {
+        "name": "defaultExpandedKeys",
+        "type": "Iterable<Key>",
+        "isRequired": false,
+        "description": "The files that are open at first. All of them when left out."
+      },
+      {
+        "name": "onExpandedChange",
+        "type": "(keys: Set<Key>) => void",
+        "isRequired": false,
+        "description": "Runs when someone opens or closes a file"
+      },
+      {
+        "name": "layout",
+        "type": "\"unified\" | \"split\"",
+        "isRequired": false,
+        "description": "`unified` is one column, `split` puts old and new side by side. A phone always shows one."
+      },
+      {
+        "name": "contextLines",
+        "type": "number",
+        "isRequired": false,
+        "description": "How many unchanged lines stay around each change. The rest open with a press."
       }
     ]
   },
@@ -3820,6 +4245,36 @@
         "isRequired": false,
         "description": "The delay time in milliseconds for the submenu to appear after hovering over the trigger.",
         "default": "200"
+      }
+    ]
+  },
+  {
+    "name": "Markdown",
+    "group": "markdown",
+    "from": "@longplay/cartridge",
+    "description": "Shows Markdown someone else wrote, such as a comment or an agent's reply: headings, lists,\ntables, links and code. HTML in it stays text, and images become links, so nothing loads by\nitself. To let people write, use `Editor`.",
+    "example": "<Markdown>{\"Three bills are **due this week**:\\n\\n- Rent\\n- City Water\\n- Netflix\"}</Markdown>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "children",
+        "type": "string",
+        "isRequired": true,
+        "description": "The Markdown to show. It can grow while an agent is still writing."
+      },
+      {
+        "name": "isMultiline",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Keeps the line breaks people typed, such as in a comment",
+        "default": "false"
+      },
+      {
+        "name": "headingLevel",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "isRequired": false,
+        "description": "The level of a `#` heading on the page. The others follow.",
+        "default": "3"
       }
     ]
   },
@@ -8406,6 +8861,56 @@
     "group": "editor",
     "from": "@longplay/cartridge/editor",
     "description": "Links checklist lines, by their place in `checklistOf`. A line that already has a link keeps it and gets another at the end.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "DocumentDiff",
+    "group": "editor",
+    "from": "@longplay/cartridge/editor",
+    "description": "What changed between two versions of a page made with `Editor`, shown on the page itself:\nnew words underlined, old ones struck through, and tables, checklists and images in place. For\ncode and plain text use `Diff`.",
+    "example": "<DocumentDiff\n  aria-label=\"What changed\"\n  before={fromMarkdown(\"# Trip\\n\\nLeave on Friday.\\n\\n- [ ] Pack\")}\n  after={fromMarkdown(\"# Trip\\n\\nLeave on Saturday morning.\\n\\n- [x] Pack\\n- [ ] Book a taxi\")}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "What it's for, such as \"What changed\". For screen readers."
+      },
+      {
+        "name": "before",
+        "type": "EditorValue | null | undefined",
+        "isRequired": true,
+        "description": "The old version, from an `Editor`"
+      },
+      {
+        "name": "after",
+        "type": "EditorValue | null | undefined",
+        "isRequired": true,
+        "description": "The new version, from an `Editor`"
+      },
+      {
+        "name": "isFolded",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Folds the parts that stayed the same. A press opens them.",
+        "default": "true"
+      },
+      {
+        "name": "onLoadImage",
+        "type": "(src: string) => Promise<string>",
+        "isRequired": false,
+        "description": "Turns an address from `onAddImage` into one the browser can open, for private images"
+      }
+    ]
+  },
+  {
+    "name": "hasPageChanges",
+    "group": "editor",
+    "from": "@longplay/cartridge/editor",
+    "description": "Whether two versions of a page say something different.",
     "example": "",
     "moreExamples": [],
     "props": []

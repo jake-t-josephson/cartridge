@@ -14,7 +14,9 @@
 @import "../components/board/board.css";
 @import "../components/calendar/calendar.css";
 @import "../components/card/card.css";
+@import "../components/chat/chat.css";
 @import "../components/checkbox/checkbox.css";
+@import "../components/code-block/code-block.css";
 @import "../components/color-swatch/color-swatch.css";
 @import "../components/combo-box/combo-box.css";
 @import "../components/credit-card/credit-card.css";
@@ -23,6 +25,7 @@
 @import "../components/description-list/description-list.css";
 @import "../components/dialog/dialog.css";
 @import "../components/disclosure/disclosure.css";
+@import "../components/diff/diff.css";
 @import "../components/grid-list/grid-list.css";
 @import "../components/image-field/image-field.css";
 @import "../components/link/link.css";

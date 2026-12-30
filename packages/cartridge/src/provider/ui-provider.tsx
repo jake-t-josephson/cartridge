@@ -63,6 +63,21 @@ interface CartridgeStrings {
   untimedLabel: string;
   openPageLabel: string;
   pageActionsLabel: string;
+  copyLabel: string;
+  copiedLabel: string;
+  codeLabel: string;
+  changesLabel: string;
+  addedLabel: string;
+  removedLabel: string;
+  changedLabel: string;
+  unchangedLabel: string;
+  nothingChanged: string;
+  sendLabel: string;
+  stopLabel: string;
+  newestLabel: string;
+  answeringLabel: string;
+  approveLabel: string;
+  denyLabel: string;
 }
 
 const defaultStrings: CartridgeStrings = {
@@ -82,6 +97,21 @@ const defaultStrings: CartridgeStrings = {
   untimedLabel: "Show everything without an hour",
   openPageLabel: "Open as a page",
   pageActionsLabel: "Page actions",
+  copyLabel: "Copy",
+  copiedLabel: "Copied",
+  codeLabel: "Code",
+  changesLabel: "Changes",
+  addedLabel: "Added",
+  removedLabel: "Removed",
+  changedLabel: "Changed",
+  unchangedLabel: "unchanged",
+  nothingChanged: "Nothing changed",
+  sendLabel: "Send",
+  stopLabel: "Stop",
+  newestLabel: "Go to the newest",
+  answeringLabel: "Writing an answer",
+  approveLabel: "Allow",
+  denyLabel: "Don’t allow",
 };
 
 const LocaleContext = createContext("en-US");

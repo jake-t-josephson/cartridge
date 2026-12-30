@@ -55,8 +55,19 @@ export type { CalendarProps } from "./components/calendar";
 export { Card, Stripe } from "./components/card";
 export type { CardProps } from "./components/card";
 
+export { Chat, ChatInput, ChatMessage, ChatStep } from "./components/chat";
+export type {
+  ChatProps,
+  ChatInputProps,
+  ChatMessageProps,
+  ChatStepProps,
+} from "./components/chat";
+
 export { Checkbox, CheckboxGroup } from "./components/checkbox";
 export type { CheckboxProps, CheckboxGroupProps } from "./components/checkbox";
+
+export { CodeBlock } from "./components/code-block";
+export type { CodeBlockProps } from "./components/code-block";
 
 export { ColorSwatch } from "./components/color-swatch";
 export type { ColorSwatchProps } from "./components/color-swatch";
@@ -85,6 +96,9 @@ export type {
   DialogProps,
   FormDialogProps,
 } from "./components/dialog";
+
+export { Diff, DiffList } from "./components/diff";
+export type { DiffProps, DiffListProps, DiffFile } from "./components/diff";
 
 export { Disclosure, DisclosureGroup } from "./components/disclosure";
 export type { DisclosureProps, DisclosureGroupProps } from "./components/disclosure";
@@ -143,6 +157,9 @@ export type {
   MenuSectionProps,
   SubmenuTriggerProps,
 } from "./components/menu";
+
+export { Markdown } from "./components/markdown";
+export type { MarkdownProps } from "./components/markdown";
 
 export { Menubar, MenubarMenu } from "./components/menu";
 export type { MenubarProps, MenubarMenuProps } from "./components/menu";

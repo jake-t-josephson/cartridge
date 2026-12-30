@@ -1,0 +1,282 @@
+import { type ChangeKind, diffLists, likeness, wordsIn } from "../utils/diff";
+import type { EditorValue } from "./document";
+
+/** Where something changed in the page made from both versions. */
+export interface PageChange {
+  from: number;
+  to: number;
+  kind: "added" | "removed" | "changed";
+  isInline: boolean;
+}
+
+type Node = EditorValue & { change?: PageChange["kind"] };
+
+const ALIKE = 0.35;
+const MOST_PAIRS = 40_000;
+const isText = ({ type }: Node) => type === "text";
+const holdsText = (node: Node) =>
+  ["paragraph", "heading", "codeBlock", "toggleTitle"].includes(node.type ?? "");
+
+const LOOK_ONLY = new Set(["isOpen", "id"]);
+const keyOf = (node: Node): string =>
+  JSON.stringify([
+    node.type,
+    node.text,
+    Object.entries(node.attrs ?? {})
+      .filter(([name, value]) => !LOOK_ONLY.has(name) && value != null)
+      .sort(([a], [b]) => (a < b ? -1 : 1)),
+    (node.marks ?? []).map(markKey).sort(),
+    (node.content ?? []).map(keyOf),
+  ]);
+const markKey = ({ type, attrs }: { type: string; attrs?: Record<string, unknown> }) =>
+  JSON.stringify([type, attrs?.href]);
+
+const wordsOf = (node: Node): string[] =>
+  node.type === "text"
+    ? wordsIn(node.text ?? "")
+    : node.type === "image"
+      ? [String(node.attrs?.src)]
+      : (node.content ?? []).flatMap(wordsOf);
+
+const tag = (node: Node, change: PageChange["kind"]): Node => ({ ...node, change });
+
+const alike = (a: Node, b: Node) => {
+  if (a.type !== b.type) return 0;
+  if (a.type === "table" && columnsOf(a) !== columnsOf(b)) return 0;
+  const [old, now] = [wordsOf(a), wordsOf(b)];
+  if (old.length === 0 && now.length === 0) return a.type === "image" ? 0 : 1;
+  return likeness(diffLists(old, now));
+};
+const columnsOf = (table: Node) => table.content?.[0]?.content?.length ?? 0;
+
+function pairUp(removed: Node[], added: Node[]): Node[] {
+  const all = [
+    ...removed.map((node) => tag(node, "removed")),
+    ...added.map((node) => tag(node, "added")),
+  ];
+  if (!removed.length || !added.length || removed.length * added.length > MOST_PAIRS)
+    return all;
+  const score = removed.map((a) =>
+    added.map((b) => {
+      const value = alike(a, b);
+      return value >= ALIKE ? value : 0;
+    }),
+  );
+  const best = Array.from({ length: removed.length + 1 }, () =>
+    new Array<number>(added.length + 1).fill(0),
+  );
+  for (let i = removed.length - 1; i >= 0; i--)
+    for (let j = added.length - 1; j >= 0; j--) {
+      const pair = score[i]![j]!;
+      best[i]![j] = Math.max(
+        best[i + 1]![j]!,
+        best[i]![j + 1]!,
+        pair > 0 ? pair + best[i + 1]![j + 1]! : 0,
+      );
+    }
+  const out: Node[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < removed.length || j < added.length) {
+    const pair = score[i]?.[j] ?? 0;
+    if (pair > 0 && best[i]![j] === pair + best[i + 1]![j + 1]!)
+      out.push(mergeNode(removed[i++]!, added[j++]!));
+    else if (
+      i < removed.length &&
+      (j >= added.length || best[i]![j] === best[i + 1]![j]!)
+    )
+      out.push(tag(removed[i++]!, "removed"));
+    else out.push(tag(added[j++]!, "added"));
+  }
+  return out;
+}
+
+function align(before: Node[], after: Node[]): Node[] {
+  const byKey = new Map<string, Node>();
+  const keys = (nodes: Node[]) =>
+    nodes.map((node) => {
+      const key = keyOf(node);
+      byKey.set(key, node);
+      return key;
+    });
+  const old = keys(before);
+  const now = keys(after);
+  const out: Node[] = [];
+  let removed: Node[] = [];
+  let added: Node[] = [];
+  const settle = () => {
+    out.push(...pairUp(removed, added));
+    removed = [];
+    added = [];
+  };
+  for (const { kind, item } of diffLists(old, now)) {
+    const node = byKey.get(item)!;
+    if (kind === "removed") removed.push(node);
+    else if (kind === "added") added.push(node);
+    else {
+      settle();
+      out.push(node);
+    }
+  }
+  settle();
+  return out;
+}
+
+function mergeText(before: Node[], after: Node[]): Node[] {
+  const pieces = new Map<string, Node>();
+  const cut = (nodes: Node[]) =>
+    nodes.flatMap((node) => {
+      const parts = isText(node)
+        ? wordsIn(node.text ?? "").map((text) => ({ ...node, text }))
+        : [node];
+      return parts.map((part) => {
+        const key = keyOf(part);
+        pieces.set(key, part);
+        return key;
+      });
+    });
+  const changes = diffLists(cut(before), cut(after));
+  const out: Node[] = [];
+  const gathered = gather(
+    changes.map(({ kind, item }) => ({ kind, node: pieces.get(item)! })),
+  );
+  for (const { kind, node } of gathered) {
+    const change = kind === "same" ? undefined : kind;
+    const last = out.at(-1);
+    const isSameLook =
+      last &&
+      isText(last) &&
+      isText(node) &&
+      last.change === change &&
+      keyOf({ ...last, text: "" }) === keyOf({ ...node, text: "" });
+    if (isSameLook) last.text = `${last.text}${node.text}`;
+    else out.push({ ...node, change });
+  }
+  return out;
+}
+
+interface Piece {
+  kind: ChangeKind;
+  node: Node;
+}
+
+const isGap = ({ kind, node }: Piece) =>
+  kind === "same" && isText(node) && !node.text?.trim();
+
+function gather(pieces: Piece[]): Piece[] {
+  const out: Piece[] = [];
+  let i = 0;
+  while (i < pieces.length) {
+    if (pieces[i]!.kind === "same") {
+      out.push(pieces[i++]!);
+      continue;
+    }
+    const removed: Piece[] = [];
+    const added: Piece[] = [];
+    while (i < pieces.length) {
+      const piece = pieces[i]!;
+      const next = pieces[i + 1];
+      if (piece.kind === "removed") removed.push(piece);
+      else if (piece.kind === "added") added.push(piece);
+      else if (isGap(piece) && next && next.kind !== "same") {
+        removed.push({ kind: "removed", node: piece.node });
+        added.push({ kind: "added", node: piece.node });
+      } else break;
+      i++;
+    }
+    const hasWords = (list: Piece[]) =>
+      list.some(({ node }) => !isText(node) || node.text?.trim());
+    if (removed.length && (hasWords(removed) || !added.length)) out.push(...removed);
+    if (added.length && (hasWords(added) || !removed.length)) out.push(...added);
+  }
+  return out;
+}
+
+function mergeNode(before: Node, after: Node): Node {
+  const { content: _, ...own } = after;
+  const isSameItself =
+    keyOf({ ...before, content: [] }) === keyOf({ ...after, content: [] });
+  const old = before.content ?? [];
+  const now = after.content ?? [];
+  const content = holdsText(after)
+    ? mergeText(old, now)
+    : after.type === "tableRow"
+      ? now.map((cell, i) => (old[i] ? mergeNode(old[i], cell) : cell))
+      : align(old, now);
+  return {
+    ...own,
+    ...(after.type === "toggle" && { attrs: { ...after.attrs, isOpen: true } }),
+    ...((before.content ?? after.content) && { content }),
+    ...(!isSameItself && { change: "changed" as const }),
+  };
+}
+
+const sizeOf = (node: Node): number =>
+  isText(node)
+    ? (node.text?.length ?? 0)
+    : LEAVES.has(node.type ?? "")
+      ? 1
+      : 2 + (node.content ?? []).reduce((sum, child) => sum + sizeOf(child), 0);
+const LEAVES = new Set(["hardBreak", "image", "horizontalRule"]);
+
+function changesIn(nodes: Node[], start: number): PageChange[] {
+  let at = start;
+  return nodes.flatMap((node) => {
+    const from = at;
+    at += sizeOf(node);
+    const own: PageChange[] = node.change
+      ? [
+          {
+            from,
+            to: at,
+            kind: node.change,
+            isInline: isText(node) || node.type === "hardBreak",
+          },
+        ]
+      : [];
+    return [...own, ...changesIn(node.content ?? [], from + 1)];
+  });
+}
+
+const hasChange = (node: Node): boolean =>
+  node.change !== undefined || (node.content ?? []).some(hasChange);
+
+const clean = ({ change: _, ...node }: Node): EditorValue => ({
+  ...node,
+  ...(node.content && { content: node.content.map(clean) }),
+});
+
+/** Part of a page that is the same in both versions, or that isn't. */
+export interface PagePart {
+  isChanged: boolean;
+  value: EditorValue;
+  changes: PageChange[];
+  /** How many blocks it has */
+  count: number;
+}
+
+/** Both versions of a page as one, cut where changes start and end. */
+export function mergePages(
+  before: EditorValue | null | undefined,
+  after: EditorValue | null | undefined,
+): PagePart[] {
+  const parts: Node[][] = [];
+  const blocks = align(before?.content ?? [], after?.content ?? []);
+  blocks.forEach((block, i) => {
+    if (i > 0 && hasChange(blocks[i - 1]!) === hasChange(block))
+      parts.at(-1)!.push(block);
+    else parts.push([block]);
+  });
+  return parts.map((content) => ({
+    isChanged: hasChange(content[0]!),
+    value: { type: "doc", content: content.map(clean) },
+    changes: changesIn(content, 0),
+    count: content.length,
+  }));
+}
+
+/** Whether two versions of a page say something different. */
+export const hasPageChanges = (
+  before: EditorValue | null | undefined,
+  after: EditorValue | null | undefined,
+): boolean => mergePages(before, after).some(({ isChanged }) => isChanged);

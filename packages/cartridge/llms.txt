@@ -104,9 +104,11 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 
 Start from the one closest to what you need. They are in `examples`, and `get_example` or `npx cartridge example <name>` prints one.
 
+- `agent-chat`: A conversation with an agent: its answer appears as it's written, and it asks before it changes a page.
 - `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
 - `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
 - `long-list`: A long list by day: search it, load more while scrolling, pick several and undo.
+- `review`: A change waiting for a yes: what's different in a page, and in the files that go with it.
 - `settings`: A form that is saved with a button, beside a setting that applies at once.
 - `side-panel`: Tasks to filter and add, with the picked one open beside the list.
 - `table`: A table to sort and page through, with a menu on each row and a question before removing.
@@ -146,6 +148,11 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | A calendar of events by hour / of whole weeks / as a list by day | `Schedule` / `ScheduleMonth` / `ScheduleList` |
 | One item opened beside its list | `SidePanel` |
 | Projects from one day to another, side by side | `Timeline` |
+| Code to read or copy / what changed in code or plain text / in several files | `CodeBlock` / `Diff` / `DiffList` |
+| What changed in a page made with `Editor` | `DocumentDiff` |
+| Text someone or an agent wrote in Markdown / letting people write it | `Markdown` / `Editor` |
+| A conversation with an agent or a person | `Chat` with `ChatMessage` and `ChatInput` |
+| What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
 | Swipe between weeks, months or pages on a phone | `SwipeView` |
 | Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
 
@@ -596,6 +603,100 @@ The four-colour bar, decoration only. For the top of a card use `showStripe` on 
 <Stripe />
 ```
 
+### Chat
+
+A conversation with a person or an agent. It follows new messages, unless someone scrolled up
+to read; then a button goes back to the newest.
+
+- `aria-label`: `string` — Who or what it is with, such as "Claude". For screen readers.
+- `children?`: `ReactNode` — The messages, oldest first: `ChatMessage` and `ChatStep`
+- `footer?`: `ReactNode` — Stays under the messages, usually a `ChatInput`
+- `isPending?`: `boolean`, default `false` — Shows that an answer is on its way
+- `maxHeight?`: `string | number`, default `70dvh` — The messages scroll when they are taller than this
+
+```tsx
+<Chat aria-label="Claude" footer={<ChatInput aria-label="Message" onSubmit={(text) => console.log(text)} />}>
+  <ChatMessage isOwn>What's due this week?</ChatMessage>
+  <ChatStep title="Looked at your bills" detail="3 found" />
+  <ChatMessage title="Claude">Rent, City Water and Netflix.</ChatMessage>
+</Chat>
+```
+
+### ChatInput
+
+Where people type in a `Chat`. It grows with the text. Enter sends and Shift+Enter starts a new
+line; on a phone Enter starts a new line and the button sends.
+
+- `aria-label`: `string` — What it's for, such as "Message Claude". For screen readers.
+- `value?`: `string` — What is typed
+- `defaultValue?`: `string` — What is typed at first
+- `onChange?`: `(value: string) => void` — Runs on every key, with the text
+- `onSubmit`: `(value: string) => void | Promise<unknown>` — Sends the text, without spaces around it. The field empties, and gets the text back if this fails.
+- `isPending?`: `boolean`, default `false` — While an answer is being written. People can type on, but not send.
+- `onStop?`: `() => void` — Stops the answer. Shows a stop button while `isPending`.
+- `actions?`: `ReactNode` — Buttons at the start, such as a `FileButton` or a `Select` for the model
+- `tags?`: `ReactNode` — Above the text, such as the files someone added in a `TagGroup`
+- `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
+- `isDisabled?`: `boolean`, default `false` — Can't be used
+
+```tsx
+<ChatInput
+  aria-label="Message Claude"
+  placeholder="Ask about your money"
+  onSubmit={(text) => console.log(text)}
+/>
+```
+
+### ChatMessage
+
+One message in a `Chat`. Your own is a bubble on the right; the others use the whole width, so
+long answers stay easy to read.
+
+- `children`: `ReactNode` — What it says. For an agent's reply, a `Markdown`.
+- `isOwn?`: `boolean`, default `false` — Written by the person looking at it: on the right, in a bubble
+- `title?`: `string` — Who wrote it
+- `detail?`: `ReactNode` — On the right of the title, such as the time
+- `picture?`: `ReactNode` — Beside the title, such as an `Avatar`
+- `actions?`: `ReactNode` — Buttons under it, such as one that copies it
+
+```tsx
+<ChatMessage title="Claude" detail="9:41">
+  <Markdown>{"You have **three bills** this week."}</Markdown>
+</ChatMessage>
+
+<ChatMessage isOwn>What's due this week?</ChatMessage>
+```
+
+### ChatStep
+
+One thing an agent thought, looked up or changed, in a `Chat`. With `onApprove` it waits for a
+yes first: put what would change in its children, such as a `Diff`.
+
+- `title`: `ReactNode` — What the agent does or did, such as "Looked at your bills"
+- `detail?`: `ReactNode` — On the right of the title, such as how much it found
+- `children?`: `ReactNode` — What came out, or what it wants to do. Opens with a press.
+- `tone?`: `"neutral" | "warning" | "danger"`, default `neutral` — `danger` when it failed, `warning` when something was off. Say it in words too.
+- `isPending?`: `boolean`, default `false` — While the agent is busy with it
+- `isExpanded?`: `boolean` — Whether what's inside shows
+- `defaultExpanded?`: `boolean` — Whether what's inside shows at first. On when it waits for an answer.
+- `onExpandedChange?`: `(isExpanded: boolean) => void` — Runs when someone opens or closes it
+- `onApprove?`: `() => void | Promise<void>` — Lets the agent go ahead. With it, the step waits for an answer. Leave it out once there is one.
+- `approveLabel?`: `string` — The words on the button that says yes
+- `onDeny?`: `() => void | Promise<void>` — Tells the agent not to
+- `denyLabel?`: `string` — The words on the button that says no
+
+```tsx
+<ChatStep title="Read the page Trip" detail="2 seconds">Found the list of things to pack.</ChatStep>
+
+<ChatStep
+  title="Change greet.ts?"
+  onApprove={() => console.log("yes")}
+  onDeny={() => console.log("no")}
+>
+  <Diff title="greet.ts" before={'const hi = "Hello";'} after={'const hi = "Hi";'} />
+</ChatStep>
+```
+
 ### Checkbox
 
 Yes or no, applied when the form is saved. For a setting that applies at once, use `Switch`.
@@ -621,6 +722,26 @@ Also: `defaultValue: string[]`, `onChange: (value: string[]) => void`, `isDisabl
   <Checkbox value="checking">Checking</Checkbox>
   <Checkbox value="savings">Savings</Checkbox>
 </CheckboxGroup>
+```
+
+### CodeBlock
+
+Code to read or copy, in colour. For what changed in it use `Diff`; for a word of code in a
+sentence use `Text isCode`.
+
+- `code`: `string` — The code to show
+- `language?`: `string` — What it is written in, such as `tsx`, `sql` or `bash`, for its colours. Read from the end of `title` when left out.
+- `title?`: `string` — Above the code, such as the name of the file
+- `actions?`: `ReactNode` — Buttons on the right, before the one that copies
+- `showLineNumbers?`: `boolean`, default `false` — Numbers every line
+- `firstLine?`: `number`, default `1` — The number of the first line
+- `markedLines?`: `number[]` — The numbers of the lines to point out
+- `isWrapped?`: `boolean`, default `false` — Breaks long lines instead of scrolling sideways
+
+```tsx
+<CodeBlock title="greet.ts" code={'export const greet = (name: string) => `Hi ${name}`;'} />
+
+<CodeBlock language="bash" showLineNumbers markedLines={[2]} code={"npm install\nnpm run dev"} />
 ```
 
 ### ColorSwatch
@@ -840,6 +961,51 @@ Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKey
   <TextField label="Name" name="name" isRequired />
   <NumberField label="Balance" name="balance" />
 </FormDialog>
+```
+
+### Diff
+
+What changed in a file or any other plain text, line by line, with the changed words marked.
+For several files use `DiffList`; for pages made with `Editor` use `DocumentDiff`.
+
+- `title?`: `string` — Above the changes, such as the name of the file
+- `actions?`: `ReactNode` — Buttons on the right of the title
+- `before?`: `string` — The old text. Empty for a new file.
+- `after?`: `string` — The new text. Empty for a file that is gone.
+- `patch?`: `string` — One file's patch from Git or GitHub, instead of `before` and `after`
+- `language?`: `string` — What it is written in, such as `tsx`, for its colours. Read from the end of `title` when left out.
+- `layout?`: `"unified" | "split"` — `unified` is one column, `split` puts old and new side by side. A phone always shows one.
+- `contextLines?`: `number` — How many unchanged lines stay around each change. The rest open with a press.
+
+```tsx
+<Diff title="greet.ts" before={'const hi = "Hello";'} after={'const hi = "Hello there";'} />
+
+<Diff
+  title="budget.sql"
+  layout="split"
+  before={"select category\nfrom spending"}
+  after={"select category\nfrom monthly_spending"}
+/>
+```
+
+### DiffList
+
+Every file in a change, each with its `Diff`. Pressing a name closes the ones you have read.
+
+- `files`: `DiffFile[]` — The files that changed. Each `title` can appear once.
+- `expandedKeys?`: `Iterable<Key>` — The `title`s of the files that are open
+- `defaultExpandedKeys?`: `Iterable<Key>` — The files that are open at first. All of them when left out.
+- `onExpandedChange?`: `(keys: Set<Key>) => void` — Runs when someone opens or closes a file
+- `layout?`: `"unified" | "split"` — `unified` is one column, `split` puts old and new side by side. A phone always shows one.
+- `contextLines?`: `number` — How many unchanged lines stay around each change. The rest open with a press.
+
+```tsx
+<DiffList
+  files={[
+    { title: "greet.ts", before: 'const hi = "Hello";', after: 'const hi = "Hi";' },
+    { title: "notes.md", before: "", after: "Say hi." },
+  ]}
+/>
 ```
 
 ### Disclosure
@@ -1284,6 +1450,20 @@ Also: `delay: number`
     </SubmenuTrigger>
   </Menu>
 </MenuTrigger>
+```
+
+### Markdown
+
+Shows Markdown someone else wrote, such as a comment or an agent's reply: headings, lists,
+tables, links and code. HTML in it stays text, and images become links, so nothing loads by
+itself. To let people write, use `Editor`.
+
+- `children`: `string` — The Markdown to show. It can grow while an agent is still writing.
+- `isMultiline?`: `boolean`, default `false` — Keeps the line breaks people typed, such as in a comment
+- `headingLevel?`: `1 | 2 | 3 | 4 | 5 | 6`, default `3` — The level of a `#` heading on the page. The others follow.
+
+```tsx
+<Markdown>{"Three bills are **due this week**:\n\n- Rent\n- City Water\n- Netflix"}</Markdown>
 ```
 
 ### Menubar
@@ -2371,6 +2551,16 @@ Where cards were dropped.
 - `cards: string[]`
 - `column: string` — The `id` of the column they are in now
 - `before: string | null` — The card they went above, or `null` for the end of the column
+
+### DiffFile (type)
+
+One changed file.
+
+- `title: string` — Its name, with its folder
+- `before?: string` — The old text. Empty for a new file.
+- `after?: string` — The new text. Empty for a file that is gone.
+- `patch?: string` — One file's patch from Git or GitHub, instead of `before` and `after`
+- `language?: string` — What it is written in, such as `tsx`, for its colours. Read from the end of `title` when left out.
 
 ### TimelineItem (type)
 
