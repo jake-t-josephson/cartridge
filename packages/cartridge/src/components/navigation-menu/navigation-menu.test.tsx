@@ -62,3 +62,27 @@ it("passes the rest of the props to a button among the links", () => {
   expect(button.className).toContain("mine");
   expect(button.getAttribute("aria-expanded")).toBe("true");
 });
+
+it("marks the current page, as a link and as a button", () => {
+  render(
+    <NavigationMenu>
+      <NavigationMenuItem href="/" isCurrent>
+        Home
+      </NavigationMenuItem>
+      <NavigationMenuItem onPress={() => {}} isCurrent>
+        New
+      </NavigationMenuItem>
+      <NavigationMenuItem href="/old" aria-current="page">
+        Old
+      </NavigationMenuItem>
+      <NavigationMenuItem href="/rules">Rules</NavigationMenuItem>
+    </NavigationMenu>,
+  );
+  const marks = [...screen.getAllByRole("link"), screen.getByRole("button")];
+  expect(marks.map((item) => item.getAttribute("aria-current"))).toEqual([
+    "page",
+    "page",
+    null,
+    "page",
+  ]);
+});

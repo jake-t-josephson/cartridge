@@ -49,7 +49,7 @@ export interface AppShellProps extends ComponentProps<"div"> {
  *   header={<Text>Dashboard</Text>}
  *   bottomBar={
  *     <NavigationMenu aria-label="Main pages">
- *       <NavigationMenuItem href="/henge" aria-current="page">Dashboard</NavigationMenuItem>
+ *       <NavigationMenuItem href="/henge" isCurrent>Dashboard</NavigationMenuItem>
  *       <NavigationMenuItem href="/henge/transactions">Transactions</NavigationMenuItem>
  *     </NavigationMenu>
  *   }
@@ -138,7 +138,7 @@ export interface SidebarProps extends Omit<ComponentProps<"aside">, "title"> {
  * @example
  * <Sidebar title="Loot">
  *   <NavigationMenu orientation="vertical">
- *     <NavigationMenuItem href="/henge" aria-current="page">Dashboard</NavigationMenuItem>
+ *     <NavigationMenuItem href="/henge" isCurrent>Dashboard</NavigationMenuItem>
  *     <NavigationMenuItem href="/henge/transactions">Transactions</NavigationMenuItem>
  *   </NavigationMenu>
  * </Sidebar>

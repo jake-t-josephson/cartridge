@@ -64,7 +64,7 @@ const sidebar = (isCollapsed?: boolean) => (
     }
   >
     <NavigationMenu orientation="vertical" aria-label="Pages">
-      <NavigationMenuItem href="#dashboard" aria-current="page">
+      <NavigationMenuItem href="#dashboard" isCurrent>
         Dashboard
       </NavigationMenuItem>
       <NavigationMenuItem href="#transactions">Transactions</NavigationMenuItem>
@@ -158,7 +158,7 @@ export const Phone: Story = {
       sidebar={sidebar()}
       bottomBar={
         <NavigationMenu aria-label="Main pages">
-          <NavigationMenuItem href="#" aria-current="page">
+          <NavigationMenuItem href="#" isCurrent>
             Dashboard
           </NavigationMenuItem>
           <NavigationMenuItem href="#">Transactions</NavigationMenuItem>

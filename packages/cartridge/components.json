@@ -224,7 +224,7 @@
     "group": "app-shell",
     "from": "@longplay/cartridge",
     "description": "The frame around every page of an app: a sidebar, bars, and a panel that scrolls. Render\nit once, around your router. On a phone only the page, `topBar` and `bottomBar` show.",
-    "example": "<AppShell\n  sidebar={<Sidebar title=\"Loot\"><Text>Links</Text></Sidebar>}\n  header={<Text>Dashboard</Text>}\n  bottomBar={\n    <NavigationMenu aria-label=\"Main pages\">\n      <NavigationMenuItem href=\"/henge\" aria-current=\"page\">Dashboard</NavigationMenuItem>\n      <NavigationMenuItem href=\"/henge/transactions\">Transactions</NavigationMenuItem>\n    </NavigationMenu>\n  }\n>\n  <Page title=\"Dashboard\">Content</Page>\n</AppShell>",
+    "example": "<AppShell\n  sidebar={<Sidebar title=\"Loot\"><Text>Links</Text></Sidebar>}\n  header={<Text>Dashboard</Text>}\n  bottomBar={\n    <NavigationMenu aria-label=\"Main pages\">\n      <NavigationMenuItem href=\"/henge\" isCurrent>Dashboard</NavigationMenuItem>\n      <NavigationMenuItem href=\"/henge/transactions\">Transactions</NavigationMenuItem>\n    </NavigationMenu>\n  }\n>\n  <Page title=\"Dashboard\">Content</Page>\n</AppShell>",
     "moreExamples": [],
     "props": [
       {
@@ -270,7 +270,7 @@
     "group": "app-shell",
     "from": "@longplay/cartridge",
     "description": "The side of an `AppShell`: a logo, the links, and a footer. The links scroll.",
-    "example": "<Sidebar title=\"Loot\">\n  <NavigationMenu orientation=\"vertical\">\n    <NavigationMenuItem href=\"/henge\" aria-current=\"page\">Dashboard</NavigationMenuItem>\n    <NavigationMenuItem href=\"/henge/transactions\">Transactions</NavigationMenuItem>\n  </NavigationMenu>\n</Sidebar>",
+    "example": "<Sidebar title=\"Loot\">\n  <NavigationMenu orientation=\"vertical\">\n    <NavigationMenuItem href=\"/henge\" isCurrent>Dashboard</NavigationMenuItem>\n    <NavigationMenuItem href=\"/henge/transactions\">Transactions</NavigationMenuItem>\n  </NavigationMenu>\n</Sidebar>",
     "moreExamples": [],
     "props": [
       {
@@ -4443,9 +4443,9 @@
     "group": "navigation-menu",
     "from": "@longplay/cartridge",
     "description": "The main links of a site or app. For commands use `Menubar`.",
-    "example": "<NavigationMenu aria-label=\"Main\">\n  <NavigationMenuItem href=\"/\" aria-current=\"page\">Home</NavigationMenuItem>\n  <NavigationMenuTrigger label=\"More\">\n    <NavigationMenuContent>\n      <NavigationMenuItem href=\"/rules\">Rules</NavigationMenuItem>\n    </NavigationMenuContent>\n  </NavigationMenuTrigger>\n</NavigationMenu>",
+    "example": "<NavigationMenu aria-label=\"Main\">\n  <NavigationMenuItem href=\"/\" isCurrent>Home</NavigationMenuItem>\n  <NavigationMenuTrigger label=\"More\">\n    <NavigationMenuContent>\n      <NavigationMenuItem href=\"/rules\">Rules</NavigationMenuItem>\n    </NavigationMenuContent>\n  </NavigationMenuTrigger>\n</NavigationMenu>",
     "moreExamples": [
-      "<NavigationMenu aria-label=\"Apps\" isIconOnly>\n  <NavigationMenuItem href=\"/loot\" aria-label=\"Loot\" aria-current=\"page\">💎</NavigationMenuItem>\n  <NavigationMenuItem href=\"/quest\" aria-label=\"Quest\">🚩</NavigationMenuItem>\n</NavigationMenu>"
+      "<NavigationMenu aria-label=\"Apps\" isIconOnly>\n  <NavigationMenuItem href=\"/loot\" aria-label=\"Loot\" isCurrent>💎</NavigationMenuItem>\n  <NavigationMenuItem href=\"/quest\" aria-label=\"Quest\">🚩</NavigationMenuItem>\n</NavigationMenu>"
     ],
     "props": [
       {
@@ -4468,8 +4468,8 @@
     "name": "NavigationMenuItem",
     "group": "navigation-menu",
     "from": "@longplay/cartridge",
-    "description": "One link. Set `aria-current=\"page\"` on the page people are on.",
-    "example": "<NavigationMenu>\n  <NavigationMenuItem href=\"/\" aria-current=\"page\">Home</NavigationMenuItem>\n</NavigationMenu>",
+    "description": "One link. Set `isCurrent` on the page people are on.",
+    "example": "<NavigationMenu>\n  <NavigationMenuItem href=\"/\" isCurrent>Home</NavigationMenuItem>\n</NavigationMenu>",
     "moreExamples": [],
     "props": [
       {
@@ -4477,6 +4477,12 @@
         "type": "string",
         "isRequired": false,
         "description": "Where it goes. Leave it out, with `onPress`, for a button among the links, such as New page, or with `isDisabled` for a page that isn't ready."
+      },
+      {
+        "name": "isCurrent",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "The page people are on"
       },
       {
         "name": "autoFocus",
@@ -4865,26 +4871,6 @@
         "type": "(value: number) => void",
         "isRequired": false,
         "description": "Gets the page to show"
-      },
-      {
-        "name": "previousLabel",
-        "type": "string",
-        "isRequired": false,
-        "description": "Names the button that goes back one page",
-        "default": "Previous page"
-      },
-      {
-        "name": "nextLabel",
-        "type": "string",
-        "isRequired": false,
-        "description": "Names the button that goes on one page",
-        "default": "Next page"
-      },
-      {
-        "name": "formatPage",
-        "type": "(page: number) => string",
-        "isRequired": false,
-        "description": "Names the button of a page for screen readers, such as \"Page 3\""
       },
       {
         "name": "totalPages",

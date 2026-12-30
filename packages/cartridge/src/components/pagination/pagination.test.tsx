@@ -24,20 +24,3 @@ it("goes from the last page there is when the current one is gone", async () => 
   await userEvent.click(screen.getByRole("button", { name: "Previous page" }));
   expect(onChange).toHaveBeenCalledWith(2);
 });
-
-it("takes its words in another language", () => {
-  render(
-    <Pagination
-      totalPages={2}
-      previousLabel="Zurück"
-      nextLabel="Weiter"
-      formatPage={(page) => `Seite ${page}`}
-    />,
-  );
-  expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
-    "Zurück",
-    "Seite 1",
-    "Seite 2",
-    "Weiter",
-  ]);
-});

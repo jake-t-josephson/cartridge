@@ -13,12 +13,6 @@ export interface PaginationProps extends Omit<
   defaultValue?: number;
   /** Gets the page to show */
   onChange?: (value: number) => void;
-  /** Names the button that goes back one page */
-  previousLabel?: string;
-  /** Names the button that goes on one page */
-  nextLabel?: string;
-  /** Names the button of a page for screen readers, such as "Page 3" */
-  formatPage?: (page: number) => string;
   /** How many pages there are */
   totalPages: number;
   /** Most page numbers to show at once, at least 5 */
@@ -57,9 +51,6 @@ export function Pagination({
   totalPages,
   onChange,
   maxPages = 7,
-  previousLabel = "Previous page",
-  nextLabel = "Next page",
-  formatPage = (page) => `Page ${page}`,
   className,
   ...props
 }: PaginationProps) {
@@ -83,7 +74,7 @@ export function Pagination({
       <Button
         variant="outline"
         isIconOnly
-        aria-label={previousLabel}
+        aria-label="Previous page"
         isDisabled={page <= 1}
         onPress={() => {
           goTo(page - 1);
@@ -102,7 +93,7 @@ export function Pagination({
             isIconOnly
             variant={p === page ? "solid" : "outline"}
             ref={p === page ? current : undefined}
-            aria-label={formatPage(p)}
+            aria-label={`Page ${p}`}
             aria-current={p === page ? "page" : undefined}
             onPress={() => {
               goTo(p);
@@ -115,7 +106,7 @@ export function Pagination({
       <Button
         variant="outline"
         isIconOnly
-        aria-label={nextLabel}
+        aria-label="Next page"
         isDisabled={page >= totalPages}
         onPress={() => {
           goTo(page + 1);

@@ -264,7 +264,7 @@ it once, around your router. On a phone only the page, `topBar` and `bottomBar` 
   header={<Text>Dashboard</Text>}
   bottomBar={
     <NavigationMenu aria-label="Main pages">
-      <NavigationMenuItem href="/henge" aria-current="page">Dashboard</NavigationMenuItem>
+      <NavigationMenuItem href="/henge" isCurrent>Dashboard</NavigationMenuItem>
       <NavigationMenuItem href="/henge/transactions">Transactions</NavigationMenuItem>
     </NavigationMenu>
   }
@@ -286,7 +286,7 @@ The side of an `AppShell`: a logo, the links, and a footer. The links scroll.
 ```tsx
 <Sidebar title="Loot">
   <NavigationMenu orientation="vertical">
-    <NavigationMenuItem href="/henge" aria-current="page">Dashboard</NavigationMenuItem>
+    <NavigationMenuItem href="/henge" isCurrent>Dashboard</NavigationMenuItem>
     <NavigationMenuItem href="/henge/transactions">Transactions</NavigationMenuItem>
   </NavigationMenu>
 </Sidebar>
@@ -1537,7 +1537,7 @@ The main links of a site or app. For commands use `Menubar`.
 
 ```tsx
 <NavigationMenu aria-label="Main">
-  <NavigationMenuItem href="/" aria-current="page">Home</NavigationMenuItem>
+  <NavigationMenuItem href="/" isCurrent>Home</NavigationMenuItem>
   <NavigationMenuTrigger label="More">
     <NavigationMenuContent>
       <NavigationMenuItem href="/rules">Rules</NavigationMenuItem>
@@ -1546,23 +1546,24 @@ The main links of a site or app. For commands use `Menubar`.
 </NavigationMenu>
 
 <NavigationMenu aria-label="Apps" isIconOnly>
-  <NavigationMenuItem href="/loot" aria-label="Loot" aria-current="page">💎</NavigationMenuItem>
+  <NavigationMenuItem href="/loot" aria-label="Loot" isCurrent>💎</NavigationMenuItem>
   <NavigationMenuItem href="/quest" aria-label="Quest">🚩</NavigationMenuItem>
 </NavigationMenu>
 ```
 
 ### NavigationMenuItem
 
-One link. Set `aria-current="page"` on the page people are on.
+One link. Set `isCurrent` on the page people are on.
 
 - `href?`: `string` — Where it goes. Leave it out, with `onPress`, for a button among the links, such as New page, or with `isDisabled` for a page that isn't ready.
+- `isCurrent?`: `boolean` — The page people are on
 - `isQuiet?`: `boolean` — Muted, and underlined only when pointed at
 
 Also: `autoFocus`, `rel: string`, `onPress: (e: PressEvent) => void`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `hrefLang: string`, `download: string | boolean`
 
 ```tsx
 <NavigationMenu>
-  <NavigationMenuItem href="/" aria-current="page">Home</NavigationMenuItem>
+  <NavigationMenuItem href="/" isCurrent>Home</NavigationMenuItem>
 </NavigationMenu>
 ```
 
@@ -1671,9 +1672,6 @@ Moves through numbered pages of results. For a list that grows as people scroll,
 - `value?`: `number` — The current page, counting from 1
 - `defaultValue?`: `number`, default `1` — The first page shown, when you don't hold `value` yourself
 - `onChange?`: `(value: number) => void` — Gets the page to show
-- `previousLabel?`: `string`, default `Previous page` — Names the button that goes back one page
-- `nextLabel?`: `string`, default `Next page` — Names the button that goes on one page
-- `formatPage?`: `(page: number) => string` — Names the button of a page for screen readers, such as "Page 3"
 - `totalPages`: `number` — How many pages there are
 - `maxPages?`: `number`, default `7` — Most page numbers to show at once, at least 5
 
