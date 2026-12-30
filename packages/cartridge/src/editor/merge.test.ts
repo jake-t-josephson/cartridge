@@ -99,6 +99,40 @@ describe("mergePages", () => {
     const [part] = mergePages(toggle("one day", false), toggle("two day", false));
     expect(part!.value.content![0]!.attrs).toEqual({ isOpen: true });
   });
+  it("changes the title of a toggle in place", () => {
+    const toggle = (title: string) =>
+      `<details>\n<summary>${title}</summary>\n\nIn it\n\n</details>`;
+    const [part] = merge(toggle("Packing"), toggle("Luggage"));
+    schema.nodeFromJSON(part!.value).check();
+    expect(marksOf(toggle("Packing"), toggle("Luggage"))).toEqual([
+      "removed:Packing",
+      "added:Luggage",
+    ]);
+  });
+  it("keeps the space beside words that came with another look", () => {
+    const page = (text: string, bold: string): EditorValue => ({
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text },
+            { type: "text", text: bold, marks: [{ type: "bold" }] },
+          ],
+        },
+      ],
+    });
+    const parts = mergePages(page("One two ", "three"), page("One two", " new three"));
+    expect(side(parts, "added")).toBe("One two three");
+    expect(side(parts, "removed")).toBe("One two new three");
+  });
+  it("never cuts a letter or an emoji in two", () => {
+    expect(marksOf("हिन्दी 👨‍👩‍👧 🇫🇷", "हिन्दू 👨‍👩‍👦 🇫🇮")).toEqual([
+      "removed:हिन्दी 👨‍👩‍👧 🇫🇷",
+      "added:हिन्दू 👨‍👩‍👦 🇫🇮",
+    ]);
+    expect(marksOf("a 👍 b", "a 👍🏽 b")).toEqual(["removed:👍", "added:👍🏽"]);
+  });
   it("ignores settings left out because they are the usual ones, and empty last lines", () => {
     const table = (attrs?: Record<string, unknown>): EditorValue => ({
       type: "doc",

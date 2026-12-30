@@ -83,6 +83,39 @@ describe("reviewChanges", () => {
     expect(all("", "", "Hello")).toBe("Hello");
     schema.nodeFromJSON(review("Hello", "Hello", "").apply()).check();
   });
+  it("gives a page the editor can open when both changed the same block", () => {
+    const toggle = (title: string) =>
+      `<details>\n<summary>${title}</summary>\n\nStays the same here\n\n</details>`;
+    const line = (...paragraphs: string[]) => `- ${paragraphs.join("\n\n  ")}\n  - Kid`;
+    const [one, two] = ["Pack the tent", "Bring some water"];
+    for (const [before, theirs, ours, expected, isConflict] of [
+      [toggle("Packing"), toggle("Luggage"), toggle("Things"), toggle("Luggage"), true],
+      [`- ${one}\n- ${two}`, `- ${one}`, `- ${two}`, "", false],
+      [
+        `> [!NOTE]\n> ${one}\n>\n> ${two}`,
+        `> [!NOTE]\n> ${one}`,
+        `> [!NOTE]\n> ${two}`,
+        "",
+        false,
+      ],
+      [line(one, two), line(one), line(two), line(one), true],
+    ] as const) {
+      const { changes, apply } = review(ours, before, theirs);
+      schema.nodeFromJSON(apply()).check();
+      expect(words(apply())).toBe(expected);
+      expect(changes.map((change) => change.isConflict)).toEqual([isConflict]);
+      expect(words(apply([]))).toBe(ours);
+    }
+  });
+  it("keeps both texts, and says so, when both replaced the same block", () => {
+    const { changes, apply } = review(
+      "Entirely mine",
+      "Old words",
+      "Something different",
+    );
+    expect(changes).toMatchObject([{ isConflict: true }]);
+    expect(words(apply())).toBe("Entirely mine\n\nSomething different");
+  });
   it("uses all, none or some of any suggestion, and gives a page the editor can open", () => {
     let seed = 7;
     const pick = (below: number) =>

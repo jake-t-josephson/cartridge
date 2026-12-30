@@ -1,5 +1,13 @@
 import type { EditorValue } from "./document";
-import { blocksOf, columnsOf, holdsText, keyOf, matchUp, type Node } from "./merge";
+import {
+  blocksOf,
+  canHold,
+  columnsOf,
+  holdsText,
+  keyOf,
+  matchUp,
+  type Node,
+} from "./merge";
 
 /** One change to a page that can be used or left out. */
 export interface SuggestedChange {
@@ -50,7 +58,16 @@ function mix(base: Node, theirs: Node, ours: Node): { node: Node; isConflict: bo
       ? base.content!.map((cell, i) =>
           partOf(cell, theirs.content![i], ours.content![i] ?? cell),
         )
-      : partsOf(base.content!, theirs.content!, ours.content!);
+      : base.type === "toggle"
+        ? [
+            partOf(base.content![0]!, theirs.content![0], ours.content![0]),
+            ...partsOf(
+              base.content!.slice(1),
+              theirs.content!.slice(1),
+              ours.content!.slice(1),
+            ),
+          ]
+        : partsOf(base.content!, theirs.content!, ours.content!);
   return {
     node: { ...look, content: parts.flatMap((part) => part.theirs) },
     isConflict: isLookConflict || parts.some(({ isConflict }) => isConflict),
@@ -70,7 +87,8 @@ function partOf(base: Node, theirs: Node | undefined, ours: Node | undefined): P
   if (isSame(base, ours)) return part([theirs], false);
   if (!ours || !canMix(base, theirs, ours)) return part([theirs], true);
   const { node, isConflict } = mix(base, theirs, ours);
-  return part([node], isConflict);
+  if (canHold(node)) return part([node], isConflict);
+  return node.content?.length ? part([theirs], true) : part([], isConflict);
 }
 
 function partsOf(base: Node[], theirs: Node[], ours: Node[]): Part[] {
@@ -86,12 +104,18 @@ function partsOf(base: Node[], theirs: Node[], ours: Node[]): Part[] {
   const out: Part[] = [];
   let own = ownAfter.get(undefined) ?? [];
   let added: Node[] = [];
+  let isGone = false;
   const settle = () => {
     const isAlreadyThere = added.length > 0 && areSame(own, added);
     if (own.length)
       out.push({ ours: own, theirs: own, isConflict: false, isPair: false });
     if (added.length && !isAlreadyThere)
-      out.push({ ours: [], theirs: added, isConflict: false, isPair: false });
+      out.push({
+        ours: [],
+        theirs: added,
+        isConflict: isGone && own.length > 0,
+        isPair: false,
+      });
     own = [];
     added = [];
   };
@@ -102,6 +126,7 @@ function partsOf(base: Node[], theirs: Node[], ours: Node[]): Part[] {
     }
     settle();
     out.push(partOf(old, next, now.get(old)));
+    isGone = !next && !now.get(old);
     own = ownAfter.get(old) ?? [];
   }
   settle();

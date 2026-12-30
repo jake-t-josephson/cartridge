@@ -82,9 +82,14 @@ export function diffLists<T extends string | number>(
   ];
 }
 
-/** Words, the spaces between them and punctuation, each on its own. */
-export const wordsIn = (text: string): string[] =>
-  text.match(/[\p{L}\p{N}_]+|\s+|[^\p{L}\p{N}_\s]/gu) ?? [];
+const EMOJI = String.raw`\p{Extended_Pictographic}[\p{M}\p{Emoji_Modifier}]*`;
+const PIECES = new RegExp(
+  String.raw`[\p{L}\p{M}\p{N}_]+|\s+|\p{Regional_Indicator}{2}|${EMOJI}(?:\u200d${EMOJI})*|[^\s]\p{M}*`,
+  "gu",
+);
+
+/** Words, the spaces between them, emoji and punctuation, each on its own. */
+export const wordsIn = (text: string): string[] => text.match(PIECES) ?? [];
 
 /** How much two texts share, from 0 to 1, counted in letters. */
 export function likeness(changes: Change<string>[]): number {
