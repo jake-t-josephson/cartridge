@@ -13,7 +13,7 @@ A review of every component in every state, with a test for each kind of mistake
 
 - Cartridge resets the browser's own styles, so an app needs no reset.
 - `llms.txt` is short, and `llms-full.txt` has every prop, now with the editor and the canvas too.
-- Every word a control adds by itself can be changed with `strings`.
+- Every word a control adds by itself can be changed with `strings`, except in the editor and the canvas, which are still in English.
 - Charts take `ref`, `className` and the rest, and list their values for screen readers.
 - `Tree` takes `onLoadMore` and `isPending`.
 - `ScheduleMonth` and `CalendarHeatmap` take `firstDayOfWeek`.

@@ -195,4 +195,18 @@ describe("Markdown and back", () => {
       expect(saying(back(value).toJSON()), toMarkdown(value)).toBe(saying(value));
     }
   });
+  it("keeps the lines of a list in a table cell apart", () => {
+    const paragraph = (text: string) => ({
+      type: "paragraph",
+      content: [{ type: "text", text }],
+    });
+    const items = ["Tent", "Water"].map((text) => ({
+      type: "listItem",
+      content: [paragraph(text)],
+    }));
+    const cell = { type: "tableCell", content: [{ type: "bulletList", content: items }] };
+    const row = { type: "tableRow", content: [cell] };
+    const page = { type: "doc", content: [{ type: "table", content: [row] }] };
+    expect(toMarkdown(page)).toContain("- Tent<br>- Water");
+  });
 });

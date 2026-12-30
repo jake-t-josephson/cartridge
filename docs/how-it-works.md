@@ -85,3 +85,11 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **`Chat` follows new messages only when you're at the end.** Sending goes to the end again.
 - **`ChatStep` covers what an agent thinks, does and asks.** With `onApprove` it waits, and is open so people see what they say yes to.
 - **`reviewChanges` compares three pages:** the one a suggestion started from, the suggestion, and the page as it is now. Lists, tables, callouts and toggles are compared inside, so ticking one task doesn't get in the way of another. A paragraph changed on both sides is marked, never mixed.
+- **A mixed page has to fit the editor's rules.** When both sides' changes together would leave a list without lines or a toggle with two titles, one side is used and the change is marked instead.
+- **Going to Markdown, words keep their meaning** (`editor/markdown-text.ts`). A line that starts with `# ` or `2026. ` is marked before it is written and escaped after, so it comes back as the same words. Coming back, `tidy` moves blocks out of places the editor doesn't allow, because it would open such a page empty.
+- **A page with blocks the editor doesn't know opens as plain words** (`editor/schema.ts`). Tiptap would show an empty page, and the next letter typed would save that.
+- **An image that was saved always lands on the page.** If its place is gone it goes where the cursor is. It is its own step to undo.
+- **A `ChatStep` answer runs once.** A second press within half a second is the same press, and a failed answer can be given again.
+- **`HtmlContent` turns heights like `100vh` into `auto`.** The frame is as tall as its content, so such content would grow for ever.
+- **`Editor` and `Canvas` are an empty shell on a server,** because both have to measure. `utils/use-is-browser.ts` keeps the first render the same on both sides.
+- **Dark canvas notes hold less colour than light ones,** so their words keep a contrast of 4.5 in every cartridge.

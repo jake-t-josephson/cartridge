@@ -17,7 +17,12 @@ import {
 import { Editor } from "./editor";
 import { ImagesWaiting, addImages } from "./images";
 
-beforeAll(() => giveSizes());
+const nowhere = new DOMRect();
+beforeAll(() => {
+  giveSizes();
+  Range.prototype.getClientRects = () => [nowhere] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () => nowhere;
+});
 afterEach(cleanup);
 
 const paragraph = (text: string, marks?: { type: string }[]): EditorValue => ({
@@ -79,6 +84,25 @@ describe("Editor", () => {
     await act(async () => root.unmount());
     box.remove();
     error.mockRestore();
+  });
+});
+
+describe("pasting", () => {
+  const paste = (at: number, text: string, html = "") => {
+    render(<Editor aria-label="Page" defaultValue={fromMarkdown("One two")} />);
+    act(() => void inside().commands.setTextSelection(at));
+    const data: Record<string, string> = { "text/html": html, "text/plain": text };
+    const getData = (type: string) => data[type] ?? "";
+    fireEvent.paste(textbox(), { clipboardData: { files: [], getData } });
+    return toMarkdown(inside().getJSON());
+  };
+  it("keeps a sentence whole when a few Markdown words go into it", () =>
+    expect(paste(5, "**and** ")).toBe("One **and** two"));
+  it("knows a checklist from Google Docs, and what is done", () => {
+    const line = (text: string, isDone: boolean) =>
+      `<li role="checkbox" aria-checked="${isDone}"><img src="data:x" alt="checked"><p>${text}</p></li>`;
+    const html = `<p>List</p><ul>${line("Tent", true)}${line("Water", false)}</ul><p>End</p>`;
+    expect(paste(8, "x", html)).toContain("- [x] Tent\n- [ ] Water");
   });
 });
 
