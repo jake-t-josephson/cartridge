@@ -220,6 +220,7 @@ function Writing({
     onLoadImage,
   };
   const latest = useRef(now);
+  const shownHint = useRef(placeholder);
   useEffect(() => {
     latest.current = now;
   });
@@ -320,9 +321,10 @@ function Writing({
   }, [editor, isLinkDone, linkedLines]);
 
   useEffect(() => {
-    if (editor.isDestroyed) return;
+    if (editor.isDestroyed || shownHint.current === placeholder) return;
+    shownHint.current = placeholder;
     const { tr, selection } = editor.state;
-    editor.view.dispatch(tr.setSelection(selection));
+    editor.view.dispatch(tr.setSelection(selection).setMeta("skipTrailingNode", true));
   }, [editor, placeholder]);
 
   useEffect(() => {

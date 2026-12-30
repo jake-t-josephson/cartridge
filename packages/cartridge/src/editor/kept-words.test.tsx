@@ -68,6 +68,26 @@ describe("Editor", () => {
       textbox().querySelector("[data-placeholder]")?.getAttribute("data-placeholder"),
     ).toBe("Two");
   });
+  it("changes nothing by opening a page, or by a new hint", async () => {
+    const onChange = vi.fn();
+    const page = fromMarkdown("Goal\n\n- Run a 5k");
+    const view = render(
+      <Editor aria-label="Page" defaultValue={page} onChange={onChange} />,
+    );
+    const lines = textbox().children.length;
+    view.rerender(
+      <Editor
+        aria-label="Page"
+        defaultValue={page}
+        onChange={onChange}
+        placeholder="Two"
+      />,
+    );
+    await act(async () => {});
+    expect(textbox().children).toHaveLength(2);
+    expect(lines).toBe(2);
+    expect(onChange).not.toHaveBeenCalled();
+  });
   it("wakes up after a server without a warning", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const both = (
