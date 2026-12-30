@@ -63,6 +63,12 @@
     animation-delay: 0.3s;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .ct-chat__pending > span {
+      animation: none;
+    }
+  }
+
   @keyframes ct-chat-dot {
     0%,
     60%,
@@ -241,9 +247,14 @@
 
   .ct-chat-step__answers {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--ct-space-2);
     border-block-start: var(--ct-box-w) solid var(--ct-rule);
     padding: var(--ct-space-3);
+  }
+
+  .ct-chat-step__answers > .ct-alert {
+    flex-basis: 100%;
   }
 
   .ct-chat-input {

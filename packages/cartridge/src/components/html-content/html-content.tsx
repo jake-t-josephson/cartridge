@@ -4,6 +4,7 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
+  useSyncExternalStore,
 } from "react";
 import { cx } from "../../utils/cx";
 import { pageOf } from "./clean-html";
@@ -22,6 +23,8 @@ export interface HtmlContentProps extends Omit<
    */
   allowsWebImages?: boolean;
 }
+
+const never = () => () => undefined;
 
 /**
  * HTML from someone you don't know, such as an email, in a frame of its own. Nothing in it runs,
@@ -42,9 +45,14 @@ export function HtmlContent({
 }: HtmlContentProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   useImperativeHandle(ref, () => frame.current!);
+  const canRead = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
   const page = useMemo(
-    () => pageOf(html, label, allowsWebImages),
-    [html, label, allowsWebImages],
+    () => (canRead ? pageOf(html, label, allowsWebImages) : undefined),
+    [canRead, html, label, allowsWebImages],
   );
 
   useEffect(() => {
@@ -63,7 +71,7 @@ export function HtmlContent({
         const needed = root.scrollWidth;
         if (needed > width) body.style.zoom = String(Math.max(width / needed, 0.5));
       }
-      element.style.blockSize = `${Math.ceil(body.getBoundingClientRect().height)}px`;
+      element.style.blockSize = `${Math.ceil(root.getBoundingClientRect().height)}px`;
     };
     const start = () => {
       watcher?.disconnect();

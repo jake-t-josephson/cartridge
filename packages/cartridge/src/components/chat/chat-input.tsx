@@ -1,8 +1,8 @@
 import { ArrowUp, Square } from "lucide-react";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
-  type RefAttributes,
   useContext,
   useRef,
   useState,
@@ -13,7 +13,10 @@ import { cx } from "../../utils/cx";
 import { useIsPhone } from "../../utils/use-is-phone";
 import { Button } from "../button";
 
-export interface ChatInputProps extends RefAttributes<HTMLFormElement> {
+export interface ChatInputProps extends Omit<
+  ComponentProps<"form">,
+  "children" | "defaultValue" | "onChange" | "onSubmit"
+> {
   /** What it's for, such as "Message Claude". For screen readers. */
   "aria-label": string;
   /** What is typed */
@@ -22,7 +25,7 @@ export interface ChatInputProps extends RefAttributes<HTMLFormElement> {
   defaultValue?: string;
   /** Runs on every key, with the text */
   onChange?: (value: string) => void;
-  /** Sends the text, without spaces around it. The field empties, and gets the text back if this fails. */
+  /** Sends the text, without spaces around it. The field empties, and gets the text back if this fails, before anything typed since. */
   onSubmit: (value: string) => void | Promise<unknown>;
   /** While an answer is being written. People can type on, but not send. */
   isPending?: boolean;
@@ -36,7 +39,6 @@ export interface ChatInputProps extends RefAttributes<HTMLFormElement> {
   placeholder?: string;
   /** Can't be used */
   isDisabled?: boolean;
-  className?: string;
 }
 
 /**
@@ -63,7 +65,7 @@ export function ChatInput({
   placeholder,
   isDisabled = false,
   className,
-  ref,
+  ...props
 }: ChatInputProps) {
   const strings = useContext(StringsContext);
   const isPhone = useIsPhone();
@@ -72,6 +74,7 @@ export function ChatInput({
   const latest = useRef(text);
   latest.current = text;
   const change = (next: string) => {
+    latest.current = next;
     setOwn(next);
     onChange?.(next);
   };
@@ -84,13 +87,14 @@ export function ChatInput({
     try {
       await onSubmit(sent.trim());
     } catch {
-      if (latest.current === "") change(sent);
+      const since = latest.current;
+      if (since !== sent) change(since === "" ? sent : `${sent}\n${since}`);
     }
   };
 
   const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    const isPlain = !event.shiftKey && !event.altKey && !event.nativeEvent.isComposing;
-    if (event.key !== "Enter" || !isPlain) return;
+    const isComposing = event.nativeEvent.isComposing || event.keyCode === 229;
+    if (event.key !== "Enter" || event.shiftKey || event.altKey || isComposing) return;
     if (isPhone && !event.metaKey && !event.ctrlKey) return;
     event.preventDefault();
     if (canSend) event.currentTarget.form?.requestSubmit();
@@ -98,7 +102,7 @@ export function ChatInput({
 
   return (
     <form
-      ref={ref}
+      {...props}
       className={cx("ct-chat-input", className)}
       data-disabled={isDisabled || undefined}
       onSubmit={(event) => {
@@ -130,6 +134,7 @@ export function ChatInput({
             size="sm"
             variant="outline"
             aria-label={strings.stopLabel}
+            isDisabled={isDisabled}
             onPress={onStop}
           >
             <Square size={14} aria-hidden="true" />
