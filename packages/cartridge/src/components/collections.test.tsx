@@ -1,5 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -321,6 +329,43 @@ describe("a long list", () => {
     );
     expect(container.textContent).toContain("Row 0");
     expect(container.textContent).not.toContain("Row 1999");
+  });
+
+  describe("asks for more", () => {
+    const list = (onLoadMore?: () => void, isPending?: boolean) => (
+      <GridList aria-label="All" onLoadMore={onLoadMore} isPending={isPending}>
+        <GridListItem id="a">Coffee</GridListItem>
+      </GridList>
+    );
+    const frame = () => act(() => new Promise((done) => requestAnimationFrame(done)));
+    const height = (value: number) =>
+      vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(value);
+
+    it("only near the end, wherever the scrolling happens", async () => {
+      const scrollHeight = height(9000);
+      const more = vi.fn();
+      render(<div data-testid="page">{list(more)}</div>);
+      await frame();
+      expect(more).not.toHaveBeenCalled();
+      scrollHeight.mockReturnValue(900);
+      fireEvent.scroll(screen.getByTestId("page"));
+      expect(more).toHaveBeenCalledTimes(1);
+    });
+
+    it("not while they load, and not again by itself when that failed", async () => {
+      height(300);
+      const more = vi.fn();
+      const { rerender } = render(list(more));
+      await frame();
+      expect(more).toHaveBeenCalledTimes(1);
+      rerender(list(more, true));
+      fireEvent.scroll(document);
+      rerender(list(more));
+      await frame();
+      expect(more).toHaveBeenCalledTimes(1);
+      fireEvent.scroll(document);
+      expect(more).toHaveBeenCalledTimes(2);
+    });
   });
 
   it("says that more is on its way", () => {

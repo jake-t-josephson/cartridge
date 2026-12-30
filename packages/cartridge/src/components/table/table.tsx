@@ -34,6 +34,7 @@ import {
   type LoadMoreProps,
   type LongListProps,
 } from "../../utils/long-list";
+import { useLoadMore } from "../../utils/use-load-more";
 import type { Size } from "../../vocabulary";
 import { Checkbox } from "../checkbox";
 
@@ -233,18 +234,21 @@ export function TableBody<T extends object>({
   children,
   onLoadMore,
   isPending,
+  ref,
   ...props
 }: TableBodyProps<T>) {
+  const loadRef = useLoadMore(ref, { onLoadMore, isPending });
   return (
     <RACTableBody
+      ref={loadRef}
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-table__body", cls))}
     >
       <Rows items={items} dependencies={dependencies}>
         {children}
       </Rows>
-      {(onLoadMore || isPending) && (
-        <TableLoadMoreItem onLoadMore={onLoadMore} isLoading={isPending}>
+      {isPending && (
+        <TableLoadMoreItem isLoading>
           <MoreSpinner />
         </TableLoadMoreItem>
       )}

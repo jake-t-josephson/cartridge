@@ -20,6 +20,7 @@ import {
   type LoadMoreProps,
   type LongListProps,
 } from "../../utils/long-list";
+import { useLoadMore } from "../../utils/use-load-more";
 
 export interface ListBoxProps<T extends object>
   extends
@@ -46,11 +47,14 @@ export function ListBox<T extends object>({
   items,
   dependencies,
   children,
+  ref,
   ...props
 }: ListBoxProps<T>) {
+  const loadRef = useLoadMore(ref, { onLoadMore, isPending });
   return (
     <LongList isOn={isVirtualized} rowHeight={32} headingHeight={28}>
       <RACListBox
+        ref={loadRef}
         {...props}
         data-virtualized={isVirtualized || undefined}
         className={composeRenderProps(className, (cls) => cx("ct-listbox", cls))}
@@ -58,8 +62,8 @@ export function ListBox<T extends object>({
         <Rows items={items} dependencies={dependencies}>
           {children}
         </Rows>
-        {(onLoadMore || isPending) && (
-          <ListBoxLoadMoreItem onLoadMore={onLoadMore} isLoading={isPending}>
+        {isPending && (
+          <ListBoxLoadMoreItem isLoading>
             <MoreSpinner />
           </ListBoxLoadMoreItem>
         )}

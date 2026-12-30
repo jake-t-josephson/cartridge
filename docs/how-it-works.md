@@ -31,6 +31,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 
 - **Alert dialog:** has to be answered with one of its own buttons. An error in `onAction` keeps it open and still reaches the app's error logging.
 - **Long lists** (`utils/long-list.tsx`): only `isVirtualized` turns it on, because rows then stand by themselves: the browser can't search the ones out of view, and dividers go by row number instead of neighbours. React Aria ignores presses for 0.3 seconds after scrolling.
+- **Loading more** (`utils/use-load-more.ts`) is our own. React Aria measures against the nearest box that could scroll, even one that is as tall as its content, so a list on a scrolling page would load everything at once. A load that brought nothing is only tried again when people scroll.
 - **Alert dialog in a trigger** leaves `isOpen` to the trigger. Passing both makes React Aria warn.
 - **Toast:** both live regions stay mounted. One that arrives with its message is often not read out.
 - **Menu search** (`searchLabel`): the menu keeps its size while you type, so it doesn't jump to the other side of its button. On touch the search box waits for a tap, because the keyboard would cover the list. Escape never clears what was picked: React Aria's default would save an empty selection.

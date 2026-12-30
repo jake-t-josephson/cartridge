@@ -21,6 +21,7 @@ import {
   type LoadMoreProps,
   type LongListProps,
 } from "../../utils/long-list";
+import { useLoadMore } from "../../utils/use-load-more";
 import { useHold } from "../../utils/use-hold";
 import type { Size } from "../../vocabulary";
 import { Checkbox } from "../checkbox/checkbox";
@@ -113,8 +114,10 @@ export function GridList<T extends object>({
   items,
   dependencies,
   children,
+  ref,
   ...props
 }: GridListProps<T>) {
+  const loadRef = useLoadMore(ref, { onLoadMore, isPending });
   const isLong = isVirtualized && layout === "stack";
   const [ownKeys, setOwnKeys] = useState<Selection>(
     () => new Set(props.defaultSelectedKeys),
@@ -134,6 +137,7 @@ export function GridList<T extends object>({
   const isPicking = keys === "all" || [...keys].length > 0;
   const list = (
     <RACGridList
+      ref={loadRef}
       data-divided={isDivided || undefined}
       data-virtualized={isLong || undefined}
       data-size={size}
@@ -152,8 +156,8 @@ export function GridList<T extends object>({
       <Rows items={items} dependencies={dependencies}>
         {children}
       </Rows>
-      {(onLoadMore || isPending) && (
-        <GridListLoadMoreItem onLoadMore={onLoadMore} isLoading={isPending}>
+      {isPending && (
+        <GridListLoadMoreItem isLoading>
           <MoreSpinner />
         </GridListLoadMoreItem>
       )}
