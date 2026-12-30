@@ -27,6 +27,32 @@ const lines = (match: RegExp, list = components) =>
       .map((line) => `${file}: ${line.trim()}`),
   );
 
+describe("base styles", () => {
+  const base = sheets.find(({ file }) => file === "base.css")!.code;
+  it("reset what browsers style themselves, so apps need no reset of their own", () => {
+    for (const part of [
+      "h1, h2, h3, h4, h5, h6",
+      "a",
+      "ol, ul, menu",
+      "hr",
+      "table",
+      "button, input, select, optgroup, textarea",
+      "textarea",
+    ])
+      expect(base, part).toContain(`:where(${part})`);
+    expect(base).toMatch(/:where\(\*\),[^{]*\{[^}]*border: 0 solid;/);
+  });
+  it("never win over a component or an app", () => {
+    const strong = base
+      .split("}")
+      .flatMap((block) => block.split("{").slice(-2, -1))
+      .flatMap((selector) => selector.split(/,(?![^(]*\))/))
+      .map((selector) => selector.trim())
+      .filter((s) => s && !/^(@|:where\()/.test(s) && !/^(from|to|\d)/.test(s));
+    expect(strong).toEqual([]);
+  });
+});
+
 describe("component styles", () => {
   it("has files to read", () => {
     expect(components.length).toBeGreaterThan(50);

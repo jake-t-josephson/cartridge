@@ -1,11 +1,162 @@
 @layer cartridge.base {
-  :where(*, *::before, *::after) {
+  :where(*),
+  :where(*)::before,
+  :where(*)::after,
+  :where(*)::backdrop,
+  :where(*)::file-selector-button {
     box-sizing: border-box;
     margin: 0;
+    border: 0 solid;
     padding: 0;
   }
 
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-weight: inherit;
+    font-size: inherit;
+  }
+
+  :where(a) {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  :where(abbr[title]) {
+    text-decoration: underline dotted;
+  }
+
+  :where(b, strong) {
+    font-weight: bolder;
+  }
+
+  :where(small) {
+    font-size: 80%;
+  }
+
+  :where(code, kbd, samp, pre) {
+    font-size: 1em;
+    font-family: var(--ct-font-mono);
+  }
+
+  :where(sub, sup) {
+    position: relative;
+    vertical-align: baseline;
+    font-size: 75%;
+    line-height: 0;
+  }
+
+  :where(sub) {
+    inset-block-end: -0.25em;
+  }
+
+  :where(sup) {
+    inset-block-start: -0.5em;
+  }
+
+  :where(ol, ul, menu) {
+    list-style: none;
+  }
+
+  :where(hr) {
+    border-block-start-width: 1px;
+    block-size: 0;
+    color: inherit;
+  }
+
+  :where(table) {
+    border-color: inherit;
+    border-collapse: collapse;
+    text-indent: 0;
+  }
+
+  :where(summary) {
+    display: list-item;
+  }
+
+  :where(progress) {
+    vertical-align: baseline;
+  }
+
+  :where(button, input, select, optgroup, textarea),
+  :where(*)::file-selector-button {
+    opacity: 1;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    font-variation-settings: inherit;
+    font-feature-settings: inherit;
+    letter-spacing: inherit;
+  }
+
+  :where(*)::file-selector-button {
+    margin-inline-end: 4px;
+  }
+
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+
+  :where(button, input:is([type="button"], [type="reset"], [type="submit"])),
+  :where(*)::file-selector-button {
+    appearance: button;
+  }
+
+  :where(*)::placeholder {
+    opacity: 1;
+    color: color-mix(in oklab, currentcolor 50%, transparent);
+  }
+
+  :where(textarea) {
+    resize: vertical;
+  }
+
+  :where(*)::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  :where(*)::-webkit-date-and-time-value {
+    min-block-size: 1lh;
+    text-align: inherit;
+  }
+
+  :where(*)::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+
+  :where(*)::-webkit-datetime-edit,
+  :where(*)::-webkit-datetime-edit-fields-wrapper,
+  :where(*)::-webkit-datetime-edit-year-field,
+  :where(*)::-webkit-datetime-edit-month-field,
+  :where(*)::-webkit-datetime-edit-day-field,
+  :where(*)::-webkit-datetime-edit-hour-field,
+  :where(*)::-webkit-datetime-edit-minute-field,
+  :where(*)::-webkit-datetime-edit-second-field,
+  :where(*)::-webkit-datetime-edit-millisecond-field,
+  :where(*)::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+
+  :where(*)::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+
+  :where(*)::-webkit-inner-spin-button,
+  :where(*)::-webkit-outer-spin-button {
+    block-size: auto;
+  }
+
+  :where([hidden]:not([hidden="until-found"])) {
+    display: none !important;
+  }
+
   :where(html) {
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    -webkit-tap-highlight-color: transparent;
     background-color: var(--ct-bg);
     color: var(--ct-fg);
     font-weight: var(--ct-weight-regular);
@@ -48,8 +199,9 @@
     font-variant-numeric: tabular-nums;
   }
 
-  :where(img, svg) {
+  :where(img, svg, video, canvas, audio, iframe, embed, object) {
     display: block;
+    vertical-align: middle;
     max-inline-size: 100%;
   }
 }
