@@ -52,7 +52,8 @@ Add this to `.mcp.json` in your project:
 | `find_component` | Suggests a component from plain words |
 | `get_component` | Props, defaults and examples |
 | `list_components` | Everything, one line each |
-| `get_guide` | Set-up, layout, forms, tokens and shared words |
+| `get_guide` | Set-up, layout, shared words, and guides to forms and theming |
+| `get_example` | The code of a whole page to start from |
 | `check_code` | Finds wrong components, props and values, and plain HTML that has a component |
 
 It runs on your machine, reads only the files in this package and sends nothing anywhere.
@@ -63,4 +64,6 @@ It runs on your machine, reads only the files in this package and sends nothing 
 npx cartridge check src        # exits with 1 when something is wrong, so it works in CI
 npx cartridge find "ask before deleting"
 npx cartridge docs Dialog Button
+npx cartridge guide Forms
+npx cartridge example dashboard
 ```

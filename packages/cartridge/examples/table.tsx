@@ -60,7 +60,7 @@ export default function People() {
             <Column id="visits" isNumeric allowsSorting>
               Visits
             </Column>
-            <Column aria-label="Actions" />
+            <Column>Actions</Column>
           </TableHeader>
           <TableBody items={sorted.slice((current - 1) * PAGE, current * PAGE)}>
             {(person) => (
