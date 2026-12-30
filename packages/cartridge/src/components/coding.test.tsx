@@ -61,6 +61,11 @@ describe("Diff", () => {
         .map((c) => c.textContent),
     ).toEqual(["5", "−b", "5", "+c"]);
   });
+  it("changes its layout while it is open", () => {
+    const { rerender } = render(<Diff before="a" after="b" />);
+    rerender(<Diff before="a" after="b" layout="split" />);
+    expect(screen.getAllByRole("row")).toHaveLength(1);
+  });
   it("says when nothing changed", () => {
     render(<Diff before="a" after="a" />);
     expect(screen.getByText("Nothing changed")).toBeTruthy();

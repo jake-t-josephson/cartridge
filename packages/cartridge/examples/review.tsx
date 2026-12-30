@@ -12,7 +12,7 @@ import {
 } from "@longplay/cartridge";
 import { DocumentDiff, fromMarkdown } from "@longplay/cartridge/editor";
 
-const BEFORE = fromMarkdown(`# How we do budgets
+const BEFORE = fromMarkdown(`## How it works
 
 Every category gets an amount at the start of the month.
 
@@ -30,7 +30,7 @@ Every category gets an amount at the start of the month.
 
 > [!NOTE]
 > Leftovers don't carry on.`);
-const AFTER = fromMarkdown(`# How we do budgets
+const AFTER = fromMarkdown(`## How it works
 
 Every category gets an amount before the month starts.
 

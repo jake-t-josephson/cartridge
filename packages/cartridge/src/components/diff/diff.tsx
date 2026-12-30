@@ -191,7 +191,8 @@ function Changes({
   "aria-label": label,
 }: Omit<DiffProps, "ref">) {
   const strings = useContext(StringsContext);
-  const isSplit = layout === "split" && !useIsPhone();
+  const isPhone = useIsPhone();
+  const isSplit = layout === "split" && !isPhone;
   const [opened, setOpened] = useState<string[]>([]);
   const parts = useMemo(
     () => partsOf({ before, after, patch }, contextLines, language),

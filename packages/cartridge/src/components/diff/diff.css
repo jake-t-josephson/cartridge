@@ -47,8 +47,9 @@
     background-color: color-mix(in srgb, var(--ct-fg) 3%, transparent);
   }
 
-  .ct-diff__code [data-changed] {
+  .ct-diff__code[data-kind] [data-changed] {
     border-radius: 2px;
+    color: var(--ct-fg);
   }
 
   .ct-diff__code[data-kind="added"] [data-changed] {

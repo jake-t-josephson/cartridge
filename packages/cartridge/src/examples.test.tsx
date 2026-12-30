@@ -25,6 +25,7 @@ const modules: Record<string, unknown> = {
   [`${src}/editor/index`]: editor,
   "@longplay/cartridge": cartridge,
   "@longplay/cartridge/charts": charts,
+  "@longplay/cartridge/editor": editor,
   "@internationalized/date": dates,
   "lucide-react": icons,
   react,

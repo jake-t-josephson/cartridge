@@ -16,10 +16,10 @@ type Entry =
   | { id: number; from: "step"; answer?: "yes" | "no" };
 
 const BEFORE = fromMarkdown(
-  "# Packing\n\nWe leave on Friday.\n\n- [x] Passports\n- [ ] Sun cream",
+  "We leave on Friday.\n\n- [x] Passports\n- [ ] Sun cream",
 );
 const AFTER = fromMarkdown(
-  "# Packing\n\nWe leave on Friday at 7:40.\n\n- [x] Passports\n- [ ] Sun cream\n- [ ] Rain jackets",
+  "We leave on Friday at 7:40.\n\n- [x] Passports\n- [ ] Sun cream\n- [ ] Rain jackets",
 );
 const REPLY = `It will **rain on Saturday**, so I'd add rain jackets.
 
