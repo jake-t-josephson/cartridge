@@ -1,21 +1,25 @@
 import { type ReactNode, type Ref, useEffect, useRef } from "react";
 import { Button } from "react-aria-components";
 import { cx } from "../../utils/cx";
+import { ownsSideways } from "../../utils/owns-sideways";
 
 export interface SwipeViewProps {
   children: ReactNode;
   /** What swiping right goes to, such as "Previous week". Also a button for screen readers and keyboards. */
-  previousLabel: string;
+  previousLabel?: string;
   /** What swiping left goes to, such as "Next week" */
-  nextLabel: string;
-  onPrevious: () => void;
-  onNext: () => void;
+  nextLabel?: string;
+  /** Leave it out when there is nothing before this. Return a promise if the next one takes a moment to load. */
+  onPrevious?: () => unknown;
+  /** Leave it out when there is nothing after this */
+  onNext?: () => unknown;
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }
 
 const SLIP = 10;
 const SCREEN_EDGE = 20;
+const SLOWEST = 800;
 const SLIDE = { duration: 160, easing: "ease-out" };
 
 const isStill = () =>
@@ -24,7 +28,8 @@ const isStill = () =>
 
 /**
  * Swipe sideways on a phone to go back or forward, such as between weeks. Up and down still
- * scrolls. With a mouse, show buttons too.
+ * scrolls, and a chart, slider or wide table inside keeps its own sideways drag. With a
+ * mouse, show buttons too.
  *
  * @example
  * <SwipeView
@@ -85,7 +90,11 @@ export function SwipeView({
       const isOffEdge =
         touch.clientX > SCREEN_EDGE && touch.clientX < innerWidth - SCREEN_EDGE;
       from =
-        event.touches.length === 1 && isOffEdge && !isSliding
+        event.touches.length === 1 &&
+        isOffEdge &&
+        !isSliding &&
+        (go.current.onPrevious || go.current.onNext) &&
+        !ownsSideways(event.target, view)
           ? { x: touch.clientX, y: touch.clientY, at: event.timeStamp }
           : null;
       isSwiping = false;
@@ -113,8 +122,8 @@ export function SwipeView({
         );
       }
       if (event.cancelable) event.preventDefault();
-      by = x;
-      if (!isStill()) element.style.transform = `translateX(${x}px)`;
+      by = (x > 0 ? go.current.onPrevious : go.current.onNext) ? x : x / 4;
+      if (!isStill()) element.style.transform = `translateX(${by}px)`;
     };
     const end = async (event: TouchEvent) => {
       if (!from || !isSwiping) return;
@@ -122,16 +131,18 @@ export function SwipeView({
       const width = view.offsetWidth || innerWidth;
       const speed = Math.abs(by) / Math.max(event.timeStamp - from.at, 1);
       const isFar = Math.abs(by) > width / 4 || (speed > 0.4 && Math.abs(by) > 40);
-      const goes = event.type === "touchend" && isFar;
       const way = Math.sign(by);
+      const change = way > 0 ? go.current.onPrevious : go.current.onNext;
       from = null;
       isSwiping = false;
       isSliding = true;
-      if (goes) {
+      if (change && event.type === "touchend" && isFar) {
         await slide(by, way * width);
         element.style.transform = isStill() ? "" : `translateX(${-way * width}px)`;
-        if (way > 0) go.current.onPrevious();
-        else go.current.onNext();
+        await Promise.race([
+          Promise.resolve(change()).catch(() => {}),
+          new Promise((done) => setTimeout(done, SLOWEST)),
+        ]);
         await new Promise((done) => setTimeout(done));
         await slide(-way * width, 0);
       } else await slide(by, 0);
@@ -154,14 +165,26 @@ export function SwipeView({
   }, []);
 
   return (
-    <div ref={ref} className={cx("ct-swipe-view", className)}>
-      <Button className="ct-swipe-view__button" onPress={onPrevious}>
-        {previousLabel}
-      </Button>
+    <div
+      ref={ref}
+      className={cx("ct-swipe-view", className)}
+      data-still={(!onPrevious && !onNext) || undefined}
+    >
+      {onPrevious && (
+        <Button className="ct-swipe-view__button" onPress={() => void onPrevious()}>
+          {previousLabel}
+        </Button>
+      )}
       <div ref={page}>{children}</div>
-      <Button className="ct-swipe-view__button" onPress={onNext}>
-        {nextLabel}
-      </Button>
+      {onNext && (
+        <Button
+          className="ct-swipe-view__button"
+          data-side="end"
+          onPress={() => void onNext()}
+        >
+          {nextLabel}
+        </Button>
+      )}
     </div>
   );
 }

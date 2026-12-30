@@ -336,13 +336,16 @@
 
     .ct-app-shell__bar[data-bar="bottom"] .ct-nav-menu__list {
       gap: 0;
+      box-sizing: border-box;
       padding: var(--ct-key-gap);
       inline-size: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
     }
 
     .ct-app-shell__bar[data-bar="bottom"] .ct-nav-menu__item {
-      flex: 1 1 auto;
-      min-inline-size: 0;
+      flex: 1 0 auto;
     }
 
     .ct-app-shell__bar[data-bar="bottom"]
@@ -354,8 +357,9 @@
       gap: 2px;
       box-sizing: border-box;
       border-radius: var(--ct-key-radius);
-      padding: 0 var(--ct-space-1);
+      padding: 0 var(--ct-space-3);
       inline-size: 100%;
+      min-inline-size: 72px;
       block-size: 56px;
       overflow: hidden;
       color: var(--ct-fg);

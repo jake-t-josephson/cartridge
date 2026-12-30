@@ -5,6 +5,10 @@
     touch-action: pan-y pinch-zoom;
   }
 
+  .ct-swipe-view[data-still] {
+    touch-action: auto;
+  }
+
   .ct-swipe-view[data-swiping] {
     overflow-x: clip;
   }
@@ -22,7 +26,7 @@
     font-family: var(--ct-font-body);
   }
 
-  .ct-swipe-view__button:last-child {
+  .ct-swipe-view__button[data-side="end"] {
     inset-inline-end: 0;
   }
 

@@ -209,7 +209,7 @@ it once, around your router. On a phone only the page, `topBar` and `bottomBar` 
 - `topBar?`: `ReactNode` — The bar above the page, such as open pages. On a phone, a `TitleBar`.
 - `header?`: `ReactNode` — The bar on top of the page, such as `Breadcrumbs`. It names the page and shows the `actions` of the `Page` inside, which leaves its own title out.
 - `footer?`: `ReactNode` — The bar below the page
-- `bottomBar?`: `ReactNode` — Links in a bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then a `NavigationMenuTrigger` for the rest. Anything else in here, such as a player, floats above the links.
+- `bottomBar?`: `ReactNode` — Links in a bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with an icon and a short name for every page. More than fit slide sideways, with the current one in the middle. Put the page in a `SwipeView` to swipe to the next one. Anything else in here, such as a player, floats above the links.
 - `children`: `ReactNode` — The page. Only this part scrolls.
 
 ```tsx
@@ -1510,12 +1510,13 @@ Scrolls its content inside a fixed size. Give it an `aria-label`.
 ### SwipeView
 
 Swipe sideways on a phone to go back or forward, such as between weeks. Up and down still
-scrolls. With a mouse, show buttons too.
+scrolls, and a chart, slider or wide table inside keeps its own sideways drag. With a
+mouse, show buttons too.
 
-- `previousLabel`: `string` — What swiping right goes to, such as "Previous week". Also a button for screen readers and keyboards.
-- `nextLabel`: `string` — What swiping left goes to, such as "Next week"
-- `onPrevious`: `() => void`
-- `onNext`: `() => void`
+- `previousLabel?`: `string` — What swiping right goes to, such as "Previous week". Also a button for screen readers and keyboards.
+- `nextLabel?`: `string` — What swiping left goes to, such as "Next week"
+- `onPrevious?`: `() => unknown` — Leave it out when there is nothing before this. Return a promise if the next one takes a moment to load.
+- `onNext?`: `() => unknown` — Leave it out when there is nothing after this
 
 ```tsx
 <SwipeView

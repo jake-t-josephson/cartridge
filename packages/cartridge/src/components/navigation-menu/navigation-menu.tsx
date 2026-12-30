@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useState,
   useRef,
   useId,
@@ -55,6 +56,24 @@ export function NavigationMenu({
   className,
   ...props
 }: NavigationMenuProps) {
+  const list = useRef<HTMLUListElement>(null);
+  const centered = useRef<Element>(null);
+
+  useEffect(() => {
+    const strip = list.current;
+    const current = strip?.querySelector('[aria-current="page"]') ?? null;
+    if (!strip || !current || current === centered.current) return;
+    const isFirst = centered.current === null;
+    centered.current = current;
+    if (strip.scrollWidth <= strip.clientWidth) return;
+    const { left, width } = current.getBoundingClientRect();
+    const middle = strip.getBoundingClientRect().left + strip.clientWidth / 2;
+    strip.scrollBy({
+      left: left + width / 2 - middle,
+      behavior: isFirst ? "instant" : "smooth",
+    });
+  });
+
   return (
     <nav
       {...props}
@@ -65,7 +84,7 @@ export function NavigationMenu({
     >
       <OrientationContext value={orientation}>
         <IconOnlyContext value={isIconOnly}>
-          <ul className="ct-nav-menu__list" role="list">
+          <ul className="ct-nav-menu__list" role="list" ref={list}>
             {children}
           </ul>
         </IconOnlyContext>

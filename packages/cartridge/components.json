@@ -261,7 +261,7 @@
         "name": "bottomBar",
         "type": "ReactNode",
         "isRequired": false,
-        "description": "Links in a bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then a `NavigationMenuTrigger` for the rest. Anything else in here, such as a player, floats above the links."
+        "description": "Links in a bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with an icon and a short name for every page. More than fit slide sideways, with the current one in the middle. Put the page in a `SwipeView` to swipe to the next one. Anything else in here, such as a player, floats above the links."
       },
       {
         "name": "children",
@@ -4818,33 +4818,33 @@
     "name": "SwipeView",
     "group": "swipe-view",
     "from": "@longplay/cartridge",
-    "description": "Swipe sideways on a phone to go back or forward, such as between weeks. Up and down still\nscrolls. With a mouse, show buttons too.",
+    "description": "Swipe sideways on a phone to go back or forward, such as between weeks. Up and down still\nscrolls, and a chart, slider or wide table inside keeps its own sideways drag. With a\nmouse, show buttons too.",
     "example": "<SwipeView\n  previousLabel=\"Previous month\"\n  nextLabel=\"Next month\"\n  onPrevious={() => console.log(\"previous\")}\n  onNext={() => console.log(\"next\")}\n>\n  <ScheduleMonth aria-label=\"January 2027\" month=\"2027-01\" items={[]} />\n</SwipeView>",
     "moreExamples": [],
     "props": [
       {
         "name": "previousLabel",
         "type": "string",
-        "isRequired": true,
+        "isRequired": false,
         "description": "What swiping right goes to, such as \"Previous week\". Also a button for screen readers and keyboards."
       },
       {
         "name": "nextLabel",
         "type": "string",
-        "isRequired": true,
+        "isRequired": false,
         "description": "What swiping left goes to, such as \"Next week\""
       },
       {
         "name": "onPrevious",
-        "type": "() => void",
-        "isRequired": true,
-        "description": ""
+        "type": "() => unknown",
+        "isRequired": false,
+        "description": "Leave it out when there is nothing before this. Return a promise if the next one takes a moment to load."
       },
       {
         "name": "onNext",
-        "type": "() => void",
-        "isRequired": true,
-        "description": ""
+        "type": "() => unknown",
+        "isRequired": false,
+        "description": "Leave it out when there is nothing after this"
       }
     ]
   },
