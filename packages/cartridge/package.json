@@ -24,6 +24,8 @@
     },
     "./llms.txt": "./llms.txt",
     "./components.json": "./components.json",
+    "./examples/*": "./examples/*",
+    "./guides/*": "./guides/*",
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css"
@@ -34,6 +36,8 @@
   "files": [
     "dist",
     "agent",
+    "examples/*.tsx",
+    "guides",
     "llms.txt",
     "components.json",
     "props.json"
@@ -48,7 +52,7 @@
     "build:js": "tsdown",
     "build:css": "lightningcss --bundle --minify --browserslist src/styles/index.css -o dist/styles.css && lightningcss --minify --browserslist src/styles/tokens.css -o dist/tokens.css && lightningcss --minify --browserslist src/styles/fonts.css -o dist/fonts.css",
     "build:fonts": "node ../../tooling/scripts/copy-fonts.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p examples",
     "lint": "eslint . && stylelint 'src/**/*.css'",
     "test": "vitest run",
     "clean": "rm -rf dist"

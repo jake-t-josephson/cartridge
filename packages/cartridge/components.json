@@ -7787,7 +7787,7 @@
         "name": "defaultSelectedKey",
         "type": "string",
         "isRequired": false,
-        "description": "The bar picked at first, when you don\\'t hold `selectedKey` yourself"
+        "description": "The bar picked at first, when you don't hold `selectedKey` yourself"
       },
       {
         "name": "onSelectionChange",

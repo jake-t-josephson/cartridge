@@ -24,6 +24,9 @@ Types live in `src/vocabulary.ts`. `src/guide.test.ts` enforces this list.
 - `tone` is meaning: neutral, info, success, warning, danger. `variant` is strength: solid, outline, ghost, link. Never mix them.
 - `size` is sm, md, lg. Only Avatar adds xs and xl.
 - `gap` is space: none, xs, sm, md, lg, xl. `title`, `description` and `actions` make a heading; `detail` is a short value on the right of a title.
+- Hold a value with `value`, `defaultValue` and `onChange`; rows with `selectedKeys`, `defaultSelectedKeys` and `onSelectionChange`; open or shut with `isOpen`, `defaultOpen` and `onOpenChange`. Several values are an array, with `selectionMode="multiple"`.
+- Parts of an item: `title` or `label`, `detail`, `description`, `picture`. `xLabel` names a button and `onX` is what it does. `onCreate` makes something new. `format…` turns a value into words.
+- `isVirtualized`, `onLoadMore` and `isPending` are the same on every list that can be long.
 - `placement` is where. Not side, not position.
 - On/off props start with `is`, `show` or `allows`.
 - One component per idea. Add a variant before adding a component: a drawer is `Dialog` with a `placement`, a stacked chart is `BarChart` with a `layout`.
@@ -34,6 +37,8 @@ Types live in `src/vocabulary.ts`. `src/guide.test.ts` enforces this list.
 After changing a component, run `pnpm guide` to rewrite `llms.txt`, `components.json` and `props.json`, and commit what it writes. Run `pnpm format` before committing.
 
 No comments besides TSDoc on exports and props. Reasons go in `docs/how-it-works.md`.
+
+`examples/` holds whole pages and `guides/` longer explanations. Both ship with the package, and the MCP server and `npx cartridge` hand them out. Give an example one job and one line above it saying what it shows.
 
 `agent/` holds the MCP server, the checker and the `cartridge` command. They read the generated files, so a new prop shows up there by itself. Keep them free of dependencies.
 

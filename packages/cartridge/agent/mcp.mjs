@@ -2,8 +2,10 @@ import { createInterface } from "node:readline";
 import { readFileSync } from "node:fs";
 import { checkCode } from "./check.mjs";
 import {
+  exampleNames,
   findComponent,
   getComponent,
+  getExample,
   getGuide,
   listComponents,
   topics,
@@ -53,7 +55,7 @@ const TOOLS = [
   {
     name: "get_guide",
     description:
-      "How to set up, lay out a page, build a form and use tokens, and the words every component shares. Read it once before the first page.",
+      "How to set up, lay out a page, build a form, hold values and change the theme, and the words every component shares. Read it once before the first page.",
     inputSchema: {
       type: "object",
       properties: {
@@ -61,6 +63,18 @@ const TOOLS = [
       },
     },
     run: ({ topic }) => getGuide(topic),
+  },
+  {
+    name: "get_example",
+    description:
+      "The code of a whole page to start from, such as a long list, a dashboard or a form. Leave the name out to see what each one shows.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", enum: exampleNames, description: "Which page" },
+      },
+    },
+    run: ({ name }) => getExample(name),
   },
   {
     name: "check_code",
@@ -82,7 +96,7 @@ const TOOLS = [
 
 const INSTRUCTIONS =
   "Cartridge is the component library for Longplay apps. Build all UI from it: no hand-made controls, CSS files or hex colours. " +
-  "Call get_guide once, find_component when you are not sure what to use, get_component before using something new, and check_code on what you wrote. " +
+  "Call get_guide once, get_example before a new page, find_component when you are not sure what to use, get_component before using something new, and check_code on what you wrote. " +
   "If something is missing, tell the user instead of building it by hand.";
 
 const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];

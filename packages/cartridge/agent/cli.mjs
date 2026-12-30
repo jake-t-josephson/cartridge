@@ -2,7 +2,13 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { checkCode } from "./check.mjs";
-import { findComponent, getComponent, getGuide, listComponents } from "./library.mjs";
+import {
+  findComponent,
+  getComponent,
+  getExample,
+  getGuide,
+  listComponents,
+} from "./library.mjs";
 import { serve } from "./mcp.mjs";
 
 const HELP = `cartridge <command>
@@ -12,7 +18,8 @@ const HELP = `cartridge <command>
   find <what you need> Suggest a component
   docs <names…>        Props and examples
   list                 Every component
-  guide                Set-up, layout, forms, tokens and shared words`;
+  guide [topic]        Set-up, layout, shared words, Forms and Theming
+  example [name]       A whole page to start from`;
 
 function filesIn(target) {
   if (!statSync(target).isDirectory()) return [target];
@@ -36,5 +43,6 @@ else if (command === "check" && args.length) {
 else if (command === "docs" && args.length)
   console.log(args.map(getComponent).join("\n\n"));
 else if (command === "list") console.log(listComponents());
-else if (command === "guide") console.log(getGuide());
+else if (command === "guide") console.log(getGuide(args.join(" ")));
+else if (command === "example") console.log(getExample(args[0]));
 else console.log(HELP);

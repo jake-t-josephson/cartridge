@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "..",
+    "declaration": false,
+    "declarationMap": false,
+    "paths": {
+      "@longplay/cartridge": ["../src/index.ts"],
+      "@longplay/cartridge/charts": ["../src/charts/index.ts"]
+    }
+  },
+  "include": ["."]
+}

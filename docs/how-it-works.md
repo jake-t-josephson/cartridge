@@ -10,6 +10,11 @@ The code has few comments. TSDoc on exported components and props stays, because
 - `scripts/colors.mjs` works out every colour for each cartridge, theme and colour-blind setting and checks the contrast. Run it for the full report.
 - The guide files are generated. Run `pnpm guide` after changing a component.
 
+- **One way to do each thing.** A component holds its value with `value`, its rows with `selectedKeys` or its state with `isOpen`, never a mix. An agent that has used one component then guesses the next one right. The few exceptions are named in `guide.test.ts`, each with its reason.
+- **Item shapes** use `title` or `label`, `detail`, `description` and `picture`. `image` on a `GridListItem` is different: it's an address, not something drawn.
+- **Old names** are listed in `agent/check.mjs`, so the checker points to the new one.
+- **Page examples and guides** are run, type-checked and passed through the checker. An example that agents copy has to be right.
+
 ## Styles
 
 - **Cartridges** (`cartridges.css`) only change tokens, never layout. Tokens built from other tokens are declared again for each one, so a provider inside another still works.
@@ -25,6 +30,8 @@ The code has few comments. TSDoc on exported components and props stays, because
 ## Components
 
 - **Alert dialog:** has to be answered with one of its own buttons. An error in `onAction` keeps it open and still reaches the app's error logging.
+- **Long lists** (`utils/long-list.tsx`): only `isVirtualized` turns it on, because rows then stand by themselves: the browser can't search the ones out of view, and dividers go by row number instead of neighbours. React Aria ignores presses for 0.3 seconds after scrolling.
+- **Alert dialog in a trigger** leaves `isOpen` to the trigger. Passing both makes React Aria warn.
 - **Toast:** both live regions stay mounted. One that arrives with its message is often not read out.
 - **Menu search** (`searchLabel`): the menu keeps its size while you type, so it doesn't jump to the other side of its button. On touch the search box waits for a tap, because the keyboard would cover the list. Escape never clears what was picked: React Aria's default would save an empty selection.
 - **Context menu:** gives the menu the same contexts as `MenuTrigger`, anchored to the pointer.

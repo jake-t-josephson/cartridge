@@ -30,7 +30,7 @@ export interface BarChartProps<D> {
   isStepped?: boolean;
   /** The category to mark as selected */
   selectedKey?: string;
-  /** The bar picked at first, when you don\'t hold `selectedKey` yourself */
+  /** The bar picked at first, when you don't hold `selectedKey` yourself */
   defaultSelectedKey?: string;
   /** Makes categories selectable by click, or by arrow keys and Enter */
   onSelectionChange?: (key: string) => void;

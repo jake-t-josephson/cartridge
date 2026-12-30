@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { readExamples } from "../agent/examples.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = path.join(root, "src") + path.sep;
@@ -263,6 +264,10 @@ const TOKENS = Object.entries(TOKEN_GROUPS)
   )
   .join("\n");
 
+const EXAMPLES = readExamples()
+  .map(({ name, description }) => `- \`${name}\`: ${description}`)
+  .join("\n");
+
 const RULES = `# Cartridge
 
 > React components for Longplay apps, built on React Aria Components with plain CSS. Keyboard, focus and screen reader support is included.
@@ -290,24 +295,45 @@ Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` pa
 - \`placement\` is where it appears: top, bottom, left or right. Things that open beside a button also take \`start\` or \`end\`, as in \`bottom end\`.
 - On/off options start with \`is\`, \`show\` or \`allows\`: \`isDisabled\`, \`showArrow\`.
 - Pressing is \`onPress\`, not onClick. \`onChange\` gives you the value, not an event.
-- Uncontrolled start values are \`defaultValue\`, \`defaultSelected\`, \`defaultOpen\`, \`defaultSelectedKey\`.
 - \`label\` is always visible. A name only for screen readers is \`aria-label\`, on charts and calendars too.
 - Fields take \`label\`, \`description\`, \`errorMessage\` and \`isInvalid\`.
+- Things in a list have the same parts everywhere: \`title\` or \`label\`, \`detail\`, \`description\` and \`picture\`. Never name, text or icon.
+- A button inside a component is named by \`…Label\` and runs \`on…\`: \`confirmLabel\` with \`onConfirm\`, \`actionLabel\` with \`onAction\`. \`onCreate\` makes something new. \`format…\` turns a value into words.
 - Lists take children, or \`items\` with a function: \`<Select items={rows}>{(row) => <ListBoxItem>{row.name}</ListBoxItem>}</Select>\`. Each item needs an \`id\`.
 - A thick bottom edge means you can press it. Fields look sunk, and boxes such as \`Card\` have a thin border. Don't add an edge to anything else.
 - Icons are children. There is no icon prop and no \`as\` prop.
+
+## Three ways to hold something
+
+Every component uses one of these, by what it does. Leave the first prop out and use the \`default…\` one when nothing else needs to know.
+
+| It is | Hold it with | Start it with | Hear about it with |
+|---|---|---|---|
+| Filled in or chosen, such as \`TextField\`, \`Select\`, \`ToggleGroup\`, \`Pagination\` | \`value\` | \`defaultValue\` | \`onChange\` |
+| Rows you pick, such as \`GridList\`, \`Table\`, \`Menu\`, \`TagGroup\` | \`selectedKeys\` | \`defaultSelectedKeys\` | \`onSelectionChange\` |
+| Open or shut, such as \`Dialog\`, \`Popover\`, \`MenuTrigger\` | \`isOpen\` | \`defaultOpen\` | \`onOpenChange\` |
+
+- One of a kind: \`Tabs\`, \`BarChart\` and \`DonutChart\` have one \`selectedKey\`. \`Checkbox\`, \`Radio\`, \`Switch\` and \`ToggleButton\` have \`isSelected\`. \`Disclosure\` has \`isExpanded\`.
+- \`selectionMode="multiple"\` picks several. \`value\` is then an array.
+- To open something from a button, put both in its trigger: \`DialogTrigger\` for \`Dialog\`, \`FormDialog\`, \`AlertDialog\` and \`Popover\`, \`MenuTrigger\` for \`Menu\`. To open it from anywhere else, use \`isOpen\`.
+
+## Long lists
+
+- \`isVirtualized\` on \`GridList\`, \`ListBox\`, \`Table\` and \`Tree\` draws only the rows in view. Use it above a few hundred rows.
+- \`onLoadMore\` gets the next rows as people near the end. Set \`isPending\` while they load, and leave \`onLoadMore\` out when there are no more. They go where \`items\` goes: on the list, or on \`TableBody\`.
+- When rows show something besides their own item, name it in \`dependencies\`, or they keep the old one.
 
 ## Values you get back
 
 Import these types from \`react-aria-components\`: \`Key\`, \`Selection\`, \`SortDescriptor\`, \`DateValue\`.
 
-- \`onSelectionChange\` gives a \`Selection\`: the word \`"all"\` or a \`Set\` of ids. Handle both. \`ToggleGroup\` gives the chosen \`id\` to \`onChange\`. Charts and \`Tabs\` give one key.
-- \`Select\` and \`ComboBox\` give the chosen \`id\`, or null. \`DatePicker\` gives a \`DateValue\` or null. An empty \`NumberField\` gives \`NaN\`.
+- \`onSelectionChange\` gives a \`Selection\`: the word \`"all"\` or a \`Set\` of ids. Handle both. Charts and \`Tabs\` give one key.
+- \`Select\`, \`ComboBox\` and \`ToggleGroup\` give the chosen \`id\` or null, and an array of them with \`selectionMode="multiple"\`. \`DatePicker\` gives a \`DateValue\` or null, and \`TimeField\` a time or null. An empty \`NumberField\` gives \`NaN\`.
 - With \`items\`, each item's own \`id\` is used, so you don't repeat it on the row.
 
 ## Forms
 
-Use a plain \`<form onSubmit>\` with a \`Button type="submit"\`. Give fields a \`name\` and \`isRequired\`, and the browser checks them and shows the message. To check yourself, set \`isInvalid\` and \`errorMessage\`. A \`Dialog\` forgets what was typed when it closes, unless you keep the state outside it.
+Use a plain \`<form onSubmit>\` with a \`Button type="submit"\`. Give fields a \`name\` and \`isRequired\`, and the browser checks them and shows the message. To check yourself, set \`isInvalid\` and \`errorMessage\`. A \`Dialog\` forgets what was typed when it closes, unless you keep the state outside it. More in \`guides/forms.md\`.
 
 ## Layout
 
@@ -340,6 +366,14 @@ ${TOKENS}
 - Never let colour alone carry the meaning: say it in words too.
 - Don't build a dialog, menu, tooltip or field by hand. If something is missing, say so.
 
+## Whole pages
+
+Start from the one closest to what you need. They are in \`examples\`, and \`get_example\` or \`npx cartridge example <name>\` prints one.
+
+${EXAMPLES}
+
+Changing colours, letters or shape for a whole app is in \`guides/theming.md\`.
+
 ## Which one
 
 | You want | Use |
@@ -353,12 +387,14 @@ ${TOKENS}
 | Pick several rows, then act on them | \`GridList allowsHoldToSelect\` with \`ActionBar\` |
 | Nothing to show yet, or no search results | \`EmptyState\` |
 | Search and filters that stay visible (sticky) while scrolling | \`Page toolbar\` |
-| An edit form / money or another number / a date | \`FormDialog\` / \`NumberField\` / \`DatePicker\` |
+| An edit form / money or another number / a date / a time of day | \`FormDialog\` / \`NumberField\` / \`DatePicker\` / \`TimeField\` |
+| Several from a long list, in a form / with search | \`Select selectionMode="multiple"\` / \`ComboBox selectionMode="multiple"\` |
+| Hundreds of rows / rows that arrive in parts | \`isVirtualized\` / \`onLoadMore\` on the list |
 | Hide amounts, for privacy | \`UIProvider isPrivate\`, with \`isSensitive\` on the amounts |
 | Do something / go somewhere | \`Button\` / \`Button href\`, or \`Link\` in a sentence |
 | The links of an app: along the top / down the side | \`NavigationMenu\` / \`NavigationMenu orientation="vertical"\` |
 | A panel from the side | \`Dialog placement="right"\` |
-| Ask before something destructive | \`AlertDialog tone="danger"\` |
+| Ask before something destructive / let people take it back instead | \`AlertDialog tone="danger"\` in a \`DialogTrigger\` / \`toastQueue.add\` with \`actionLabel="Undo"\` |
 | A small panel by a button | \`DialogTrigger\` with \`Popover\` |
 | A list of actions / the same on right-click / from the bottom of a phone | \`MenuTrigger\` with \`Menu\` / \`ContextMenu\` / \`MenuDrawer\` |
 | Buttons that each act / buttons where one stays on | \`ButtonGroup\` / \`ToggleGroup\`. Set \`size\` on the group |

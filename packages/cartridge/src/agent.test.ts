@@ -5,6 +5,10 @@ import * as checker from "../agent/check.mjs";
 import * as library from "../agent/library.mjs";
 // @ts-expect-error a plain script without types
 import * as mcp from "../agent/mcp.mjs";
+// @ts-expect-error a plain script without types
+import * as guide from "../scripts/guide.mjs";
+
+const tokens = guide.readGuide("src/styles/tokens.css") as string;
 
 const check = (code: string) =>
   (checker.checkCode(code) as { line: number; message: string }[]).map(
@@ -120,7 +124,14 @@ describe("MCP server", () => {
   });
   it("lists its tools and stays quiet on notifications", () => {
     expect(send("tools/list")?.result.tools.map((t: { name: string }) => t.name)).toEqual(
-      ["find_component", "get_component", "list_components", "get_guide", "check_code"],
+      [
+        "find_component",
+        "get_component",
+        "list_components",
+        "get_guide",
+        "get_example",
+        "check_code",
+      ],
     );
     expect(
       mcp.respond('{"jsonrpc":"2.0","method":"notifications/initialized"}'),
@@ -172,5 +183,30 @@ describe("MCP server", () => {
     expect(send("nope")?.error?.code).toBe(-32601);
     expect(send("tools/call", { name: "nope" })?.error?.code).toBe(-32602);
     expect(call("get_component", {}).isError).toBe(true);
+  });
+});
+
+describe("guides and page examples", () => {
+  const pages = library.exampleNames as string[];
+  it.each(["Forms", "Theming"])("%s uses real components", (topic) => {
+    const text = library.getGuide(topic) as string;
+    const blocks = [...text.matchAll(/```tsx\n([\s\S]*?)```/g)].map((m) => m[1]!);
+    expect(blocks.length).toBeGreaterThan(0);
+    expect(blocks.flatMap(check)).toEqual([]);
+  });
+  it("names only tokens that exist", () => {
+    const named = (library.getGuide("Theming") as string).match(/--ct-[a-z0-9-]+/g)!;
+    expect(named.filter((token) => !tokens.includes(`${token}:`))).toEqual([]);
+  });
+  it("gives a whole page that passes its own check", () => {
+    expect(pages.length).toBeGreaterThan(4);
+    for (const name of pages)
+      expect(check(call("get_example", { name }).content[0]!.text)).toEqual([]);
+  });
+  it("lists them without a name, and points to one from a search", () => {
+    expect(call("get_example", {}).content[0]!.text).toContain("- dashboard:");
+    expect(
+      call("find_component", { need: "a long list to search" }).content[0]!.text,
+    ).toContain("A whole page like it: long-list");
   });
 });

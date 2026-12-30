@@ -315,7 +315,7 @@
     }
 
     .ct-grid-list[data-divided][data-size="sm"]
-      :is(.ct-grid-list__item, .ct-grid-list__section) {
+      :is(.ct-grid-list__item:not([aria-rowindex="1"]), .ct-grid-list__section) {
       border-block-start: none;
     }
 

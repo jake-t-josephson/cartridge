@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { readExamples, readGuides } from "./examples.mjs";
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
 
@@ -13,9 +14,11 @@ const sections = new Map(
     .slice(1)
     .map((s) => [s.slice(0, s.indexOf("\n")), `## ${s.trim()}`]),
 );
-export const topics = [...sections.keys()].filter(
-  (t) => t !== "Components" && t !== "Charts",
-);
+const rules = [...sections.keys()].filter((t) => t !== "Components" && t !== "Charts");
+const guides = new Map(readGuides().map(({ title, text }) => [title, text.trim()]));
+const examples = readExamples();
+export const topics = [...new Set([...rules, ...guides.keys()])];
+export const exampleNames = examples.map(({ name }) => name);
 
 const FILLER = new Set(
   "the and for with that this from into its has have are was not but you your when while something some any one row line put make show see use used want need page component under over each all after before between by lets let which what where who".split(
@@ -193,6 +196,9 @@ export function findComponent(need) {
     .filter((r) => r.s > 0)
     .sort((a, b) => b.s - a.s)
     .slice(0, 6);
+  const page = examples
+    .map((e) => ({ e, s: score(terms(`${e.name} ${e.description}`)) }))
+    .sort((a, b) => b.s - a.s)[0];
   if (!rows.length && !matches.length)
     return "Nothing matches. List every component to be sure. If it isn't there, tell the user instead of building it by hand.";
   return [
@@ -205,6 +211,9 @@ export function findComponent(need) {
           `- ${c.name}: ${c.description.replace(/\s+/g, " ")}${prop?.description ? ` See \`${prop.name}\`: ${prop.description.replace(/\s+/g, " ")}` : ""}`,
       )
       .join("\n"),
+    page?.s > 0 && wanted.length > 1
+      ? `A whole page like it: ${page.e.name}. ${page.e.description}`
+      : "",
     "Read the docs of the ones that fit before using them.",
   ]
     .filter(Boolean)
@@ -212,9 +221,20 @@ export function findComponent(need) {
 }
 
 export function getGuide(topic) {
-  if (!topic) return topics.map((t) => sections.get(t)).join("\n\n");
+  if (!topic)
+    return `${rules.map((t) => sections.get(t)).join("\n\n")}\n\nThere is more on: ${[...guides.keys()].join(", ")}.`;
   return (
-    sections.get(topic) ?? `There is no topic ${topic}. Topics: ${topics.join(", ")}`
+    guides.get(topic) ??
+    sections.get(topic) ??
+    `There is no topic ${topic}. Topics: ${topics.join(", ")}`
+  );
+}
+
+export function getExample(name) {
+  if (!name) return examples.map((e) => `- ${e.name}: ${e.description}`).join("\n");
+  return (
+    examples.find((e) => e.name === name)?.code ??
+    `There is no example ${name}. Examples: ${exampleNames.join(", ")}`
   );
 }
 
