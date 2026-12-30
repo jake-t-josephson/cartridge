@@ -1,6 +1,7 @@
 @layer cartridge.components {
   .ct-pagination {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--ct-space-1);
   }
