@@ -88,6 +88,11 @@
     border-inline-start: 4px solid var(--ct-tone-fill);
   }
 
+  .ct-toast__icon {
+    flex-shrink: 0;
+    color: var(--ct-tone-text);
+  }
+
   .ct-toast__message {
     flex: 1;
     min-inline-size: 0;

@@ -168,15 +168,13 @@
         "name": "confirmLabel",
         "type": "string",
         "isRequired": false,
-        "description": "Name the action, such as \"Delete\"",
-        "default": "Confirm"
+        "description": "Name the action, such as \"Delete\""
       },
       {
         "name": "cancelLabel",
         "type": "string",
         "isRequired": false,
-        "description": "Names the button that closes it without doing anything",
-        "default": "Cancel"
+        "description": "Names the button that closes it without doing anything"
       },
       {
         "name": "tone",

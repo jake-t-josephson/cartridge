@@ -28,6 +28,15 @@ const lines = (match: RegExp, list = components) =>
   );
 
 describe("base styles", () => {
+  it("gives the page behind an app its cartridge too", () => {
+    const { code } = sheets.find(({ file }) => file === "cartridges.css")!;
+    const names = new Set(
+      [...code.matchAll(/^\[data-cartridge="(\w+)"\]/gm)].map(([, name]) => name),
+    );
+    expect(names.size).toBeGreaterThan(1);
+    for (const name of names)
+      expect(code).toContain(`:root:has([data-ct-root][data-cartridge="${name}"])`);
+  });
   const base = sheets.find(({ file }) => file === "base.css")!.code;
   it("reset what browsers style themselves, so apps need no reset of their own", () => {
     for (const part of [

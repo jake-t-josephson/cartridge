@@ -55,3 +55,13 @@ it("stays while it has the focus, also when the pointer leaves it", async () => 
   toastQueue.remove(id);
   await waitFor(() => expect(screen.queryByText("Skipped")).toBeNull());
 });
+
+it("shows what a message means with an icon, not only a colour", async () => {
+  render(<ToastRegion />);
+  toastQueue.add("Saved", { tone: "success", duration: 0 });
+  toastQueue.add("Skipped", { duration: 0 });
+  const saved = (await screen.findByText("Saved")).closest(".ct-toast")!;
+  expect(saved.querySelector(".ct-toast__icon")).toBeTruthy();
+  const skipped = (await screen.findByText("Skipped")).closest(".ct-toast")!;
+  expect(skipped.querySelector(".ct-toast__icon")).toBeNull();
+});

@@ -11,6 +11,7 @@ import {
 import { Button } from "react-aria-components";
 import { X } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
+import { TONE_ICONS } from "../../utils/tone-icons";
 import type { Tone } from "../../vocabulary";
 import { Button as ActionButton } from "../button/button";
 
@@ -171,6 +172,7 @@ function ToastItem({ toast }: { toast: Toast }) {
   const isPaused = isHovered || isFocused;
   const isLeaving = useRef(false);
   const { id, duration } = toast;
+  const Icon = toast.tone === "neutral" ? null : TONE_ICONS[toast.tone];
 
   const dismiss = useCallback(() => {
     if (isLeaving.current) return;
@@ -220,6 +222,7 @@ function ToastItem({ toast }: { toast: Toast }) {
         setFocused(false);
       }}
     >
+      {Icon && <Icon size={18} className="ct-toast__icon" aria-hidden="true" />}
       <span className="ct-toast__message">{toast.message}</span>
       {toast.actionLabel && (
         <ActionButton

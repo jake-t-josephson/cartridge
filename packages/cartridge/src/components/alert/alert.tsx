@@ -1,9 +1,10 @@
 import { Button } from "react-aria-components";
 import type { ComponentProps, ReactNode } from "react";
 import { useContext } from "react";
-import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
+import { X } from "lucide-react";
 import { StringsContext } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
+import { TONE_ICONS } from "../../utils/tone-icons";
 import { hasContent } from "../../utils/has-content";
 import type { Tone } from "../../vocabulary";
 
@@ -15,14 +16,6 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
   /** Shows a close button. You remove the alert. */
   onDismiss?: () => void;
 }
-
-const ICONS = {
-  neutral: Info,
-  info: Info,
-  success: CircleCheck,
-  warning: TriangleAlert,
-  danger: CircleX,
-};
 
 /**
  * A message that stays on the page, next to what it is about. For a confirmation that
@@ -40,7 +33,7 @@ export function Alert({
   ...props
 }: AlertProps) {
   const strings = useContext(StringsContext);
-  const Icon = ICONS[tone];
+  const Icon = TONE_ICONS[tone];
   return (
     <div
       role={tone === "danger" || tone === "warning" ? "alert" : "status"}

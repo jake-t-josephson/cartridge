@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../../utils/cx";
 import { hasContent } from "../../utils/has-content";
+import { useStrings } from "../../provider/ui-provider";
 import type { Size, Tone } from "../../vocabulary";
 
 export interface StatProps extends ComponentProps<"div"> {
@@ -54,6 +55,8 @@ export function Stat({
   children,
   ...props
 }: StatProps) {
+  const strings = useStrings();
+  const way = { up: strings.upLabel, down: strings.downLabel, flat: "" };
   return (
     <div {...props} className={cx("ct-stat", className)} data-size={size}>
       <div className="ct-stat__label">{label}</div>
@@ -67,6 +70,9 @@ export function Stat({
       {hasContent(delta) && (
         <div className="ct-stat__delta" data-tone={tone}>
           {direction && <span aria-hidden="true">{ARROWS[direction]} </span>}
+          {direction && way[direction] && (
+            <span className="ct-visually-hidden">{way[direction]} </span>
+          )}
           {delta}
         </div>
       )}

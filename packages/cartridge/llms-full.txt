@@ -229,8 +229,8 @@ and closes only if it worked. Open it like a `Dialog`: in a `DialogTrigger`, or 
 
 - `title`: `ReactNode` — The question, such as "Delete this account?"
 - `description?`: `ReactNode` — What will happen, and whether it can be undone
-- `confirmLabel?`: `string`, default `Confirm` — Name the action, such as "Delete"
-- `cancelLabel?`: `string`, default `Cancel` — Names the button that closes it without doing anything
+- `confirmLabel?`: `string` — Name the action, such as "Delete"
+- `cancelLabel?`: `string` — Names the button that closes it without doing anything
 - `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` when the action destroys something
 - `onConfirm?`: `() => void | Promise<void>` — Return a promise to show progress. If it rejects, the dialog stays open and says so.
 - `onCancel?`: `() => void` — Runs when it closes without the action: Cancel or Escape

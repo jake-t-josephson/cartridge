@@ -47,8 +47,8 @@ export interface AlertDialogProps extends Pick<
 export function AlertDialog({
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   tone = "neutral",
   onConfirm,
   onCancel,
@@ -140,10 +140,10 @@ function Question({
       {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
       <div className="ct-dialog__actions">
         <Button variant="outline" isDisabled={isPending} onPress={close}>
-          {cancelLabel}
+          {cancelLabel ?? strings.cancelLabel}
         </Button>
         <Button tone={tone} isPending={isPending} onPress={() => void confirm()}>
-          {confirmLabel}
+          {confirmLabel ?? strings.confirmLabel}
         </Button>
       </div>
     </div>

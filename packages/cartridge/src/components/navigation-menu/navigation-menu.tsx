@@ -14,7 +14,7 @@ import {
   type PressEvent,
   composeRenderProps,
 } from "react-aria-components";
-import { useScopeAttrs } from "../../provider/ui-provider";
+import { useScopeAttrs, useStrings } from "../../provider/ui-provider";
 import { Link } from "../link";
 import type { LinkProps } from "../link";
 import { Tooltip, TooltipTrigger } from "../tooltip";
@@ -57,14 +57,15 @@ export function NavigationMenu({
   children,
   orientation = "horizontal",
   isIconOnly = false,
-  "aria-label": ariaLabel = "Main navigation",
+  "aria-label": ariaLabel,
   className,
   ...props
 }: NavigationMenuProps) {
+  const strings = useStrings();
   return (
     <nav
       {...props}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? strings.mainNavigationLabel}
       className={cx("ct-nav-menu", className)}
       data-orientation={orientation}
       data-icon-only={isIconOnly || undefined}

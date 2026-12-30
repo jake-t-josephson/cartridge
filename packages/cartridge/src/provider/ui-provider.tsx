@@ -102,6 +102,11 @@ export interface CartridgeStrings {
   addPictureLabel: string;
   changePictureLabel: string;
   selectPlaceholder: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  upLabel: string;
+  downLabel: string;
+  mainNavigationLabel: string;
 }
 
 const defaultStrings: CartridgeStrings = {
@@ -160,6 +165,11 @@ const defaultStrings: CartridgeStrings = {
   addPictureLabel: "Add picture",
   changePictureLabel: "Change picture",
   selectPlaceholder: "Select…",
+  confirmLabel: "Confirm",
+  cancelLabel: "Cancel",
+  upLabel: "Up",
+  downLabel: "Down",
+  mainNavigationLabel: "Main navigation",
 };
 
 const LocaleContext = createContext("en-US");
