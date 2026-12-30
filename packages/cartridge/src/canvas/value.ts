@@ -153,6 +153,7 @@ const NAMES: Partial<Record<CanvasShapeName, string>> = {
 function lineFor({ shape, text, href }: CanvasShape) {
   const words = label(text);
   if (shape === "image") return href ? `![${words}](${href})` : "";
+  if (shape === "drawing") return words || "Drawing";
   if (shape === "card") return href ? `[${words || href}](${href})` : words;
   return words;
 }
