@@ -233,14 +233,15 @@ export function Editor({
   });
 
   useEffect(() => {
-    if (isLinkDone) linkedLines.show(editor, isLinkDone);
+    if (isLinkDone && !editor.isDestroyed) linkedLines.show(editor, isLinkDone);
   }, [editor, isLinkDone, linkedLines]);
 
   useEffect(() => {
-    editor.setEditable(!isReadOnly, false);
+    if (!editor.isDestroyed) editor.setEditable(!isReadOnly, false);
   }, [editor, isReadOnly]);
 
   useEffect(() => {
+    if (editor.isDestroyed) return;
     const text = editor.view.dom;
     const isOpen = menu !== null && menu.props.items.length > 0;
     text.setAttribute("aria-readonly", String(isReadOnly));

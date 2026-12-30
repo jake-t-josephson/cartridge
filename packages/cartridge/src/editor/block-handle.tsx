@@ -81,6 +81,7 @@ export function BlockHandle({ editor }: { editor: TiptapEditor }) {
   const grip = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (editor.isDestroyed) return;
     const element = editor.view.dom.closest<HTMLElement>(".ct-editor");
     if (!element || isOpen) return;
     const follow = (event: PointerEvent) => {

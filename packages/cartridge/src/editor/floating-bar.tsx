@@ -15,6 +15,7 @@ export function FloatingBar({ editor, children }: FloatingBarProps) {
   const [place, setPlace] = useState<{ x: number; y: number }>();
 
   useEffect(() => {
+    if (editor.isDestroyed) return;
     const text = editor.view.dom;
     let isPicking = false;
     let frame = 0;
