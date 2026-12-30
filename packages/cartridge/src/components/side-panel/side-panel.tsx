@@ -4,6 +4,7 @@ import { Maximize2, X } from "lucide-react";
 import { StringsContext } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ShellSlots } from "../../utils/shell-slots";
+import { useReturnFocus } from "../../utils/use-return-focus";
 import { Button } from "../button";
 
 export interface SidePanelProps extends Omit<ComponentProps<"aside">, "title"> {
@@ -35,21 +36,31 @@ export function SidePanel({
   actions,
   className,
   children,
+  onFocus,
   onKeyDown,
   ...props
 }: SidePanelProps) {
   const { side } = useContext(ShellSlots);
   const strings = useContext(StringsContext);
   const titleId = useId();
+  const returnFocus = useReturnFocus();
   const panel = (
     <aside
       aria-labelledby={titleId}
       {...props}
       className={cx("ct-side-panel", className)}
+      onFocus={(event) => {
+        onFocus?.(event);
+        returnFocus(event);
+      }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         const isInside = event.currentTarget.contains(event.target as Node);
-        if (event.key !== "Escape" || !isInside || event.defaultPrevented) return;
+        const isPicking = (event.target as Element).matches(
+          '[role="combobox"][aria-expanded="true"]',
+        );
+        if (event.key !== "Escape" || !isInside || isPicking || event.defaultPrevented)
+          return;
         event.preventDefault();
         onOpenChange(false);
       }}

@@ -35,6 +35,7 @@
     padding: var(--ct-space-2) var(--ct-space-5) var(--ct-space-6);
     min-block-size: 0;
     overflow-y: auto;
+    overflow-wrap: break-word;
   }
 
   .ct-app-shell__side {

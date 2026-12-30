@@ -4,8 +4,11 @@ import { Toolbar } from "react-aria-components";
 import { X } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
+import { hasContent } from "../../utils/has-content";
 import { ShellSlots } from "../../utils/shell-slots";
+import { useReturnFocus } from "../../utils/use-return-focus";
 import { Button, ButtonLookContext } from "../button/button";
+import { InDialogContext } from "../dialog/dialog";
 
 export interface ActionBarProps extends ComponentProps<"section"> {
   /** How many are picked. The bar is gone at 0. */
@@ -32,7 +35,12 @@ export interface ActionBarProps extends ComponentProps<"section"> {
  *   </MenuTrigger>
  * </ActionBar>
  */
-export function ActionBar({
+export function ActionBar(props: ActionBarProps) {
+  if (props.selectedCount === 0 || typeof document === "undefined") return null;
+  return <Bar {...props} />;
+}
+
+function Bar({
   selectedCount,
   detail,
   onClear,
@@ -43,8 +51,9 @@ export function ActionBar({
   const scopeAttrs = useScopeAttrs();
   const { clearLabel, selectedLabel } = useContext(StringsContext);
   const { isPreview } = useContext(ShellSlots);
+  const isInDialog = useContext(InDialogContext);
+  const returnFocus = useReturnFocus();
   const look = useMemo(() => ({ variant: "ghost", size: "md" }) as const, []);
-  if (selectedCount === 0 || typeof document === "undefined") return null;
   const count = `${selectedCount} ${selectedLabel}`;
   const bar = (
     <section
@@ -52,10 +61,16 @@ export function ActionBar({
       aria-label={count}
       {...props}
       className={cx("ct-action-bar", className)}
+      onFocus={(event) => {
+        props.onFocus?.(event);
+        returnFocus(event);
+      }}
       onKeyDown={(event) => {
         props.onKeyDown?.(event);
-        if (event.key === "Escape" && event.currentTarget.contains(event.target as Node))
-          onClear();
+        const isInside = event.currentTarget.contains(event.target as Node);
+        if (event.key !== "Escape" || !isInside) return;
+        event.stopPropagation();
+        onClear();
       }}
     >
       <ButtonLookContext value={look}>
@@ -65,12 +80,14 @@ export function ActionBar({
           </Button>
           <div role="status" className="ct-action-bar__count">
             <span>{count}</span>
-            {detail && <span className="ct-action-bar__detail">{detail}</span>}
+            {hasContent(detail) && (
+              <span className="ct-action-bar__detail">{detail}</span>
+            )}
           </div>
           {children}
         </Toolbar>
       </ButtonLookContext>
     </section>
   );
-  return isPreview ? bar : createPortal(bar, document.body);
+  return isPreview || isInDialog ? bar : createPortal(bar, document.body);
 }
