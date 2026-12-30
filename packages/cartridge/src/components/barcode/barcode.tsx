@@ -10,7 +10,7 @@ export interface BarcodeProps extends Omit<ComponentProps<"figure">, "children">
   /** What the value is called, written before it, such as "Client ID" */
   valueLabel?: string;
   /** What it is for, for screen readers, such as "Gym pass" */
-  label: string;
+  "aria-label": string;
 }
 
 /**
@@ -18,12 +18,18 @@ export interface BarcodeProps extends Omit<ComponentProps<"figure">, "children">
  * white, in dark mode too, because scanners need that. Give it the whole width.
  *
  * @example
- * <Barcode label="Gym pass" value="123456789" />
+ * <Barcode aria-label="Gym pass" value="123456789" />
  *
  * @example
- * <Barcode label="Gym pass" value="123456789" valueLabel="Client ID" />
+ * <Barcode aria-label="Gym pass" value="123456789" valueLabel="Client ID" />
  */
-export function Barcode({ value, valueLabel, label, className, ...props }: BarcodeProps) {
+export function Barcode({
+  value,
+  valueLabel,
+  "aria-label": label,
+  className,
+  ...props
+}: BarcodeProps) {
   const widths = code128(value);
   let x = QUIET;
   let path = "";

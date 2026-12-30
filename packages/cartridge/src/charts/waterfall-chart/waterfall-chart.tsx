@@ -14,7 +14,7 @@ export interface WaterfallChartProps {
   /** Changes in order. Add `{ label, isTotal: true }` wherever the running total should show. */
   data: WaterfallStep[];
   /** Names the chart for screen readers */
-  label: string;
+  "aria-label": string;
   height?: number;
   formatY?: (v: number) => string;
   /** Exact value in the readout. Defaults to `formatY`. */
@@ -37,7 +37,7 @@ const CHAR_WIDTH = 7;
  *
  * @example
  * <WaterfallChart
- *   label="Where income went"
+ *   aria-label="Where income went"
  *   data={[
  *     { label: "Income", value: 6200 },
  *     { label: "Rent", value: -1850 },
@@ -49,7 +49,7 @@ const CHAR_WIDTH = 7;
 export function WaterfallChart({
   data,
   height = 280,
-  label,
+  "aria-label": label,
   isSensitive,
   formatY = String,
   formatValue = formatY,
@@ -72,7 +72,7 @@ export function WaterfallChart({
   return (
     <ChartShell
       isSensitive={isSensitive}
-      label={label}
+      aria-label={label}
       height={height}
       margin={{ top: 24 }}
       count={bars.length}

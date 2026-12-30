@@ -104,7 +104,6 @@
   --ct-success: light-dark(#28592a, #a3c62b);
   --ct-on-success: light-dark(#f0f7d2, #0a1c0d);
   --ct-danger: light-dark(#a3201a, #e0574b);
-  --ct-on-danger: light-dark(#ffffff, #0a1c0d);
   --ct-status-good-bg: light-dark(#28592a, #a3c62b);
   --ct-status-good-fg: light-dark(#f0f7d2, #0a1c0d);
 

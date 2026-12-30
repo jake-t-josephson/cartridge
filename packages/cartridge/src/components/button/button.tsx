@@ -7,10 +7,11 @@ import {
   type ToggleButtonProps as RACToggleButtonProps,
   composeRenderProps,
 } from "react-aria-components";
-import { createContext, useContext, type RefAttributes } from "react";
+import { createContext, useContext, type ReactNode, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { ActionTone, Size, Variant } from "../../vocabulary";
 import { Spinner } from "../spinner";
+import { Tooltip, TooltipTrigger } from "../tooltip/tooltip";
 
 interface ButtonLook {
   /**
@@ -35,8 +36,14 @@ type ButtonLabel =
       isIconOnly?: false;
       /** What it does, for screen readers. Required with `isIconOnly`. */
       "aria-label"?: string;
+      showTooltip?: undefined;
     }
-  | { isIconOnly: true; "aria-label": string };
+  | {
+      isIconOnly: true;
+      "aria-label": string;
+      /** With `isIconOnly`, shows the `aria-label` to people who point at it. Turn it on unless everyone knows the icon. */
+      showTooltip?: boolean;
+    };
 
 interface PressProps
   extends
@@ -57,6 +64,13 @@ interface GoProps
 
 export type ButtonProps = (PressProps | GoProps) & ButtonLabel;
 
+const withTooltip = (button: ReactNode, words?: string) => (
+  <TooltipTrigger delay={500}>
+    {button}
+    <Tooltip>{words}</Tooltip>
+  </TooltipTrigger>
+);
+
 /**
  * Does something with `onPress`, or goes to a page with `href`. Icons go in the children;
  * for an icon alone add `isIconOnly`. `isPending` shows a spinner and blocks presses.
@@ -72,7 +86,7 @@ export type ButtonProps = (PressProps | GoProps) & ButtonLabel;
  * <Button href="/henge/budgeting">Open budget</Button>
  *
  * @example
- * <Button isIconOnly aria-label="Close" variant="ghost">✕</Button>
+ * <Button isIconOnly showTooltip aria-label="Close" variant="ghost">✕</Button>
  */
 export function Button({
   variant,
@@ -80,6 +94,7 @@ export function Button({
   size,
   isIconOnly,
   isGrowing,
+  showTooltip,
   ...props
 }: ButtonProps) {
   const group = useContext(ButtonLookContext);
@@ -93,9 +108,12 @@ export function Button({
     "data-icon-only": isIconOnly || undefined,
     "data-growing": isGrowing || undefined,
   };
-  if (props.href !== undefined) return <RACLink {...props} {...look} />;
+  if (props.href !== undefined) {
+    const link = <RACLink {...props} {...look} />;
+    return showTooltip ? withTooltip(link, props["aria-label"]) : link;
+  }
   const { href: _, children, ...rest } = props;
-  return (
+  const button = (
     <RACButton {...rest} {...look}>
       {composeRenderProps(children, (content, { isPending }) =>
         isPending ? (
@@ -109,6 +127,7 @@ export function Button({
       )}
     </RACButton>
   );
+  return showTooltip ? withTooltip(button, props["aria-label"]) : button;
 }
 
 interface ToggleProps

@@ -187,7 +187,6 @@ export function checks(options) {
       mix(t("surface"), t("status-critical-bg"), share),
     );
   }
-  for (const s of ["good", "warning", "serious", "critical"])
     text(`${s} badge`, t(`status-${s}-fg`), t(`status-${s}-bg`));
   text("on-accent on accent", t("on-accent"), t("accent"));
   text("on-danger on danger", t("on-danger"), t("danger"));

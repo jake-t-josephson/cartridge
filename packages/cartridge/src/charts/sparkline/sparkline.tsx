@@ -16,7 +16,7 @@ export interface SparklineProps<D> {
   /** Fills the space it is in without one. Set it beside words in a row. */
   width?: number;
   /** Names the trend for screen readers */
-  label: string;
+  "aria-label": string;
 }
 
 /**
@@ -24,7 +24,7 @@ export interface SparklineProps<D> {
  *
  * @example
  * <Sparkline
- *   label="Balance, last 3 days"
+ *   aria-label="Balance, last 3 days"
  *   data={[{ day: 1, value: 10 }, { day: 2, value: 14 }, { day: 3, value: 12 }]}
  *   x={(d) => new Date(2026, 11, d.day)}
  *   y={(d) => d.value}
@@ -38,7 +38,7 @@ export function Sparkline<D>({
   showArea = true,
   height = 48,
   width,
-  label,
+  "aria-label": label,
 }: SparklineProps<D>) {
   const lineColor = color ?? chartColor(0);
 
@@ -46,7 +46,7 @@ export function Sparkline<D>({
     <ChartFrame
       height={height}
       margin={SPARKLINE_MARGIN}
-      label={label}
+      aria-label={label}
       style={width ? { width, flexShrink: 0 } : undefined}
     >
       {({ innerWidth, innerHeight }) => {

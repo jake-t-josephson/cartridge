@@ -16,7 +16,7 @@ export interface CreditCardProps extends Omit<ComponentProps<"div">, "title"> {
   /** Who runs the payments, such as "Visa". Written, not drawn as a logo. */
   network?: string;
   /** A chart colour, to tell cards apart. It is darkened so the white words stay readable. */
-  background?: string;
+  color?: string;
   /** `sm` is a small one for a row in a list, with only the name and the last digits */
   size?: Extract<Size, "sm" | "md">;
 }
@@ -29,7 +29,7 @@ export interface CreditCardProps extends Omit<ComponentProps<"div">, "title"> {
  * <CreditCard title="Everyday Rewards" lastDigits="4242" network="Visa" />
  *
  * @example
- * <CreditCard title="Travel" lastDigits="1881" holder="Sam Lee" expires="06/28" background="var(--ct-chart-7)" />
+ * <CreditCard title="Travel" lastDigits="1881" holder="Sam Lee" expires="06/28" color="var(--ct-chart-7)" />
  *
  * @example
  * <CreditCard size="sm" title="Everyday Rewards" lastDigits="4242" />
@@ -41,7 +41,7 @@ export function CreditCard({
   holder,
   expires,
   network,
-  background = "var(--ct-chart-1)",
+  color = "var(--ct-chart-1)",
   size = "md",
   className,
   style,
@@ -53,7 +53,7 @@ export function CreditCard({
       {...props}
       data-size={size}
       className={cx("ct-credit-card", className)}
-      style={{ ...style, "--ct-credit-card-color": background } as CSSProperties}
+      style={{ ...style, "--ct-credit-card-color": color } as CSSProperties}
     >
       <div className="ct-credit-card__row">
         {logo ? (

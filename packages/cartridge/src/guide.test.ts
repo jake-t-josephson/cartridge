@@ -19,6 +19,12 @@ interface Component {
   props: Prop[];
 }
 
+// @ts-expect-error Vitest adds it
+const testFiles = import.meta.glob("./**/*.test.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 const all = guide.readComponents() as Component[];
 const components = all.filter((c) => c.isComponent);
 const own = components.flatMap((c) =>
@@ -50,9 +56,32 @@ describe("vocabulary", () => {
         )
         .map((p) => p.id),
     ).toEqual([]);
-    expect(own.filter((p) => p.name === "color" && !p.isChart).map((p) => p.id)).toEqual(
-      [],
-    );
+  });
+  it("shows every label, and names the rest with aria-label", () => {
+    expect(
+      own
+        .filter((p) => p.name === "label" && !p.type.includes("ReactNode"))
+        .map((p) => p.id),
+    ).toEqual([]);
+  });
+  it("only takes a colour where it is a chart colour", () => {
+    expect(
+      own
+        .filter((p) => p.name === "color" && !p.isChart)
+        .filter((p) => !/chart colour/i.test(p.description))
+        .map((p) => p.id),
+    ).toEqual([]);
+    expect(own.filter((p) => /^background/.test(p.name)).map((p) => p.id)).toEqual([]);
+  });
+  it("says minValue and maxValue, and measures with width and height", () => {
+    expect(
+      own
+        .filter((p) => ["min", "max", "minimum", "maximum"].includes(p.name))
+        .map((p) => p.id),
+    ).toEqual([]);
+    expect(
+      own.filter((p) => p.name === "size" && p.type === "number").map((p) => p.id),
+    ).toEqual([]);
   });
   it("names on/off options is…, show…, allows… or default…", () => {
     expect(
@@ -83,6 +112,18 @@ describe("every component", () => {
         (c) => !["ref", "className"].every((n) => c.props.some((p) => p.name === n)),
       );
     expect(missing.map((c) => c.name)).toEqual([]);
+  });
+  it("is used in a test, not only shown", () => {
+    const tests = Object.entries(testFiles as Record<string, string>)
+      .filter(([file]) => !file.includes("/examples."))
+      .map(([, code]) => code)
+      .join("\n");
+    expect(
+      components
+        .filter((c) => /^[A-Z][a-z]|^UI/.test(c.name))
+        .filter((c) => !new RegExp(`<${c.name}[\\s/>]`).test(tests))
+        .map((c) => c.name),
+    ).toEqual([]);
   });
   it("says when to use it, with an example", () => {
     expect(

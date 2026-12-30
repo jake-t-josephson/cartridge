@@ -297,7 +297,7 @@
     gap: 3px;
     box-sizing: border-box;
     container: ct-day / inline-size;
-    padding: 4px;
+    padding: var(--ct-space-1);
     min-inline-size: 0;
   }
 
@@ -388,7 +388,7 @@
   }
 
   .ct-schedule-month[data-whole-day] th {
-    padding-block: 4px;
+    padding-block: var(--ct-space-1);
   }
 
   .ct-schedule-month[data-whole-day] .ct-schedule-month__open::after {
@@ -503,13 +503,13 @@
     }
 
     .ct-schedule__axis span {
-      padding-inline-end: 4px;
-      font-size: 10px;
+      padding-inline-end: var(--ct-space-1);
+      font-size: var(--ct-text-2xs);
     }
 
     .ct-schedule__corner {
-      padding-inline-end: 4px;
-      font-size: 10px;
+      padding-inline-end: var(--ct-space-1);
+      font-size: var(--ct-text-2xs);
     }
   }
 
@@ -523,14 +523,14 @@
     }
 
     .ct-schedule__day-name span:first-child {
-      font-size: 10px;
+      font-size: var(--ct-text-2xs);
     }
 
     .ct-schedule-item {
       gap: 0;
       border-radius: var(--ct-radius-check);
       padding-inline: 3px;
-      font-size: 10.5px;
+      font-size: var(--ct-text-2xs);
       line-height: 1.2;
     }
 
@@ -560,7 +560,7 @@
     .ct-schedule-month__more {
       padding-inline: 3px;
       min-block-size: 17px;
-      font-size: 10.5px;
+      font-size: var(--ct-text-2xs);
       white-space: nowrap;
     }
   }

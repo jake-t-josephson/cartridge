@@ -26,6 +26,7 @@ Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packag
 - On/off options start with `is`, `show` or `allows`: `isDisabled`, `showArrow`.
 - Pressing is `onPress`, not onClick. `onChange` gives you the value, not an event.
 - Uncontrolled start values are `defaultValue`, `defaultSelected`, `defaultOpen`, `defaultSelectedKey`.
+- `label` is always visible. A name only for screen readers is `aria-label`, on charts and calendars too.
 - Fields take `label`, `description`, `errorMessage` and `isInvalid`.
 - Lists take children, or `items` with a function: `<Select items={rows}>{(row) => <ListBoxItem>{row.name}</ListBoxItem>}</Select>`. Each item needs an `id`.
 - A thick bottom edge means you can press it. Fields look sunk, and boxes such as `Card` have a thin border. Don't add an edge to anything else.
@@ -35,7 +36,7 @@ Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packag
 
 Import these types from `react-aria-components`: `Key`, `Selection`, `SortDescriptor`, `DateValue`.
 
-- `onSelectionChange` gives a `Selection`: the word `"all"` or a `Set` of ids. Handle both. `ToggleGroup` always gives a `Set`. Charts and `Tabs` give one key.
+- `onSelectionChange` gives a `Selection`: the word `"all"` or a `Set` of ids. Handle both. `ToggleGroup` gives the chosen `id` to `onChange`. Charts and `Tabs` give one key.
 - `Select` and `ComboBox` give the chosen `id`, or null. `DatePicker` gives a `DateValue` or null. An empty `NumberField` gives `NaN`.
 - With `items`, each item's own `id` is used, so you don't repeat it on the row.
 
@@ -91,7 +92,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 | Pick several rows, then act on them | `GridList allowsHoldToSelect` with `ActionBar` |
 | Nothing to show yet, or no search results | `EmptyState` |
 | Search and filters that stay visible (sticky) while scrolling | `Page toolbar` |
-| An edit form / money or another number / a date | `Dialog` with a `form` / `NumberField` / `DatePicker` |
+| An edit form / money or another number / a date | `FormDialog` / `NumberField` / `DatePicker` |
 | Hide amounts, for privacy | `UIProvider isPrivate`, with `isSensitive` on the amounts |
 | Do something / go somewhere | `Button` / `Button href`, or `Link` in a sentence |
 | The links of an app: along the top / down the side | `NavigationMenu` / `NavigationMenu orientation="vertical"` |
@@ -128,7 +129,7 @@ inside another is fine and only changes what you set. Pass `navigate` and `useHr
 - `cartridge?`: `"classic" | "modern" | "handheld"` — The style: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen
 - `isColorBlindSafe?`: `boolean` — Swaps green and red for blue-green and orange, which are easier to tell apart
 - `isPrivate?`: `boolean` — Privacy mode: hides amounts by blurring everything marked `isSensitive`
-- `strings?`: `Partial<CartridgeStrings>` — Override individual accessible strings Cartridge adds (e.g. spinner label).
+- `strings?`: `Partial<CartridgeStrings>` — The words Cartridge adds by itself, such as `spinnerLabel` and `closeLabel`, in your own
 
 ```tsx
 <UIProvider theme="dark" density="compact" cartridge="modern">
@@ -333,6 +334,7 @@ Inside a sentence use `Link`.
 - `isGrowing?`: `boolean` — Fills the row it's in, as tall as its content, which starts at the left and can be a `Stack`. For a summary that opens the whole thing, such as what's playing.
 - `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
 - `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
+- `showTooltip?`: `boolean` — With `isIconOnly`, shows the `aria-label` to people who point at it. Turn it on unless everyone knows the icon.
 - `href?`: `string` — Where it goes. Makes it a real link, which can't be `isPending`.
 
 Also: `autoFocus`, `onPress: (e: PressEvent) => void`, `isDisabled`, `type: "button" | "submit" | "reset"`, `name: string`, `value: string`, `isPending`, `rel: string`, `target: HTMLAttributeAnchorTarget`, `hrefLang: string`, `download: string | boolean`
@@ -344,7 +346,7 @@ Also: `autoFocus`, `onPress: (e: PressEvent) => void`, `isDisabled`, `type: "but
 
 <Button href="/henge/budgeting">Open budget</Button>
 
-<Button isIconOnly aria-label="Close" variant="ghost">✕</Button>
+<Button isIconOnly showTooltip aria-label="Close" variant="ghost">✕</Button>
 ```
 
 ### FileButton
@@ -375,6 +377,7 @@ takes effect at once, use `Switch`.
 - `size?`: `"sm" | "md" | "lg"`, default `md`
 - `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
 - `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
+- `showTooltip?`: `boolean` — With `isIconOnly`, shows the `aria-label` to people who point at it. Turn it on unless everyone knows the icon.
 
 Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `isSelected`, `defaultSelected`
 
@@ -405,12 +408,12 @@ white, in dark mode too, because scanners need that. Give it the whole width.
 
 - `value`: `string` — What a scanner reads: letters without accents, digits and signs. Drawn as Code 128, and written below.
 - `valueLabel?`: `string` — What the value is called, written before it, such as "Client ID"
-- `label`: `string` — What it is for, for screen readers, such as "Gym pass"
+- `aria-label`: `string` — What it is for, for screen readers, such as "Gym pass"
 
 ```tsx
-<Barcode label="Gym pass" value="123456789" />
+<Barcode aria-label="Gym pass" value="123456789" />
 
-<Barcode label="Gym pass" value="123456789" valueLabel="Client ID" />
+<Barcode aria-label="Gym pass" value="123456789" valueLabel="Client ID" />
 ```
 
 ### Board
@@ -639,13 +642,13 @@ box to put things in, use `Card`. To list many cards, use `GridList`.
 - `holder?`: `string` — Whose name is on it
 - `expires?`: `string` — When it runs out, such as "06/28"
 - `network?`: `string` — Who runs the payments, such as "Visa". Written, not drawn as a logo.
-- `background?`: `string`, default `var(--ct-chart-1)` — A chart colour, to tell cards apart. It is darkened so the white words stay readable.
+- `color?`: `string`, default `var(--ct-chart-1)` — A chart colour, to tell cards apart. It is darkened so the white words stay readable.
 - `size?`: `"sm" | "md"`, default `md` — `sm` is a small one for a row in a list, with only the name and the last digits
 
 ```tsx
 <CreditCard title="Everyday Rewards" lastDigits="4242" network="Visa" />
 
-<CreditCard title="Travel" lastDigits="1881" holder="Sam Lee" expires="06/28" background="var(--ct-chart-7)" />
+<CreditCard title="Travel" lastDigits="1881" holder="Sam Lee" expires="06/28" color="var(--ct-chart-7)" />
 
 <CreditCard size="sm" title="Everyday Rewards" lastDigits="4242" />
 ```
@@ -716,8 +719,8 @@ Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
 A task or detail that needs the whole attention, over the page. Set `placement`
 to an edge for a drawer. To confirm one action, use `AlertDialog`; for something
 small beside its button, use `Popover`. It has its own close button, and Escape or a
-press outside closes it too, and so does dragging a bottom drawer down on a phone. End the content with the buttons, in a
-`Stack orientation="horizontal" justify="end"`. When a row opens it, keep `isOpen` apart
+press outside closes it too, and so does dragging a bottom drawer down on a phone. To fill
+something in and save it, use `FormDialog`. When a row opens it, keep `isOpen` apart
 from the row that was picked, so the content doesn't vanish while it closes.
 
 - `title`: `ReactNode` — Heading, and the name screen readers announce
@@ -727,6 +730,7 @@ from the row that was picked, so the content doesn't vanish while it closes.
 - `isFullScreen?`: `boolean`, default `false` — Fills the screen on a phone, for something to stay on, such as a player. Its content can grow to fill it. A swipe down still closes it.
 - `isTitleHidden?`: `boolean`, default `false` — Leaves the title to screen readers and takes the X away, for a picture or a pass. Put a button that closes it in the content.
 - `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
+- `actions?`: `ReactNode | ((values: { close: () => void }) => ReactNode)` — The buttons at the end, or a function that gets `close`: the quiet one first, the main one last. For a form use `FormDialog`, which has them.
 - `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
 
 Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`
@@ -739,17 +743,47 @@ Also: `role: "dialog" | "alertdialog"`, `isEntering`, `isOpen`, `defaultOpen`, `
   </Dialog>
 </DialogTrigger>
 
-<Dialog title="Edit bill" placement="right" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)}>
-  <form onSubmit={(e) => { e.preventDefault(); }}>
-    <Stack>
-      <TextField label="Name" name="name" isRequired />
-      <Stack orientation="horizontal" gap="sm" justify="end">
-        <Button variant="outline">Cancel</Button>
-        <Button type="submit">Save</Button>
-      </Stack>
-    </Stack>
-  </form>
+<Dialog
+  title="Import finished"
+  isOpen={false}
+  onOpenChange={(isOpen) => console.log(isOpen)}
+  actions={({ close }) => <Button onPress={close}>Done</Button>}
+>
+  240 rows were added.
 </Dialog>
+```
+
+### FormDialog
+
+Fill something in and save it: a `Dialog` around a form, with its Cancel and main button.
+Give each field a `name`, or keep their values yourself. To ask about one action, use
+`AlertDialog`.
+
+- `children`: `ReactNode` — The fields. They are spaced for you.
+- `submitLabel`: `string` — Name the action, such as "Add account"
+- `cancelLabel?`: `string`, default `Cancel`
+- `extraAction?`: `ReactNode` — Another button, on the left, such as one that deletes what is being edited
+- `isDisabled?`: `boolean` — While something needed is missing. Prefer `isRequired` on the fields, which says what.
+- `onSubmit`: `(form: FormData) => unknown` — Gets what was filled in, by each field's `name`. Return a promise to show progress. It closes when that works, and stays open and says so when it doesn't.
+- `title`: `ReactNode` — Heading, and the name screen readers announce
+- `isDismissable?`: `boolean`, default `false` — Closes on a press outside. On unless you turn it off.
+- `placement?`: `"center" | "left" | "right" | "top" | "bottom"` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.
+- `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
+- `showStripe?`: `boolean` — Colour stripe along the top.
+
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`, `isEntering`
+
+```tsx
+<FormDialog
+  title="Add account"
+  submitLabel="Add"
+  isOpen={false}
+  onOpenChange={(isOpen) => console.log(isOpen)}
+  onSubmit={async (form) => { console.log(form.get("name")); }}
+>
+  <TextField label="Name" name="name" isRequired />
+  <NumberField label="Balance" name="balance" />
+</FormDialog>
 ```
 
 ### Disclosure
@@ -819,10 +853,9 @@ A list whose rows can hold buttons and be selected. For plain choices use `ListB
 for columns use `Table`. When picking a row shows it beside the list, set
 `selectionMode="single" selectionBehavior="replace"`: the row is tinted, without a tick.
 
-- `layout?`: `"grid" | "stack"`, default `stack` — `grid` shows cards side by side, such as book covers. Give each item an `image`.
-- `imageShape?`: `"portrait" | "square" | "icon"`, default `portrait` — For `layout="grid"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box. `icon` is for app logos: four across, with the name under each.
+- `layout?`: `"stack" | "cards" | "covers" | "icons"`, default `stack` — `stack` is rows. The rest sit side by side, and each item takes an `image`: `cards` for books and posters, `covers` for square art that says its own name, and `icons` for logos, four across with the name under each.
 - `isDivided?`: `boolean` — A line between rows instead of space. For long lists.
-- `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows of one line, to see many at once. With `layout="grid"` it makes small tiles, three across on a phone.
+- `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows of one line, to see many at once. With `layout="cards"` it makes small tiles, three across on a phone.
 - `allowsHoldToSelect?`: `boolean` — Pressing a row still opens it. Holding one with a finger, or ticking the box a mouse sees, picks it, and then a press picks more. Show an `ActionBar` with it.
 
 Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `keyboardNavigationBehavior: "tab" | "arrow"`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key) => void`, `disabledBehavior: "all" | "selection"`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `disallowTypeAhead`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`
@@ -843,18 +876,18 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
   <GridListItem id="2" onAction={() => {}}>Book Store</GridListItem>
 </GridList>
 
-<GridList aria-label="Books" layout="grid">
+<GridList aria-label="Books" layout="cards">
   <GridListItem id="dune" image={null} href="/books/dune">Dune</GridListItem>
   <GridListItem id="emma" image={null} href="/books/emma">Emma</GridListItem>
 </GridList>
 
-<GridList aria-label="Bills" layout="grid" size="sm">
+<GridList aria-label="Bills" layout="cards" size="sm">
   <GridListItem id="rent" onAction={() => {}}>Rent</GridListItem>
   <GridListItem id="water" onAction={() => {}}>Water</GridListItem>
   <GridListItem id="phone" onAction={() => {}}>Phone</GridListItem>
 </GridList>
 
-<GridList aria-label="Podcasts" layout="grid" imageShape="square">
+<GridList aria-label="Podcasts" layout="covers">
   <GridListItem id="daily" textValue="The Daily" image="/covers/daily.jpg" href="/podcasts/daily" />
   <GridListItem id="local" image={null} href="/podcasts/local">Local News</GridListItem>
 </GridList>
@@ -865,7 +898,7 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
 One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and buttons
 inside still work. Pass `textValue` when the content is not plain text.
 
-- `image?`: `string | null` — Address of the picture on top of a card, for `layout="grid"`. `null` keeps its place when there is no picture. It is hidden from screen readers, so write the name as well.
+- `image?`: `string | null` — Address of the picture on top of a card, for `layout="cards"`. `null` keeps its place when there is no picture. It is hidden from screen readers, so write the name as well.
 
 Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `focusMode: "row" | "child"`, `allowsArrowNavigation`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
@@ -1344,7 +1377,7 @@ For a list of actions use `Menu`; for a hint use `Tooltip`; for a real task use 
 - `aria-label?`: `string` — Names it for screen readers. Needed unless the content has a `<Heading slot="title">`.
 - `showArrow?`: `boolean`, default `false` — Point an arrow at the button
 
-Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`, `shouldCloseOnInteractOutside: (element: Element) => boolean`, `trigger: string`, `containerPadding: number`, `offset: number`, `crossOffset: number`, `shouldFlip`, `triggerRef: RefObject<Element | null>`, `boundaryElement: Element`, `arrowRef: RefObject<Element | null>`, `scrollRef: RefObject<Element | null>`, `shouldUpdatePosition`, `maxHeight: number`, `arrowBoundaryOffset: number`, `getTargetRect: (target: Element) => DOMRect | null | undefined`, `isNonModal`, `isEntering`, `isExiting`, `shouldSkipAnimation`
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`, `shouldCloseOnInteractOutside: (element: Element) => boolean`, `isEntering`, `trigger: string`, `containerPadding: number`, `offset: number`, `crossOffset: number`, `shouldFlip`, `triggerRef: RefObject<Element | null>`, `boundaryElement: Element`, `arrowRef: RefObject<Element | null>`, `scrollRef: RefObject<Element | null>`, `shouldUpdatePosition`, `maxHeight: number`, `arrowBoundaryOffset: number`, `getTargetRect: (target: Element) => DOMRect | null | undefined`, `isNonModal`, `isExiting`, `shouldSkipAnimation`
 
 ```tsx
 <DialogTrigger>
@@ -1455,7 +1488,7 @@ scrolls. With a mouse, show buttons too.
   onPrevious={() => console.log("previous")}
   onNext={() => console.log("next")}
 >
-  <ScheduleMonth label="January 2027" month="2027-01" items={[]} />
+  <ScheduleMonth aria-label="January 2027" month="2027-01" items={[]} />
 </SwipeView>
 ```
 
@@ -1464,7 +1497,7 @@ scrolls. With a mouse, show buttons too.
 Days hour by hour, with things that have no hour along the top. Overlapping items share
 the width. Seven days fit on a phone, with short names. To read a few days use `ScheduleList`.
 
-- `label`: `string` — Names it for screen readers
+- `aria-label`: `string` — Names it for screen readers
 - `days`: `string[]` — The days to show side by side, "YYYY-MM-DD". One for a day, seven for a week.
 - `items`: `ScheduleItem[]`
 - `firstHour?`: `number`, default `7` — The hour at the top when it opens
@@ -1478,7 +1511,7 @@ the width. Seven days fit on a phone, with short names. To read a few days use `
 
 ```tsx
 <Schedule
-  label="This week"
+  aria-label="This week"
   days={["2027-01-12", "2027-01-13"]}
   items={[
     { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00", endTime: "13:00" },
@@ -1494,7 +1527,7 @@ the width. Seven days fit on a phone, with short names. To read a few days use `
 Days under each other, with the date at the side and room for long titles. Made for a phone. To see
 how full the hours are use `Schedule`.
 
-- `label`: `string` — Names it for screen readers
+- `aria-label`: `string` — Names it for screen readers
 - `days`: `string[]` — The days to show under each other, "YYYY-MM-DD"
 - `items`: `ScheduleItem[]`
 - `now?`: `Date` — The current time. Defaults to the clock.
@@ -1505,7 +1538,7 @@ how full the hours are use `Schedule`.
 
 ```tsx
 <ScheduleList
-  label="Next days"
+  aria-label="Next days"
   days={["2027-01-12", "2027-01-13"]}
   items={[
     { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00", endTime: "13:00" },
@@ -1521,7 +1554,7 @@ how full the hours are use `Schedule`.
 Events on a calendar page, in whole weeks. On a phone leave out `onAction`, so all of a day opens
 it. For amounts per day use `CalendarHeatmap`; to pick a date use `Calendar`.
 
-- `label`: `string` — Names it for screen readers
+- `aria-label`: `string` — Names it for screen readers
 - `month`: `string` — "YYYY-MM"
 - `weekOf?`: `string` — Shows only the week with this day, "YYYY-MM-DD", such as above that day's list
 - `items`: `ScheduleItem[]`
@@ -1536,7 +1569,7 @@ it. For amounts per day use `CalendarHeatmap`; to pick a date use `Calendar`.
 
 ```tsx
 <ScheduleMonth
-  label="January 2027"
+  aria-label="January 2027"
   month="2027-01"
   items={[
     { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00" },
@@ -1547,7 +1580,7 @@ it. For amounts per day use `CalendarHeatmap`; to pick a date use `Calendar`.
 />
 
 <ScheduleMonth
-  label="This week"
+  aria-label="This week"
   month="2027-01"
   weekOf="2027-01-12"
   selectedDay="2027-01-12"
@@ -1660,11 +1693,11 @@ Also: `formatOptions: Intl.NumberFormatOptions`, `step: number`, `defaultValue: 
 
 Something is loading. `Button` shows its own with `isPending`.
 
-- `label?`: `string` — Accessible label — defaults to UIProvider strings.spinnerLabel
+- `aria-label?`: `string` — What is loading. Without one it says "Loading", or your `spinnerLabel`.
 - `size?`: `"sm" | "md" | "lg"`, default `md`
 
 ```tsx
-<Spinner label="Loading accounts" />
+<Spinner aria-label="Loading accounts" />
 ```
 
 ### Stack
@@ -1713,7 +1746,7 @@ separate, because up is not always good.
 <Stat label="Spending" value="$4,120" delta="12% this month" direction="up" tone="danger" />
 
 <Stat label="Net worth" value="$42,180" delta="4% this month" direction="up" tone="success">
-  <Sparkline label="Net worth" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />
+  <Sparkline aria-label="Net worth" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />
 </Stat>
 ```
 
@@ -2006,16 +2039,31 @@ It stays 4 seconds, and has no action such as Undo.
 
 ### ToggleGroup
 
-A row of `ToggleButton`s where one or more stay chosen. For separate actions use `ButtonGroup`. To switch pages of content use `Tabs`.
+A row of `ToggleButton`s where one stays chosen. Read it with `value` and `onChange`, like a
+`Select`. With `selectionMode="multiple"` any number stay chosen, and it takes
+`selectedKeys` and `onSelectionChange`, like a list. For separate actions use
+`ButtonGroup`. To switch pages of content use `Tabs`.
 
 - `size?`: `"sm" | "md" | "lg"`, default `md` — For every button inside
+- `selectionMode?`: `"single" | "multiple"`, default `single` — `multiple` lets several stay chosen
+- `value?`: `Key` — The `id` of the chosen button. One is always chosen.
+- `defaultValue?`: `Key`
+- `onChange?`: `(value: Key) => void`
+- `selectedKeys?`: `Iterable<Key>`
+- `defaultSelectedKeys?`: `Iterable<Key>`
+- `onSelectionChange?`: `(keys: Set<Key>) => void`
 
-Also: `orientation: "horizontal" | "vertical"`, `selectionMode: "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: Iterable<Key>`, `defaultSelectedKeys: Iterable<Key>`, `onSelectionChange: (keys: Set<Key>) => void`, `isDisabled`
+Also: `isDisabled`, `orientation: "horizontal" | "vertical"`
 
 ```tsx
-<ToggleGroup aria-label="Period" selectionMode="single" disallowEmptySelection defaultSelectedKeys={["month"]}>
+<ToggleGroup aria-label="Period" defaultValue="month" onChange={(id) => console.log(id)}>
   <ToggleButton id="month">Month</ToggleButton>
   <ToggleButton id="year">Year</ToggleButton>
+</ToggleGroup>
+
+<ToggleGroup aria-label="Days" selectionMode="multiple" defaultSelectedKeys={["mon"]}>
+  <ToggleButton id="mon">Mon</ToggleButton>
+  <ToggleButton id="tue">Tue</ToggleButton>
 </ToggleGroup>
 ```
 
@@ -2026,7 +2074,7 @@ For content people press, use `Popover`.
 
 - `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
 
-Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `containerPadding: number`, `offset: number`, `crossOffset: number`, `shouldFlip`, `triggerRef: RefObject<Element | null>`, `arrowBoundaryOffset: number`, `isEntering`, `isExiting`
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isEntering`, `containerPadding: number`, `offset: number`, `crossOffset: number`, `shouldFlip`, `triggerRef: RefObject<Element | null>`, `arrowBoundaryOffset: number`, `isExiting`
 
 ```tsx
 <TooltipTrigger>
@@ -2139,11 +2187,11 @@ charts first.
 
 - `height`: `number` — Fixed height in px. Width is always 100% of the container.
 - `margin?`: `Partial<Margin>`
-- `label?`: `string`
+- `aria-label?`: `string` — What the drawing shows, for screen readers. Leave out when something around it says so.
 - `overlay?`: `(props: ChartFrameRenderProps) => ReactNode` — HTML drawn over the SVG, such as a tooltip
 
 ```tsx
-<ChartFrame label="Custom" height={120}>
+<ChartFrame aria-label="Custom" height={120}>
   {({ innerWidth }) => <rect width={innerWidth} height={8} fill="var(--ct-chart-1)" />}
 </ChartFrame>
 ```
@@ -2154,7 +2202,7 @@ How amounts change over time. Point at it, or use the arrow keys, to read every 
 once. For totals per month use `BarChart`; for a tiny trend beside a number use `Sparkline`.
 
 - `data`: `D[]`
-- `label`: `string` — Names the chart for screen readers
+- `aria-label`: `string` — Names the chart for screen readers
 - `x`: `(d: D) => Date` — The moment, as a Date
 - `y?`: `ChartSeries<D>["y"]` — The value, when there is one series
 - `series?`: `ChartSeries<D>[]` — Several lines. Replaces `y`.
@@ -2172,7 +2220,7 @@ once. For totals per month use `BarChart`; for a tiny trend beside a number use 
 
 ```tsx
 <LineChart
-  label="Spending so far"
+  aria-label="Spending so far"
   data={[{ day: "2026-12-01", now: 40, before: 55 }, { day: "2026-12-02", now: 90, before: 80 }]}
   x={(d) => new Date(`${d.day}T00:00`)}
   series={[
@@ -2183,7 +2231,7 @@ once. For totals per month use `BarChart`; for a tiny trend beside a number use 
 />
 
 <LineChart
-  label="Spending against the budget"
+  aria-label="Spending against the budget"
   showAxes={false}
   height={160}
   data={[{ day: 1, spent: 40, pace: 30 }, { day: 2, spent: 50, pace: 60 }, { day: 3, spent: null, pace: 90 }]}
@@ -2209,7 +2257,7 @@ read every value. For many points over time use `LineChart`; for long names use
 `BarList`; for how a total is reached use `WaterfallChart`.
 
 - `data`: `D[]`
-- `label`: `string` — Names the chart for screen readers
+- `aria-label`: `string` — Names the chart for screen readers
 - `x`: `(d: D) => string` — The category, unique per item, such as "2026-12"
 - `y?`: `ChartSeries<D>["y"]` — The value, when there is one series
 - `series?`: `ChartSeries<D>[]` — Several values per category. Replaces `y`.
@@ -2230,7 +2278,7 @@ read every value. For many points over time use `LineChart`; for long names use
 
 ```tsx
 <BarChart
-  label="Income and spending"
+  aria-label="Income and spending"
   data={[{ month: "Nov", income: 6200, spending: 4100 }, { month: "Dec", income: 6200, spending: 5300 }]}
   x={(d) => d.month}
   series={[
@@ -2242,7 +2290,7 @@ read every value. For many points over time use `LineChart`; for long names use
 />
 
 <BarChart
-  label="Food by month"
+  aria-label="Food by month"
   data={[{ month: "Nov", spent: 480 }, { month: "Dec", spent: 560 }]}
   x={(d) => d.month}
   series={[
@@ -2259,7 +2307,7 @@ read every value. For many points over time use `LineChart`; for long names use
 />
 
 <BarChart
-  label="Food by month"
+  aria-label="Food by month"
   data={[{ month: "Nov", spent: 480 }, { month: "Dec", spent: 560 }]}
   x={(d) => d.month}
   y={(d) => d.spent}
@@ -2284,11 +2332,11 @@ A tiny trend without axes, to sit beside a number. To let people read values, us
 - `showArea?`: `boolean`, default `true` — Tint under the line
 - `height?`: `number`, default `48`
 - `width?`: `number` — Fills the space it is in without one. Set it beside words in a row.
-- `label`: `string` — Names the trend for screen readers
+- `aria-label`: `string` — Names the trend for screen readers
 
 ```tsx
 <Sparkline
-  label="Balance, last 3 days"
+  aria-label="Balance, last 3 days"
   data={[{ day: 1, value: 10 }, { day: 2, value: 14 }, { day: 3, value: 12 }]}
   x={(d) => new Date(2026, 11, d.day)}
   y={(d) => d.value}
@@ -2301,29 +2349,29 @@ Parts of a whole, at most eight. Every slice is listed with its value and share.
 compare sizes closely use `BarList`; for many parts use `Treemap`.
 
 - `data`: `DonutSlice[]`
-- `label`: `string` — Names the chart for screen readers
+- `aria-label`: `string` — Names the chart for screen readers
 - `center?`: `ReactNode` — Shown in the middle. Defaults to the total.
 - `centerLabel?`: `string`, default `Total`
 - `formatValue?`: `(v: number) => string`
 - `maxSlices?`: `number`, default `6` — Slices after this many are added up as "Other". At most 8, one per chart colour.
-- `size?`: `number`, default `180`
+- `height?`: `number`, default `180` — In px, and as wide. The list of parts goes beside it.
 - `total?`: `number`, default `0` — The whole, when the slices only fill a part of it, such as a budget. The rest stays empty.
 - `showList?`: `boolean`, default `true` — Turn off when the slices are listed beside the chart already
 - `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
 <DonutChart
-  label="Spending by category"
+  aria-label="Spending by category"
   data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
   formatValue={(v) => `$${v}`}
 />
 
 <DonutChart
-  label="Spent of the budget"
+  aria-label="Spent of the budget"
   data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
   total={4000}
   showList={false}
-  size={120}
+  height={120}
   center="70%"
   centerLabel="spent"
 />
@@ -2335,24 +2383,24 @@ A ranked list with a bar per row, for long names or comparing each row with its 
 limit. For one amount against one limit use `Meter`.
 
 - `data`: `BarListItem[]`
-- `label`: `string` — Names the chart for screen readers
+- `aria-label`: `string` — Names the chart for screen readers
 - `color?`: `string`
 - `formatValue?`: `(v: number) => string`
 - `detail?`: `(item: BarListItem) => string` — Text after the value, such as a share. Targets are described for you.
-- `max?`: `number` — The value of a full-width bar. Defaults to the biggest value or target.
+- `maxValue?`: `number` — The value of a full-width bar. Defaults to the biggest value or target.
 - `isFilled?`: `boolean`, default `false` — Puts the bar behind the label, for rows with their own `color` and `picture`. Leaves out targets.
 - `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
 
 ```tsx
 <BarList
-  label="Budgets"
+  aria-label="Budgets"
   data={[{ label: "Food", value: 940, target: 800 }, { label: "Travel", value: 120, target: 300 }]}
   formatValue={(v) => `$${v}`}
 />
 
 <BarList
   isFilled
-  label="Biggest categories"
+  aria-label="Biggest categories"
   data={[
     { label: "Home", value: 1900, color: "var(--ct-chart-3)", href: "#home" },
     { label: "Food", value: 640, color: "var(--ct-chart-2)", href: "#food" },
@@ -2367,7 +2415,7 @@ How a total is reached: each change floats from where the last one ended. For pa
 without an order use `DonutChart`.
 
 - `data`: `WaterfallStep[]` — Changes in order. Add `{ label, isTotal: true }` wherever the running total should show.
-- `label`: `string` — Names the chart for screen readers
+- `aria-label`: `string` — Names the chart for screen readers
 - `height?`: `number`, default `280`
 - `formatY?`: `(v: number) => string`
 - `formatValue?`: `(v: number) => string` — Exact value in the readout. Defaults to `formatY`.
@@ -2376,7 +2424,7 @@ without an order use `DonutChart`.
 
 ```tsx
 <WaterfallChart
-  label="Where income went"
+  aria-label="Where income went"
   data={[
     { label: "Income", value: 6200 },
     { label: "Rent", value: -1850 },
@@ -2392,7 +2440,7 @@ Many parts of a whole at once: area is size, colour is change. Suits holdings. F
 eight parts without a change use `DonutChart`.
 
 - `data`: `TreemapItem[]`
-- `label`: `string` — Names the chart for screen readers
+- `aria-label`: `string` — Names the chart for screen readers
 - `height?`: `number`, default `280`
 - `formatValue?`: `(v: number) => string`
 - `changeLimit?`: `number`, default `0.25` — The change that gets the strongest colour
@@ -2400,7 +2448,7 @@ eight parts without a change use `DonutChart`.
 
 ```tsx
 <Treemap
-  label="Holdings"
+  aria-label="Holdings"
   data={[{ label: "VTI", value: 42000, change: 0.18 }, { label: "BND", value: 12000, change: -0.03 }]}
   formatValue={(v) => `$${v}`}
 />
@@ -2413,10 +2461,10 @@ trend across months use `LineChart`; to pick a date use `Calendar`.
 
 - `month`: `string` — "YYYY-MM"
 - `values`: `Record<string, number>` — Amount per "YYYY-MM-DD". Missing days are blank.
-- `label`: `string` — Names the chart for screen readers
+- `aria-label`: `string` — Names the chart for screen readers
 - `color?`: `string`, default `var(--ct-chart-1)`
 - `formatValue?`: `(v: number) => string`
-- `max?`: `number` — The amount that gets the strongest shade. Defaults to the month's biggest.
+- `maxValue?`: `number` — The amount that gets the strongest shade. Defaults to the month's biggest.
 - `today?`: `string` — "YYYY-MM-DD" to outline
 - `showValue?`: `boolean`, default `true` — Prints each amount under its day. Turn off when the shade says enough.
 - `onAction?`: `(date: string) => void` — Makes days with an amount pressable, to open what is behind it. Gets "YYYY-MM-DD".
@@ -2424,14 +2472,14 @@ trend across months use `LineChart`; to pick a date use `Calendar`.
 
 ```tsx
 <CalendarHeatmap
-  label="Spending by day in December"
+  aria-label="Spending by day in December"
   month="2026-12"
   values={{ "2026-12-01": 1850, "2026-12-04": 62 }}
   formatValue={(v) => `$${v}`}
 />
 
 <CalendarHeatmap
-  label="Sets by day in December"
+  aria-label="Sets by day in December"
   month="2026-12"
   values={{ "2026-12-01": 12, "2026-12-04": 18 }}
   formatValue={(v) => `${v} sets`}

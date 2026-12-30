@@ -53,7 +53,7 @@
     white-space: pre-line;
   }
 
-  :where([data-private]) .ct-sensitive,
+  :where([data-private]) :is(.ct-text, .ct-stat__value)[data-sensitive],
   :where([data-private] [data-sensitive])
     :is(
       .visx-axis-left text,
@@ -73,7 +73,7 @@
     user-select: none;
   }
 
-  :where([data-private]) .ct-sensitive:hover {
+  :where([data-private]) :is(.ct-text, .ct-stat__value)[data-sensitive]:hover {
     filter: blur(max(4px, 0.15em));
   }
 }

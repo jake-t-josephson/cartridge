@@ -18,13 +18,13 @@ export interface BarListItem {
 export interface BarListProps {
   data: BarListItem[];
   /** Names the chart for screen readers */
-  label: string;
+  "aria-label": string;
   color?: string;
   formatValue?: (v: number) => string;
   /** Text after the value, such as a share. Targets are described for you. */
   detail?: (item: BarListItem) => string;
   /** The value of a full-width bar. Defaults to the biggest value or target. */
-  max?: number;
+  maxValue?: number;
   /** Puts the bar behind the label, for rows with their own `color` and `picture`. Leaves out targets. */
   isFilled?: boolean;
   /** Blurs the amounts while `UIProvider` has `isPrivate` */
@@ -37,7 +37,7 @@ export interface BarListProps {
  *
  * @example
  * <BarList
- *   label="Budgets"
+ *   aria-label="Budgets"
  *   data={[{ label: "Food", value: 940, target: 800 }, { label: "Travel", value: 120, target: 300 }]}
  *   formatValue={(v) => `$${v}`}
  * />
@@ -45,7 +45,7 @@ export interface BarListProps {
  * @example
  * <BarList
  *   isFilled
- *   label="Biggest categories"
+ *   aria-label="Biggest categories"
  *   data={[
  *     { label: "Home", value: 1900, color: "var(--ct-chart-3)", href: "#home" },
  *     { label: "Food", value: 640, color: "var(--ct-chart-2)", href: "#food" },
@@ -55,15 +55,16 @@ export interface BarListProps {
  */
 export function BarList({
   data,
-  label,
+  "aria-label": label,
   isSensitive,
   color = chartColor(0),
   formatValue = String,
   detail,
-  max,
+  maxValue,
   isFilled = false,
 }: BarListProps) {
-  const full = max ?? Math.max(0, ...data.map((d) => Math.max(d.value, d.target ?? 0)));
+  const full =
+    maxValue ?? Math.max(0, ...data.map((d) => Math.max(d.value, d.target ?? 0)));
   const pct = (v: number) =>
     `${full > 0 ? Math.min(100, Math.max(0, (v / full) * 100)) : 0}%`;
 

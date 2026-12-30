@@ -39,7 +39,7 @@
   .ct-canvas .react-flow__attribution {
     background: none;
     color: var(--ct-fg-muted);
-    font-size: 10px;
+    font-size: var(--ct-text-2xs);
   }
 
   .ct-canvas .react-flow__node:focus-visible {

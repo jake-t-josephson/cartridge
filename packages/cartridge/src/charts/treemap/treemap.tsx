@@ -12,7 +12,7 @@ export interface TreemapItem {
 export interface TreemapProps {
   data: TreemapItem[];
   /** Names the chart for screen readers */
-  label: string;
+  "aria-label": string;
   height?: number;
   formatValue?: (v: number) => string;
   /** The change that gets the strongest colour */
@@ -40,7 +40,7 @@ function tint(change: number | null | undefined, limit: number): string {
  *
  * @example
  * <Treemap
- *   label="Holdings"
+ *   aria-label="Holdings"
  *   data={[{ label: "VTI", value: 42000, change: 0.18 }, { label: "BND", value: 12000, change: -0.03 }]}
  *   formatValue={(v) => `$${v}`}
  * />
@@ -48,7 +48,7 @@ function tint(change: number | null | undefined, limit: number): string {
 export function Treemap({
   data,
   height = 280,
-  label,
+  "aria-label": label,
   isSensitive,
   formatValue = String,
   changeLimit = 0.25,
@@ -65,7 +65,7 @@ export function Treemap({
   return (
     <ChartShell
       isSensitive={isSensitive}
-      label={label}
+      aria-label={label}
       height={height}
       margin={NO_MARGIN}
       count={items.length}

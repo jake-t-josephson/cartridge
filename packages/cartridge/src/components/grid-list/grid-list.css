@@ -150,14 +150,14 @@
     padding: var(--ct-space-3);
   }
 
-  .ct-grid-list[data-layout="grid"][data-size="sm"] {
+  .ct-grid-list[data-look="cards"][data-size="sm"] {
     grid-template-columns: repeat(auto-fill, minmax(min(9rem, 28%), 1fr));
     gap: var(--ct-space-3);
     padding: 0;
     overflow: visible;
   }
 
-  .ct-grid-list[data-layout="grid"][data-size="sm"] .ct-grid-list__content {
+  .ct-grid-list[data-look="cards"][data-size="sm"] .ct-grid-list__content {
     padding: var(--ct-space-3) var(--ct-space-2);
   }
 
@@ -177,20 +177,20 @@
     object-fit: contain;
   }
 
-  .ct-grid-list[data-layout="grid"][data-image-shape="square"] {
+  .ct-grid-list[data-look="covers"] {
     grid-template-columns: repeat(auto-fill, minmax(min(9rem, 28%), 1fr));
     gap: var(--ct-space-3);
     padding: 0;
     overflow: visible;
   }
 
-  .ct-grid-list[data-layout="grid"][data-image-shape="icon"] {
+  .ct-grid-list[data-look="icons"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--ct-space-2);
     padding: 0;
   }
 
-  .ct-grid-list[data-image-shape="icon"] .ct-grid-list__item {
+  .ct-grid-list[data-look="icons"] .ct-grid-list__item {
     align-items: center;
     border-color: transparent;
     background: none;
@@ -198,31 +198,31 @@
     text-align: center;
   }
 
-  .ct-grid-list[data-image-shape="icon"] .ct-grid-list__image {
+  .ct-grid-list[data-look="icons"] .ct-grid-list__image {
     background: none;
     aspect-ratio: 1;
     inline-size: 52px;
   }
 
-  .ct-grid-list[data-image-shape="icon"] .ct-grid-list__content {
+  .ct-grid-list[data-look="icons"] .ct-grid-list__content {
     padding: var(--ct-space-1) 0;
   }
 
-  .ct-grid-list[data-image-shape="square"] .ct-grid-list__item {
+  .ct-grid-list[data-look="covers"] .ct-grid-list__item {
     position: relative;
     border-color: transparent;
     border-radius: var(--ct-radius-md);
   }
 
-  .ct-grid-list[data-image-shape="square"] .ct-grid-list__image {
+  .ct-grid-list[data-look="covers"] .ct-grid-list__image {
     aspect-ratio: 1;
   }
 
-  .ct-grid-list[data-image-shape="square"] .ct-grid-list__image img {
+  .ct-grid-list[data-look="covers"] .ct-grid-list__image img {
     object-fit: cover;
   }
 
-  .ct-grid-list[data-image-shape="square"] .ct-grid-list__content {
+  .ct-grid-list[data-look="covers"] .ct-grid-list__content {
     display: flex;
     position: absolute;
     justify-content: center;

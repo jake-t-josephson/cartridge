@@ -112,7 +112,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--ct-space-3);
-    z-index: 20;
+    z-index: var(--ct-z-sticky);
     margin-inline: calc(-1 * var(--ct-space-6));
     inset-block-start: 0;
     border-block-end: var(--ct-box-w) solid var(--ct-rule);

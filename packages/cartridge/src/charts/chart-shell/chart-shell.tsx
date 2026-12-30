@@ -43,7 +43,7 @@ interface TrackHandlers {
 }
 
 interface ChartShellProps {
-  label: string;
+  "aria-label": string;
   isSensitive?: boolean;
   height: number;
   margin?: Partial<Margin>;
@@ -65,7 +65,7 @@ interface ChartShellProps {
  * pointer or the arrow keys. Internal, so not exported from the package.
  */
 export function ChartShell({
-  label,
+  "aria-label": label,
   isSensitive,
   height,
   margin,
@@ -130,7 +130,7 @@ export function ChartShell({
     >
       <ChartFrame
         height={height}
-        label={label}
+        aria-label={label}
         margin={margin}
         overlay={(frame) => {
           if (active === null) return count > 0 ? overlay?.(frame) : null;

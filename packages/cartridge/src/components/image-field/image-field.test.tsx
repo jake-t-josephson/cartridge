@@ -28,7 +28,7 @@ describe("ImageField", () => {
 describe("GridList cards", () => {
   it("shows a picture, or its place, only when asked", () => {
     const { container } = render(
-      <GridList aria-label="Books" layout="grid">
+      <GridList aria-label="Books" layout="cards">
         <GridListItem id="a" image="/a.jpg">
           Dune
         </GridListItem>

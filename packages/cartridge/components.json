@@ -61,7 +61,7 @@
         "name": "strings",
         "type": "Partial<CartridgeStrings>",
         "isRequired": false,
-        "description": "Override individual accessible strings Cartridge adds (e.g. spinner label)."
+        "description": "The words Cartridge adds by itself, such as `spinnerLabel` and `closeLabel`, in your own"
       }
     ]
   },
@@ -486,7 +486,7 @@
     "moreExamples": [
       "<Button variant=\"outline\" tone=\"danger\" onPress={() => console.log(\"removed\")}>Remove</Button>",
       "<Button href=\"/henge/budgeting\">Open budget</Button>",
-      "<Button isIconOnly aria-label=\"Close\" variant=\"ghost\">✕</Button>"
+      "<Button isIconOnly showTooltip aria-label=\"Close\" variant=\"ghost\">✕</Button>"
     ],
     "props": [
       {
@@ -570,6 +570,12 @@
         "type": "string",
         "isRequired": false,
         "description": "What it does, for screen readers. Required with `isIconOnly`."
+      },
+      {
+        "name": "showTooltip",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "With `isIconOnly`, shows the `aria-label` to people who point at it. Turn it on unless everyone knows the icon."
       },
       {
         "name": "href",
@@ -725,6 +731,12 @@
         "type": "string",
         "isRequired": false,
         "description": "What it does, for screen readers. Required with `isIconOnly`."
+      },
+      {
+        "name": "showTooltip",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "With `isIconOnly`, shows the `aria-label` to people who point at it. Turn it on unless everyone knows the icon."
       }
     ]
   },
@@ -764,9 +776,9 @@
     "group": "barcode",
     "from": "@longplay/cartridge",
     "description": "A barcode to hold up to a scanner, such as a gym pass or a loyalty card. Always black on\nwhite, in dark mode too, because scanners need that. Give it the whole width.",
-    "example": "<Barcode label=\"Gym pass\" value=\"123456789\" />",
+    "example": "<Barcode aria-label=\"Gym pass\" value=\"123456789\" />",
     "moreExamples": [
-      "<Barcode label=\"Gym pass\" value=\"123456789\" valueLabel=\"Client ID\" />"
+      "<Barcode aria-label=\"Gym pass\" value=\"123456789\" valueLabel=\"Client ID\" />"
     ],
     "props": [
       {
@@ -782,7 +794,7 @@
         "description": "What the value is called, written before it, such as \"Client ID\""
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "What it is for, for screen readers, such as \"Gym pass\""
@@ -1781,7 +1793,7 @@
     "description": "A picture of a bank card, so people know at a glance which one they are looking at. For a\nbox to put things in, use `Card`. To list many cards, use `GridList`.",
     "example": "<CreditCard title=\"Everyday Rewards\" lastDigits=\"4242\" network=\"Visa\" />",
     "moreExamples": [
-      "<CreditCard title=\"Travel\" lastDigits=\"1881\" holder=\"Sam Lee\" expires=\"06/28\" background=\"var(--ct-chart-7)\" />",
+      "<CreditCard title=\"Travel\" lastDigits=\"1881\" holder=\"Sam Lee\" expires=\"06/28\" color=\"var(--ct-chart-7)\" />",
       "<CreditCard size=\"sm\" title=\"Everyday Rewards\" lastDigits=\"4242\" />"
     ],
     "props": [
@@ -1822,7 +1834,7 @@
         "description": "Who runs the payments, such as \"Visa\". Written, not drawn as a logo."
       },
       {
-        "name": "background",
+        "name": "color",
         "type": "string",
         "isRequired": false,
         "description": "A chart colour, to tell cards apart. It is darkened so the white words stay readable.",
@@ -2293,10 +2305,10 @@
     "name": "Dialog",
     "group": "dialog",
     "from": "@longplay/cartridge",
-    "description": "A task or detail that needs the whole attention, over the page. Set `placement`\nto an edge for a drawer. To confirm one action, use `AlertDialog`; for something\nsmall beside its button, use `Popover`. It has its own close button, and Escape or a\npress outside closes it too, and so does dragging a bottom drawer down on a phone. End the content with the buttons, in a\n`Stack orientation=\"horizontal\" justify=\"end\"`. When a row opens it, keep `isOpen` apart\nfrom the row that was picked, so the content doesn't vanish while it closes.",
+    "description": "A task or detail that needs the whole attention, over the page. Set `placement`\nto an edge for a drawer. To confirm one action, use `AlertDialog`; for something\nsmall beside its button, use `Popover`. It has its own close button, and Escape or a\npress outside closes it too, and so does dragging a bottom drawer down on a phone. To fill\nsomething in and save it, use `FormDialog`. When a row opens it, keep `isOpen` apart\nfrom the row that was picked, so the content doesn't vanish while it closes.",
     "example": "<DialogTrigger>\n  <Button variant=\"outline\">Filters</Button>\n  <Dialog title=\"Filters\" placement=\"right\">\n    {({ close }) => <Button onPress={close}>Done</Button>}\n  </Dialog>\n</DialogTrigger>",
     "moreExamples": [
-      "<Dialog title=\"Edit bill\" placement=\"right\" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)}>\n  <form onSubmit={(e) => { e.preventDefault(); }}>\n    <Stack>\n      <TextField label=\"Name\" name=\"name\" isRequired />\n      <Stack orientation=\"horizontal\" gap=\"sm\" justify=\"end\">\n        <Button variant=\"outline\">Cancel</Button>\n        <Button type=\"submit\">Save</Button>\n      </Stack>\n    </Stack>\n  </form>\n</Dialog>"
+      "<Dialog\n  title=\"Import finished\"\n  isOpen={false}\n  onOpenChange={(isOpen) => console.log(isOpen)}\n  actions={({ close }) => <Button onPress={close}>Done</Button>}\n>\n  240 rows were added.\n</Dialog>"
     ],
     "props": [
       {
@@ -2346,6 +2358,12 @@
         "description": "Shows a Back button before the title, for a drawer whose content changes in steps"
       },
       {
+        "name": "actions",
+        "type": "ReactNode | ((values: { close: () => void }) => ReactNode)",
+        "isRequired": false,
+        "description": "The buttons at the end, or a function that gets `close`: the quiet one first, the main one last. For a form use `FormDialog`, which has them."
+      },
+      {
         "name": "showStripe",
         "type": "boolean",
         "isRequired": false,
@@ -2389,6 +2407,115 @@
         "isRequired": false,
         "description": "Whether pressing the escape key to close the modal should be disabled.",
         "default": "false"
+      }
+    ]
+  },
+  {
+    "name": "FormDialog",
+    "group": "dialog",
+    "from": "@longplay/cartridge",
+    "description": "Fill something in and save it: a `Dialog` around a form, with its Cancel and main button.\nGive each field a `name`, or keep their values yourself. To ask about one action, use\n`AlertDialog`.",
+    "example": "<FormDialog\n  title=\"Add account\"\n  submitLabel=\"Add\"\n  isOpen={false}\n  onOpenChange={(isOpen) => console.log(isOpen)}\n  onSubmit={async (form) => { console.log(form.get(\"name\")); }}\n>\n  <TextField label=\"Name\" name=\"name\" isRequired />\n  <NumberField label=\"Balance\" name=\"balance\" />\n</FormDialog>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "The fields. They are spaced for you."
+      },
+      {
+        "name": "submitLabel",
+        "type": "string",
+        "isRequired": true,
+        "description": "Name the action, such as \"Add account\""
+      },
+      {
+        "name": "cancelLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "",
+        "default": "Cancel"
+      },
+      {
+        "name": "extraAction",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Another button, on the left, such as one that deletes what is being edited"
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "While something needed is missing. Prefer `isRequired` on the fields, which says what."
+      },
+      {
+        "name": "onSubmit",
+        "type": "(form: FormData) => unknown",
+        "isRequired": true,
+        "description": "Gets what was filled in, by each field's `name`. Return a promise to show progress. It closes when that works, and stays open and says so when it doesn't."
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "Heading, and the name screen readers announce"
+      },
+      {
+        "name": "isOpen",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the overlay is open by default (controlled)."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the overlay is open by default (uncontrolled)."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(isOpen: boolean) => void",
+        "isRequired": false,
+        "description": "Handler that is called when the overlay's open state changes."
+      },
+      {
+        "name": "isDismissable",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Closes on a press outside. On unless you turn it off.",
+        "default": "false"
+      },
+      {
+        "name": "isKeyboardDismissDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether pressing the escape key to close the modal should be disabled.",
+        "default": "false"
+      },
+      {
+        "name": "placement",
+        "type": "\"center\" | \"left\" | \"right\" | \"top\" | \"bottom\"",
+        "isRequired": false,
+        "description": "`center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard."
+      },
+      {
+        "name": "onBack",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Shows a Back button before the title, for a drawer whose content changes in steps"
+      },
+      {
+        "name": "showStripe",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Colour stripe along the top."
+      },
+      {
+        "name": "isEntering",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the dialog is currently performing an entry animation. Focus is not moved into the\ndialog until the animation completes, since moving the screen reader cursor may cause scrolling\nthat interrupts the animation."
       }
     ]
   },
@@ -2554,24 +2681,17 @@
     "moreExamples": [
       "<GridList aria-label=\"Transactions\" isDivided size=\"sm\">\n  <GridListSection title=\"Yesterday\" detail=\"−$82.45\">\n    <GridListItem textValue=\"Trader Joe's\" onAction={() => {}}>Trader Joe's</GridListItem>\n  </GridListSection>\n</GridList>",
       "<GridList aria-label=\"Transactions\" isDivided size=\"sm\" allowsHoldToSelect onSelectionChange={(keys) => console.log(keys)}>\n  <GridListItem id=\"1\" onAction={() => {}}>Coffee Shop</GridListItem>\n  <GridListItem id=\"2\" onAction={() => {}}>Book Store</GridListItem>\n</GridList>",
-      "<GridList aria-label=\"Books\" layout=\"grid\">\n  <GridListItem id=\"dune\" image={null} href=\"/books/dune\">Dune</GridListItem>\n  <GridListItem id=\"emma\" image={null} href=\"/books/emma\">Emma</GridListItem>\n</GridList>",
-      "<GridList aria-label=\"Bills\" layout=\"grid\" size=\"sm\">\n  <GridListItem id=\"rent\" onAction={() => {}}>Rent</GridListItem>\n  <GridListItem id=\"water\" onAction={() => {}}>Water</GridListItem>\n  <GridListItem id=\"phone\" onAction={() => {}}>Phone</GridListItem>\n</GridList>",
-      "<GridList aria-label=\"Podcasts\" layout=\"grid\" imageShape=\"square\">\n  <GridListItem id=\"daily\" textValue=\"The Daily\" image=\"/covers/daily.jpg\" href=\"/podcasts/daily\" />\n  <GridListItem id=\"local\" image={null} href=\"/podcasts/local\">Local News</GridListItem>\n</GridList>"
+      "<GridList aria-label=\"Books\" layout=\"cards\">\n  <GridListItem id=\"dune\" image={null} href=\"/books/dune\">Dune</GridListItem>\n  <GridListItem id=\"emma\" image={null} href=\"/books/emma\">Emma</GridListItem>\n</GridList>",
+      "<GridList aria-label=\"Bills\" layout=\"cards\" size=\"sm\">\n  <GridListItem id=\"rent\" onAction={() => {}}>Rent</GridListItem>\n  <GridListItem id=\"water\" onAction={() => {}}>Water</GridListItem>\n  <GridListItem id=\"phone\" onAction={() => {}}>Phone</GridListItem>\n</GridList>",
+      "<GridList aria-label=\"Podcasts\" layout=\"covers\">\n  <GridListItem id=\"daily\" textValue=\"The Daily\" image=\"/covers/daily.jpg\" href=\"/podcasts/daily\" />\n  <GridListItem id=\"local\" image={null} href=\"/podcasts/local\">Local News</GridListItem>\n</GridList>"
     ],
     "props": [
       {
         "name": "layout",
-        "type": "\"grid\" | \"stack\"",
+        "type": "\"stack\" | \"cards\" | \"covers\" | \"icons\"",
         "isRequired": false,
-        "description": "`grid` shows cards side by side, such as book covers. Give each item an `image`.",
+        "description": "`stack` is rows. The rest sit side by side, and each item takes an `image`: `cards` for\nbooks and posters, `covers` for square art that says its own name, and `icons` for logos,\nfour across with the name under each.",
         "default": "stack"
-      },
-      {
-        "name": "imageShape",
-        "type": "\"portrait\" | \"square\" | \"icon\"",
-        "isRequired": false,
-        "description": "For `layout=\"grid\"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box. `icon` is for app logos: four across, with the name under each.",
-        "default": "portrait"
       },
       {
         "name": "isDivided",
@@ -2583,7 +2703,7 @@
         "name": "size",
         "type": "\"sm\" | \"md\"",
         "isRequired": false,
-        "description": "`sm` makes low rows of one line, to see many at once. With `layout=\"grid\"` it makes small tiles, three across on a phone.",
+        "description": "`sm` makes low rows of one line, to see many at once. With `layout=\"cards\"` it makes small tiles, three across on a phone.",
         "default": "md"
       },
       {
@@ -2721,7 +2841,7 @@
         "name": "image",
         "type": "string | null",
         "isRequired": false,
-        "description": "Address of the picture on top of a card, for `layout=\"grid\"`. `null` keeps its place when\nthere is no picture. It is hidden from screen readers, so write the name as well."
+        "description": "Address of the picture on top of a card, for `layout=\"cards\"`. `null` keeps its place when\nthere is no picture. It is hidden from screen readers, so write the name as well."
       },
       {
         "name": "value",
@@ -4273,6 +4393,12 @@
         "description": "When user interacts with the argument element outside of the popover ref,\nreturn true if onClose should be called. This gives you a chance to filter\nout interaction with elements that should not dismiss the popover.\nBy default, onClose will always be called on interaction outside the popover ref."
       },
       {
+        "name": "isEntering",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the popover is currently performing an entry animation."
+      },
+      {
         "name": "trigger",
         "type": "string",
         "isRequired": false,
@@ -4361,12 +4487,6 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the popover is non-modal, i.e. elements outside the popover may be\ninteracted with by assistive technologies.\n\nMost popovers should not use this option as it may negatively impact the screen\nreader experience. Only use with components such as combobox, which are designed\nto handle this situation carefully."
-      },
-      {
-        "name": "isEntering",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the popover is currently performing an entry animation."
       },
       {
         "name": "isExiting",
@@ -4661,7 +4781,7 @@
     "group": "swipe-view",
     "from": "@longplay/cartridge",
     "description": "Swipe sideways on a phone to go back or forward, such as between weeks. Up and down still\nscrolls. With a mouse, show buttons too.",
-    "example": "<SwipeView\n  previousLabel=\"Previous month\"\n  nextLabel=\"Next month\"\n  onPrevious={() => console.log(\"previous\")}\n  onNext={() => console.log(\"next\")}\n>\n  <ScheduleMonth label=\"January 2027\" month=\"2027-01\" items={[]} />\n</SwipeView>",
+    "example": "<SwipeView\n  previousLabel=\"Previous month\"\n  nextLabel=\"Next month\"\n  onPrevious={() => console.log(\"previous\")}\n  onNext={() => console.log(\"next\")}\n>\n  <ScheduleMonth aria-label=\"January 2027\" month=\"2027-01\" items={[]} />\n</SwipeView>",
     "moreExamples": [],
     "props": [
       {
@@ -4695,11 +4815,11 @@
     "group": "schedule",
     "from": "@longplay/cartridge",
     "description": "Days hour by hour, with things that have no hour along the top. Overlapping items share\nthe width. Seven days fit on a phone, with short names. To read a few days use `ScheduleList`.",
-    "example": "<Schedule\n  label=\"This week\"\n  days={[\"2027-01-12\", \"2027-01-13\"]}\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\", endTime: \"13:00\" },\n    { id: \"2\", title: \"Water plants\", date: \"2027-01-13\", isDone: false },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDoneChange={(id, isDone) => console.log(id, isDone)}\n/>",
+    "example": "<Schedule\n  aria-label=\"This week\"\n  days={[\"2027-01-12\", \"2027-01-13\"]}\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\", endTime: \"13:00\" },\n    { id: \"2\", title: \"Water plants\", date: \"2027-01-13\", isDone: false },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDoneChange={(id, isDone) => console.log(id, isDone)}\n/>",
     "moreExamples": [],
     "props": [
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names it for screen readers"
@@ -4772,11 +4892,11 @@
     "group": "schedule",
     "from": "@longplay/cartridge",
     "description": "Days under each other, with the date at the side and room for long titles. Made for a phone. To see\nhow full the hours are use `Schedule`.",
-    "example": "<ScheduleList\n  label=\"Next days\"\n  days={[\"2027-01-12\", \"2027-01-13\"]}\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\", endTime: \"13:00\" },\n    { id: \"2\", title: \"Water plants\", date: \"2027-01-13\", detail: \"Every week\", isDone: false },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDoneChange={(id, isDone) => console.log(id, isDone)}\n/>",
+    "example": "<ScheduleList\n  aria-label=\"Next days\"\n  days={[\"2027-01-12\", \"2027-01-13\"]}\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\", endTime: \"13:00\" },\n    { id: \"2\", title: \"Water plants\", date: \"2027-01-13\", detail: \"Every week\", isDone: false },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDoneChange={(id, isDone) => console.log(id, isDone)}\n/>",
     "moreExamples": [],
     "props": [
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names it for screen readers"
@@ -4830,13 +4950,13 @@
     "group": "schedule",
     "from": "@longplay/cartridge",
     "description": "Events on a calendar page, in whole weeks. On a phone leave out `onAction`, so all of a day opens\nit. For amounts per day use `CalendarHeatmap`; to pick a date use `Calendar`.",
-    "example": "<ScheduleMonth\n  label=\"January 2027\"\n  month=\"2027-01\"\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\" },\n    { id: \"2\", title: \"Japan\", date: \"2027-01-20\", endDate: \"2027-01-28\" },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDayAction={(date) => console.log(date)}\n/>",
+    "example": "<ScheduleMonth\n  aria-label=\"January 2027\"\n  month=\"2027-01\"\n  items={[\n    { id: \"1\", title: \"Dentist\", date: \"2027-01-12\", startTime: \"12:00\" },\n    { id: \"2\", title: \"Japan\", date: \"2027-01-20\", endDate: \"2027-01-28\" },\n  ]}\n  onAction={(id) => console.log(id)}\n  onDayAction={(date) => console.log(date)}\n/>",
     "moreExamples": [
-      "<ScheduleMonth\n  label=\"This week\"\n  month=\"2027-01\"\n  weekOf=\"2027-01-12\"\n  selectedDay=\"2027-01-12\"\n  isCompact\n  items={[{ id: \"1\", title: \"Dentist\", date: \"2027-01-12\" }]}\n  onDayAction={(date) => console.log(date)}\n/>"
+      "<ScheduleMonth\n  aria-label=\"This week\"\n  month=\"2027-01\"\n  weekOf=\"2027-01-12\"\n  selectedDay=\"2027-01-12\"\n  isCompact\n  items={[{ id: \"1\", title: \"Dentist\", date: \"2027-01-12\" }]}\n  onDayAction={(date) => console.log(date)}\n/>"
     ],
     "props": [
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names it for screen readers"
@@ -5453,14 +5573,14 @@
     "group": "spinner",
     "from": "@longplay/cartridge",
     "description": "Something is loading. `Button` shows its own with `isPending`.",
-    "example": "<Spinner label=\"Loading accounts\" />",
+    "example": "<Spinner aria-label=\"Loading accounts\" />",
     "moreExamples": [],
     "props": [
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": false,
-        "description": "Accessible label — defaults to UIProvider strings.spinnerLabel"
+        "description": "What is loading. Without one it says \"Loading\", or your `spinnerLabel`."
       },
       {
         "name": "size",
@@ -5535,7 +5655,7 @@
     "example": "<Stat label=\"Left to spend\" value=\"$398.90\" description=\"43% of the budget used\" tone=\"success\" />",
     "moreExamples": [
       "<Stat label=\"Spending\" value=\"$4,120\" delta=\"12% this month\" direction=\"up\" tone=\"danger\" />",
-      "<Stat label=\"Net worth\" value=\"$42,180\" delta=\"4% this month\" direction=\"up\" tone=\"success\">\n  <Sparkline label=\"Net worth\" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />\n</Stat>"
+      "<Stat label=\"Net worth\" value=\"$42,180\" delta=\"4% this month\" direction=\"up\" tone=\"success\">\n  <Sparkline aria-label=\"Net worth\" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />\n</Stat>"
     ],
     "props": [
       {
@@ -6806,9 +6926,11 @@
     "name": "ToggleGroup",
     "group": "toggle-group",
     "from": "@longplay/cartridge",
-    "description": "A row of `ToggleButton`s where one or more stay chosen. For separate actions use `ButtonGroup`. To switch pages of content use `Tabs`.",
-    "example": "<ToggleGroup aria-label=\"Period\" selectionMode=\"single\" disallowEmptySelection defaultSelectedKeys={[\"month\"]}>\n  <ToggleButton id=\"month\">Month</ToggleButton>\n  <ToggleButton id=\"year\">Year</ToggleButton>\n</ToggleGroup>",
-    "moreExamples": [],
+    "description": "A row of `ToggleButton`s where one stays chosen. Read it with `value` and `onChange`, like a\n`Select`. With `selectionMode=\"multiple\"` any number stay chosen, and it takes\n`selectedKeys` and `onSelectionChange`, like a list. For separate actions use\n`ButtonGroup`. To switch pages of content use `Tabs`.",
+    "example": "<ToggleGroup aria-label=\"Period\" defaultValue=\"month\" onChange={(id) => console.log(id)}>\n  <ToggleButton id=\"month\">Month</ToggleButton>\n  <ToggleButton id=\"year\">Year</ToggleButton>\n</ToggleGroup>",
+    "moreExamples": [
+      "<ToggleGroup aria-label=\"Days\" selectionMode=\"multiple\" defaultSelectedKeys={[\"mon\"]}>\n  <ToggleButton id=\"mon\">Mon</ToggleButton>\n  <ToggleButton id=\"tue\">Tue</ToggleButton>\n</ToggleGroup>"
+    ],
     "props": [
       {
         "name": "size",
@@ -6816,6 +6938,12 @@
         "isRequired": false,
         "description": "For every button inside",
         "default": "md"
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether all items are disabled."
       },
       {
         "name": "orientation",
@@ -6828,38 +6956,44 @@
         "name": "selectionMode",
         "type": "\"single\" | \"multiple\"",
         "isRequired": false,
-        "description": "Whether single or multiple selection is enabled.",
+        "description": "`multiple` lets several stay chosen",
         "default": "single"
       },
       {
-        "name": "disallowEmptySelection",
-        "type": "boolean",
+        "name": "value",
+        "type": "Key",
         "isRequired": false,
-        "description": "Whether the collection allows empty selection."
+        "description": "The `id` of the chosen button. One is always chosen."
+      },
+      {
+        "name": "defaultValue",
+        "type": "Key",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(value: Key) => void",
+        "isRequired": false,
+        "description": ""
       },
       {
         "name": "selectedKeys",
         "type": "Iterable<Key>",
         "isRequired": false,
-        "description": "The currently selected keys in the collection (controlled)."
+        "description": ""
       },
       {
         "name": "defaultSelectedKeys",
         "type": "Iterable<Key>",
         "isRequired": false,
-        "description": "The initial selected keys in the collection (uncontrolled)."
+        "description": ""
       },
       {
         "name": "onSelectionChange",
         "type": "(keys: Set<Key>) => void",
         "isRequired": false,
-        "description": "Handler that is called when the selection changes."
-      },
-      {
-        "name": "isDisabled",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether all items are disabled."
+        "description": ""
       }
     ]
   },
@@ -6894,6 +7028,12 @@
         "type": "(isOpen: boolean) => void",
         "isRequired": false,
         "description": "Handler that is called when the overlay's open state changes."
+      },
+      {
+        "name": "isEntering",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the tooltip is currently performing an entry animation."
       },
       {
         "name": "containerPadding",
@@ -6935,12 +7075,6 @@
         "isRequired": false,
         "description": "The minimum distance the arrow's edge should be from the edge of the overlay element.",
         "default": "0"
-      },
-      {
-        "name": "isEntering",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the tooltip is currently performing an entry animation."
       },
       {
         "name": "isExiting",
@@ -7269,7 +7403,7 @@
     "group": "chart-frame",
     "from": "@longplay/cartridge/charts",
     "description": "A blank, responsive SVG for drawing a chart Cartridge doesn't have. Try the ready-made\ncharts first.",
-    "example": "<ChartFrame label=\"Custom\" height={120}>\n  {({ innerWidth }) => <rect width={innerWidth} height={8} fill=\"var(--ct-chart-1)\" />}\n</ChartFrame>",
+    "example": "<ChartFrame aria-label=\"Custom\" height={120}>\n  {({ innerWidth }) => <rect width={innerWidth} height={8} fill=\"var(--ct-chart-1)\" />}\n</ChartFrame>",
     "moreExamples": [],
     "props": [
       {
@@ -7285,10 +7419,10 @@
         "description": ""
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "What the drawing shows, for screen readers. Leave out when something around it says so."
       },
       {
         "name": "overlay",
@@ -7303,9 +7437,9 @@
     "group": "line-chart",
     "from": "@longplay/cartridge/charts",
     "description": "How amounts change over time. Point at it, or use the arrow keys, to read every line at\nonce. For totals per month use `BarChart`; for a tiny trend beside a number use `Sparkline`.",
-    "example": "<LineChart\n  label=\"Spending so far\"\n  data={[{ day: \"2026-12-01\", now: 40, before: 55 }, { day: \"2026-12-02\", now: 90, before: 80 }]}\n  x={(d) => new Date(`${d.day}T00:00`)}\n  series={[\n    { key: \"now\", label: \"This month\", y: (d) => d.now },\n    { key: \"before\", label: \"Last month\", y: (d) => d.before, isDashed: true },\n  ]}\n  showArea\n/>",
+    "example": "<LineChart\n  aria-label=\"Spending so far\"\n  data={[{ day: \"2026-12-01\", now: 40, before: 55 }, { day: \"2026-12-02\", now: 90, before: 80 }]}\n  x={(d) => new Date(`${d.day}T00:00`)}\n  series={[\n    { key: \"now\", label: \"This month\", y: (d) => d.now },\n    { key: \"before\", label: \"Last month\", y: (d) => d.before, isDashed: true },\n  ]}\n  showArea\n/>",
     "moreExamples": [
-      "<LineChart\n  label=\"Spending against the budget\"\n  showAxes={false}\n  height={160}\n  data={[{ day: 1, spent: 40, pace: 30 }, { day: 2, spent: 50, pace: 60 }, { day: 3, spent: null, pace: 90 }]}\n  x={(d) => new Date(2026, 11, d.day)}\n  series={[\n    {\n      key: \"spent\",\n      label: \"Spent\",\n      y: (d) => d.spent,\n      color: \"var(--ct-delta-good)\",\n      colorAt: (d) => ((d.spent ?? 0) > d.pace ? \"var(--ct-warning-text)\" : \"var(--ct-delta-good)\"),\n      callout: { label: \"$10 under\", tone: \"success\" },\n    },\n    { key: \"pace\", label: \"Budget pace\", y: (d) => d.pace, color: \"var(--ct-fg-muted)\", isDashed: true },\n  ]}\n/>"
+      "<LineChart\n  aria-label=\"Spending against the budget\"\n  showAxes={false}\n  height={160}\n  data={[{ day: 1, spent: 40, pace: 30 }, { day: 2, spent: 50, pace: 60 }, { day: 3, spent: null, pace: 90 }]}\n  x={(d) => new Date(2026, 11, d.day)}\n  series={[\n    {\n      key: \"spent\",\n      label: \"Spent\",\n      y: (d) => d.spent,\n      color: \"var(--ct-delta-good)\",\n      colorAt: (d) => ((d.spent ?? 0) > d.pace ? \"var(--ct-warning-text)\" : \"var(--ct-delta-good)\"),\n      callout: { label: \"$10 under\", tone: \"success\" },\n    },\n    { key: \"pace\", label: \"Budget pace\", y: (d) => d.pace, color: \"var(--ct-fg-muted)\", isDashed: true },\n  ]}\n/>"
     ],
     "props": [
       {
@@ -7315,7 +7449,7 @@
         "description": ""
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names the chart for screen readers"
@@ -7417,10 +7551,10 @@
     "group": "bar-chart",
     "from": "@longplay/cartridge/charts",
     "description": "Compares amounts between categories or months. Point at it, or use the arrow keys, to\nread every value. For many points over time use `LineChart`; for long names use\n`BarList`; for how a total is reached use `WaterfallChart`.",
-    "example": "<BarChart\n  label=\"Income and spending\"\n  data={[{ month: \"Nov\", income: 6200, spending: 4100 }, { month: \"Dec\", income: 6200, spending: 5300 }]}\n  x={(d) => d.month}\n  series={[\n    { key: \"in\", label: \"Income\", y: (d) => d.income },\n    { key: \"out\", label: \"Spending\", y: (d) => d.spending },\n  ]}\n  line={{ key: \"net\", label: \"Net\", y: (d) => d.income - d.spending }}\n  formatY={(v) => `$${v}`}\n/>",
+    "example": "<BarChart\n  aria-label=\"Income and spending\"\n  data={[{ month: \"Nov\", income: 6200, spending: 4100 }, { month: \"Dec\", income: 6200, spending: 5300 }]}\n  x={(d) => d.month}\n  series={[\n    { key: \"in\", label: \"Income\", y: (d) => d.income },\n    { key: \"out\", label: \"Spending\", y: (d) => d.spending },\n  ]}\n  line={{ key: \"net\", label: \"Net\", y: (d) => d.income - d.spending }}\n  formatY={(v) => `$${v}`}\n/>",
     "moreExamples": [
-      "<BarChart\n  label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  series={[\n    {\n      key: \"spent\",\n      label: \"Spent\",\n      y: (d) => d.spent,\n      color: \"var(--ct-success)\",\n      colorAt: (d) => (d.spent > 500 ? \"var(--ct-danger)\" : \"var(--ct-success)\"),\n    },\n  ]}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n/>",
-      "<BarChart\n  label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  y={(d) => d.spent}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n  showAxes={false}\n  selectedKey=\"Dec\"\n  onSelectionChange={(month) => console.log(month)}\n  formatX={(month) => month.slice(0, 1)}\n  formatY={(v) => `$${v}`}\n/>"
+      "<BarChart\n  aria-label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  series={[\n    {\n      key: \"spent\",\n      label: \"Spent\",\n      y: (d) => d.spent,\n      color: \"var(--ct-success)\",\n      colorAt: (d) => (d.spent > 500 ? \"var(--ct-danger)\" : \"var(--ct-success)\"),\n    },\n  ]}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n/>",
+      "<BarChart\n  aria-label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  y={(d) => d.spent}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n  showAxes={false}\n  selectedKey=\"Dec\"\n  onSelectionChange={(month) => console.log(month)}\n  formatX={(month) => month.slice(0, 1)}\n  formatY={(v) => `$${v}`}\n/>"
     ],
     "props": [
       {
@@ -7430,7 +7564,7 @@
         "description": ""
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names the chart for screen readers"
@@ -7550,7 +7684,7 @@
     "group": "sparkline",
     "from": "@longplay/cartridge/charts",
     "description": "A tiny trend without axes, to sit beside a number. To let people read values, use `LineChart`.",
-    "example": "<Sparkline\n  label=\"Balance, last 3 days\"\n  data={[{ day: 1, value: 10 }, { day: 2, value: 14 }, { day: 3, value: 12 }]}\n  x={(d) => new Date(2026, 11, d.day)}\n  y={(d) => d.value}\n/>",
+    "example": "<Sparkline\n  aria-label=\"Balance, last 3 days\"\n  data={[{ day: 1, value: 10 }, { day: 2, value: 14 }, { day: 3, value: 12 }]}\n  x={(d) => new Date(2026, 11, d.day)}\n  y={(d) => d.value}\n/>",
     "moreExamples": [],
     "props": [
       {
@@ -7598,7 +7732,7 @@
         "description": "Fills the space it is in without one. Set it beside words in a row."
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names the trend for screen readers"
@@ -7610,9 +7744,9 @@
     "group": "donut-chart",
     "from": "@longplay/cartridge/charts",
     "description": "Parts of a whole, at most eight. Every slice is listed with its value and share. To\ncompare sizes closely use `BarList`; for many parts use `Treemap`.",
-    "example": "<DonutChart\n  label=\"Spending by category\"\n  data={[{ label: \"Rent\", value: 1850 }, { label: \"Food\", value: 940 }]}\n  formatValue={(v) => `$${v}`}\n/>",
+    "example": "<DonutChart\n  aria-label=\"Spending by category\"\n  data={[{ label: \"Rent\", value: 1850 }, { label: \"Food\", value: 940 }]}\n  formatValue={(v) => `$${v}`}\n/>",
     "moreExamples": [
-      "<DonutChart\n  label=\"Spent of the budget\"\n  data={[{ label: \"Rent\", value: 1850 }, { label: \"Food\", value: 940 }]}\n  total={4000}\n  showList={false}\n  size={120}\n  center=\"70%\"\n  centerLabel=\"spent\"\n/>"
+      "<DonutChart\n  aria-label=\"Spent of the budget\"\n  data={[{ label: \"Rent\", value: 1850 }, { label: \"Food\", value: 940 }]}\n  total={4000}\n  showList={false}\n  height={120}\n  center=\"70%\"\n  centerLabel=\"spent\"\n/>"
     ],
     "props": [
       {
@@ -7622,7 +7756,7 @@
         "description": ""
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names the chart for screen readers"
@@ -7654,10 +7788,10 @@
         "default": "6"
       },
       {
-        "name": "size",
+        "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "In px, and as wide. The list of parts goes beside it.",
         "default": "180"
       },
       {
@@ -7687,9 +7821,9 @@
     "group": "bar-list",
     "from": "@longplay/cartridge/charts",
     "description": "A ranked list with a bar per row, for long names or comparing each row with its own\nlimit. For one amount against one limit use `Meter`.",
-    "example": "<BarList\n  label=\"Budgets\"\n  data={[{ label: \"Food\", value: 940, target: 800 }, { label: \"Travel\", value: 120, target: 300 }]}\n  formatValue={(v) => `$${v}`}\n/>",
+    "example": "<BarList\n  aria-label=\"Budgets\"\n  data={[{ label: \"Food\", value: 940, target: 800 }, { label: \"Travel\", value: 120, target: 300 }]}\n  formatValue={(v) => `$${v}`}\n/>",
     "moreExamples": [
-      "<BarList\n  isFilled\n  label=\"Biggest categories\"\n  data={[\n    { label: \"Home\", value: 1900, color: \"var(--ct-chart-3)\", href: \"#home\" },\n    { label: \"Food\", value: 640, color: \"var(--ct-chart-2)\", href: \"#food\" },\n  ]}\n  formatValue={(v) => `$${v}`}\n/>"
+      "<BarList\n  isFilled\n  aria-label=\"Biggest categories\"\n  data={[\n    { label: \"Home\", value: 1900, color: \"var(--ct-chart-3)\", href: \"#home\" },\n    { label: \"Food\", value: 640, color: \"var(--ct-chart-2)\", href: \"#food\" },\n  ]}\n  formatValue={(v) => `$${v}`}\n/>"
     ],
     "props": [
       {
@@ -7699,7 +7833,7 @@
         "description": ""
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names the chart for screen readers"
@@ -7723,7 +7857,7 @@
         "description": "Text after the value, such as a share. Targets are described for you."
       },
       {
-        "name": "max",
+        "name": "maxValue",
         "type": "number",
         "isRequired": false,
         "description": "The value of a full-width bar. Defaults to the biggest value or target."
@@ -7748,7 +7882,7 @@
     "group": "waterfall-chart",
     "from": "@longplay/cartridge/charts",
     "description": "How a total is reached: each change floats from where the last one ended. For parts\nwithout an order use `DonutChart`.",
-    "example": "<WaterfallChart\n  label=\"Where income went\"\n  data={[\n    { label: \"Income\", value: 6200 },\n    { label: \"Rent\", value: -1850 },\n    { label: \"Left over\", isTotal: true },\n  ]}\n  formatY={(v) => `$${v}`}\n/>",
+    "example": "<WaterfallChart\n  aria-label=\"Where income went\"\n  data={[\n    { label: \"Income\", value: 6200 },\n    { label: \"Rent\", value: -1850 },\n    { label: \"Left over\", isTotal: true },\n  ]}\n  formatY={(v) => `$${v}`}\n/>",
     "moreExamples": [],
     "props": [
       {
@@ -7758,7 +7892,7 @@
         "description": "Changes in order. Add `{ label, isTotal: true }` wherever the running total should show."
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names the chart for screen readers"
@@ -7802,7 +7936,7 @@
     "group": "treemap",
     "from": "@longplay/cartridge/charts",
     "description": "Many parts of a whole at once: area is size, colour is change. Suits holdings. For up to\neight parts without a change use `DonutChart`.",
-    "example": "<Treemap\n  label=\"Holdings\"\n  data={[{ label: \"VTI\", value: 42000, change: 0.18 }, { label: \"BND\", value: 12000, change: -0.03 }]}\n  formatValue={(v) => `$${v}`}\n/>",
+    "example": "<Treemap\n  aria-label=\"Holdings\"\n  data={[{ label: \"VTI\", value: 42000, change: 0.18 }, { label: \"BND\", value: 12000, change: -0.03 }]}\n  formatValue={(v) => `$${v}`}\n/>",
     "moreExamples": [],
     "props": [
       {
@@ -7812,7 +7946,7 @@
         "description": ""
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names the chart for screen readers"
@@ -7850,9 +7984,9 @@
     "group": "calendar-heatmap",
     "from": "@longplay/cartridge/charts",
     "description": "One month, darker on bigger days. With `onAction` those days are keys to press. For a\ntrend across months use `LineChart`; to pick a date use `Calendar`.",
-    "example": "<CalendarHeatmap\n  label=\"Spending by day in December\"\n  month=\"2026-12\"\n  values={{ \"2026-12-01\": 1850, \"2026-12-04\": 62 }}\n  formatValue={(v) => `$${v}`}\n/>",
+    "example": "<CalendarHeatmap\n  aria-label=\"Spending by day in December\"\n  month=\"2026-12\"\n  values={{ \"2026-12-01\": 1850, \"2026-12-04\": 62 }}\n  formatValue={(v) => `$${v}`}\n/>",
     "moreExamples": [
-      "<CalendarHeatmap\n  label=\"Sets by day in December\"\n  month=\"2026-12\"\n  values={{ \"2026-12-01\": 12, \"2026-12-04\": 18 }}\n  formatValue={(v) => `${v} sets`}\n  showValue={false}\n  onAction={(date) => console.log(date)}\n/>"
+      "<CalendarHeatmap\n  aria-label=\"Sets by day in December\"\n  month=\"2026-12\"\n  values={{ \"2026-12-01\": 12, \"2026-12-04\": 18 }}\n  formatValue={(v) => `${v} sets`}\n  showValue={false}\n  onAction={(date) => console.log(date)}\n/>"
     ],
     "props": [
       {
@@ -7868,7 +8002,7 @@
         "description": "Amount per \"YYYY-MM-DD\". Missing days are blank."
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "isRequired": true,
         "description": "Names the chart for screen readers"
@@ -7887,7 +8021,7 @@
         "description": ""
       },
       {
-        "name": "max",
+        "name": "maxValue",
         "type": "number",
         "isRequired": false,
         "description": "The amount that gets the strongest shade. Defaults to the month's biggest."

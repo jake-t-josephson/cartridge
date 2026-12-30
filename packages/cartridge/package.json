@@ -59,6 +59,7 @@
     "firefox >= 120"
   ],
   "dependencies": {
+    "@internationalized/date": "^3.12.4",
     "lucide-react": "^1.0.0"
   },
   "peerDependencies": {

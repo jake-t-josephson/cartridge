@@ -157,6 +157,8 @@ export interface DialogProps
   isTitleHidden?: boolean;
   /** Shows a Back button before the title, for a drawer whose content changes in steps */
   onBack?: () => void;
+  /** The buttons at the end, or a function that gets `close`: the quiet one first, the main one last. For a form use `FormDialog`, which has them. */
+  actions?: ReactNode | ((values: { close: () => void }) => ReactNode);
   /** Colour stripe along the top. */
   showStripe?: boolean;
 }
@@ -165,8 +167,8 @@ export interface DialogProps
  * A task or detail that needs the whole attention, over the page. Set `placement`
  * to an edge for a drawer. To confirm one action, use `AlertDialog`; for something
  * small beside its button, use `Popover`. It has its own close button, and Escape or a
- * press outside closes it too, and so does dragging a bottom drawer down on a phone. End the content with the buttons, in a
- * `Stack orientation="horizontal" justify="end"`. When a row opens it, keep `isOpen` apart
+ * press outside closes it too, and so does dragging a bottom drawer down on a phone. To fill
+ * something in and save it, use `FormDialog`. When a row opens it, keep `isOpen` apart
  * from the row that was picked, so the content doesn't vanish while it closes.
  *
  * @example
@@ -178,16 +180,13 @@ export interface DialogProps
  * </DialogTrigger>
  *
  * @example
- * <Dialog title="Edit bill" placement="right" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)}>
- *   <form onSubmit={(e) => { e.preventDefault(); }}>
- *     <Stack>
- *       <TextField label="Name" name="name" isRequired />
- *       <Stack orientation="horizontal" gap="sm" justify="end">
- *         <Button variant="outline">Cancel</Button>
- *         <Button type="submit">Save</Button>
- *       </Stack>
- *     </Stack>
- *   </form>
+ * <Dialog
+ *   title="Import finished"
+ *   isOpen={false}
+ *   onOpenChange={(isOpen) => console.log(isOpen)}
+ *   actions={({ close }) => <Button onPress={close}>Done</Button>}
+ * >
+ *   240 rows were added.
  * </Dialog>
  */
 export function Dialog({
@@ -196,6 +195,7 @@ export function Dialog({
   isFullScreen = false,
   isTitleHidden = false,
   showStripe = false,
+  actions,
   onBack,
   isOpen,
   defaultOpen,
@@ -228,7 +228,7 @@ export function Dialog({
         <InDialogContext value>
           <ButtonLookContext value={{}}>
             <RACDialog {...props} className={cx("ct-dialog", className)}>
-              {composeRenderProps(children, (content, { close }) => (
+              {composeRenderProps(children, (content, values) => (
                 <>
                   {showStripe && (
                     <div className="ct-stripe" data-stripe aria-hidden="true" />
@@ -241,9 +241,16 @@ export function Dialog({
                     isDraggable={
                       isDismissable && placement !== "center" && placement !== "top"
                     }
-                    close={close}
+                    close={values.close}
                   />
-                  <div className="ct-dialog__body">{content}</div>
+                  <div className="ct-dialog__body">
+                    {content}
+                    {actions && (
+                      <div className="ct-dialog__actions">
+                        {typeof actions === "function" ? actions(values) : actions}
+                      </div>
+                    )}
+                  </div>
                 </>
               ))}
             </RACDialog>

@@ -48,7 +48,8 @@ export function Text({
   ...props
 }: TextProps) {
   const look = {
-    className: cx("ct-text", isSensitive && "ct-sensitive", className),
+    className: cx("ct-text", className),
+    "data-sensitive": isSensitive || undefined,
     "data-size": size,
     "data-tone": tone,
     "data-strong": isStrong || undefined,

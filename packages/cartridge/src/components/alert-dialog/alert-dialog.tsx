@@ -102,8 +102,8 @@ export function AlertDialog({
             <div className="ct-alert-dialog__description">{description}</div>
           )}
           {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
-          <div className="ct-alert-dialog__actions">
-            <Button variant="ghost" isDisabled={isPending} onPress={close}>
+          <div className="ct-dialog__actions">
+            <Button variant="outline" isDisabled={isPending} onPress={close}>
               {cancelLabel}
             </Button>
             <Button tone={tone} isPending={isPending} onPress={() => void confirm(close)}>

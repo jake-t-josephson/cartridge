@@ -14,7 +14,7 @@ import { stackValues } from "../_utils/stack";
 export interface BarChartProps<D> {
   data: D[];
   /** Names the chart for screen readers */
-  label: string;
+  "aria-label": string;
   /** The category, unique per item, such as "2026-12" */
   x: (d: D) => string;
   /** The value, when there is one series */
@@ -54,7 +54,7 @@ export interface BarChartProps<D> {
  *
  * @example
  * <BarChart
- *   label="Income and spending"
+ *   aria-label="Income and spending"
  *   data={[{ month: "Nov", income: 6200, spending: 4100 }, { month: "Dec", income: 6200, spending: 5300 }]}
  *   x={(d) => d.month}
  *   series={[
@@ -67,7 +67,7 @@ export interface BarChartProps<D> {
  *
  * @example
  * <BarChart
- *   label="Food by month"
+ *   aria-label="Food by month"
  *   data={[{ month: "Nov", spent: 480 }, { month: "Dec", spent: 560 }]}
  *   x={(d) => d.month}
  *   series={[
@@ -85,7 +85,7 @@ export interface BarChartProps<D> {
  *
  * @example
  * <BarChart
- *   label="Food by month"
+ *   aria-label="Food by month"
  *   data={[{ month: "Nov", spent: 480 }, { month: "Dec", spent: 560 }]}
  *   x={(d) => d.month}
  *   y={(d) => d.spent}
@@ -100,7 +100,7 @@ export interface BarChartProps<D> {
  */
 export function BarChart<D>({
   data,
-  label,
+  "aria-label": label,
   isSensitive,
   x,
   y,
@@ -159,7 +159,7 @@ export function BarChart<D>({
   return (
     <ChartShell
       isSensitive={isSensitive}
-      label={label}
+      aria-label={label}
       height={height}
       margin={
         showAxes

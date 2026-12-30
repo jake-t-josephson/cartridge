@@ -33,7 +33,7 @@ const isStill = () =>
  *   onPrevious={() => console.log("previous")}
  *   onNext={() => console.log("next")}
  * >
- *   <ScheduleMonth label="January 2027" month="2027-01" items={[]} />
+ *   <ScheduleMonth aria-label="January 2027" month="2027-01" items={[]} />
  * </SwipeView>
  */
 export function SwipeView({

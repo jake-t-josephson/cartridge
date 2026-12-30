@@ -35,7 +35,7 @@ const ARROWS = { up: "▲", down: "▼", flat: "●" };
  *
  * @example
  * <Stat label="Net worth" value="$42,180" delta="4% this month" direction="up" tone="success">
- *   <Sparkline label="Net worth" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />
+ *   <Sparkline aria-label="Net worth" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />
  * </Stat>
  */
 export function Stat({
@@ -55,7 +55,8 @@ export function Stat({
     <div {...props} className={cx("ct-stat", className)} data-size={size}>
       <p className="ct-stat__label">{label}</p>
       <p
-        className={cx("ct-stat__value", isSensitive && "ct-sensitive")}
+        className="ct-stat__value"
+        data-sensitive={isSensitive || undefined}
         data-tone={delta ? "neutral" : tone}
       >
         {value}

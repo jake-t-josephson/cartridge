@@ -103,20 +103,20 @@ describe("markup", () => {
   it("shows a legend only when there is something to tell apart", () => {
     const x = (d: (typeof months)[0]) => new Date(`${d.m}-01T00:00`);
     expect(
-      html(<LineChart label="Spending" data={months} x={x} y={(d) => d.a} />),
+      html(<LineChart aria-label="Spending" data={months} x={x} y={(d) => d.a} />),
     ).not.toContain("ct-chart-legend");
     const two = [
       { key: "a", label: "This year", y: () => 1 },
       { key: "b", label: "Last year", y: () => 2, isDashed: true },
     ];
     expect(
-      html(<LineChart label="Spending" data={months} x={x} series={two} />),
+      html(<LineChart aria-label="Spending" data={months} x={x} series={two} />),
     ).toContain("Last year");
   });
   it("labels the last value, not the days still to come", () => {
     const out = html(
       <LineChart
-        label="Spending"
+        aria-label="Spending"
         showAxes={false}
         data={[...months, { m: "2027-01", a: null, b: 0 }]}
         x={(d) => new Date(`${d.m}-01T00:00`)}
@@ -139,7 +139,7 @@ describe("markup", () => {
   it("draws negative bars with a positive height", () => {
     const out = html(
       <BarChart
-        label="Net"
+        aria-label="Net"
         data={months}
         x={(d) => d.m}
         series={[{ key: "b", label: "Net", y: (d) => d.b }]}
@@ -151,27 +151,30 @@ describe("markup", () => {
   it("says how far over a target a row is", () => {
     expect(
       html(
-        <BarList label="Budgets" data={[{ label: "Food", value: 120, target: 100 }]} />,
+        <BarList
+          aria-label="Budgets"
+          data={[{ label: "Food", value: 120, target: 100 }]}
+        />,
       ),
     ).toContain("of 100, 20 over");
   });
   it("renders with no data", () => {
-    expect(html(<DonutChart label="Mix" data={[]} />)).not.toContain("NaN");
-    expect(html(<Treemap label="x" data={[]} />)).not.toContain("NaN");
-    expect(html(<WaterfallChart label="x" data={[]} />)).not.toContain("NaN");
-    expect(html(<BarChart label="x" data={[]} x={String} series={[]} />)).not.toContain(
-      "NaN",
-    );
+    expect(html(<DonutChart aria-label="Mix" data={[]} />)).not.toContain("NaN");
+    expect(html(<Treemap aria-label="x" data={[]} />)).not.toContain("NaN");
+    expect(html(<WaterfallChart aria-label="x" data={[]} />)).not.toContain("NaN");
     expect(
-      html(<LineChart label="x" data={[]} x={() => new Date()} y={() => 0} />),
+      html(<BarChart aria-label="x" data={[]} x={String} series={[]} />),
     ).not.toContain("NaN");
-    expect(html(<BarList label="x" data={[]} />)).not.toContain("NaN");
+    expect(
+      html(<LineChart aria-label="x" data={[]} x={() => new Date()} y={() => 0} />),
+    ).not.toContain("NaN");
+    expect(html(<BarList aria-label="x" data={[]} />)).not.toContain("NaN");
   });
   it("names the calendar and prints amounts", () => {
     const out = html(
       <CalendarHeatmap
         month="2026-12"
-        label="Spending by day"
+        aria-label="Spending by day"
         values={{ "2026-12-25": 42 }}
       />,
     );
@@ -184,7 +187,7 @@ describe("markup", () => {
     const out = html(
       <CalendarHeatmap
         month="2026-12"
-        label="Sets by day"
+        aria-label="Sets by day"
         values={{ "2026-12-25": 6 }}
         formatValue={(v) => `${v} sets`}
         showValue={false}
@@ -199,11 +202,11 @@ describe("markup", () => {
 
 it("a donut fills only its part of a bigger total", () => {
   const slices = [{ label: "Rent", value: 25 }];
-  const part = html(<DonutChart label="Budget" data={slices} total={100} />);
+  const part = html(<DonutChart aria-label="Budget" data={slices} total={100} />);
   expect(part).toContain("ct-donut__track");
   expect(part).toContain("25%");
   const over = html(
-    <DonutChart label="Budget" data={slices} total={10} showList={false} />,
+    <DonutChart aria-label="Budget" data={slices} total={10} showList={false} />,
   );
   expect(over).not.toContain("ct-donut__track");
   expect(over).not.toContain("ct-donut__list");

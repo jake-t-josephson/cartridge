@@ -14,7 +14,7 @@ import { resolveSeries, type ChartSeries, type ColoredSeries } from "../_utils/s
 export interface LineChartProps<D> {
   data: D[];
   /** Names the chart for screen readers */
-  label: string;
+  "aria-label": string;
   /** The moment, as a Date */
   x: (d: D) => Date;
   /** The value, when there is one series */
@@ -46,7 +46,7 @@ export interface LineChartProps<D> {
  *
  * @example
  * <LineChart
- *   label="Spending so far"
+ *   aria-label="Spending so far"
  *   data={[{ day: "2026-12-01", now: 40, before: 55 }, { day: "2026-12-02", now: 90, before: 80 }]}
  *   x={(d) => new Date(`${d.day}T00:00`)}
  *   series={[
@@ -58,7 +58,7 @@ export interface LineChartProps<D> {
  *
  * @example
  * <LineChart
- *   label="Spending against the budget"
+ *   aria-label="Spending against the budget"
  *   showAxes={false}
  *   height={160}
  *   data={[{ day: 1, spent: 40, pace: 30 }, { day: 2, spent: 50, pace: 60 }, { day: 3, spent: null, pace: 90 }]}
@@ -84,7 +84,7 @@ export function LineChart<D>({
   showArea = false,
   showAxes = true,
   height = 240,
-  label,
+  "aria-label": label,
   isSensitive,
   formatX,
   formatY,
@@ -125,7 +125,7 @@ export function LineChart<D>({
   return (
     <ChartShell
       isSensitive={isSensitive}
-      label={label}
+      aria-label={label}
       height={height}
       margin={
         showAxes

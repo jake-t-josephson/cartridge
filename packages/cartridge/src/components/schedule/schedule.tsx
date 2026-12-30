@@ -3,12 +3,14 @@ import {
   type ReactNode,
   type Ref,
   Fragment,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import { Button, Link } from "react-aria-components";
+import { Button, Link, useLocale } from "react-aria-components";
+import { StringsContext } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ChevronDown } from "lucide-react";
 import { Checkbox } from "../checkbox/checkbox";
@@ -79,8 +81,8 @@ const clock = (time: string, isTwentyFourHour = false) => {
 };
 const timeAt = (minutes: number) =>
   `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
-const longDay = (date: string) =>
-  atNoon(date).toLocaleDateString("en-US", {
+const longDay = (date: string, locale: string) =>
+  atNoon(date).toLocaleDateString(locale, {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -126,6 +128,7 @@ function Entry({
   onAction,
   onDoneChange,
 }: EntryProps) {
+  const strings = useContext(StringsContext);
   const { id, title, detail, color, image, href, isOutlined, isDone, isQuiet } = item;
   const time = place && place !== "plain" ? timeOf(item, place, isTwentyFourHour) : null;
   const inside = {
@@ -154,7 +157,7 @@ function Entry({
     >
       {isDone !== undefined && place !== "plain" && (
         <Checkbox
-          aria-label={`Done: ${title}`}
+          aria-label={`${strings.doneLabel}: ${title}`}
           isSelected={isDone}
           onChange={(next) => onDoneChange?.(id, next)}
         />
@@ -181,7 +184,7 @@ function useNow(now?: Date) {
 
 export interface ScheduleProps extends Actions, Clock {
   /** Names it for screen readers */
-  label: string;
+  "aria-label": string;
   /** The days to show side by side, "YYYY-MM-DD". One for a day, seven for a week. */
   days: string[];
   items: ScheduleItem[];
@@ -210,7 +213,7 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
  *
  * @example
  * <Schedule
- *   label="This week"
+ *   aria-label="This week"
  *   days={["2027-01-12", "2027-01-13"]}
  *   items={[
  *     { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00", endTime: "13:00" },
@@ -221,7 +224,7 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
  * />
  */
 export function Schedule({
-  label,
+  "aria-label": label,
   days,
   items,
   firstHour = 7,
@@ -235,6 +238,8 @@ export function Schedule({
   className,
   ref,
 }: ScheduleProps) {
+  const { locale } = useLocale();
+  const strings = useContext(StringsContext);
   const now = useNow(fixedNow);
   const today = isoDay(now);
   const hours = useRef<HTMLDivElement>(null);
@@ -268,7 +273,7 @@ export function Schedule({
           {isLong && (
             <Button
               className="ct-schedule__fold"
-              aria-label="Show everything without an hour"
+              aria-label={strings.untimedLabel}
               aria-expanded={isAllShown}
               onPress={() => setIsAllShown(!isAllShown)}
             >
@@ -278,7 +283,7 @@ export function Schedule({
         </div>
         {days.map((date) => {
           const day = atNoon(date);
-          const weekday = day.toLocaleDateString("en-US", { weekday: "short" });
+          const weekday = day.toLocaleDateString(locale, { weekday: "short" });
           const own = untimedOn(date);
           const shown =
             isAllShown || own.length <= maxItems ? own : own.slice(0, maxItems - 1);
@@ -291,14 +296,14 @@ export function Schedule({
             <div
               key={date}
               role="group"
-              aria-label={longDay(date)}
+              aria-label={longDay(date, locale)}
               className="ct-schedule__day-top"
               data-today={date === today || undefined}
             >
               {onDayAction ? (
                 <Button
                   className="ct-schedule__day-name"
-                  aria-label={`${weekday} ${day.getDate()}, ${longDay(date)}`}
+                  aria-label={`${weekday} ${day.getDate()}, ${longDay(date, locale)}`}
                   onPress={() => onDayAction(date)}
                 >
                   {name}
@@ -312,7 +317,7 @@ export function Schedule({
               {shown.length < own.length && (
                 <Button
                   className="ct-schedule-month__more"
-                  aria-label={`+${own.length - shown.length} more on ${longDay(date)}`}
+                  aria-label={`+${own.length - shown.length} ${strings.moreLabel} ${longDay(date, locale)}`}
                   onPress={() => setIsAllShown(true)}
                 >
                   +{own.length - shown.length}
@@ -332,7 +337,7 @@ export function Schedule({
           <div
             key={date}
             role="group"
-            aria-label={`${longDay(date)}, by hour`}
+            aria-label={`${longDay(date, locale)}, ${strings.byHourLabel}`}
             className="ct-schedule__day"
             onPointerDownCapture={(event) => start(date, event)}
           >
@@ -342,7 +347,7 @@ export function Schedule({
                   key={hour}
                   excludeFromTabOrder
                   className="ct-schedule__slot"
-                  aria-label={`Add on ${longDay(date)} at ${clock(`${hour}:00`, isTwentyFourHour)}`}
+                  aria-label={`${strings.addLabel} ${longDay(date, locale)}, ${clock(`${hour}:00`, isTwentyFourHour)}`}
                   onPress={() => wasMarked.current || onAdd(date, `${pad(hour)}:00`)}
                 />
               ))}
@@ -392,7 +397,7 @@ export function Schedule({
 
 export interface ScheduleMonthProps extends Actions, Clock {
   /** Names it for screen readers */
-  label: string;
+  "aria-label": string;
   /** "YYYY-MM" */
   month: string;
   /** Shows only the week with this day, "YYYY-MM-DD", such as above that day's list */
@@ -410,9 +415,7 @@ export interface ScheduleMonthProps extends Actions, Clock {
   ref?: Ref<HTMLTableElement>;
 }
 
-const WEEKDAYS = weekOf("2027-01-10").map((date) =>
-  atNoon(date).toLocaleDateString("en-US", { weekday: "long" }),
-);
+const A_WEEK = weekOf("2027-01-10");
 const rank = ({ startTime, isDone }: ScheduleItem) =>
   startTime ? 1 : isDone === undefined ? 0 : 2;
 const byTime = (a: ScheduleItem, b: ScheduleItem) =>
@@ -425,7 +428,7 @@ const DOTS = 3;
  *
  * @example
  * <ScheduleMonth
- *   label="January 2027"
+ *   aria-label="January 2027"
  *   month="2027-01"
  *   items={[
  *     { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00" },
@@ -437,7 +440,7 @@ const DOTS = 3;
  *
  * @example
  * <ScheduleMonth
- *   label="This week"
+ *   aria-label="This week"
  *   month="2027-01"
  *   weekOf="2027-01-12"
  *   selectedDay="2027-01-12"
@@ -447,7 +450,7 @@ const DOTS = 3;
  * />
  */
 export function ScheduleMonth({
-  label,
+  "aria-label": label,
   month,
   weekOf: day,
   items,
@@ -462,6 +465,8 @@ export function ScheduleMonth({
   className,
   ref,
 }: ScheduleMonthProps) {
+  const { locale } = useLocale();
+  const strings = useContext(StringsContext);
   const today = fixedToday ?? isoDay(new Date());
   const weeks = day ? [weekOf(day)] : monthWeeks(month);
   const isWholeDay = !onAction && !!onDayAction && !isCompact;
@@ -476,7 +481,9 @@ export function ScheduleMonth({
       <caption className="ct-visually-hidden">{label}</caption>
       <thead>
         <tr>
-          {WEEKDAYS.map((name) => (
+          {A_WEEK.map((date) =>
+            atNoon(date).toLocaleDateString(locale, { weekday: "long" }),
+          ).map((name) => (
             <th key={name} scope="col" abbr={name}>
               {name.slice(0, 3)}
             </th>
@@ -490,7 +497,7 @@ export function ScheduleMonth({
               const own = items.filter((item) => isOn(item, date)).sort(byTime);
               const shown = own.length > maxItems ? own.slice(0, maxItems - 1) : own;
               const rest = own.length - shown.length;
-              const name = `${longDay(date)}, ${own.length} ${own.length === 1 ? "item" : "items"}`;
+              const name = `${longDay(date, locale)}, ${own.length} ${own.length === 1 ? "item" : "items"}`;
               const inside = (
                 <>
                   <span className="ct-schedule-month__number">
@@ -545,7 +552,7 @@ export function ScheduleMonth({
                     {!isCompact && !isWholeDay && rest > 0 && (
                       <Button
                         className="ct-schedule-month__more"
-                        aria-label={`${rest} more on ${longDay(date)}`}
+                        aria-label={`${rest} ${strings.moreLabel} ${longDay(date, locale)}`}
                         onPress={() => onDayAction?.(date)}
                       >
                         {rest} more
@@ -564,7 +571,7 @@ export function ScheduleMonth({
 
 export interface ScheduleListProps extends Actions, Clock {
   /** Names it for screen readers */
-  label: string;
+  "aria-label": string;
   /** The days to show under each other, "YYYY-MM-DD" */
   days: string[];
   items: ScheduleItem[];
@@ -580,7 +587,7 @@ export interface ScheduleListProps extends Actions, Clock {
  *
  * @example
  * <ScheduleList
- *   label="Next days"
+ *   aria-label="Next days"
  *   days={["2027-01-12", "2027-01-13"]}
  *   items={[
  *     { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00", endTime: "13:00" },
@@ -591,7 +598,7 @@ export interface ScheduleListProps extends Actions, Clock {
  * />
  */
 export function ScheduleList({
-  label,
+  "aria-label": label,
   days,
   items,
   isTwentyFourHour,
@@ -602,6 +609,7 @@ export function ScheduleList({
   className,
   ref,
 }: ScheduleListProps) {
+  const { locale } = useLocale();
   const now = useNow(fixedNow);
   const today = isoDay(now);
   const minute = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -615,7 +623,7 @@ export function ScheduleList({
     >
       {days.map((date) => {
         const day = atNoon(date);
-        const weekday = day.toLocaleDateString("en-US", { weekday: "short" });
+        const weekday = day.toLocaleDateString(locale, { weekday: "short" });
         const own = items.filter((item) => isOn(item, date)).sort(byTime);
         const isToday = date === today;
         const next = own.findIndex(
@@ -632,14 +640,14 @@ export function ScheduleList({
           <div
             key={date}
             role="group"
-            aria-label={longDay(date)}
+            aria-label={longDay(date, locale)}
             className="ct-schedule-list__day"
             data-today={isToday || undefined}
           >
             {onDayAction ? (
               <Button
                 className="ct-schedule-list__date"
-                aria-label={`${weekday} ${day.getDate()}, ${longDay(date)}`}
+                aria-label={`${weekday} ${day.getDate()}, ${longDay(date, locale)}`}
                 onPress={() => onDayAction(date)}
               >
                 {name}

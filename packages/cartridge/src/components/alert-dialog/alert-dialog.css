@@ -5,14 +5,12 @@
     gap: var(--ct-space-4);
   }
 
+  .ct-alert-dialog .ct-dialog__actions {
+    margin-block-start: 0;
+  }
+
   .ct-alert-dialog__description {
     color: var(--ct-fg-muted);
     line-height: var(--ct-line-height-relaxed);
-  }
-
-  .ct-alert-dialog__actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--ct-space-2);
   }
 }

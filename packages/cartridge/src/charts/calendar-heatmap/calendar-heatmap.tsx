@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Button } from "react-aria-components";
+import { Button, useLocale } from "react-aria-components";
 import { monthGrid } from "../_utils/month-grid";
 
 export interface CalendarHeatmapProps {
@@ -8,11 +8,11 @@ export interface CalendarHeatmapProps {
   /** Amount per "YYYY-MM-DD". Missing days are blank. */
   values: Record<string, number>;
   /** Names the chart for screen readers */
-  label: string;
+  "aria-label": string;
   color?: string;
   formatValue?: (v: number) => string;
   /** The amount that gets the strongest shade. Defaults to the month's biggest. */
-  max?: number;
+  maxValue?: number;
   /** "YYYY-MM-DD" to outline */
   today?: string;
   /** Prints each amount under its day. Turn off when the shade says enough. */
@@ -23,18 +23,10 @@ export interface CalendarHeatmapProps {
   isSensitive?: boolean;
 }
 
-const WEEKDAYS = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
+const A_WEEK = Array.from({ length: 7 }, (_, n) => new Date(2027, 0, 10 + n));
 
-const dayName = (date: string) =>
-  new Date(`${date}T00:00`).toLocaleDateString("en-US", {
+const dayName = (date: string, locale: string) =>
+  new Date(`${date}T00:00`).toLocaleDateString(locale, {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -46,7 +38,7 @@ const dayName = (date: string) =>
  *
  * @example
  * <CalendarHeatmap
- *   label="Spending by day in December"
+ *   aria-label="Spending by day in December"
  *   month="2026-12"
  *   values={{ "2026-12-01": 1850, "2026-12-04": 62 }}
  *   formatValue={(v) => `$${v}`}
@@ -54,7 +46,7 @@ const dayName = (date: string) =>
  *
  * @example
  * <CalendarHeatmap
- *   label="Sets by day in December"
+ *   aria-label="Sets by day in December"
  *   month="2026-12"
  *   values={{ "2026-12-01": 12, "2026-12-04": 18 }}
  *   formatValue={(v) => `${v} sets`}
@@ -65,18 +57,19 @@ const dayName = (date: string) =>
 export function CalendarHeatmap({
   month,
   values,
-  label,
+  "aria-label": label,
   isSensitive,
   color = "var(--ct-chart-1)",
   formatValue = String,
-  max,
+  maxValue,
   today,
   showValue = true,
   onAction,
 }: CalendarHeatmapProps) {
+  const { locale } = useLocale();
   const weeks = monthGrid(month);
   const biggest =
-    max ?? Math.max(0, ...weeks.flat().map((d) => (d ? (values[d] ?? 0) : 0)));
+    maxValue ?? Math.max(0, ...weeks.flat().map((d) => (d ? (values[d] ?? 0) : 0)));
 
   return (
     <table
@@ -87,11 +80,13 @@ export function CalendarHeatmap({
       <caption className="ct-visually-hidden">{label}</caption>
       <thead>
         <tr>
-          {WEEKDAYS.map((d) => (
-            <th key={d} scope="col" abbr={d}>
-              {d.slice(0, 3)}
-            </th>
-          ))}
+          {A_WEEK.map((date) => date.toLocaleDateString(locale, { weekday: "long" })).map(
+            (d) => (
+              <th key={d} scope="col" abbr={d}>
+                {d.slice(0, 3)}
+              </th>
+            ),
+          )}
         </tr>
       </thead>
       <tbody>
@@ -131,7 +126,7 @@ export function CalendarHeatmap({
                   {value && onAction ? (
                     <Button
                       {...cell}
-                      aria-label={`${dayName(date)}, ${formatValue(value)}`}
+                      aria-label={`${dayName(date, locale)}, ${formatValue(value)}`}
                       onPress={() => onAction(date)}
                     />
                   ) : (

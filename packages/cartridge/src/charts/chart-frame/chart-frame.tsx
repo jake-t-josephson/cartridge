@@ -14,7 +14,8 @@ export interface ChartFrameProps {
   /** Fixed height in px. Width is always 100% of the container. */
   height: number;
   margin?: Partial<Margin>;
-  label?: string;
+  /** What the drawing shows, for screen readers. Leave out when something around it says so. */
+  "aria-label"?: string;
   className?: string;
   style?: CSSProperties;
   children: (props: ChartFrameRenderProps) => ReactNode;
@@ -27,14 +28,14 @@ export interface ChartFrameProps {
  * charts first.
  *
  * @example
- * <ChartFrame label="Custom" height={120}>
+ * <ChartFrame aria-label="Custom" height={120}>
  *   {({ innerWidth }) => <rect width={innerWidth} height={8} fill="var(--ct-chart-1)" />}
  * </ChartFrame>
  */
 export function ChartFrame({
   height,
   margin: marginOverride,
-  label,
+  "aria-label": label,
   className,
   style,
   children,

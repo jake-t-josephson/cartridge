@@ -129,7 +129,7 @@ describe("MCP server", () => {
     ["delete", "AlertDialog"],
     ["confirm delete", "AlertDialog"],
     ["no search results", "EmptyState"],
-    ["edit form", "Dialog"],
+    ["edit form", "FormDialog"],
     ["filter by category", "TagGroup"],
     ["page title with subtitle and action button", "Page"],
     ["row of headline numbers", "Stat"],

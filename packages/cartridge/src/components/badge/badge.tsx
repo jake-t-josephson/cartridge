@@ -3,17 +3,28 @@ import type { ComponentProps } from "react";
 import { cx } from "../../utils/cx";
 import type { Size, Tone } from "../../vocabulary";
 
-export interface BadgeProps extends ComponentProps<"span"> {
+interface Look extends Omit<ComponentProps<"span">, "onClick"> {
   /** What the status means. Keep `success` for good news. */
   tone?: Tone;
   size?: Extract<Size, "sm" | "md">;
+}
+
+interface PlainProps {
   /** Makes it a button, for a value people change in place. Put it in a `MenuTrigger`. */
-  isPressable?: boolean;
+  isPressable?: false;
+  isEmpty?: undefined;
+  onPress?: undefined;
+}
+
+interface PressableProps {
+  isPressable: true;
   /** With `isPressable`, when nothing is filled in yet: quiet until you point at it, for tables and lists of facts. Say "None" or "–" in it. */
   isEmpty?: boolean;
   /** With `isPressable`, when it does something other than open a menu */
   onPress?: ButtonProps["onPress"];
 }
+
+export type BadgeProps = Look & (PlainProps | PressableProps);
 
 /**
  * A short status, such as "Overdue" or "3 new". With `isPressable` it opens a `Menu` to

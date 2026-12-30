@@ -13,14 +13,15 @@ export interface DonutSlice {
 export interface DonutChartProps {
   data: DonutSlice[];
   /** Names the chart for screen readers */
-  label: string;
+  "aria-label": string;
   /** Shown in the middle. Defaults to the total. */
   center?: ReactNode;
   centerLabel?: string;
   formatValue?: (v: number) => string;
   /** Slices after this many are added up as "Other". At most 8, one per chart colour. */
   maxSlices?: number;
-  size?: number;
+  /** In px, and as wide. The list of parts goes beside it. */
+  height?: number;
   /** The whole, when the slices only fill a part of it, such as a budget. The rest stays empty. */
   total?: number;
   /** Turn off when the slices are listed beside the chart already */
@@ -48,31 +49,31 @@ export function donutSlices(data: DonutSlice[], maxSlices: number): DonutSlice[]
  *
  * @example
  * <DonutChart
- *   label="Spending by category"
+ *   aria-label="Spending by category"
  *   data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
  *   formatValue={(v) => `$${v}`}
  * />
  *
  * @example
  * <DonutChart
- *   label="Spent of the budget"
+ *   aria-label="Spent of the budget"
  *   data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
  *   total={4000}
  *   showList={false}
- *   size={120}
+ *   height={120}
  *   center="70%"
  *   centerLabel="spent"
  * />
  */
 export function DonutChart({
   data,
-  label,
+  "aria-label": label,
   isSensitive,
   center,
   centerLabel = "Total",
   formatValue = String,
   maxSlices = 6,
-  size = 180,
+  height = 180,
   total: whole = 0,
   showList = true,
 }: DonutChartProps) {
@@ -82,19 +83,19 @@ export function DonutChart({
   }));
   const sum = slices.reduce((s, d) => s + d.value, 0);
   const total = Math.max(sum, whole);
-  const radius = size / 2 - 1;
+  const radius = height / 2 - 1;
   let angle = 0;
 
   return (
     <div
       className="ct-donut"
       data-sensitive={isSensitive || undefined}
-      style={{ "--ct-donut-size": `${size}px` } as CSSProperties}
+      style={{ "--ct-donut-size": `${height}px` } as CSSProperties}
     >
       <div className="ct-donut__ring">
-        <ChartFrame height={size} label={label} margin={NO_MARGIN}>
+        <ChartFrame height={height} aria-label={label} margin={NO_MARGIN}>
           {() => (
-            <Group left={size / 2} top={size / 2}>
+            <Group left={height / 2} top={height / 2}>
               {(sum === 0 || sum < total) && (
                 <Arc
                   startAngle={0}

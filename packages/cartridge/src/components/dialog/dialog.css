@@ -4,7 +4,7 @@
     position: fixed;
     justify-content: center;
     align-items: center;
-    z-index: 100;
+    z-index: var(--ct-z-overlay);
     backdrop-filter: blur(2px);
     inset: 0;
     background-color: var(--ct-scrim);
@@ -206,6 +206,18 @@
     --ct-bleed: var(--ct-space-5);
 
     padding: var(--ct-space-5);
+  }
+
+  .ct-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ct-space-2);
+    margin-block-start: var(--ct-space-5);
+  }
+
+  .ct-dialog__extra {
+    margin-inline-end: auto;
   }
 
   @media (max-width: 767px) {

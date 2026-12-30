@@ -19,14 +19,18 @@ import { Checkbox } from "../checkbox/checkbox";
 import { Check, GripVertical, Image } from "lucide-react";
 
 export interface GridListProps<T extends object>
-  extends Omit<RACGridListProps<T>, "orientation">, RefAttributes<HTMLDivElement> {
-  /** `grid` shows cards side by side, such as book covers. Give each item an `image`. */
-  layout?: "stack" | "grid";
-  /** For `layout="grid"`. `portrait` is for books and posters. `square` is for covers that say their own name: small, close together, and without a box. `icon` is for app logos: four across, with the name under each. */
-  imageShape?: "portrait" | "square" | "icon";
+  extends
+    Omit<RACGridListProps<T>, "orientation" | "layout">,
+    RefAttributes<HTMLDivElement> {
+  /**
+   * `stack` is rows. The rest sit side by side, and each item takes an `image`: `cards` for
+   * books and posters, `covers` for square art that says its own name, and `icons` for logos,
+   * four across with the name under each.
+   */
+  layout?: "stack" | "cards" | "covers" | "icons";
   /** A line between rows instead of space. For long lists. */
   isDivided?: boolean;
-  /** `sm` makes low rows of one line, to see many at once. With `layout="grid"` it makes small tiles, three across on a phone. */
+  /** `sm` makes low rows of one line, to see many at once. With `layout="cards"` it makes small tiles, three across on a phone. */
   size?: Extract<Size, "sm" | "md">;
   /** Pressing a row still opens it. Holding one with a finger, or ticking the box a mouse sees, picks it, and then a press picks more. Show an `ActionBar` with it. */
   allowsHoldToSelect?: boolean;
@@ -56,27 +60,27 @@ export interface GridListProps<T extends object>
  * </GridList>
  *
  * @example
- * <GridList aria-label="Books" layout="grid">
+ * <GridList aria-label="Books" layout="cards">
  *   <GridListItem id="dune" image={null} href="/books/dune">Dune</GridListItem>
  *   <GridListItem id="emma" image={null} href="/books/emma">Emma</GridListItem>
  * </GridList>
  *
  * @example
- * <GridList aria-label="Bills" layout="grid" size="sm">
+ * <GridList aria-label="Bills" layout="cards" size="sm">
  *   <GridListItem id="rent" onAction={() => {}}>Rent</GridListItem>
  *   <GridListItem id="water" onAction={() => {}}>Water</GridListItem>
  *   <GridListItem id="phone" onAction={() => {}}>Phone</GridListItem>
  * </GridList>
  *
  * @example
- * <GridList aria-label="Podcasts" layout="grid" imageShape="square">
+ * <GridList aria-label="Podcasts" layout="covers">
  *   <GridListItem id="daily" textValue="The Daily" image="/covers/daily.jpg" href="/podcasts/daily" />
  *   <GridListItem id="local" image={null} href="/podcasts/local">Local News</GridListItem>
  * </GridList>
  */
 export function GridList<T extends object>({
+  layout = "stack",
   isDivided,
-  imageShape = "portrait",
   size = "md",
   allowsHoldToSelect,
   className,
@@ -102,8 +106,9 @@ export function GridList<T extends object>({
     <RACGridList
       data-divided={isDivided || undefined}
       data-size={size}
-      data-image-shape={imageShape}
       {...props}
+      layout={layout === "stack" ? "stack" : "grid"}
+      data-look={layout}
       {...hold}
       {...(allowsHoldToSelect && {
         selectionMode: "multiple",
@@ -119,7 +124,7 @@ export function GridList<T extends object>({
 export interface GridListItemProps
   extends RACGridListItemProps, RefAttributes<HTMLDivElement> {
   /**
-   * Address of the picture on top of a card, for `layout="grid"`. `null` keeps its place when
+   * Address of the picture on top of a card, for `layout="cards"`. `null` keeps its place when
    * there is no picture. It is hidden from screen readers, so write the name as well.
    */
   image?: string | null;

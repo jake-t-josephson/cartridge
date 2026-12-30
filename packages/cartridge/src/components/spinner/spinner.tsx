@@ -4,8 +4,8 @@ import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 
 export interface SpinnerProps extends ComponentProps<"svg"> {
-  /** Accessible label — defaults to UIProvider strings.spinnerLabel */
-  label?: string;
+  /** What is loading. Without one it says "Loading", or your `spinnerLabel`. */
+  "aria-label"?: string;
   size?: Size;
 }
 
@@ -13,9 +13,14 @@ export interface SpinnerProps extends ComponentProps<"svg"> {
  * Something is loading. `Button` shows its own with `isPending`.
  *
  * @example
- * <Spinner label="Loading accounts" />
+ * <Spinner aria-label="Loading accounts" />
  */
-export function Spinner({ label, size = "md", className, ...props }: SpinnerProps) {
+export function Spinner({
+  "aria-label": label,
+  size = "md",
+  className,
+  ...props
+}: SpinnerProps) {
   const strings = useContext(StringsContext);
   const ariaLabel = label ?? strings.spinnerLabel;
 

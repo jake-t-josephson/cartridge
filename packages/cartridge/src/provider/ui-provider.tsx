@@ -40,7 +40,7 @@ export interface UIProviderProps {
   isColorBlindSafe?: boolean;
   /** Privacy mode: hides amounts by blurring everything marked `isSensitive` */
   isPrivate?: boolean;
-  /** Override individual accessible strings Cartridge adds (e.g. spinner label). */
+  /** The words Cartridge adds by itself, such as `spinnerLabel` and `closeLabel`, in your own */
   strings?: Partial<CartridgeStrings>;
 }
 
@@ -53,6 +53,11 @@ interface CartridgeStrings {
   noMatches: string;
   createLabel: string;
   selectedLabel: string;
+  addLabel: string;
+  doneLabel: string;
+  moreLabel: string;
+  byHourLabel: string;
+  untimedLabel: string;
 }
 
 const defaultStrings: CartridgeStrings = {
@@ -64,6 +69,11 @@ const defaultStrings: CartridgeStrings = {
   noMatches: "Nothing matches",
   createLabel: "Create",
   selectedLabel: "selected",
+  addLabel: "Add on",
+  doneLabel: "Done",
+  moreLabel: "more on",
+  byHourLabel: "by hour",
+  untimedLabel: "Show everything without an hour",
 };
 
 const LocaleContext = createContext("en-US");

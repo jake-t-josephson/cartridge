@@ -112,11 +112,18 @@ function readProps(symbol, declaration) {
         ),
       ),
     );
-    const isWords = of.isUnion() && of.types.every((t) => t.isStringLiteral());
+    const words = same.flatMap((s) => {
+      const own = checker.getNonNullableType(
+        checker.getTypeOfSymbolAtLocation(s, declaration),
+      );
+      return own.isUnion() ? own.types : [own];
+    });
+    const isWords =
+      (of.isUnion() || same.length > 1) && words.every((t) => t.isStringLiteral());
     return {
       name: p.name,
       type: isWords
-        ? inOrder(of.types.map((t) => t.value))
+        ? inOrder([...new Set(words.map((t) => t.value))])
             .map((v) => JSON.stringify(v))
             .join(" | ")
         : isOnOff
@@ -281,6 +288,7 @@ Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` pa
 - On/off options start with \`is\`, \`show\` or \`allows\`: \`isDisabled\`, \`showArrow\`.
 - Pressing is \`onPress\`, not onClick. \`onChange\` gives you the value, not an event.
 - Uncontrolled start values are \`defaultValue\`, \`defaultSelected\`, \`defaultOpen\`, \`defaultSelectedKey\`.
+- \`label\` is always visible. A name only for screen readers is \`aria-label\`, on charts and calendars too.
 - Fields take \`label\`, \`description\`, \`errorMessage\` and \`isInvalid\`.
 - Lists take children, or \`items\` with a function: \`<Select items={rows}>{(row) => <ListBoxItem>{row.name}</ListBoxItem>}</Select>\`. Each item needs an \`id\`.
 - A thick bottom edge means you can press it. Fields look sunk, and boxes such as \`Card\` have a thin border. Don't add an edge to anything else.
@@ -290,7 +298,7 @@ Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` pa
 
 Import these types from \`react-aria-components\`: \`Key\`, \`Selection\`, \`SortDescriptor\`, \`DateValue\`.
 
-- \`onSelectionChange\` gives a \`Selection\`: the word \`"all"\` or a \`Set\` of ids. Handle both. \`ToggleGroup\` always gives a \`Set\`. Charts and \`Tabs\` give one key.
+- \`onSelectionChange\` gives a \`Selection\`: the word \`"all"\` or a \`Set\` of ids. Handle both. \`ToggleGroup\` gives the chosen \`id\` to \`onChange\`. Charts and \`Tabs\` give one key.
 - \`Select\` and \`ComboBox\` give the chosen \`id\`, or null. \`DatePicker\` gives a \`DateValue\` or null. An empty \`NumberField\` gives \`NaN\`.
 - With \`items\`, each item's own \`id\` is used, so you don't repeat it on the row.
 
@@ -342,7 +350,7 @@ ${TOKENS}
 | Pick several rows, then act on them | \`GridList allowsHoldToSelect\` with \`ActionBar\` |
 | Nothing to show yet, or no search results | \`EmptyState\` |
 | Search and filters that stay visible (sticky) while scrolling | \`Page toolbar\` |
-| An edit form / money or another number / a date | \`Dialog\` with a \`form\` / \`NumberField\` / \`DatePicker\` |
+| An edit form / money or another number / a date | \`FormDialog\` / \`NumberField\` / \`DatePicker\` |
 | Hide amounts, for privacy | \`UIProvider isPrivate\`, with \`isSensitive\` on the amounts |
 | Do something / go somewhere | \`Button\` / \`Button href\`, or \`Link\` in a sentence |
 | The links of an app: along the top / down the side | \`NavigationMenu\` / \`NavigationMenu orientation="vertical"\` |

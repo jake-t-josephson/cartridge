@@ -47,7 +47,11 @@ export function BreadcrumbItem({ className, children, ...props }: BreadcrumbItem
     >
       {composeRenderProps(children, (content, { isCurrent }) => (
         <>
-          {content}
+          {isCurrent && typeof content === "string" ? (
+            <span aria-current="page">{content}</span>
+          ) : (
+            content
+          )}
           {!isCurrent && (
             <span className="ct-breadcrumb__sep" aria-hidden="true">
               /

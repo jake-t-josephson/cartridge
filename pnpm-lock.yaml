@@ -111,6 +111,9 @@ importers:
 
   packages/cartridge:
     dependencies:
+      '@internationalized/date':
+        specifier: ^3.12.4
+        version: 3.12.4
       lucide-react:
         specifier: ^1.0.0
         version: 1.82.0(@types/react@19.3.3)(react@19.3.1)

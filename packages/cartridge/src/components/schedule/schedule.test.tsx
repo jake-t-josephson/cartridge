@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { UIProvider } from "../../provider/ui-provider";
 import { monthWeeks, placeDay, weekOf } from "./layout";
 import { Schedule, ScheduleList, ScheduleMonth } from "./schedule";
 
@@ -50,7 +51,7 @@ it("opens items, ticks tasks and adds at an hour", async () => {
   const [onAction, onDoneChange, onAdd] = [vi.fn(), vi.fn(), vi.fn()];
   render(
     <Schedule
-      label="Week"
+      aria-label="Week"
       days={["2027-01-12"]}
       items={[
         at("Dentist", "12:00", "13:00"),
@@ -66,7 +67,7 @@ it("opens items, ticks tasks and adds at an hour", async () => {
   await user.click(screen.getByRole("checkbox", { name: "Done: Plants" }));
   expect(onDoneChange).toHaveBeenCalledWith("p", true);
   await user.click(
-    screen.getByRole("button", { name: "Add on Tuesday, January 12 at 3 PM" }),
+    screen.getByRole("button", { name: "Add on Tuesday, January 12, 3 PM" }),
   );
   expect(onAdd).toHaveBeenCalledWith("2027-01-12", "15:00");
 });
@@ -75,7 +76,7 @@ it("folds a full day into a count that opens it", async () => {
   const onDayAction = vi.fn();
   render(
     <ScheduleMonth
-      label="January"
+      aria-label="January"
       month="2027-01"
       items={["a", "b", "c", "d"].map((id) => at(id, "09:00"))}
       onAction={vi.fn()}
@@ -92,7 +93,7 @@ it("opens the day from anywhere in it when items don't open", async () => {
   const onDayAction = vi.fn();
   render(
     <ScheduleMonth
-      label="January"
+      aria-label="January"
       month="2027-01"
       items={[at("Dentist", "09:00")]}
       onDayAction={onDayAction}
@@ -109,7 +110,7 @@ it("lists days with times on a 24-hour clock", async () => {
   const onAction = vi.fn();
   render(
     <ScheduleList
-      label="Next days"
+      aria-label="Next days"
       days={["2027-01-12", "2027-01-13"]}
       items={[at("Dinner", "19:00", "20:30", { detail: "Corner Cafe" })]}
       isTwentyFourHour
@@ -137,11 +138,11 @@ describe("marking a stretch of time", () => {
   });
   function open() {
     const onAdd = vi.fn();
-    render(<Schedule label="Day" days={["2027-01-12"]} items={[]} onAdd={onAdd} />);
+    render(<Schedule aria-label="Day" days={["2027-01-12"]} items={[]} onAdd={onAdd} />);
     const day = screen.getByRole("group", { name: "Tuesday, January 12, by hour" });
     day.getBoundingClientRect = () => ({ top: 0, height: 1440 }) as DOMRect;
     const slot = screen.getByRole("button", {
-      name: "Add on Tuesday, January 12 at 3 PM",
+      name: "Add on Tuesday, January 12, 3 PM",
     });
     return { onAdd, slot };
   }
@@ -199,7 +200,7 @@ describe("marking a stretch of time", () => {
 
 it("folds a long list without hours, and opens it", async () => {
   const items = ["a", "b", "c", "d"].map((id) => ({ id, title: id, date: "2027-01-12" }));
-  render(<Schedule label="Day" days={["2027-01-12"]} items={items} maxItems={3} />);
+  render(<Schedule aria-label="Day" days={["2027-01-12"]} items={items} maxItems={3} />);
   expect(screen.queryByRole("button", { name: "c" })).toBeNull();
   await userEvent.click(
     screen.getByRole("button", { name: "+2 more on Tuesday, January 12" }),
@@ -209,4 +210,14 @@ it("folds a long list without hours, and opens it", async () => {
     screen.getByRole("button", { name: "Show everything without an hour" }),
   );
   expect(screen.queryByRole("button", { name: "d" })).toBeNull();
+});
+
+it("writes days in the app's language", () => {
+  render(
+    <UIProvider locale="es" strings={{ addLabel: "Añadir el" }}>
+      <ScheduleMonth aria-label="Mes" month="2027-01" items={[]} onDayAction={() => {}} />
+    </UIProvider>,
+  );
+  expect(screen.getAllByRole("columnheader")[0]!.getAttribute("abbr")).toBe("domingo");
+  expect(screen.getByRole("button", { name: /^viernes, 1 de enero/ })).toBeTruthy();
 });

@@ -44,7 +44,7 @@
   .ct-editor-menu {
     position: fixed;
     left: var(--ct-x, 0);
-    z-index: 100;
+    z-index: var(--ct-z-overlay);
     inset-block-start: var(--ct-y, 0);
     padding-block: var(--ct-space-1);
   }
