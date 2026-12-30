@@ -186,12 +186,15 @@ it("names icons, and lets a button stand among links", async () => {
       <NavigationMenuItem href="/loot" aria-label="Loot">
         L
       </NavigationMenuItem>
-      <NavigationMenuItem aria-label="New page" onPress={onPress}>
+      <NavigationMenuItem aria-label="New page" aria-current="page" onPress={onPress}>
         +
       </NavigationMenuItem>
     </NavigationMenu>,
   );
   expect(screen.getByRole("link", { name: "Loot" }).getAttribute("href")).toBe("/loot");
+  expect(
+    screen.getByRole("button", { name: "New page" }).getAttribute("aria-current"),
+  ).toBe("page");
   await userEvent.click(screen.getByRole("button", { name: "New page" }));
   expect(onPress).toHaveBeenCalledTimes(1);
 });
