@@ -230,6 +230,11 @@ it("keeps a drawing from its own corner", () =>
     ],
   }));
 
+it("keeps the shape of a line drawn slowly", () => {
+  const slow = Array.from({ length: 101 }, (_, i): [number, number] => [i, 0]);
+  expect(drawingFrom(slow).points.length).toBeGreaterThan(30);
+});
+
 it("shows its shapes, and says nothing until something changes", () => {
   vi.stubGlobal(
     "ResizeObserver",

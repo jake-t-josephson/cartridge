@@ -247,11 +247,14 @@ function around(ring: number) {
 }
 
 export function thin(points: [number, number][], distance = 3): [number, number][] {
-  return points.filter((point, index) => {
-    if (index === 0 || index === points.length - 1) return true;
-    const before = points[index - 1]!;
-    return Math.hypot(point[0] - before[0], point[1] - before[1]) >= distance;
+  const kept: [number, number][] = [];
+  points.forEach((point, index) => {
+    const last = kept.at(-1);
+    const isEnd = !last || index === points.length - 1;
+    if (isEnd || Math.hypot(point[0] - last[0], point[1] - last[1]) >= distance)
+      kept.push(point);
   });
+  return kept;
 }
 
 export function drawingFrom(points: [number, number][]) {

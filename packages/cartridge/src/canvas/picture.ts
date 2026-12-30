@@ -5,6 +5,15 @@ import type { CanvasValue } from "./value";
 const EDGE = 32;
 const MOST = 8000;
 
+const LINES = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap"];
+
+function keepLines(board: HTMLElement) {
+  for (const path of board.querySelectorAll("path, polyline")) {
+    const look = getComputedStyle(path);
+    for (const name of LINES) path.setAttribute(name, look.getPropertyValue(name));
+  }
+}
+
 /**
  * Turns what's on an open `Canvas` into a PNG, however far it stretches. Give it the canvas's
  * element, from its `ref`, and its newest value. Gives `null` when nothing is on it.
@@ -15,6 +24,7 @@ export async function canvasToPicture(
 ): Promise<Blob | null> {
   const board = element.querySelector<HTMLElement>(".react-flow__viewport");
   if (!board || shapes.length === 0) return null;
+  keepLines(board);
   const { x, y, width, height } = getNodesBounds(
     shapes.map((shape) => ({
       ...shape,
