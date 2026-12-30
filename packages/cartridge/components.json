@@ -8911,8 +8911,7 @@
         "name": "shouldFocusOnOpen",
         "type": "boolean",
         "isRequired": false,
-        "description": "Puts the cursor in it as soon as it appears",
-        "default": "false"
+        "description": "Puts the cursor in it as soon as it appears"
       }
     ]
   },

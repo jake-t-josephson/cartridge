@@ -3028,7 +3028,7 @@ arrow moves a block. For a short plain note use `TextArea`.
 - `onAddImage?`: `(file: File) => Promise<string>` — Saves an image someone adds, and returns the address to keep in the page. Without it people can't add images. If it fails, tell them why.
 - `onLoadImage?`: `(src: string) => Promise<string>` — Turns an address from `onAddImage` into one the browser can open, for private images
 - `isReadOnly?`: `boolean`, default `false` — Shows the text without letting anyone change it
-- `shouldFocusOnOpen?`: `boolean`, default `false` — Puts the cursor in it as soon as it appears
+- `shouldFocusOnOpen?`: `boolean` — Puts the cursor in it as soon as it appears
 
 ```tsx
 <Editor

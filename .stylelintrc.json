@@ -4,7 +4,7 @@
     "declaration-no-important": true,
     "selector-max-id": 0,
     "selector-max-specificity": null,
-    "selector-class-pattern": "^ct-[a-z][a-z0-9-]*(__[a-z][a-z0-9-]*)?(--[a-z0-9-]+)?$|^(ProseMirror|prosemirror|tiptap|react-flow|lucide|is-|selected|selectedCell|connect|tableWrapper|column-resize).*",
+    "selector-class-pattern": "^ct-[a-z][a-z0-9-]*(__[a-z][a-z0-9-]*)?(--[a-z0-9-]+)?$|^(ProseMirror|prosemirror|tiptap|react-flow|lucide|visx|is-|selected|selectedCell|connect|tableWrapper|column-resize).*",
     "custom-property-pattern": null,
     "color-no-hex": [
       true,

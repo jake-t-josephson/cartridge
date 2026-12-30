@@ -53,7 +53,7 @@ const letterFor = (code: number) =>
 const decode = (text: string) =>
   text.replace(
     /&(?:#x([\da-f]{1,6})|#(\d{1,7})|([a-z]{2,6}));/gi,
-    (all, hex, code, name) =>
+    (all: string, hex?: string, code?: string, name = "") =>
       hex
         ? letterFor(parseInt(hex, 16))
         : code
@@ -139,7 +139,7 @@ const cellsOf = (line: string) =>
 
 const startsTable = (lines: string[], i: number) =>
   lines[i]!.includes("|") &&
-  lines[i + 1]?.includes("|") === true &&
+  (lines[i + 1] ?? "").includes("|") &&
   TABLE_LINE.test(lines[i + 1]!);
 
 const startsBlock = (lines: string[], i: number) => {
