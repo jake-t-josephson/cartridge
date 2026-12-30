@@ -2123,7 +2123,7 @@
         "name": "lastDigits",
         "type": "string | null",
         "isRequired": false,
-        "description": "The last digits only. There is no prop for a full number, so one is never shown."
+        "description": "The last four digits. Anything before them is cut off, so a full number is never shown."
       },
       {
         "name": "holder",
@@ -5551,7 +5551,7 @@
         "name": "isTwentyFourHour",
         "type": "boolean",
         "isRequired": false,
-        "description": "Writes 19:00 instead of 7 PM"
+        "description": "Writes 19:00 instead of 7 PM. Defaults to what the language does."
       }
     ]
   },
@@ -5609,7 +5609,7 @@
         "name": "isTwentyFourHour",
         "type": "boolean",
         "isRequired": false,
-        "description": "Writes 19:00 instead of 7 PM"
+        "description": "Writes 19:00 instead of 7 PM. Defaults to what the language does."
       }
     ]
   },
@@ -5674,6 +5674,12 @@
         "description": "\"YYYY-MM-DD\". Defaults to the clock."
       },
       {
+        "name": "firstDayOfWeek",
+        "type": "\"sun\" | \"mon\" | \"tue\" | \"wed\" | \"thu\" | \"fri\" | \"sat\"",
+        "isRequired": false,
+        "description": "The first day of the week. Defaults to the language's own, as in `Calendar`."
+      },
+      {
         "name": "onAction",
         "type": "(id: string) => void",
         "isRequired": false,
@@ -5695,7 +5701,7 @@
         "name": "isTwentyFourHour",
         "type": "boolean",
         "isRequired": false,
-        "description": "Writes 19:00 instead of 7 PM"
+        "description": "Writes 19:00 instead of 7 PM. Defaults to what the language does."
       }
     ]
   },
@@ -7953,6 +7959,18 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The\nbrowser's own search doesn't find the rest, so offer a `SearchField`."
+      },
+      {
+        "name": "onLoadMore",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Gets the next rows as people near the end. Leave it out when there are no more."
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Shows a spinner after the last row while more are on their way"
       }
     ]
   },
@@ -7960,7 +7978,7 @@
     "name": "TreeItem",
     "group": "tree",
     "from": "@longplay/cartridge",
-    "description": "One item in a `Tree`. Nest `TreeItem`s inside it. `textValue` is its plain name.",
+    "description": "One item in a `Tree`. Nest `TreeItem`s inside it, or a `Collection` of them from\n`react-aria-components`. `textValue` is its plain name.",
     "example": "<Tree aria-label=\"Categories\">\n  <TreeItem id=\"food\" textValue=\"Food\">Food</TreeItem>\n</Tree>",
     "moreExamples": [],
     "props": [
@@ -8377,9 +8395,9 @@
       },
       {
         "name": "y",
-        "type": "(d: D) => number",
+        "type": "(d: D) => number | null",
         "isRequired": true,
-        "description": "Reads the value of a point"
+        "description": "Reads the value of a point. Null leaves a gap."
       },
       {
         "name": "color",
@@ -8707,6 +8725,12 @@
         "type": "string",
         "isRequired": false,
         "description": "\"YYYY-MM-DD\" to outline"
+      },
+      {
+        "name": "firstDayOfWeek",
+        "type": "\"sun\" | \"mon\" | \"tue\" | \"wed\" | \"thu\" | \"fri\" | \"sat\"",
+        "isRequired": false,
+        "description": "The first day of the week. Defaults to the language's own, as in `Calendar`."
       },
       {
         "name": "showValue",

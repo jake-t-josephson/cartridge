@@ -1,5 +1,6 @@
 import type { Tone } from "../../vocabulary";
 import { chartColor } from "./chart-colors";
+import { known } from "./known";
 
 /** One set of values in a chart. The same shape for bars and lines. */
 export interface ChartSeries<D> {
@@ -27,5 +28,9 @@ export function resolveSeries<D>(
   y: ChartSeries<D>["y"] | undefined,
 ): ColoredSeries<D>[] {
   const list: ChartSeries<D>[] = series ?? (y ? [{ key: "value", label: "", y }] : []);
-  return list.map((s, i) => ({ ...s, color: s.color ?? chartColor(i) }));
+  return list.map((s, i) => ({
+    ...s,
+    y: (d) => known(s.y(d)),
+    color: s.color ?? chartColor(i),
+  }));
 }

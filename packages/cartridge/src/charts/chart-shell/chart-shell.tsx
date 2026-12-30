@@ -1,5 +1,6 @@
 import {
   useState,
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
@@ -7,6 +8,10 @@ import {
 } from "react";
 import { ChartFrame, type ChartFrameRenderProps } from "../chart-frame/chart-frame";
 import type { Margin } from "../_utils/margin";
+import { cx } from "../../utils/cx";
+
+/** What every chart passes on to its outer element. Internal: charts extend it. */
+export type ChartElementProps = Omit<ComponentProps<"div">, "children" | "onSelect">;
 
 export interface LegendItem {
   label: string;
@@ -42,7 +47,7 @@ interface TrackHandlers {
   onPointerCancel: PointerHandler;
 }
 
-interface ChartShellProps {
+interface ChartShellProps extends ChartElementProps {
   "aria-label": string;
   isSensitive?: boolean;
   /** In pixels. The width follows the space there is. */
@@ -77,14 +82,21 @@ export function ChartShell({
   overlay,
   onSelect,
   children,
+  className,
+  onKeyDown,
+  onBlur,
+  onPointerLeave,
+  ...props
 }: ChartShellProps) {
   const [position, setActive] = useState<number | null>(null);
   const active = position !== null && position < count ? position : null;
 
-  function track(indexAt: (left: number) => number): TrackHandlers {
+  function track(width: number, indexAt: (left: number) => number): TrackHandlers {
     const read: PointerHandler = (e) => {
       const left = e.clientX - e.currentTarget.getBoundingClientRect().left;
-      setActive(Math.min(count - 1, Math.max(0, indexAt(left))));
+      const drawn = e.currentTarget.ownerSVGElement?.getBoundingClientRect().width;
+      const scale = drawn ? drawn / width : 1;
+      setActive(Math.min(count - 1, Math.max(0, indexAt(left / scale))));
     };
     const lift: PointerHandler = (e) => {
       if (e.pointerType !== "mouse") setActive(null);
@@ -98,7 +110,7 @@ export function ChartShell({
   }
 
   function handleKeyDown(e: KeyboardEvent) {
-    if (count === 0) return;
+    if (count === 0 || e.altKey || e.ctrlKey || e.metaKey) return;
     const last = count - 1;
     const moves: Record<string, number | null> = {
       ArrowRight: active === null ? 0 : Math.min(last, active + 1),
@@ -120,14 +132,26 @@ export function ChartShell({
 
   return (
     <div
-      className="ct-chart"
+      {...props}
+      className={cx("ct-chart", className)}
       data-sensitive={isSensitive || undefined}
       role="group"
-      aria-label={`${label}. Use the left and right arrow keys to read values.`}
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      onBlur={() => setActive(null)}
-      onPointerLeave={() => setActive(null)}
+      aria-label={
+        count > 0 ? `${label}. Use the left and right arrow keys to read values.` : label
+      }
+      tabIndex={count > 0 ? 0 : undefined}
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        if (!e.defaultPrevented) handleKeyDown(e);
+      }}
+      onBlur={(e) => {
+        onBlur?.(e);
+        setActive(null);
+      }}
+      onPointerLeave={(e) => {
+        onPointerLeave?.(e);
+        setActive(null);
+      }}
     >
       <ChartFrame
         height={height}
@@ -149,11 +173,18 @@ export function ChartShell({
       >
         {(frame) =>
           frame.innerWidth > 0 && frame.innerHeight > 0 && count > 0
-            ? children({ ...frame, active, setActive, track })
+            ? children({
+                ...frame,
+                active,
+                setActive,
+                track: (indexAt) => track(frame.width, indexAt),
+              })
             : null
         }
       </ChartFrame>
-      {legend && legend.length > 0 && <Legend items={legend} />}
+      {legend?.some((item) => item.label) && (
+        <Legend items={legend.filter((item) => item.label)} />
+      )}
       <div role="status" className="ct-visually-hidden">
         {active !== null && spoken(readout(active))}
       </div>
@@ -181,8 +212,8 @@ function ReadoutBox({
       style={{ "--ct-x": `${x}px`, "--ct-y": `${y}px` } as CSSProperties}
     >
       <div className="ct-chart-tooltip__label">{title}</div>
-      {rows.map((r) => (
-        <div key={r.label} className="ct-chart-tooltip__row">
+      {rows.map((r, i) => (
+        <div key={i} className="ct-chart-tooltip__row">
           {r.color && (
             <span
               className="ct-chart-tooltip__swatch"
@@ -200,8 +231,8 @@ function ReadoutBox({
 function Legend({ items }: { items: LegendItem[] }) {
   return (
     <div className="ct-chart-legend">
-      {items.map((s) => (
-        <div key={s.label} className="ct-chart-legend__item">
+      {items.map((s, i) => (
+        <div key={i} className="ct-chart-legend__item">
           <span
             className="ct-chart-legend__swatch"
             data-dashed={s.isDashed || undefined}

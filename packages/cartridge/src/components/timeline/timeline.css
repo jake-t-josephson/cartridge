@@ -92,6 +92,14 @@
     border-end-end-radius: 0;
   }
 
+  .ct-timeline__bar:dir(rtl) {
+    background-position: 100% 0;
+  }
+
+  .ct-timeline__bar[data-open]:dir(rtl) {
+    mask-image: linear-gradient(to left, black 40%, transparent);
+  }
+
   .ct-timeline__mark {
     position: absolute;
     transform: translateX(-50%) rotate(45deg);
@@ -100,6 +108,10 @@
     background-color: var(--ct-fg);
     inline-size: 14px;
     block-size: 14px;
+  }
+
+  .ct-timeline__mark:dir(rtl) {
+    transform: translateX(50%) rotate(45deg);
   }
 
   @container ct-timeline (max-width: 560px) {

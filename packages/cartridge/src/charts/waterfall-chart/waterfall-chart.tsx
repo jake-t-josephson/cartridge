@@ -2,15 +2,16 @@ import { scaleBand, scaleLinear } from "@visx/scale";
 import { AxisBottom, AxisLeft } from "@visx/axis";
 import { GridRows } from "@visx/grid";
 import { Group } from "@visx/group";
-import type { ChartFrameRenderProps } from "../chart-frame/chart-frame";
-import { ChartShell } from "../chart-shell/chart-shell";
+import type { ChartSpace } from "../chart-frame/chart-frame";
+import { ChartShell, type ChartElementProps } from "../chart-shell/chart-shell";
 import { chartColor, CHART_AXIS, CHART_GRID } from "../_utils/chart-colors";
-import { domainWithZero } from "../_utils/scales";
+import { axisMargin } from "../_utils/margin";
+import { domainWithZero, shorten } from "../_utils/scales";
 import { waterfallBars, type WaterfallStep } from "../_utils/waterfall";
 
 export type { WaterfallStep };
 
-export interface WaterfallChartProps {
+export interface WaterfallChartProps extends ChartElementProps {
   /** Changes in order. Add `{ label, isTotal: true }` wherever the running total should show. */
   data: WaterfallStep[];
   /** Names the chart for screen readers */
@@ -57,13 +58,14 @@ export function WaterfallChart({
   formatY = String,
   formatValue = formatY,
   numTicksY = 4,
+  ...props
 }: WaterfallChartProps) {
   const bars = waterfallBars(data);
   const ids = bars.map((_, i) => String(i));
   const signed = (kind: string, v: number, format: (v: number) => string) =>
     kind === "total" ? format(v) : `${v < 0 ? "−" : "+"}${format(Math.abs(v))}`;
 
-  const scales = ({ innerWidth, innerHeight }: ChartFrameRenderProps) => ({
+  const scales = ({ innerWidth, innerHeight }: ChartSpace) => ({
     band: scaleBand({ domain: ids, range: [0, innerWidth], padding: 0.25 }),
     yScale: scaleLinear({
       domain: domainWithZero(bars.flatMap((b) => [b.start, b.end])),
@@ -74,10 +76,16 @@ export function WaterfallChart({
 
   return (
     <ChartShell
+      {...props}
       isSensitive={isSensitive}
       aria-label={label}
       height={height}
-      margin={{ top: 24 }}
+      margin={{
+        top: 24,
+        left: axisMargin(
+          scales({ innerWidth: 1, innerHeight: 1 }).yScale.ticks(numTicksY).map(formatY),
+        ),
+      }}
       count={bars.length}
       readout={(i) => {
         const b = bars[i]!;
@@ -107,8 +115,6 @@ export function WaterfallChart({
         const { innerWidth, innerHeight, margin } = frame;
         const { band, yScale } = scales(frame);
         const room = Math.floor(band.step() / CHAR_WIDTH);
-        const short = (s: string) =>
-          s.length <= room ? s : `${s.slice(0, Math.max(1, room - 1)).trimEnd()}…`;
 
         return (
           <Group left={margin.left} top={margin.top}>
@@ -133,7 +139,7 @@ export function WaterfallChart({
               axisClassName="ct-chart-axis"
               stroke={CHART_AXIS}
               tickStroke={CHART_AXIS}
-              tickFormat={(v) => short(bars[Number(v)]!.label)}
+              tickFormat={(v) => shorten(bars[Number(v)]!.label, room)}
             />
             {bars.map((b, i) => {
               const left = band(ids[i]!) ?? 0;
@@ -161,7 +167,7 @@ export function WaterfallChart({
                       className="ct-chart-connector"
                     />
                   )}
-                  {text.length <= room && (
+                  {text.length < room && (
                     <text
                       x={left + band.bandwidth() / 2}
                       y={top - 6}

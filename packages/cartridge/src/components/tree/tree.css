@@ -30,6 +30,10 @@
     font-weight: var(--ct-weight-strong);
   }
 
+  .ct-tree__content {
+    overflow-wrap: anywhere;
+  }
+
   .ct-tree__content > .ct-text {
     min-inline-size: 0;
   }
@@ -60,6 +64,10 @@
 
   .ct-tree__item[data-expanded] .ct-tree__chevron {
     rotate: 90deg;
+  }
+
+  .ct-tree__item:not([data-expanded]) .ct-tree__chevron:dir(rtl) {
+    rotate: 180deg;
   }
 
   .ct-tree__item:not([data-has-child-items]) .ct-tree__chevron {

@@ -1,6 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { Link } from "react-aria-components";
+import { cx } from "../../utils/cx";
 import { chartColor } from "../_utils/chart-colors";
+import { known } from "../_utils/known";
 
 export interface BarListItem {
   label: string;
@@ -15,7 +17,7 @@ export interface BarListItem {
   href?: string;
 }
 
-export interface BarListProps {
+export interface BarListProps extends Omit<ComponentProps<"ul">, "children"> {
   /** What to draw */
   data: BarListItem[];
   /** Names the chart for screen readers */
@@ -65,30 +67,36 @@ export function BarList({
   formatDetail,
   maxValue,
   isFilled = false,
+  className,
+  style,
+  ...props
 }: BarListProps) {
   const full =
-    maxValue ?? Math.max(0, ...data.map((d) => Math.max(d.value, d.target ?? 0)));
+    maxValue ??
+    Math.max(0, ...data.flatMap((d) => [known(d.value) ?? 0, known(d.target) ?? 0]));
   const pct = (v: number) =>
     `${full > 0 ? Math.min(100, Math.max(0, (v / full) * 100)) : 0}%`;
 
   return (
     <ul
-      className="ct-bar-list"
+      {...props}
+      className={cx("ct-bar-list", className)}
       data-filled={isFilled || undefined}
       data-sensitive={isSensitive || undefined}
       aria-label={label}
-      style={{ "--ct-swatch": color } as CSSProperties}
+      style={{ ...style, "--ct-swatch": color } as CSSProperties}
     >
-      {data.map((d) => {
-        const target = isFilled ? 0 : (d.target ?? 0);
-        const over = target > 0 ? d.value - target : 0;
+      {data.map((d, i) => {
+        const value = known(d.value);
+        const target = isFilled ? null : known(d.target);
+        const over = target === null ? 0 : (value ?? 0) - target;
         const text =
-          target > 0
+          target !== null
             ? `of ${formatValue(target)}${over > 0 ? `, ${formatValue(over)} over` : ""}`
             : formatDetail?.(d);
         return (
           <li
-            key={d.label}
+            key={i}
             className="ct-bar-list__row"
             style={d.color ? ({ "--ct-swatch": d.color } as CSSProperties) : undefined}
           >
@@ -104,22 +112,25 @@ export function BarList({
               )}
             </span>
             <span className="ct-bar-list__text">
-              <span className="ct-bar-list__value">{formatValue(d.value)}</span> {text}
+              <span className="ct-bar-list__value">
+                {value === null ? "—" : formatValue(value)}
+              </span>{" "}
+              {text}
             </span>
             <span
               className="ct-bar-list__track"
               aria-hidden="true"
               style={
                 {
-                  "--ct-fill": pct(over > 0 ? target : d.value),
+                  "--ct-fill": pct(over > 0 ? target! : (value ?? 0)),
                   "--ct-over": pct(Math.max(0, over)),
-                  "--ct-target": pct(target),
+                  "--ct-target": pct(target ?? 0),
                 } as CSSProperties
               }
             >
               <span className="ct-bar-list__fill" />
               {over > 0 && <span className="ct-bar-list__over" />}
-              {target > 0 && <span className="ct-bar-list__target" />}
+              {target !== null && <span className="ct-bar-list__target" />}
             </span>
           </li>
         );

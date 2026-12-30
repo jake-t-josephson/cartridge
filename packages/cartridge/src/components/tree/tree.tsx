@@ -41,18 +41,6 @@ export interface TreeProps<T extends object>
  *     <TreeItem id="coffee" textValue="Coffee">Coffee</TreeItem>
  *   </TreeItem>
  * </Tree>
- *
- * @example
- * <Tree aria-label="Pages" items={[{ id: "home", pages: [{ id: "car" }] }]}>
- *   {(page) => (
- *     <TreeItem id={page.id} textValue={page.id}>
- *       {page.id}
- *       <Collection items={page.pages}>
- *         {(inner) => <TreeItem id={inner.id} textValue={inner.id}>{inner.id}</TreeItem>}
- *       </Collection>
- *     </TreeItem>
- *   )}
- * </Tree>
  */
 export function Tree<T extends object>({
   isVirtualized,

@@ -1,8 +1,11 @@
-import type { CSSProperties } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 import { Button, useLocale } from "react-aria-components";
+import { cx } from "../../utils/cx";
+import { known } from "../_utils/known";
 import { monthGrid } from "../_utils/month-grid";
+import { weekDays, weekStart, type WeekDay } from "../_utils/week";
 
-export interface CalendarHeatmapProps {
+export interface CalendarHeatmapProps extends Omit<ComponentProps<"table">, "children"> {
   /** "YYYY-MM" */
   month: string;
   /** Amount per "YYYY-MM-DD". Missing days are blank. */
@@ -17,6 +20,8 @@ export interface CalendarHeatmapProps {
   maxValue?: number;
   /** "YYYY-MM-DD" to outline */
   today?: string;
+  /** The first day of the week. Defaults to the language's own, as in `Calendar`. */
+  firstDayOfWeek?: WeekDay;
   /** Prints each amount under its day. Turn off when the shade says enough. */
   showValue?: boolean;
   /** Makes days with an amount pressable, to open what is behind it. Gets "YYYY-MM-DD". */
@@ -24,8 +29,6 @@ export interface CalendarHeatmapProps {
   /** Blurs the amounts while `UIProvider` has `isPrivate` */
   isSensitive?: boolean;
 }
-
-const A_WEEK = Array.from({ length: 7 }, (_, n) => new Date(2027, 0, 10 + n));
 
 const dayName = (date: string, locale: string) =>
   new Date(`${date}T00:00`).toLocaleDateString(locale, {
@@ -67,28 +70,33 @@ export function CalendarHeatmap({
   today,
   showValue = true,
   onAction,
+  firstDayOfWeek,
+  className,
+  style,
+  ...props
 }: CalendarHeatmapProps) {
   const { locale } = useLocale();
-  const weeks = monthGrid(month);
+  const start = weekStart(locale, firstDayOfWeek);
+  const weeks = monthGrid(month, start);
+  const amountOn = (date: string) => known(data[date]) ?? 0;
   const biggest =
-    maxValue ?? Math.max(0, ...weeks.flat().map((d) => (d ? (data[d] ?? 0) : 0)));
+    maxValue ?? Math.max(0, ...weeks.flat().map((d) => (d ? amountOn(d) : 0)));
 
   return (
     <table
-      className="ct-calendar-heatmap"
+      {...props}
+      className={cx("ct-calendar-heatmap", className)}
       data-sensitive={isSensitive || undefined}
-      style={{ "--ct-swatch": color } as CSSProperties}
+      style={{ ...style, "--ct-swatch": color } as CSSProperties}
     >
       <caption className="ct-visually-hidden">{label}</caption>
       <thead>
         <tr>
-          {A_WEEK.map((date) => date.toLocaleDateString(locale, { weekday: "long" })).map(
-            (d) => (
-              <th key={d} scope="col" abbr={d}>
-                {d.slice(0, 3)}
-              </th>
-            ),
-          )}
+          {weekDays(locale, start).map(({ long, short }) => (
+            <th key={long} scope="col" abbr={long}>
+              {short}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -96,11 +104,9 @@ export function CalendarHeatmap({
           <tr key={w}>
             {week.map((date, i) => {
               if (!date) return <td key={i} data-outside="" />;
-              const value = data[date];
+              const value = amountOn(date);
               const strength =
-                biggest > 0
-                  ? Math.sqrt(Math.min(1, Math.max(0, value ?? 0) / biggest))
-                  : 0;
+                biggest > 0 ? Math.sqrt(Math.min(1, Math.max(0, value) / biggest)) : 0;
               const cell = {
                 className: "ct-calendar-heatmap__cell",
                 style: {
@@ -115,6 +121,9 @@ export function CalendarHeatmap({
                       <span className="ct-calendar-heatmap__value">
                         {value ? formatValue(value) : ""}
                       </span>
+                    )}
+                    {!showValue && !onAction && value !== 0 && (
+                      <span className="ct-visually-hidden"> {formatValue(value)}</span>
                     )}
                   </>
                 ),

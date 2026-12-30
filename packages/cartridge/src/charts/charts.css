@@ -4,6 +4,7 @@
     inline-size: 100%;
     overflow: hidden;
     touch-action: pan-y;
+    direction: ltr;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -342,6 +343,10 @@
     background-color: var(--ct-swatch);
     inline-size: var(--ct-space-3);
     block-size: var(--ct-space-3);
+  }
+
+  .ct-donut__label {
+    overflow-wrap: anywhere;
   }
 
   .ct-donut__label,
