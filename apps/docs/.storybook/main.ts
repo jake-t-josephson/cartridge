@@ -16,10 +16,6 @@ const config: StorybookConfig = {
     autodocs: "tag",
   },
   viteFinal: async (viteConfig, { configDir }) => {
-    // Resolve cartridge from source — avoids needing a dist build in CI.
-    // configDir is .storybook/, cartridge src is ../../../packages/cartridge/src.
-    // Subpath aliases must come BEFORE the main entry alias or Vite will
-    // append the subpath suffix onto the aliased file path (e.g. index.ts/styles.css).
     const pkgSrc = path.resolve(configDir, "../../../packages/cartridge/src");
     const existing = Array.isArray(viteConfig.resolve?.alias)
       ? viteConfig.resolve.alias
@@ -30,15 +26,26 @@ const config: StorybookConfig = {
 
     viteConfig.resolve ??= {};
     viteConfig.resolve.alias = [
-      { find: "@jake-t-josephson/cartridge/styles.css", replacement: path.join(pkgSrc, "styles/index.css") },
-      { find: "@jake-t-josephson/cartridge/tokens.css", replacement: path.join(pkgSrc, "styles/tokens.css") },
-      { find: "@jake-t-josephson/cartridge/fonts.css",  replacement: path.join(pkgSrc, "styles/fonts.css") },
-      { find: "@jake-t-josephson/cartridge/charts",     replacement: path.join(pkgSrc, "charts/index.ts") },
-      { find: "@jake-t-josephson/cartridge",            replacement: path.join(pkgSrc, "index.ts") },
+      {
+        find: "@longplay/cartridge/styles.css",
+        replacement: path.join(pkgSrc, "styles/index.css"),
+      },
+      {
+        find: "@longplay/cartridge/tokens.css",
+        replacement: path.join(pkgSrc, "styles/tokens.css"),
+      },
+      {
+        find: "@longplay/cartridge/fonts.css",
+        replacement: path.join(pkgSrc, "styles/fonts.css"),
+      },
+      {
+        find: "@longplay/cartridge/charts",
+        replacement: path.join(pkgSrc, "charts/index.ts"),
+      },
+      { find: "@longplay/cartridge", replacement: path.join(pkgSrc, "index.ts") },
       ...existing,
     ];
 
-    // GitHub Pages serves from /cartridge/
     if (process.env.NODE_ENV === "production") {
       viteConfig.base = "/cartridge/";
     }

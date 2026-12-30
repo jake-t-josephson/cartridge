@@ -15,6 +15,9 @@ export function chartColor(index: number): string {
   return CHART_COLORS[index % CHART_COLORS.length] ?? "var(--ct-chart-1)";
 }
 
+/** Colour of grid lines, for a custom `ChartFrame`. */
 export const CHART_GRID = "var(--ct-chart-grid)";
+/** Colour of axis lines, for a custom `ChartFrame`. */
 export const CHART_AXIS = "var(--ct-chart-axis)";
+/** Colour for marks that should recede, for a custom `ChartFrame`. */
 export const CHART_MUTED = "var(--ct-chart-muted)";

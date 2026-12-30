@@ -1,0 +1,97 @@
+@layer cartridge.components {
+  .ct-action-bar {
+    display: flex;
+    position: fixed;
+    justify-content: center;
+    z-index: var(--ct-z-bar);
+    transition:
+      translate var(--ct-dur-base) var(--ct-ease),
+      opacity var(--ct-dur-base) var(--ct-ease);
+    inset-block-end: 0;
+    inset-inline: 0;
+    padding: var(--ct-space-2) var(--ct-space-4)
+      calc(
+        max(var(--ct-space-4), env(safe-area-inset-bottom) - var(--ct-space-3)) +
+          var(--ct-shadow-offset)
+      );
+    pointer-events: none;
+    font-family: var(--ct-font-body);
+  }
+
+  @starting-style {
+    .ct-action-bar {
+      translate: 0 100%;
+      opacity: 0;
+    }
+  }
+
+  .ct-action-bar__tools {
+    display: flex;
+    align-items: center;
+    backdrop-filter: var(--ct-float-blur);
+    box-shadow: var(--ct-float-shadow);
+    border: var(--ct-float-border);
+    border-radius: var(--ct-float-radius);
+    background: var(--ct-float-bar);
+    padding: var(--ct-space-1);
+    max-inline-size: 100%;
+    min-block-size: 56px;
+    pointer-events: auto;
+    color: var(--ct-fg);
+  }
+
+  .ct-action-bar__count {
+    display: flex;
+    flex-direction: column;
+    margin-inline-end: var(--ct-space-2);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-sm);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ct-action-bar__detail {
+    color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-regular);
+    font-size: var(--ct-text-xs);
+  }
+
+  .ct-action-bar__tools > .ct-button {
+    min-block-size: 44px;
+  }
+
+  .ct-action-bar__count ~ .ct-button:not([data-icon-only]) {
+    padding-inline: var(--ct-space-3);
+  }
+
+  .ct-action-bar__count ~ .ct-button::before {
+    position: absolute;
+    inset-block: 25%;
+    inset-inline-start: 0;
+    border-inline-start: 1px solid var(--ct-rule);
+    content: "";
+  }
+
+  .ct-action-bar__count ~ .ct-button {
+    position: relative;
+  }
+
+  @media (min-width: 768px) {
+    body:has(> .ct-action-bar) .ct-app-shell__page {
+      padding-block-end: 88px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    body:has(> .ct-action-bar) .ct-app-shell__bar[data-bar="bottom"] {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ct-action-bar {
+      transition: none;
+    }
+  }
+}

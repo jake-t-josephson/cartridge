@@ -3,40 +3,50 @@ import {
   type RadioProps as RACRadioProps,
   RadioGroup as RACRadioGroup,
   type RadioGroupProps as RACRadioGroupProps,
-  Label,
-  FieldError,
-  Text,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import type { RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
-export interface RadioProps extends RACRadioProps {
-  children?: ReactNode;
-}
+export interface RadioProps extends RACRadioProps, RefAttributes<HTMLLabelElement> {}
 
+/**
+ * One choice in a `RadioGroup`.
+ *
+ * @example
+ * <RadioGroup label="Repeats">
+ *   <Radio value="monthly">Monthly</Radio>
+ * </RadioGroup>
+ */
 export function Radio({ className, children, ...props }: RadioProps) {
   return (
     <RACRadio
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-radio", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-radio", cls))}
     >
-      <span className="ct-radio__dot" aria-hidden="true" />
-      {children && <span className="ct-radio__label">{children}</span>}
+      {composeRenderProps(children, (content) => (
+        <>
+          <span className="ct-radio__dot" aria-hidden="true" />
+          {content && <span className="ct-radio__label">{content}</span>}
+        </>
+      ))}
     </RACRadio>
   );
 }
 
-export interface RadioGroupProps extends RACRadioGroupProps {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
-  children: ReactNode;
-  orientation?: "vertical" | "horizontal";
-}
+export interface RadioGroupProps
+  extends RACRadioGroupProps, FieldProps, RefAttributes<HTMLDivElement> {}
 
+/**
+ * Pick one from a few choices that should all be visible. For many, use `Select`.
+ *
+ * @example
+ * <RadioGroup label="Repeats" defaultValue="monthly" onChange={(value) => console.log(value)}>
+ *   <Radio value="weekly">Weekly</Radio>
+ *   <Radio value="monthly">Monthly</Radio>
+ * </RadioGroup>
+ */
 export function RadioGroup({
   label,
   description,
@@ -50,20 +60,17 @@ export function RadioGroup({
     <RACRadioGroup
       {...props}
       orientation={orientation}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-radio-group", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-radio-group", cls))}
     >
-      {label && <Label className="ct-field__label">{label}</Label>}
-      <div className="ct-radio-group__list" data-orientation={orientation}>
-        {children}
-      </div>
-      {description && (
-        <Text slot="description" className="ct-field__description">
-          {description}
-        </Text>
-      )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
+      {composeRenderProps(children, (content) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          <div className="ct-radio-group__list" data-orientation={orientation}>
+            {content}
+          </div>
+          <FieldHelp description={description} errorMessage={errorMessage} />
+        </>
+      ))}
     </RACRadioGroup>
   );
 }

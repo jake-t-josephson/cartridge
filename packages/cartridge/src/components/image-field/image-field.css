@@ -1,0 +1,26 @@
+@layer cartridge.components {
+  .ct-image-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-image-field > * {
+    max-inline-size: 100%;
+  }
+
+  .ct-image-field__image {
+    display: block;
+    border: var(--ct-box-w) solid var(--ct-box);
+    border-radius: var(--ct-radius-md);
+    max-block-size: 12rem;
+    object-fit: contain;
+  }
+
+  .ct-image-field__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ct-space-2);
+  }
+}

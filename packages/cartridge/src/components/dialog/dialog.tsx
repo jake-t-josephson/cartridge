@@ -1,90 +1,295 @@
 import {
+  Button,
   Dialog as RACDialog,
   type DialogProps as RACDialogProps,
   DialogTrigger as RACDialogTrigger,
   type DialogTriggerProps as RACDialogTriggerProps,
-  Modal as RACModal,
-  ModalOverlay,
   Heading,
-  Button,
+  Modal,
+  ModalOverlay,
+  type ModalOverlayProps,
   composeRenderProps,
 } from "react-aria-components";
-import { useContext } from "react";
-import { useScopeAttrs, StringsContext } from "../../provider/ui-provider";
-import type { ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  type PointerEvent,
+  type ReactNode,
+  type RefAttributes,
+} from "react";
+import { ChevronLeft, X } from "lucide-react";
+import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
-import { X } from "lucide-react";
+import { ShellSlots } from "../../utils/shell-slots";
+import { useOpenChange } from "../../utils/use-open-change";
+import { ButtonLookContext } from "../button/button";
 
-// ── DialogTrigger ─────────────────────────────────────────────────────────────
+export const InDialogContext = createContext(false);
+
+/** Keeps the `Dialog` right inside it open while it saves. */
+export const BusyContext = createContext(false);
+
+const DRAG_TO_CLOSE = 80;
+const NO_SLOTS = { actions: null, side: null };
+
+function useSheetDrag(isOn: boolean, close: () => void) {
+  const start = useRef<number | null>(null);
+  const panelOf = (e: PointerEvent<HTMLElement>) =>
+    e.currentTarget.closest<HTMLElement>(".ct-dialog-panel");
+  const distance = (e: PointerEvent) => Math.max(0, e.clientY - (start.current ?? 0));
+
+  function end(e: PointerEvent<HTMLElement>, isDone: boolean) {
+    if (start.current === null) return;
+    const panel = panelOf(e);
+    const isFar = isDone && distance(e) > DRAG_TO_CLOSE;
+    start.current = null;
+    panel?.removeAttribute("data-dragging");
+    if (isFar) close();
+    requestAnimationFrame(() => {
+      if (!panel?.hasAttribute("data-exiting")) panel?.style.removeProperty("--ct-drag");
+    });
+  }
+
+  return {
+    onPointerDown(e: PointerEvent<HTMLElement>) {
+      const handle = e.currentTarget.querySelector<HTMLElement>(".ct-dialog__handle");
+      if (!isOn || !e.isPrimary || !handle?.offsetParent) return;
+      if ((e.target as Element).closest("button")) return;
+      start.current = e.clientY;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      panelOf(e)?.setAttribute("data-dragging", "");
+    },
+    onPointerMove(e: PointerEvent<HTMLElement>) {
+      if (start.current === null) return;
+      panelOf(e)?.style.setProperty("--ct-drag", `${distance(e)}px`);
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => {
+      end(e, true);
+    },
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => {
+      end(e, false);
+    },
+  };
+}
+
+function DialogHeader({
+  title,
+  showClose,
+  isTitleHidden,
+  isDraggable,
+  isBusy,
+  onBack,
+  close,
+}: {
+  title: ReactNode;
+  showClose: boolean;
+  isTitleHidden: boolean;
+  isDraggable: boolean;
+  isBusy: boolean;
+  onBack?: () => void;
+  close: () => void;
+}) {
+  const strings = useContext(StringsContext);
+  const drag = useSheetDrag(isDraggable, close);
+  const header = useRef<HTMLDivElement>(null);
+  const step = useRef({ title, isDeeper: !!onBack });
+  useEffect(() => {
+    const isDeeper = !!onBack;
+    if (step.current.title === title && step.current.isDeeper === isDeeper) return;
+    step.current = { title, isDeeper };
+    if (document.activeElement !== document.body) return;
+    const dialog = header.current?.closest<HTMLElement>(".ct-dialog");
+    (dialog?.querySelector<HTMLElement>('[role="menu"]') ?? dialog)?.focus();
+  });
+  return (
+    <div
+      ref={header}
+      className="ct-dialog__header"
+      data-title-hidden={isTitleHidden || undefined}
+      {...drag}
+    >
+      {isDraggable && <div className="ct-dialog__handle" aria-hidden="true" />}
+      {onBack && (
+        <Button
+          aria-label={strings.backLabel}
+          className="ct-dialog__back"
+          onPress={onBack}
+        >
+          <ChevronLeft size={20} aria-hidden="true" />
+        </Button>
+      )}
+      <Heading slot="title" className="ct-dialog__title">
+        {title}
+      </Heading>
+      {showClose && (
+        <Button
+          slot="close"
+          aria-label={strings.closeLabel}
+          className="ct-dialog__close"
+          isDisabled={isBusy}
+        >
+          <X size={16} aria-hidden="true" />
+        </Button>
+      )}
+    </div>
+  );
+}
 
 export interface DialogTriggerProps extends RACDialogTriggerProps {
+  /** The button first, then the `Dialog` or `Popover` it opens */
   children: ReactNode;
 }
 
+/**
+ * Opens a `Dialog` or `Popover` when its button is pressed.
+ * Not needed when you control `Dialog` yourself with `isOpen`.
+ *
+ * @example
+ * <DialogTrigger>
+ *   <Button>Edit</Button>
+ *   <Dialog title="Edit account">Form goes here</Dialog>
+ * </DialogTrigger>
+ */
 export function DialogTrigger(props: DialogTriggerProps) {
   return <RACDialogTrigger {...props} />;
 }
 
-// ── Modal ─────────────────────────────────────────────────────────────────────
-
-export interface ModalProps {
-  children: ReactNode;
+export interface DialogProps
+  extends
+    RACDialogProps,
+    Pick<
+      ModalOverlayProps,
+      | "isOpen"
+      | "defaultOpen"
+      | "onOpenChange"
+      | "isDismissable"
+      | "isKeyboardDismissDisabled"
+    >,
+    RefAttributes<HTMLElement> {
+  /** Heading, and the name screen readers announce */
+  title: ReactNode;
+  /** The content, or a function that gets `close` */
+  children?: RACDialogProps["children"];
+  /** Closes on a press outside. On unless you turn it off. */
   isDismissable?: boolean;
-  isKeyboardDismissDisabled?: boolean;
+  /** `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard. */
+  placement?: "center" | "left" | "right" | "top" | "bottom";
+  /** Fills the screen on a phone, for something to stay on, such as a player. Its content can grow to fill it. A swipe down still closes it. */
+  isFullScreen?: boolean;
+  /** Leaves the title to screen readers and takes the X away, for a picture or a pass. Put a button that closes it in the content. */
+  isTitleHidden?: boolean;
+  /** Shows a Back button before the title, for a drawer whose content changes in steps */
+  onBack?: () => void;
+  /** The buttons at the end, or a function that gets `close`: the quiet one first, the main one last. For a form use `FormDialog`, which has them. */
+  actions?: ReactNode | ((values: { close: () => void }) => ReactNode);
+  /** Colour stripe along the top. */
+  showStripe?: boolean;
 }
 
-export function Modal({ children, isDismissable = true, isKeyboardDismissDisabled }: ModalProps) {
+/**
+ * A task or detail that needs the whole attention, over the page. Set `placement`
+ * to an edge for a drawer. To confirm one action, use `AlertDialog`; for something
+ * small beside its button, use `Popover`. It has its own close button, and Escape or a
+ * press outside closes it too, and so does dragging a bottom drawer down on a phone. To fill
+ * something in and save it, use `FormDialog`. When a row opens it, keep `isOpen` apart
+ * from the row that was picked, so the content doesn't vanish while it closes.
+ *
+ * @example
+ * <DialogTrigger>
+ *   <Button variant="outline">Filters</Button>
+ *   <Dialog title="Filters" placement="right">
+ *     {({ close }) => <Button onPress={close}>Done</Button>}
+ *   </Dialog>
+ * </DialogTrigger>
+ *
+ * @example
+ * <Dialog
+ *   title="Import finished"
+ *   isOpen={false}
+ *   onOpenChange={(isOpen) => console.log(isOpen)}
+ *   actions={({ close }) => <Button onPress={close}>Done</Button>}
+ * >
+ *   240 rows were added.
+ * </Dialog>
+ */
+export function Dialog({
+  title,
+  placement = "center",
+  isFullScreen = false,
+  isTitleHidden = false,
+  showStripe = false,
+  actions,
+  onBack,
+  isOpen,
+  defaultOpen,
+  onOpenChange,
+  isDismissable = true,
+  isKeyboardDismissDisabled,
+  className,
+  children,
+  ...props
+}: DialogProps) {
   const scopeAttrs = useScopeAttrs();
+  const isBusy = useContext(BusyContext);
+  const canDismiss = isDismissable && !isBusy;
+  const ownOpenChange = useOpenChange({ isOpen, defaultOpen, onOpenChange });
+  const showClose = props.role !== "alertdialog" && !isTitleHidden;
+
   return (
     <ModalOverlay
       {...scopeAttrs}
-      className="ct-modal-overlay"
-      isDismissable={isDismissable}
-      isKeyboardDismissDisabled={isKeyboardDismissDisabled}
+      isOpen={isOpen}
+      defaultOpen={defaultOpen}
+      onOpenChange={ownOpenChange}
+      isDismissable={canDismiss}
+      isKeyboardDismissDisabled={isBusy || isKeyboardDismissDisabled}
+      className="ct-dialog-overlay"
+      data-placement={placement}
     >
-      <RACModal className="ct-modal">
-        {children}
-      </RACModal>
+      <Modal
+        className="ct-dialog-panel"
+        data-placement={placement}
+        data-full-screen={isFullScreen || undefined}
+      >
+        <InDialogContext value>
+          <ShellSlots value={NO_SLOTS}>
+            <BusyContext value={false}>
+              <ButtonLookContext value={{}}>
+                <RACDialog {...props} className={cx("ct-dialog", className)}>
+                  {composeRenderProps(children, (content, values) => (
+                    <>
+                      {showStripe && (
+                        <div className="ct-stripe" data-stripe aria-hidden="true" />
+                      )}
+                      <DialogHeader
+                        title={title}
+                        onBack={onBack}
+                        showClose={showClose}
+                        isTitleHidden={isTitleHidden}
+                        isBusy={isBusy}
+                        isDraggable={
+                          canDismiss && placement !== "center" && placement !== "top"
+                        }
+                        close={values.close}
+                      />
+                      <div className="ct-dialog__body">
+                        {content}
+                        {actions && (
+                          <div className="ct-dialog__actions">
+                            {typeof actions === "function" ? actions(values) : actions}
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  ))}
+                </RACDialog>
+              </ButtonLookContext>
+            </BusyContext>
+          </ShellSlots>
+        </InDialogContext>
+      </Modal>
     </ModalOverlay>
-  );
-}
-
-// ── Dialog ────────────────────────────────────────────────────────────────────
-
-export interface DialogProps extends RACDialogProps {
-  title?: ReactNode;
-  /** Renders the N64 stripe at the top of the dialog */
-  stripe?: boolean;
-}
-
-export function Dialog({ title, stripe = false, className, children, ...props }: DialogProps) {
-  const strings = useContext(StringsContext);
-  return (
-    <RACDialog
-      {...props}
-      className={cx("ct-dialog", className)}
-    >
-      {composeRenderProps(children, (ch, { close }) => (
-        <>
-          {stripe && <div className="ct-stripe" data-stripe aria-hidden="true" />}
-          <div className="ct-dialog__header">
-            {title && (
-              <Heading slot="title" className="ct-dialog__title">
-                {title}
-              </Heading>
-            )}
-            <Button
-              slot="close"
-              aria-label={strings.closeLabel}
-              className="ct-dialog__close"
-              onPress={close}
-            >
-              <X size={16} aria-hidden="true" />
-            </Button>
-          </div>
-          <div className="ct-dialog__body">{ch}</div>
-        </>
-      ))}
-    </RACDialog>
   );
 }

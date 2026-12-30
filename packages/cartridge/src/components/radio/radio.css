@@ -30,26 +30,26 @@
   }
 
   .ct-radio__dot {
-    position: relative;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    transition: border-color var(--ct-dur-fast) var(--ct-ease);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: 50%;
+    background-color: var(--ct-field);
     inline-size: var(--ct-check-size);
     block-size: var(--ct-check-size);
-    border-radius: 50%;
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-bg);
-    transition: border-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-radio__dot::after {
-    content: "";
     display: none;
+    border-radius: 50%;
+    background-color: var(--ct-on-success);
     inline-size: var(--ct-check-inner);
     block-size: var(--ct-check-inner);
-    border-radius: 50%;
-    background-color: var(--ct-on-primary);
+    content: "";
   }
 
   .ct-radio[data-hovered] .ct-radio__dot {
@@ -57,8 +57,12 @@
   }
 
   .ct-radio[data-selected] .ct-radio__dot {
-    background-color: var(--ct-primary);
-    border-color: var(--ct-primary);
+    border-color: var(--ct-success);
+    background-color: var(--ct-success);
+  }
+
+  .ct-radio[data-invalid] .ct-radio__dot {
+    border-color: var(--ct-danger);
   }
 
   .ct-radio[data-selected] .ct-radio__dot::after {
@@ -66,15 +70,17 @@
   }
 
   .ct-radio__label {
-    font-size: var(--ct-text-md);
+    min-inline-size: 0;
     color: var(--ct-fg);
+    font-size: var(--ct-text-md);
     line-height: var(--ct-line-height-label);
+    overflow-wrap: break-word;
   }
 
   @media (forced-colors: active) {
     .ct-radio[data-selected] .ct-radio__dot {
-      background-color: Highlight;
       border-color: Highlight;
+      background-color: Highlight;
       forced-color-adjust: none;
     }
   }

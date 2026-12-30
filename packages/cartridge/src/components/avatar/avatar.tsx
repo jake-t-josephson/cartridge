@@ -1,41 +1,56 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
 
-export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
-
-export interface AvatarProps {
+export interface AvatarProps extends ComponentProps<"div"> {
+  /** Address of the picture. Without one it shows `fallback`. */
   src?: string;
+  /** Who it is. Leave empty when the name is written beside it. */
   alt?: string;
+  /** Name to take initials from when there is no picture. Defaults to `alt`. */
   fallback?: string;
-  size?: AvatarSize;
-  className?: string;
+  /** Also `xs` and `xl`, which only Avatar has */
+  size?: "xs" | Size | "xl";
 }
 
-export function Avatar({ src, alt = "", fallback, size = "md", className }: AvatarProps) {
-  const [imgError, setImgError] = useState(false);
+/**
+ * A person or household as a picture, or initials when there is none.
+ *
+ * @example
+ * <Avatar alt="Sam Lee" src="/avatars/sam.png" size="lg" />
+ */
+export function Avatar({
+  src,
+  alt = "",
+  fallback,
+  size = "md",
+  className,
+  ...props
+}: AvatarProps) {
+  const [failed, setFailed] = useState<string>();
 
-  const initials = (fallback ?? alt)
-    .split(" ")
-    .map((w) => w[0] ?? "")
-    .join("")
-    .slice(0, 2)
-    .toUpperCase() || "?";
+  const initials =
+    (fallback ?? alt)
+      .split(" ")
+      .flatMap((word) => [...word].slice(0, 1))
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "?";
 
-  const showImg = src && !imgError;
+  const showImg = src && src !== failed;
 
   return (
     <div
+      {...(!showImg && alt && { role: "img", "aria-label": alt })}
+      {...props}
       className={cx("ct-avatar", className)}
       data-size={size}
-      /* When showing initials (no img), expose the label on the wrapper */
-      role={!showImg && alt ? "img" : undefined}
-      aria-label={!showImg && alt ? alt : undefined}
     >
       {showImg ? (
         <img
           src={src}
           alt={alt}
-          onError={() => setImgError(true)}
+          onError={() => setFailed(src)}
           className="ct-avatar__img"
         />
       ) : (

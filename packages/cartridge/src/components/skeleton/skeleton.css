@@ -1,17 +1,24 @@
 @layer cartridge.components {
   .ct-skeleton {
     display: block;
+    animation: ct-skeleton-pulse 1.6s var(--ct-ease) infinite;
     border-radius: var(--ct-radius-sm);
     background: var(--ct-rule);
-    animation: ct-skeleton-pulse 1.6s var(--ct-ease) infinite;
   }
 
   @keyframes ct-skeleton-pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.4; }
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ct-skeleton { animation: none; }
+    .ct-skeleton {
+      animation: none;
+    }
   }
 }

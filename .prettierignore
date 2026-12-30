@@ -1,0 +1,8 @@
+*.md
+components.json
+dist
+llms.txt
+pnpm-lock.yaml
+props.json
+storybook-static
+.turbo

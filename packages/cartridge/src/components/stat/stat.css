@@ -1,0 +1,44 @@
+@layer cartridge.components {
+  .ct-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-1);
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  .ct-stat__label {
+    color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-xs);
+    letter-spacing: var(--ct-label-tracking);
+    text-transform: uppercase;
+  }
+
+  .ct-stat__value {
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-heavy);
+    font-size: var(--ct-text-3xl);
+    line-height: var(--ct-line-height-tight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ct-stat[data-size="sm"] .ct-stat__value {
+    font-size: var(--ct-text-lg);
+  }
+
+  .ct-stat__delta {
+    color: var(--ct-fg-muted);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-sm);
+  }
+
+  :is(.ct-stat__value, .ct-stat__delta):not([data-tone="neutral"]) {
+    color: var(--ct-tone-text);
+  }
+
+  .ct-stat__description {
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-sm);
+  }
+}

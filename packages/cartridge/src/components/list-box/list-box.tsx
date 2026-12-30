@@ -1,65 +1,140 @@
 import {
+  Collection,
+  Header,
   ListBox as RACListBox,
-  type ListBoxProps as RACListBoxProps,
+  ListBoxLoadMoreItem,
   ListBoxItem as RACListBoxItem,
   type ListBoxItemProps as RACListBoxItemProps,
+  type ListBoxProps as RACListBoxProps,
   ListBoxSection as RACListBoxSection,
-  type ListBoxSectionProps,
-  Header,
-  Collection,
+  type ListBoxSectionProps as RACListBoxSectionProps,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
-import { cx } from "../../utils/cx";
+import type { ReactNode, RefAttributes } from "react";
 import { Check } from "lucide-react";
+import { cx } from "../../utils/cx";
+import {
+  LongList,
+  MoreSpinner,
+  Rows,
+  type LoadMoreProps,
+  type LongListProps,
+} from "../../utils/long-list";
+import { useLoadMore } from "../../utils/use-load-more";
 
-export interface ListBoxProps<T extends object> extends RACListBoxProps<T> {
-  children: ReactNode;
-}
+export interface ListBoxProps<T extends object>
+  extends
+    Omit<RACListBoxProps<T>, "layout" | "orientation">,
+    LongListProps,
+    LoadMoreProps,
+    RefAttributes<HTMLDivElement> {}
 
-export function ListBox<T extends object>({ className, ...props }: ListBoxProps<T>) {
+/**
+ * Options that stay visible, to pick one or several. When space is tight use `Select`;
+ * for rows with buttons inside use `GridList`.
+ *
+ * @example
+ * <ListBox aria-label="Accounts" selectionMode="single" defaultSelectedKeys={["checking"]}>
+ *   <ListBoxItem id="checking">Checking</ListBoxItem>
+ *   <ListBoxItem id="savings">Savings</ListBoxItem>
+ * </ListBox>
+ */
+export function ListBox<T extends object>({
+  isVirtualized,
+  onLoadMore,
+  isPending,
+  className,
+  items,
+  dependencies,
+  children,
+  ref,
+  ...props
+}: ListBoxProps<T>) {
+  const loadRef = useLoadMore(ref, { onLoadMore, isPending });
   return (
-    <RACListBox
-      {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-listbox", cls),
-      )}
-    />
+    <LongList isOn={isVirtualized} rowHeight={32} headingHeight={28}>
+      <RACListBox
+        ref={loadRef}
+        {...props}
+        data-virtualized={isVirtualized || undefined}
+        className={composeRenderProps(className, (cls) => cx("ct-listbox", cls))}
+      >
+        <Rows items={items} dependencies={dependencies}>
+          {children}
+        </Rows>
+        {isPending && (
+          <ListBoxLoadMoreItem isLoading>
+            <MoreSpinner />
+          </ListBoxLoadMoreItem>
+        )}
+      </RACListBox>
+    </LongList>
   );
 }
 
-export interface ListBoxItemProps extends RACListBoxItemProps {
-  children: ReactNode;
-}
+export interface ListBoxItemProps
+  extends RACListBoxItemProps, RefAttributes<HTMLDivElement> {}
 
-export function ListBoxItem({ className, children, ...props }: ListBoxItemProps) {
+/**
+ * One option in a `ListBox`, `Select` or `ComboBox`. `id` is the value you get back.
+ * Set `textValue` when the children are not plain text.
+ *
+ * @example
+ * <Select label="Month">
+ *   <ListBoxItem id="2026-12">December</ListBoxItem>
+ * </Select>
+ */
+export function ListBoxItem({
+  className,
+  children,
+  textValue,
+  ...props
+}: ListBoxItemProps) {
   return (
     <RACListBoxItem
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-listbox__item", cls),
-      )}
+      textValue={textValue ?? (typeof children === "string" ? children : undefined)}
+      className={composeRenderProps(className, (cls) => cx("ct-listbox__item", cls))}
     >
-      {composeRenderProps(children, (ch, { isSelected }) => (
+      {composeRenderProps(children, (content, { isSelected }) => (
         <>
-          {isSelected ? <Check size={14} aria-hidden="true" /> : <span className="ct-listbox__item-check-gap" />}
-          {ch}
+          <span className="ct-listbox__item-label">{content}</span>
+          <span className="ct-item-check">
+            {isSelected && <Check size={14} aria-hidden="true" />}
+          </span>
         </>
       ))}
     </RACListBoxItem>
   );
 }
 
-export interface ListBoxSectionProps_<T> extends ListBoxSectionProps<T> {
-  title?: string;
-  children: ReactNode;
+export interface ListBoxSectionProps<T extends object>
+  extends RACListBoxSectionProps<T>, RefAttributes<HTMLElement> {
+  /** Heading of the group */
+  title?: ReactNode;
 }
 
-export function ListBoxSection<T extends object>({ title, children, ...props }: ListBoxSectionProps_<T>) {
+/**
+ * A titled group of `ListBoxItem`s, in a `ListBox`, `Select` or `ComboBox`.
+ *
+ * @example
+ * <ListBox aria-label="Accounts">
+ *   <ListBoxSection title="Cash">
+ *     <ListBoxItem id="checking">Checking</ListBoxItem>
+ *   </ListBoxSection>
+ * </ListBox>
+ */
+export function ListBoxSection<T extends object>({
+  title,
+  children,
+  items,
+  className,
+  ...props
+}: ListBoxSectionProps<T>) {
   return (
-    <RACListBoxSection {...props} className="ct-listbox__section">
+    <RACListBoxSection {...props} className={cx("ct-listbox__section", className)}>
       {title && <Header className="ct-listbox__section-label">{title}</Header>}
-      <Collection items={props.items}>{children}</Collection>
+      <Collection items={items}>{children}</Collection>
     </RACListBoxSection>
   );
 }

@@ -2,21 +2,24 @@
   .ct-field--date .ct-field__date-group {
     display: flex;
     align-items: stretch;
+    transition:
+      border-color var(--ct-dur-fast) var(--ct-ease),
+      box-shadow var(--ct-dur-fast) var(--ct-ease);
+    outline: none;
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
+    background-color: var(--ct-field);
+    min-block-size: var(--ct-control-h);
     overflow: hidden;
-    box-shadow: var(--ct-shadow);
-    transition: border-color var(--ct-dur-fast) var(--ct-ease),
-                box-shadow var(--ct-dur-fast) var(--ct-ease);
   }
 
-  .ct-field--date[data-focused] .ct-field__date-group,
+  .ct-field--date .ct-field__date-group:focus-within,
   .ct-field--date[data-open] .ct-field__date-group {
+    box-shadow: 0 0 0 var(--ct-outline-w) var(--ct-focus);
     border-color: var(--ct-focus);
-    box-shadow: 0 0 0 var(--ct-focus-w) color-mix(in srgb, var(--ct-focus) 25%, transparent);
   }
 
-  .ct-field--date[data-invalid] .ct-field__date-group {
+  .ct-field--date[data-invalid] .ct-field__date-group:not(:focus-within) {
     border-color: var(--ct-danger);
   }
 
@@ -26,30 +29,29 @@
   }
 
   .ct-field__date-input {
-    flex: 1;
     display: flex;
+    flex: 1;
     align-items: center;
-    padding-inline: var(--ct-control-px);
-    block-size: var(--ct-control-h);
-    background-color: var(--ct-bg);
     outline: none;
+    padding-inline: var(--ct-control-px);
+    min-block-size: calc(var(--ct-control-h) - 2 * var(--ct-outline-w));
   }
 
   .ct-field__date-segment {
     display: inline-block;
-    padding-inline: 2px;
-    border-radius: 3px;
-    color: var(--ct-fg);
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
-    font-variant-numeric: tabular-nums;
     outline: none;
+    border-radius: 3px;
+    padding-inline: 2px;
+    color: var(--ct-fg);
     caret-color: transparent;
+    font-size: var(--ct-control-text);
+    font-family: var(--ct-font-body);
+    font-variant-numeric: tabular-nums;
   }
 
   .ct-field__date-segment[data-type="literal"] {
-    color: var(--ct-fg-muted);
     padding-inline: 1px;
+    color: var(--ct-fg-muted);
   }
 
   .ct-field__date-segment[data-focused] {
@@ -63,33 +65,40 @@
 
   .ct-field__date-btn {
     display: flex;
-    align-items: center;
+    flex-shrink: 0;
     justify-content: center;
-    block-size: var(--ct-control-h);
-    padding-inline: var(--ct-space-2);
+    align-items: center;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
     border: none;
     border-inline-start: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-bg);
+    background-color: var(--ct-raised);
+    padding-inline: var(--ct-space-2);
+    min-block-size: calc(var(--ct-control-h) - 2 * var(--ct-outline-w));
     color: var(--ct-fg-muted);
-    cursor: pointer;
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-field__date-btn[data-hovered] {
-    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+    background-color: color-mix(in srgb, var(--ct-raised), var(--ct-fg) 10%);
     color: var(--ct-fg);
   }
 
   .ct-field__date-btn[data-pressed] {
-    background-color: color-mix(in srgb, var(--ct-fg) 20%, transparent);
+    background-color: color-mix(in srgb, var(--ct-raised), var(--ct-fg) 18%);
   }
 
-  .ct-field__cal-icon {
+  .ct-field__date-btn[data-focus-visible] {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: calc(-1 * var(--ct-focus-w));
+  }
+
+  .ct-field__date-btn > svg {
+    flex-shrink: 0;
     inline-size: 16px;
+    max-inline-size: none;
     block-size: 16px;
   }
 
-  /* Calendar popover — wider than the control */
   .ct-popover--calendar {
     padding: 0;
   }
@@ -97,5 +106,13 @@
   .ct-popover--calendar .ct-calendar {
     border: none;
     border-radius: 0;
+  }
+
+  @media (forced-colors: active) {
+    .ct-field__date-segment[data-focused] {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
   }
 }

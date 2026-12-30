@@ -1,89 +1,158 @@
 import {
+  Button,
+  ButtonContext,
   ComboBox as RACComboBox,
+  ComboBoxValue,
+  Group,
+  type Key,
+  LabelContext,
+  Provider,
+  TextContext,
   type ComboBoxProps as RACComboBoxProps,
   Input,
-  Button,
-  Label,
-  Popover,
   ListBox,
-  ListBoxItem,
-  type ListBoxItemProps,
-  FieldError,
-  Text,
+  type ListBoxProps,
+  Popover,
   composeRenderProps,
 } from "react-aria-components";
-import { useScopeAttrs } from "../../provider/ui-provider";
-import type { ReactNode } from "react";
-import { cx } from "../../utils/cx";
+import { useContext, useRef, type RefAttributes } from "react";
 import { ChevronDown } from "lucide-react";
+import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
+import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
+import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
+import type { OwnedByPicks, PickMode, PickProps } from "../field/picks";
+import { Tag, TagGroup } from "../tag";
 
-export interface ComboBoxProps<T extends object> extends RACComboBoxProps<T> {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
+export interface ComboBoxProps<T extends object, M extends PickMode = "single">
+  extends
+    Omit<RACComboBoxProps<T, M>, "children" | OwnedByPicks>,
+    PickProps<M>,
+    FieldProps,
+    Pick<ListBoxProps<T>, "children" | "dependencies">,
+    RefAttributes<HTMLDivElement> {
+  /** A hint in the empty field, such as an example. Not a label. */
   placeholder?: string;
-  size?: "sm" | "md" | "lg";
-  children: ReactNode;
+  /** How big it is */
+  size?: Size;
 }
 
-export function ComboBox<T extends object>({
+function PickedTags({
+  isDisabled,
+  isReadOnly,
+}: {
+  isDisabled?: boolean;
+  isReadOnly?: boolean;
+}) {
+  const { pickedLabel } = useContext(StringsContext);
+  const words = useRef(new Map<Key, string>());
+  return (
+    <ComboBoxValue className="ct-field__tags">
+      {({ state }) => {
+        for (const { key, textValue } of state.selectedItems)
+          words.current.set(key, textValue);
+        const picked = [state.value ?? []].flat().filter((key) => words.current.has(key));
+        return (
+          picked.length > 0 && (
+            <Provider
+              values={[
+                [ButtonContext, null],
+                [LabelContext, null],
+                [TextContext, null],
+              ]}
+            >
+              <TagGroup
+                aria-label={pickedLabel}
+                disabledKeys={isDisabled ? picked : undefined}
+                onRemove={
+                  isDisabled || isReadOnly
+                    ? undefined
+                    : (ids) => {
+                        if (Array.isArray(state.value))
+                          state.setValue(
+                            (state.value as Key[]).filter((id) => !ids.has(id)),
+                          );
+                      }
+                }
+              >
+                {picked.map((key) => (
+                  <Tag key={key} id={key}>
+                    {words.current.get(key)}
+                  </Tag>
+                ))}
+              </TagGroup>
+            </Provider>
+          )
+        );
+      }}
+    </ComboBoxValue>
+  );
+}
+
+/**
+ * Pick from a long list by typing to filter it. Pass `defaultItems` to have it filter for
+ * you, or `items` to filter yourself. `selectionMode="multiple"` picks several, shown as tags,
+ * and gives an array. For a handful of options use `Select`.
+ *
+ * @example
+ * <ComboBox label="Merchant" defaultItems={[{ id: "1", name: "Coffee Bar" }]}>
+ *   {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}
+ * </ComboBox>
+ *
+ * @example
+ * <ComboBox
+ *   label="Merchants"
+ *   selectionMode="multiple"
+ *   defaultValue={["1"]}
+ *   defaultItems={[{ id: "1", name: "Coffee Bar" }, { id: "2", name: "Book Store" }]}
+ *   onChange={(ids) => console.log(ids)}
+ * >
+ *   {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}
+ * </ComboBox>
+ */
+export function ComboBox<T extends object, M extends PickMode = "single">({
   label,
   description,
   errorMessage,
   placeholder,
   size = "md",
   className,
+  dependencies,
   children,
   ...props
-}: ComboBoxProps<T>) {
+}: ComboBoxProps<T, M>) {
   const scopeAttrs = useScopeAttrs();
-
+  const { noMatches } = useContext(StringsContext);
   return (
     <RACComboBox
-      {...props}
+      {...(props as RACComboBoxProps<T, M>)}
       className={composeRenderProps(className, (cls) =>
         cx("ct-field", "ct-field--combo", cls),
       )}
       data-size={size}
     >
-      {label && <Label className="ct-field__label">{label}</Label>}
-      <div className="ct-field__group">
-        <Input className="ct-field__input" placeholder={placeholder} />
+      <FieldLabel>{label}</FieldLabel>
+      <Group className="ct-field__group">
+        <div className="ct-field__entry">
+          {props.selectionMode === "multiple" && (
+            <PickedTags isDisabled={props.isDisabled} isReadOnly={props.isReadOnly} />
+          )}
+          <Input className="ct-field__input" placeholder={placeholder} />
+        </div>
         <Button className="ct-field__combo-btn">
           <ChevronDown className="ct-field__chevron" aria-hidden="true" />
         </Button>
-      </div>
-      {description && (
-        <Text slot="description" className="ct-field__description">
-          {description}
-        </Text>
-      )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
-      <Popover
-        {...scopeAttrs}
-        className="ct-menu"
-      >
-        <ListBox className="ct-menu__list">
+      </Group>
+      <FieldHelp description={description} errorMessage={errorMessage} />
+      <Popover {...scopeAttrs} className="ct-menu">
+        <ListBox
+          dependencies={dependencies}
+          renderEmptyState={() => <span className="ct-menu__empty">{noMatches}</span>}
+          className="ct-menu__list"
+        >
           {children}
         </ListBox>
       </Popover>
     </RACComboBox>
-  );
-}
-
-// ── ComboBoxItem ──────────────────────────────────────────────────────────────
-
-export interface ComboBoxItemProps extends ListBoxItemProps {
-  children: ReactNode;
-}
-
-export function ComboBoxItem({ className, ...props }: ComboBoxItemProps) {
-  return (
-    <ListBoxItem
-      {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-menu__item", cls),
-      )}
-    />
   );
 }

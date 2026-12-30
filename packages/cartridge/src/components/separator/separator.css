@@ -1,20 +1,26 @@
 @layer cartridge.components {
   .ct-separator {
+    flex-shrink: 0;
     border: none;
     background: var(--ct-rule);
-    flex-shrink: 0;
   }
 
   .ct-separator[data-orientation="horizontal"] {
     display: block;
-    height: var(--ct-outline-w);
-    width: 100%;
+    margin-inline: 0;
+    block-size: var(--ct-outline-w);
   }
 
   .ct-separator[data-orientation="vertical"] {
     display: inline-block;
-    width: var(--ct-outline-w);
     align-self: stretch;
+    width: var(--ct-outline-w);
     height: auto;
+  }
+
+  @media (forced-colors: active) {
+    .ct-separator {
+      background: CanvasText;
+    }
   }
 }

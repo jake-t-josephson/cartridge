@@ -1,233 +1,291 @@
 /* Cartridge design tokens — source of truth. No hex colours anywhere else. */
 
-@layer cartridge { @layer tokens, base, components; }
+@layer cartridge {
+  @layer vendor, tokens, base, components, touch;
+}
 
 :root {
   color-scheme: light dark;
+}
 
+/* The classic cartridge. Every cartridge starts from these, so one inside another
+   never picks up its colours. The others are in cartridges.css. */
+:root,
+[data-cartridge] {
   /* ── Surfaces, ink, roles ──────────────────────────────────────────────── */
-  --ct-bg:            light-dark(#F1EEE4, #1B1B20);
-  --ct-surface:       light-dark(#FFFFFF,  #26262D);
-  --ct-fg:            light-dark(#1D1D3B,  #F4F2EC);
-  --ct-fg-muted:      light-dark(#55557A,  #B1B1BC);
-  --ct-outline:       light-dark(#1D1D3B,  #ECE9DF);
-  --ct-rule:          light-dark(#D4D0C2,  #3A3A44);
+  --ct-bg: light-dark(#f1eee4, #1b1b20);
+  --ct-surface: light-dark(#ffffff, #26262d);
+  /* What you press is raised, what you type in is sunk */
+  --ct-raised: light-dark(#f1eee4, #34343d);
+  --ct-field: light-dark(#ffffff, #131317);
+  --ct-fg: light-dark(#1d1d3b, #f4f2ec);
+  --ct-fg-muted: light-dark(#55557a, #b1b1bc);
+  /* Behind a dialog */
+  --ct-scrim: light-dark(#1d1d3b80, #ece9df40);
+  --ct-outline: light-dark(#1d1d3b, #ece9df);
+  --ct-rule: light-dark(#d4d0c2, #3a3a44);
+
+  /* Around content, such as cards and tables. Controls get the heavy outline. */
+  --ct-box: light-dark(#c2bdae, #4c4c58);
 
   /* Primary action */
-  --ct-primary:       light-dark(#2D5BE0,  #3A6AF0);
-  --ct-on-primary:    #FFFFFF;
+  --ct-primary: light-dark(#2d5be0, #3a6af0);
+  --ct-on-primary: #ffffff;
+  /* What solid buttons mix in when pointed at or pressed */
+  --ct-press-tint: black;
 
   /* Danger */
-  --ct-danger:        light-dark(#DB3931,  #DB3931);
-  --ct-on-danger:     #FFFFFF;
-  --ct-danger-text:   light-dark(#B8271F,  #E96256);
+  --ct-danger: light-dark(#db3931, #db3931);
+  --ct-danger-text: light-dark(#b8271f, #ef7468);
 
   /* Accent — highlight and selection */
-  --ct-accent:        #FFD21F;
-  --ct-on-accent:     light-dark(#1D1D3B, #1B1B20);
+  --ct-accent: #ffd21f;
+  --ct-on-accent: light-dark(#1d1d3b, #1b1b20);
 
   /* Success — checked / on states and graphics only */
-  --ct-success:       light-dark(#2DA44E, #2DA44E);
-  --ct-success-strong: #05893E;
-  --ct-on-success:    #FFFFFF;
+  --ct-success: light-dark(#2da44e, #2da44e);
+  --ct-on-success: #ffffff;
 
   /* Selection — re-point to change globally */
-  --ct-select-bg:     var(--ct-accent);
-  --ct-select-fg:     var(--ct-on-accent);
 
   /* Focus ring */
-  --ct-focus:         light-dark(#2D5BE0, #FFD21F);
+  --ct-focus: light-dark(#2d5be0, #ffd21f);
 
   /* Link */
-  --ct-link:          light-dark(#2D5BE0, #5B8CEA);
+  --ct-link: light-dark(#2d5be0, #5b8cea);
 
   /* Delta */
-  --ct-delta-good:    light-dark(#05893E, #49B567);
-  --ct-delta-bad:     light-dark(#B8271F, #E96256);
+  --ct-delta-good: light-dark(#047a37, #49b567);
+  --ct-delta-bad: light-dark(#b8271f, #ef7468);
 
   /* ── Status (fixed in both themes) ────────────────────────────────────── */
-  --ct-status-good-bg:     #05893E;
-  --ct-status-good-fg:     #FFFFFF;
-  --ct-status-warning-bg:  #ECBD3A;
-  --ct-status-warning-fg:  #0B0B0B;
-  --ct-status-serious-bg:  #BC5B03;
-  --ct-status-serious-fg:  #FFFFFF;
-  --ct-status-critical-bg: #BE2323;
-  --ct-status-critical-fg: #FFFFFF;
+  --ct-status-good-bg: #05893e;
+  --ct-status-good-fg: #ffffff;
+  --ct-status-warning-bg: #ecbd3a;
+  --ct-status-warning-fg: #0b0b0b;
+  --ct-warning-text: light-dark(#a04c00, #ecbd3a);
+  --ct-status-critical-bg: #be2323;
+  --ct-status-critical-fg: #ffffff;
 
   /* ── Geometry ──────────────────────────────────────────────────────────── */
-  --ct-outline-w:      2.5px;
-  --ct-radius-sm:      8px;
-  --ct-radius-md:      10px;
-  --ct-radius-lg:      12px;
-  --ct-radius-item:    8px;
-  --ct-radius-menu:    12px;
-  --ct-radius-card:    14px;
-  --ct-radius-dialog:  18px;
-  --ct-radius-check:   5px;
-  --ct-radius-pill:    999px;
+  --ct-outline-w: 2.5px;
+  --ct-box-w: 1.5px;
+  --ct-radius-sm: 8px;
+  --ct-radius-md: 10px;
+  --ct-radius-lg: 12px;
+  --ct-radius-item: 8px;
+  --ct-radius-menu: 12px;
+  --ct-radius-card: 14px;
+  --ct-radius-dialog: 18px;
+  --ct-radius-check: 5px;
+  --ct-radius-pill: 999px;
 
   /* ── Widget dimensions ─────────────────────────────────────────────────── */
-  --ct-check-size:     18px;   /* checkbox / radio hit box */
-  --ct-check-inner:    8px;    /* radio selection dot; checkbox dash width */
-  --ct-scrollbar-size: 8px;    /* webkit scrollbar track width/height */
-  --ct-scrollbar-gap:  2px;    /* thumb inset border */
-  --ct-tooltip-max-w:  240px;  /* max tooltip width */
-  --ct-tooltip-arrow-w: 8px;   /* tooltip arrow width */
-  --ct-tooltip-arrow-h: 4px;   /* tooltip arrow height */
-  --ct-spinner-sm:     14px;   /* small spinner override */
-  --ct-spinner-lg:     24px;   /* large spinner override */
-  --ct-focus-w:        3px;
-  --ct-focus-offset:   2px;
-  --ct-shadow-offset:  4px;
-  --ct-shadow:         0 var(--ct-shadow-offset) 0 var(--ct-outline);
-  --ct-icon-btn-sm:    24px;
-  --ct-icon-btn:       32px;
+  --ct-check-size: 18px; /* checkbox / radio hit box */
+  --ct-check-inner: 8px; /* radio selection dot; checkbox dash width */
+  --ct-scrollbar-size: 8px; /* webkit scrollbar track width/height */
+  --ct-scrollbar-gap: 2px; /* thumb inset border */
+  --ct-tooltip-max-w: 240px; /* max tooltip width */
+  --ct-tooltip-arrow-w: 8px; /* tooltip arrow width */
+  --ct-tooltip-arrow-h: 4px; /* tooltip arrow height */
+  --ct-spinner-sm: 14px; /* small spinner override */
+  --ct-spinner-lg: 24px; /* large spinner override */
+  --ct-tab-line-w: 4px;
+  --ct-focus-w: 3px;
+  --ct-focus-offset: 2px;
+  --ct-shadow-offset: 4px;
+  --ct-icon-btn-sm: 24px;
+  --ct-icon-btn: 32px;
 
   /* ── Density — default (36px) ──────────────────────────────────────────── */
-  --ct-control-h:      36px;
-  --ct-control-px:     14px;
-  --ct-control-radius: var(--ct-radius-md);
-  --ct-icon:           18px;
+  --ct-control-h: 36px;
+  --ct-control-px: 14px;
+  --ct-icon: 18px;
 
   /* ── Type ──────────────────────────────────────────────────────────────── */
-  --ct-font-body:    "M PLUS Rounded 1c", system-ui, sans-serif;
+  --ct-font-body: "M PLUS Rounded 1c", system-ui, sans-serif;
   --ct-font-display: "Dela Gothic One", system-ui, sans-serif;
-  --ct-font-mono:    ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+  --ct-font-mono:
+    ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
 
-  --ct-text-xs:  12px;
-  --ct-text-sm:  13px;
-  --ct-text-md:  14px;
-  --ct-text-lg:  16px;
-  --ct-text-xl:  20px;
+  --ct-text-2xs: 11px;
+  --ct-text-xs: 12px;
+  --ct-text-sm: 13px;
+  --ct-text-md: 14px;
+  --ct-text-lg: 16px;
+  --ct-text-xl: 20px;
   --ct-text-2xl: 26px;
   --ct-text-3xl: 34px;
 
   --ct-weight-regular: 500;
-  --ct-weight-strong:  700;
-  --ct-weight-heavy:   800;
+  --ct-weight-strong: 700;
+  --ct-weight-heavy: 800;
+  --ct-weight-display: 400;
 
-  --ct-line-height-tight:   1.2;
-  --ct-line-height-label:   1.4;
-  --ct-line-height-normal:  1.5;
+  --ct-line-height-tight: 1.2;
+  --ct-line-height-label: 1.4;
+  --ct-line-height-normal: 1.5;
   --ct-line-height-relaxed: 1.6;
-  --ct-line-height-loose:   1.75;
 
   --ct-label-tracking: 0.05em;
 
   /* ── Spacing (4px grid) ────────────────────────────────────────────────── */
-  --ct-space-1:  4px;
-  --ct-space-2:  8px;
-  --ct-space-3:  12px;
-  --ct-space-4:  16px;
-  --ct-space-5:  24px;
-  --ct-space-6:  32px;
-  --ct-space-7:  48px;
-  --ct-space-8:  64px;
+  --ct-space-1: 4px;
+  --ct-space-2: 8px;
+  --ct-space-3: 12px;
+  --ct-space-4: 16px;
+  --ct-space-5: 24px;
+  --ct-space-6: 32px;
+  --ct-space-7: 48px;
+  --ct-space-8: 64px;
+
+  /* ── Layers, from the page up ──────────────────────────────────────────── */
+  --ct-z-sticky: 20;
+  --ct-z-bar: 50;
+  --ct-z-overlay: 100;
+  --ct-z-toast: 200;
 
   /* ── Motion ────────────────────────────────────────────────────────────── */
   --ct-dur-fast: 80ms;
   --ct-dur-base: 140ms;
-  --ct-ease:     cubic-bezier(0.2, 0, 0, 1);
+  --ct-ease: cubic-bezier(0.2, 0, 0, 1);
   --ct-transition-fast: var(--ct-dur-fast) var(--ct-ease);
-  --ct-transition-base: var(--ct-dur-base) var(--ct-ease);
 
   /* ── Charts — categorical (8 slots, fixed order) ──────────────────────── */
-  --ct-chart-1: light-dark(#2961CE, #5088F2); /* Blue — single-series default */
-  --ct-chart-2: light-dark(#CB478B, #E761A4); /* Magenta */
-  --ct-chart-3: light-dark(#D7B022, #BA9706); /* Yellow — label in light (2:1) */
-  --ct-chart-4: light-dark(#CC2823, #D73337); /* Red */
-  --ct-chart-5: light-dark(#04A3C2, #19ADCC); /* Cyan — label in light (3:1) */
-  --ct-chart-6: light-dark(#D77500, #E37E14); /* Orange */
-  --ct-chart-7: light-dark(#7945AB, #A36FD9); /* Violet */
-  --ct-chart-8: light-dark(#319751, #49B567); /* Green */
+  --ct-chart-1: light-dark(#2961ce, #5088f2); /* Blue — single-series default */
+  --ct-chart-2: light-dark(#cb478b, #e761a4); /* Magenta */
+  --ct-chart-3: light-dark(#b08f00, #ba9706); /* Yellow */
+  --ct-chart-4: light-dark(#cc2823, #d73337); /* Red */
+  --ct-chart-5: light-dark(#0498b5, #19adcc); /* Cyan */
+  --ct-chart-6: light-dark(#d77500, #e37e14); /* Orange */
+  --ct-chart-7: light-dark(#7945ab, #a36fd9); /* Violet */
+  --ct-chart-8: light-dark(#319751, #49b567); /* Green */
 
   /* Charts — supporting */
-  --ct-chart-muted: light-dark(#D4D0C2, #3A3A44);
-  --ct-chart-grid:  light-dark(#E8E5D8, #2E2E36);
-  --ct-chart-axis:  light-dark(#C4C0B2, #4A4A54);
+  --ct-chart-muted: light-dark(#d4d0c2, #3a3a44);
+  --ct-chart-grid: light-dark(#e8e5d8, #2e2e36);
+  --ct-chart-axis: light-dark(#c4c0b2, #4a4a54);
 
   /* Charts — sequential (blue, 9 steps) */
-  --ct-seq-1: light-dark(#EAF0FB, #0D1A3A);
-  --ct-seq-2: light-dark(#C8D9F5, #122250);
-  --ct-seq-3: light-dark(#9DBCE8, #1A3270);
-  --ct-seq-4: light-dark(#6B9CD8, #2244A0);
-  --ct-seq-5: light-dark(#3D7AC8, #2D5BE0);
-  --ct-seq-6: light-dark(#2D5BE0, #4A78F5);
-  --ct-seq-7: light-dark(#1E43B0, #6A96FF);
-  --ct-seq-8: light-dark(#102E80, #8EB4FF);
-  --ct-seq-9: light-dark(#061A50, #B4CFFF);
+  --ct-seq-1: light-dark(#eaf0fb, #0d1a3a);
+  --ct-seq-2: light-dark(#c8d9f5, #122250);
+  --ct-seq-3: light-dark(#9dbce8, #1a3270);
+  --ct-seq-4: light-dark(#6b9cd8, #2244a0);
+  --ct-seq-5: light-dark(#3d7ac8, #2d5be0);
+  --ct-seq-6: light-dark(#2d5be0, #4a78f5);
+  --ct-seq-7: light-dark(#1e43b0, #6a96ff);
+  --ct-seq-8: light-dark(#102e80, #8eb4ff);
+  --ct-seq-9: light-dark(#061a50, #b4cfff);
 
   /* Charts — ordinal (5 steps, blue) */
-  --ct-ord-1: light-dark(#C8D9F5, #122250);
-  --ct-ord-2: light-dark(#9DBCE8, #1A3270);
-  --ct-ord-3: light-dark(#6B9CD8, #2244A0);
-  --ct-ord-4: light-dark(#3D7AC8, #3D7AC8);
-  --ct-ord-5: light-dark(#1E43B0, #6A96FF);
+  --ct-ord-1: light-dark(#c8d9f5, #122250);
+  --ct-ord-2: light-dark(#9dbce8, #1a3270);
+  --ct-ord-3: light-dark(#6b9cd8, #2244a0);
+  --ct-ord-4: light-dark(#3d7ac8, #3d7ac8);
+  --ct-ord-5: light-dark(#1e43b0, #6a96ff);
 
   /* Charts — diverging (violet–neutral–orange, 11 steps) */
-  --ct-div-neg-5: light-dark(#3D1A6E, #9B6FD0);
-  --ct-div-neg-4: light-dark(#6030A0, #B08AD8);
-  --ct-div-neg-3: light-dark(#8A58C8, #C4A8E8);
-  --ct-div-neg-2: light-dark(#B48CE0, #D8C8F0);
-  --ct-div-neg-1: light-dark(#D8C8F0, #EDE0F8);
-  --ct-div-mid:   light-dark(#F1EEE4, #3A3A44);
-  --ct-div-pos-1: light-dark(#FAE4C4, #3D2000);
-  --ct-div-pos-2: light-dark(#F4C880, #7A4000);
-  --ct-div-pos-3: light-dark(#E8A040, #B06000);
-  --ct-div-pos-4: light-dark(#D77500, #D77500);
-  --ct-div-pos-5: light-dark(#A05000, #E37E14);
+  --ct-div-neg-5: light-dark(#3d1a6e, #9b6fd0);
+  --ct-div-neg-4: light-dark(#6030a0, #b08ad8);
+  --ct-div-neg-3: light-dark(#8a58c8, #c4a8e8);
+  --ct-div-neg-2: light-dark(#b48ce0, #d8c8f0);
+  --ct-div-neg-1: light-dark(#d8c8f0, #ede0f8);
+  --ct-div-mid: light-dark(#f1eee4, #3a3a44);
+  --ct-div-pos-1: light-dark(#fae4c4, #3d2000);
+  --ct-div-pos-2: light-dark(#f4c880, #7a4000);
+  --ct-div-pos-3: light-dark(#e8a040, #b06000);
+  --ct-div-pos-4: light-dark(#d77500, #d77500);
+  --ct-div-pos-5: light-dark(#a05000, #e37e14);
+}
+
+/* Built from other tokens, so each cartridge works them out again */
+:root,
+[data-cartridge] {
+  --ct-select-bg: var(--ct-accent);
+  --ct-select-fg: var(--ct-on-accent);
+  --ct-shadow: 0 var(--ct-shadow-offset) 0 var(--ct-outline);
+  --ct-control-radius: var(--ct-radius-md);
+  --ct-control-text: var(--ct-text-md);
+
+  /* What floats over the page: the phone's menu, lists and pop-ups */
+  --ct-float-bar: var(--ct-raised);
+  --ct-float-panel: var(--ct-raised);
+  --ct-float-blur: none;
+  --ct-float-border: var(--ct-outline-w) solid var(--ct-outline);
+  --ct-float-shadow: var(--ct-shadow);
+  --ct-float-radius: var(--ct-radius-dialog);
+
+  /* The keys of the phone's menu */
+  --ct-key-gap: 0px;
+  --ct-key-radius: 0px;
+  --ct-key-divider: var(--ct-box-w) solid var(--ct-rule);
+  --ct-key-current: var(--ct-accent);
+  --ct-key-on-current: var(--ct-on-accent);
+  --ct-key-shadow: inset 0 3px 0 rgb(0 0 0 / 0.18);
+
+  /* How charts are drawn */
+  --ct-chart-line-w: 4px;
+  --ct-chart-line-ledge: drop-shadow(
+    0 3px 0 color-mix(in srgb, var(--ct-outline) 45%, transparent)
+  );
+  --ct-chart-dash: 1 8;
+  --ct-chart-area: 0.22;
+  --ct-chart-edge: 2px;
+  --ct-chart-slice-edge: var(--ct-outline);
+  --ct-chart-bar-ledge: drop-shadow(0 3px 0 var(--ct-outline));
+  --ct-chart-point: var(--ct-accent);
+  --ct-chart-point-edge: var(--ct-outline);
+  --ct-chart-callout-shadow: 0 3px 0 var(--ct-outline);
+  --ct-chart-key-h: 10px;
+  --ct-chart-key-radius: 3px;
 }
 
 /* ── Density overrides ─────────────────────────────────────────────────────── */
 
 [data-density="compact"] {
-  --ct-control-h:      28px;
-  --ct-control-px:     12px;
+  --ct-control-h: 28px;
+  --ct-control-px: 12px;
   --ct-control-radius: var(--ct-radius-sm);
-  --ct-shadow-offset:  3px;
-  --ct-icon:           16px;
+  --ct-shadow-offset: 3px;
+  --ct-icon: 16px;
 }
 
 [data-density="touch"] {
-  --ct-control-h:      44px;
-  --ct-control-px:     18px;
+  --ct-control-h: 44px;
+  --ct-control-px: 18px;
   --ct-control-radius: var(--ct-radius-lg);
-  --ct-icon:           20px;
+  --ct-icon: 20px;
 }
 
 @media (pointer: coarse) {
-  :root:not([data-density]) {
-    --ct-control-h:      44px;
-    --ct-control-px:     18px;
+  :root:not([data-density]),
+  [data-cartridge]:not([data-density]) {
+    --ct-control-h: 44px;
+    --ct-control-px: 18px;
     --ct-control-radius: var(--ct-radius-lg);
-    --ct-icon:           20px;
+    --ct-icon: 20px;
   }
-}
-
-/* ── Intensity: calm ──────────────────────────────────────────────────────── */
-
-[data-intensity="calm"] {
-  --ct-outline-w:    1.5px;
-  --ct-shadow:       none;
-  --ct-shadow-offset: 0px;
-  --ct-radius-card:  10px;
-  --ct-radius-menu:  10px;
-}
-
-[data-intensity="calm"] [data-stripe] {
-  display: none;
 }
 
 /* ── Theme forcing ────────────────────────────────────────────────────────── */
 
-[data-theme="light"] { color-scheme: light; }
-[data-theme="dark"]  { color-scheme: dark; }
+[data-theme="system"] {
+  color-scheme: light dark;
+}
+[data-theme="light"],
+:root:has([data-ct-root][data-theme="light"]) {
+  color-scheme: light;
+}
+[data-theme="dark"],
+:root:has([data-ct-root][data-theme="dark"]) {
+  color-scheme: dark;
+}
 
 /* ── Reduced motion ───────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  [data-cartridge] {
     --ct-dur-fast: 0ms;
     --ct-dur-base: 0ms;
   }

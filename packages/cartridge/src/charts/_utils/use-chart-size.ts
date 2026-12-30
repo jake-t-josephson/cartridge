@@ -30,7 +30,6 @@ export function useChartSize(fallbackWidth = 400): {
     });
     observer.observe(node);
     observerRef.current = observer;
-    // Fire immediately for initial size
     setSize({ width: node.offsetWidth, height: node.offsetHeight });
   }, []);
 

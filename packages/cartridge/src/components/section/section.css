@@ -1,0 +1,187 @@
+@layer cartridge.components {
+  .ct-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--ct-space-4);
+  }
+
+  .ct-heading__text {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  .ct-heading__title {
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-xl);
+    line-height: var(--ct-line-height-tight);
+    font-family: var(--ct-font-body);
+    overflow-wrap: anywhere;
+  }
+
+  .ct-heading[data-level="page"] .ct-heading__title {
+    font-weight: var(--ct-weight-heavy);
+    font-size: var(--ct-text-2xl);
+  }
+
+  .ct-heading[data-title-hidden] .ct-heading__title {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ct-heading[data-title-hidden] .ct-heading__description {
+    margin-block-start: 0;
+  }
+
+  .ct-heading[data-title-hidden]:not(:has(.ct-heading__description)) {
+    position: absolute;
+  }
+
+  .ct-heading[data-level="page"] {
+    flex-wrap: wrap;
+  }
+
+  .ct-heading[data-level="page"] .ct-heading__text {
+    flex: 1 1 240px;
+  }
+
+  .ct-heading[data-level="page"] .ct-heading__actions {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+  }
+
+  .ct-heading[data-level="card"] {
+    align-items: center;
+  }
+
+  .ct-heading[data-level="card"] .ct-heading__title {
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-xs);
+    line-height: var(--ct-line-height-normal);
+    letter-spacing: var(--ct-label-tracking);
+    text-transform: uppercase;
+  }
+
+  .ct-heading__description {
+    margin-block-start: var(--ct-space-1);
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-sm);
+  }
+
+  .ct-heading[data-level="card"] .ct-heading__description {
+    margin-block-start: 0;
+  }
+
+  .ct-heading__actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--ct-space-2);
+  }
+
+  .ct-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-4);
+    min-inline-size: 0;
+  }
+
+  .ct-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-5);
+    margin-inline: auto;
+    padding: var(--ct-space-6);
+    inline-size: 100%;
+  }
+
+  .ct-page[data-width="narrow"] {
+    max-inline-size: 464px;
+  }
+  .ct-page[data-width="reading"] {
+    max-inline-size: 784px;
+  }
+  .ct-page[data-width="standard"] {
+    max-inline-size: 1024px;
+  }
+  .ct-page[data-width="wide"] {
+    max-inline-size: 1152px;
+  }
+
+  .ct-app-shell__bar[data-bar="header"]
+    ~ .ct-app-shell__body
+    .ct-page:not([data-centered]) {
+    padding-block-start: var(--ct-space-5);
+  }
+
+  .ct-page[data-centered] {
+    justify-content: center;
+    min-block-size: 100vh;
+  }
+
+  .ct-app-shell .ct-page[data-centered] {
+    min-block-size: 100%;
+  }
+
+  .ct-page[data-centered] > .ct-heading {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ct-page__toolbar {
+    display: flex;
+    position: sticky;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ct-space-3);
+    z-index: var(--ct-z-sticky);
+    margin-inline: calc(-1 * var(--ct-space-6));
+    inset-block-start: 0;
+    border-block-end: var(--ct-box-w) solid var(--ct-rule);
+    background: var(--ct-surface);
+    padding: var(--ct-space-3) var(--ct-space-6);
+  }
+
+  @media (max-width: 767px) {
+    .ct-page {
+      --ct-bleed: var(--ct-space-4);
+
+      padding: var(--ct-space-5) var(--ct-space-4);
+    }
+
+    .ct-page__toolbar {
+      margin-inline: calc(-1 * var(--ct-space-4));
+      padding-inline: var(--ct-space-4);
+    }
+  }
+
+  .ct-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ct-space-1);
+    padding: var(--ct-space-6) var(--ct-space-4);
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-sm);
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+
+  .ct-empty > * {
+    max-inline-size: 100%;
+  }
+
+  .ct-empty__title {
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-md);
+  }
+  .ct-empty__actions {
+    margin-block-start: var(--ct-space-3);
+  }
+}

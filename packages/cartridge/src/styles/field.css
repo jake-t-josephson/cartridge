@@ -3,21 +3,73 @@
     display: flex;
     flex-direction: column;
     gap: var(--ct-space-1);
+    outline: none;
+  }
+
+  .ct-field__input {
+    min-inline-size: 0;
   }
 
   .ct-field__label {
-    font-size: var(--ct-text-sm);
-    font-weight: var(--ct-weight-strong);
     color: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-sm);
   }
 
   .ct-field__description {
-    font-size: var(--ct-text-xs);
     color: var(--ct-fg-muted);
+    font-size: var(--ct-text-xs);
   }
 
   .ct-field__error {
-    font-size: var(--ct-text-xs);
     color: var(--ct-danger-text);
+    font-size: var(--ct-text-xs);
+  }
+
+  :is(.ct-field__label, .ct-field__description, .ct-field__error) {
+    overflow-wrap: break-word;
+  }
+
+  .ct-field[data-readonly]
+    :is(
+      .ct-field__input,
+      .ct-field__textarea,
+      .ct-field__entry,
+      .ct-field__date-group,
+      .ct-field__stepper
+    ) {
+    cursor: default;
+    background-color: color-mix(in srgb, var(--ct-fg) 5%, var(--ct-field));
+  }
+
+  .ct-field
+    :is(.ct-field__stepper, .ct-field__combo-btn, .ct-field__date-btn)[data-disabled] {
+    cursor: default;
+    color: color-mix(in srgb, var(--ct-fg) 30%, transparent);
+  }
+
+  @media (forced-colors: active) {
+    .ct-field > :is(.ct-field__input, .ct-field__textarea)[data-focused],
+    .ct-field .ct-field__inner:focus-within,
+    .ct-field :is(.ct-field__group, .ct-field__date-group):focus-within {
+      outline: var(--ct-focus-w) solid Highlight;
+    }
+
+    .ct-field
+      :is(.ct-field__stepper, .ct-field__combo-btn, .ct-field__date-btn)[data-disabled] {
+      color: GrayText;
+    }
+  }
+}
+
+@layer cartridge.touch {
+  :where([hidden]:not([hidden="until-found"])) {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    :where([data-cartridge], .ct-app-shell) :is(input, textarea, select) {
+      font-size: 16px;
+    }
   }
 }

@@ -1,0 +1,19 @@
+@layer cartridge.components {
+  .ct-color-swatch {
+    display: inline-block;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, var(--ct-fg) 30%, transparent);
+    border-radius: var(--ct-radius-pill);
+    background-color: var(--ct-swatch);
+    inline-size: 12px;
+    block-size: 12px;
+  }
+
+  @media (forced-colors: active) {
+    .ct-color-swatch {
+      border-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

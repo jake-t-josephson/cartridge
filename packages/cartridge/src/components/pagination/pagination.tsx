@@ -1,105 +1,121 @@
-import { Button } from "react-aria-components";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { cx } from "../../utils/cx";
+import { Button } from "../button";
+import { useStrings } from "../../provider/ui-provider";
 
-export interface PaginationProps {
-  /** Current page (1-indexed) */
-  page: number;
-  /** Total number of pages */
+export interface PaginationProps extends Omit<
+  ComponentProps<"nav">,
+  "onChange" | "defaultValue"
+> {
+  /** The current page, counting from 1 */
+  value?: number;
+  /** The first page shown, when you don't hold `value` yourself */
+  defaultValue?: number;
+  /** Gets the page to show */
+  onChange?: (value: number) => void;
+  /** How many pages there are */
   totalPages: number;
-  onPageChange: (page: number) => void;
-  /** Max page buttons to show (excluding prev/next). Defaults to 7. */
-  siblings?: number;
-  "aria-label"?: string;
+  /** Most page numbers to show at once, at least 5 */
+  maxPages?: number;
 }
 
-function getPageRange(page: number, totalPages: number, siblings: number): (number | "…")[] {
-  const delta = Math.floor(siblings / 2);
-  const left = Math.max(2, page - delta);
-  const right = Math.min(totalPages - 1, page + delta);
-  const range: (number | "…")[] = [1];
-
-  if (left > 2) range.push("…");
-  for (let i = left; i <= right; i++) range.push(i);
-  if (right < totalPages - 1) range.push("…");
-  if (totalPages > 1) range.push(totalPages);
-
-  return range;
+/** The first, the last and a run around the current page. Null marks a gap. */
+export function pageRange(
+  page: number,
+  totalPages: number,
+  maxPages: number,
+): (number | null)[] {
+  const max = Math.max(5, maxPages);
+  if (totalPages <= max) return Array.from({ length: totalPages }, (_, i) => i + 1);
+  const run = max - 2;
+  const start = Math.min(Math.max(2, page - Math.floor(run / 2)), totalPages - run);
+  return [
+    1,
+    ...(start > 2 ? [null] : []),
+    ...Array.from({ length: run }, (_, i) => start + i),
+    ...(start + run < totalPages ? [null] : []),
+    totalPages,
+  ];
 }
 
+/**
+ * Moves through numbered pages of results. For a list that grows as people scroll, give
+ * `GridList` an `onLoadMore` instead.
+ *
+ * @example
+ * <Pagination defaultValue={3} totalPages={12} onChange={(page) => console.log(page)} />
+ */
 export function Pagination({
-  page,
+  value,
+  defaultValue = 1,
   totalPages,
-  onPageChange,
-  siblings = 7,
-  "aria-label": ariaLabel = "Pagination",
+  onChange,
+  maxPages = 7,
+  className,
+  ...props
 }: PaginationProps) {
-  const pages = getPageRange(page, totalPages, siblings);
-
+  const strings = useStrings();
+  const [ownPage, setOwnPage] = useState(defaultValue);
+  const page = Math.max(1, Math.min(value ?? ownPage, totalPages));
+  const current = useRef<HTMLButtonElement>(null);
+  const isAtEnd = useRef(false);
+  useEffect(() => {
+    const active = document.activeElement;
+    const isLost = active === document.body || active?.matches(":disabled");
+    if (isAtEnd.current && isLost) current.current?.focus();
+    isAtEnd.current = false;
+  }, [page]);
+  const goTo = (next: number) => {
+    isAtEnd.current = next === 1 || next === totalPages;
+    setOwnPage(next);
+    onChange?.(next);
+  };
   return (
-    <nav className="ct-pagination" aria-label={ariaLabel}>
-      <PaginationButton
-        onPress={() => onPageChange(page - 1)}
+    <nav aria-label="Pagination" {...props} className={cx("ct-pagination", className)}>
+      <Button
+        variant="outline"
+        isIconOnly
+        aria-label={strings.previousPageLabel}
         isDisabled={page <= 1}
-        aria-label="Previous page"
+        onPress={() => {
+          goTo(page - 1);
+        }}
       >
         <ChevronLeft size={16} aria-hidden="true" />
-      </PaginationButton>
-
-      {pages.map((p, i) =>
-        p === "…" ? (
-          <span key={`ellipsis-${i}`} className="ct-pagination__ellipsis" aria-hidden="true">
+      </Button>
+      {pageRange(page, totalPages, maxPages).map((p, i) =>
+        p === null ? (
+          <span key={`gap-${i}`} className="ct-pagination__ellipsis" aria-hidden="true">
             …
           </span>
         ) : (
-          <PaginationButton
+          <Button
             key={p}
-            onPress={() => onPageChange(p)}
-            isCurrent={p === page}
-            aria-label={`Page ${p}`}
+            isIconOnly
+            variant={p === page ? "solid" : "outline"}
+            aria-label={`${strings.pageLabel} ${p}`}
+            ref={p === page ? current : undefined}
             aria-current={p === page ? "page" : undefined}
+            onPress={() => {
+              goTo(p);
+            }}
           >
             {p}
-          </PaginationButton>
+          </Button>
         ),
       )}
-
-      <PaginationButton
-        onPress={() => onPageChange(page + 1)}
+      <Button
+        variant="outline"
+        isIconOnly
+        aria-label={strings.nextPageLabel}
         isDisabled={page >= totalPages}
-        aria-label="Next page"
+        onPress={() => {
+          goTo(page + 1);
+        }}
       >
         <ChevronRight size={16} aria-hidden="true" />
-      </PaginationButton>
+      </Button>
     </nav>
-  );
-}
-
-interface PaginationButtonProps {
-  children: ReactNode;
-  onPress?: () => void;
-  isDisabled?: boolean;
-  isCurrent?: boolean;
-  "aria-label"?: string;
-  "aria-current"?: "page" | undefined;
-}
-
-function PaginationButton({
-  children,
-  onPress,
-  isDisabled,
-  isCurrent,
-  ...rest
-}: PaginationButtonProps) {
-  return (
-    <Button
-      {...rest}
-      className="ct-pagination__btn"
-      onPress={onPress}
-      isDisabled={isDisabled}
-      data-current={isCurrent || undefined}
-    >
-      {children}
-    </Button>
   );
 }

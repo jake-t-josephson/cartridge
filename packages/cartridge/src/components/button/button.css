@@ -1,39 +1,26 @@
 @layer cartridge.components {
   .ct-button {
     display: inline-flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
     gap: var(--ct-space-2);
-    block-size: var(--ct-control-h);
-    padding-inline: var(--ct-control-px);
-    border-radius: var(--ct-control-radius);
-
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
-    font-weight: var(--ct-weight-strong);
-    line-height: 1;
-    white-space: nowrap;
-    text-decoration: none;
 
     border: var(--ct-outline-w) solid var(--ct-outline);
-    box-shadow: var(--ct-shadow);
+    border-radius: var(--ct-control-radius);
+    padding-inline: var(--ct-control-px);
+    block-size: var(--ct-control-h);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-md);
+    line-height: 1;
 
-    transition:
-      box-shadow var(--ct-dur-fast) var(--ct-ease),
-      filter var(--ct-dur-fast) var(--ct-ease),
-      background-color var(--ct-dur-fast) var(--ct-ease);
-
-    cursor: pointer;
+    font-family: var(--ct-font-body);
     user-select: none;
+    text-decoration: none;
+    white-space: nowrap;
 
-    /* solid/primary — default */
-    background-color: var(--ct-primary);
+    --ct-press-bg: var(--ct-primary);
+    --ct-press-ink: var(--ct-press-tint);
     color: var(--ct-on-primary);
-  }
-
-  .ct-button[data-pressed] {
-    box-shadow: none;
-    filter: brightness(0.88);
   }
 
   .ct-button[data-focus-visible] {
@@ -51,41 +38,81 @@
     cursor: wait;
   }
 
-  /* ── Variants ──────────────────────────────────────────────────── */
+  .ct-button[data-variant="solid"] {
+    --ct-press-depth: min(var(--ct-shadow-offset), var(--ct-press-lift, 99px));
+  }
+
+  .ct-button[data-size="sm"] {
+    --ct-press-lift: 3px;
+  }
 
   .ct-button[data-variant="outline"] {
-    background-color: var(--ct-bg);
+    border: var(--ct-box-w) solid var(--ct-box);
+    --ct-press-bg: var(--ct-raised);
+    --ct-press-ink: var(--ct-fg);
     color: var(--ct-fg);
   }
 
   .ct-button[data-variant="ghost"] {
-    background-color: transparent;
+    --ct-press-bg: transparent;
+    --ct-press-ink: var(--ct-fg);
+    --ct-press-depth: 0px;
     border-color: transparent;
-    box-shadow: none;
     color: var(--ct-fg);
   }
 
-  .ct-button[data-variant="ghost"][data-hovered] {
-    background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
+  .ct-button[data-variant="link"] {
+    padding-inline: 0;
+    block-size: auto;
+    --ct-press-bg: transparent;
+    --ct-press-ink: transparent;
+    --ct-press-depth: 0px;
+    border-color: transparent;
+    color: var(--ct-link);
+    text-underline-offset: 3px;
   }
 
-  .ct-button[data-variant="ghost"][data-pressed] {
-    filter: none;
-    background-color: color-mix(in srgb, var(--ct-fg) 15%, transparent);
+  .ct-button[data-variant="link"][data-hovered] {
+    text-decoration: underline;
   }
 
-  .ct-button[data-variant="danger"] {
-    background-color: var(--ct-danger);
-    color: var(--ct-on-danger);
-    border-color: var(--ct-danger);
+  .ct-button[data-tone="danger"] {
+    --ct-press-bg: var(--ct-tone-fill);
+    --ct-press-ink: black;
+    color: var(--ct-tone-on-fill);
   }
 
-  /* ── Sizes (local token overrides) ────────────────────────────── */
+  .ct-button[data-tone="danger"]:not([data-variant="solid"]) {
+    --ct-press-bg: transparent;
+    --ct-press-ink: var(--ct-tone-fill);
+    --ct-press-edge: var(--ct-tone-text);
+    border-color: var(--ct-tone-text);
+    color: var(--ct-tone-text);
+  }
+
+  .ct-button[data-tone="danger"][data-variant="link"] {
+    --ct-press-ink: transparent;
+  }
+
+  .ct-button[data-tone="danger"][data-variant="ghost"],
+  .ct-button[data-tone="danger"][data-variant="link"] {
+    border-color: transparent;
+  }
+
+  .ct-button__pending {
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+    opacity: 0;
+  }
+
+  .ct-button > .ct-spinner:has(+ .ct-button__pending) {
+    position: absolute;
+  }
 
   .ct-button[data-size="sm"] {
     --ct-control-h: 28px;
     --ct-control-px: 10px;
-    --ct-shadow-offset: 3px;
     --ct-control-radius: var(--ct-radius-sm);
     font-size: var(--ct-text-sm);
   }
@@ -97,29 +124,34 @@
     font-size: var(--ct-text-lg);
   }
 
-  /* ── Icon-only button (square) ─────────────────────────────────── */
-
-  .ct-button--icon {
+  .ct-button[data-icon-only] {
     padding-inline: 0;
     inline-size: var(--ct-control-h);
   }
 
-  /* ── Toggle: selected state ────────────────────────────────────── */
-
-  .ct-button--toggle[data-selected] {
-    background-color: var(--ct-fg);
-    color: var(--ct-bg);
-    border-color: var(--ct-fg);
+  .ct-button[data-growing] {
+    flex: 1;
+    justify-content: flex-start;
+    padding: 0;
+    min-inline-size: 0;
+    block-size: auto;
+    min-block-size: var(--ct-control-h);
+    line-height: inherit;
+    text-align: start;
+    white-space: normal;
   }
 
-  .ct-button--toggle[data-selected][data-variant="outline"],
-  .ct-button--toggle[data-selected][data-variant="ghost"] {
-    background-color: var(--ct-fg);
-    color: var(--ct-bg);
-    border-color: var(--ct-fg);
+  .ct-button[data-growing] > * {
+    flex: 1;
+    min-inline-size: 0;
   }
 
-  /* ── Forced colors ──────────────────────────────────────────────── */
+  .ct-button--toggle[data-selected][data-variant] {
+    --ct-press-bg: var(--ct-fg);
+    --ct-press-ink: var(--ct-bg);
+    border-color: var(--ct-fg);
+    color: var(--ct-bg);
+  }
 
   @media (forced-colors: active) {
     .ct-button {
@@ -128,10 +160,16 @@
       color: ButtonText;
     }
 
+    .ct-button[data-variant="link"] {
+      border: none;
+    }
+
     .ct-button[data-variant="solid"],
-    .ct-button[data-variant="danger"] {
+    .ct-button--toggle[data-selected][data-variant] {
+      border-color: ButtonText;
       background-color: Highlight;
       color: HighlightText;
+      forced-color-adjust: none;
     }
   }
 }

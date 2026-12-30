@@ -1,0 +1,61 @@
+@layer cartridge.components {
+  .ct-swatches {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-swatches__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-swatches__item {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border: var(--ct-outline-w) solid transparent;
+    border-radius: var(--ct-radius-pill);
+    inline-size: 28px;
+    block-size: 28px;
+  }
+
+  .ct-swatches__item > * {
+    grid-area: 1 / 1;
+  }
+
+  .ct-swatches__color {
+    border-radius: var(--ct-radius-pill);
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  .ct-swatches__check {
+    display: none;
+    filter: drop-shadow(0 0 1px black);
+    color: white;
+  }
+
+  .ct-swatches__item[data-hovered] {
+    border-color: var(--ct-box);
+  }
+
+  .ct-swatches__item[data-selected] {
+    border-color: var(--ct-outline);
+  }
+
+  .ct-swatches__item[data-selected] .ct-swatches__check {
+    display: block;
+  }
+
+  .ct-swatches__item[data-focus-visible] {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: var(--ct-focus-offset);
+  }
+
+  .ct-swatches__item[data-disabled] {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+}

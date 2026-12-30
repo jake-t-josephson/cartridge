@@ -1,13 +1,13 @@
 @layer cartridge.components {
   .ct-link {
-    color: var(--ct-link);
-    text-underline-offset: 3px;
     transition: color var(--ct-dur-fast) var(--ct-ease);
     cursor: pointer;
+    color: var(--ct-link);
+    text-underline-offset: 3px;
+    overflow-wrap: break-word;
   }
 
   .ct-link[data-hovered] {
-    color: var(--ct-primary);
     text-decoration-thickness: 2px;
   }
 
@@ -17,25 +17,13 @@
     pointer-events: none;
   }
 
-  .ct-link[data-variant="muted"] {
+  .ct-link[data-quiet] {
     color: var(--ct-fg-muted);
     text-decoration: none;
   }
 
-  .ct-link[data-variant="muted"][data-hovered] {
+  .ct-link[data-quiet][data-hovered] {
     color: var(--ct-fg);
     text-decoration: underline;
-  }
-
-  .ct-link[data-variant="nav"] {
-    color: var(--ct-fg);
-    text-decoration: none;
-    font-weight: var(--ct-weight-strong);
-  }
-
-  .ct-link[data-variant="nav"][data-current] {
-    color: var(--ct-primary);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
   }
 }

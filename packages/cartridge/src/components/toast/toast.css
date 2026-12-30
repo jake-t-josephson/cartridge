@@ -1,107 +1,119 @@
 @layer cartridge.components {
   .ct-toast-region {
-    position: fixed;
-    z-index: 200;
     display: flex;
+    position: fixed;
     flex-direction: column;
     gap: var(--ct-space-2);
-    padding: var(--ct-space-4);
-    pointer-events: none;
+    z-index: var(--ct-z-toast);
+    padding: max(var(--ct-space-4), env(safe-area-inset-top)) var(--ct-space-4)
+      max(var(--ct-space-4), env(safe-area-inset-bottom));
     max-inline-size: min(400px, 100vw - 2 * var(--ct-space-4));
+    pointer-events: none;
   }
 
-  .ct-toast-region[data-position="bottom-end"] {
+  .ct-toast-region[data-placement="bottom end"] {
+    align-items: flex-end;
     inset-block-end: 0;
     inset-inline-end: 0;
-    align-items: flex-end;
   }
 
-  .ct-toast-region[data-position="bottom"] {
-    inset-block-end: 0;
-    inset-inline-start: 50%;
-    translate: -50% 0;
+  .ct-toast-region[data-placement="bottom"] {
     align-items: center;
+    margin-inline: auto;
+    inset-block-end: 0;
+    inset-inline: 0;
+    inline-size: fit-content;
   }
 
-  .ct-toast-region[data-position="top-end"] {
+  .ct-toast-region[data-placement="top end"] {
+    align-items: flex-end;
     inset-block-start: 0;
     inset-inline-end: 0;
-    align-items: flex-end;
   }
 
-  .ct-toast-region[data-position="top"] {
-    inset-block-start: 0;
-    inset-inline-start: 50%;
-    translate: -50% 0;
+  .ct-toast-region[data-placement="top"] {
     align-items: center;
+    margin-inline: auto;
+    inset-block-start: 0;
+    inset-inline: 0;
+    inline-size: fit-content;
   }
 
-  /* ── Toast ───────────────────────────────────────────────────────── */
+  .ct-toast-list {
+    display: flex;
+    flex-direction: column;
+    align-items: inherit;
+    gap: inherit;
+  }
+
+  .ct-toast-list:empty {
+    display: contents;
+  }
 
   .ct-toast {
     display: flex;
     align-items: center;
     gap: var(--ct-space-3);
-    padding-block: var(--ct-space-3);
-    padding-inline: var(--ct-space-4);
-    border-radius: var(--ct-radius-card);
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    box-shadow: var(--ct-shadow);
-    background-color: var(--ct-surface);
-    color: var(--ct-fg);
-    pointer-events: all;
-
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
+    translate: 0 var(--ct-space-2);
 
     opacity: 0;
-    translate: 0 var(--ct-space-2);
-    transition: opacity var(--ct-dur-base) var(--ct-ease),
-                translate var(--ct-dur-base) var(--ct-ease);
+    transition:
+      opacity var(--ct-dur-base) var(--ct-ease),
+      translate var(--ct-dur-base) var(--ct-ease);
+    box-shadow: var(--ct-shadow);
+    border: var(--ct-outline-w) solid var(--ct-outline);
+    border-radius: var(--ct-radius-card);
+    background-color: var(--ct-surface);
+    padding-inline: var(--ct-space-4);
+    padding-block: var(--ct-space-3);
+    max-inline-size: 100%;
+    pointer-events: all;
+    color: var(--ct-fg);
+    font-size: var(--ct-text-md);
+
+    font-family: var(--ct-font-body);
   }
 
   .ct-toast[data-visible] {
-    opacity: 1;
     translate: 0 0;
+    opacity: 1;
   }
 
   .ct-toast[data-exiting] {
-    opacity: 0;
     translate: 0 var(--ct-space-2);
+    opacity: 0;
   }
 
-  /* Variants */
-  .ct-toast[data-variant="success"] {
-    border-inline-start: 4px solid var(--ct-status-good-bg);
+  .ct-toast:not([data-tone="neutral"]) {
+    border-inline-start: 4px solid var(--ct-tone-fill);
   }
 
-  .ct-toast[data-variant="warning"] {
-    border-inline-start: 4px solid var(--ct-status-warning-bg);
-  }
-
-  .ct-toast[data-variant="critical"] {
-    border-inline-start: 4px solid var(--ct-status-critical-bg);
+  .ct-toast__icon {
+    flex-shrink: 0;
+    color: var(--ct-tone-text);
   }
 
   .ct-toast__message {
     flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   .ct-toast__close {
     display: flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
+    border: none;
+    border-radius: var(--ct-radius-sm);
+    background: none;
+    padding: 0;
     inline-size: var(--ct-icon-btn-sm);
     block-size: var(--ct-icon-btn-sm);
-    padding: 0;
-    border: none;
-    background: none;
     color: var(--ct-fg-muted);
     font-size: var(--ct-text-xs);
-    border-radius: var(--ct-radius-sm);
-    cursor: pointer;
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-toast__close[data-hovered] {

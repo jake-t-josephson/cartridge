@@ -6,6 +6,10 @@
     outline: none;
   }
 
+  .ct-tree[data-virtualized] {
+    display: block;
+  }
+
   .ct-tree__item {
     outline: none;
   }
@@ -14,50 +18,43 @@
     display: flex;
     align-items: center;
     gap: var(--ct-space-2);
-    padding-block: var(--ct-space-2);
     padding-inline: var(--ct-space-2);
-    /* --tree-item-level starts at 1, so subtract 1 for root level = 0 indent */
-    padding-inline-start: calc(var(--ct-space-2) + (var(--tree-item-level, 1) - 1) * var(--ct-space-5));
-    border-radius: var(--ct-radius-item);
-    cursor: default;
-    color: var(--ct-fg);
-    font-size: var(--ct-text-md);
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    padding-inline-start: calc(
+      var(--ct-space-2) + (var(--tree-item-level, 1) - 1) * var(--ct-space-5)
+    );
+    padding-block: var(--ct-space-2);
   }
 
-  .ct-tree__item[data-hovered] .ct-tree__content {
-    background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
-  }
-
-  .ct-tree__item[data-focused] .ct-tree__content {
-    background-color: color-mix(in srgb, var(--ct-primary) 10%, transparent);
-    color: var(--ct-primary);
-  }
-
-  .ct-tree__item[data-selected] .ct-tree__content {
-    background-color: color-mix(in srgb, var(--ct-primary) 15%, transparent);
-    color: var(--ct-primary);
+  .ct-tree__content[aria-current="page"] {
+    background-color: color-mix(in srgb, var(--ct-fg) 12%, transparent);
     font-weight: var(--ct-weight-strong);
   }
 
-  .ct-tree__item[data-disabled] .ct-tree__content {
-    opacity: 0.4;
-    pointer-events: none;
+  .ct-tree__content {
+    overflow-wrap: anywhere;
+  }
+
+  .ct-tree__content > .ct-text {
+    min-inline-size: 0;
+  }
+
+  .ct-tree__item[data-href] .ct-tree__content {
+    cursor: pointer;
   }
 
   .ct-tree__chevron {
-    flex-shrink: 0;
     display: inline-flex;
-    align-items: center;
+    flex-shrink: 0;
     justify-content: center;
-    inline-size: 20px;
-    block-size: 20px;
-    padding: 0;
+    align-items: center;
+    transition: rotate var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
     border: none;
     background: none;
+    padding: 0;
+    inline-size: 20px;
+    block-size: 20px;
     color: var(--ct-fg-muted);
-    cursor: pointer;
-    transition: rotate var(--ct-dur-fast) var(--ct-ease);
   }
 
   .ct-tree__chevron svg {
@@ -69,31 +66,20 @@
     rotate: 90deg;
   }
 
-  /* RAC 1.22+ sets data-has-child-items only when true; absence = leaf node */
+  .ct-tree__item:not([data-expanded]) .ct-tree__chevron:dir(rtl) {
+    rotate: 180deg;
+  }
+
   .ct-tree__item:not([data-has-child-items]) .ct-tree__chevron {
     visibility: hidden;
   }
 
-  .ct-tree__checkbox {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 16px;
-    block-size: 16px;
-    border-radius: var(--ct-radius-check);
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    background-color: var(--ct-bg);
-  }
-
-  .ct-tree__item[data-selected] .ct-tree__content .ct-tree__checkbox {
-    background-color: var(--ct-primary);
-    border-color: var(--ct-primary);
-  }
-
-  .ct-tree__item[data-selected] .ct-tree__content .ct-tree__checkbox::after {
-    content: "✓";
-    font-size: 10px;
-    color: var(--ct-on-primary);
+  @media (max-width: 767px) {
+    .ct-card[data-padded]:has(> .ct-tree) {
+      border: none;
+      border-radius: 0;
+      background: none;
+      padding: 0;
+    }
   }
 }

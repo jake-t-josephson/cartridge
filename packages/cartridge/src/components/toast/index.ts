@@ -1,2 +1,2 @@
-export { ToastRegion, toastQueue, useToast } from "./toast";
-export type { ToastRegionProps, ToastEntry } from "./toast";
+export { ToastRegion, toastQueue } from "./toast";
+export type { ToastRegionProps, ToastOptions } from "./toast";

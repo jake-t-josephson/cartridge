@@ -1,29 +1,47 @@
 import {
   NumberField as RACNumberField,
   type NumberFieldProps as RACNumberFieldProps,
-  Label,
   Group,
   Input,
   Button,
-  FieldError,
-  Text,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import type { RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
+import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
-export interface NumberFieldProps extends RACNumberFieldProps {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
-  size?: "sm" | "md" | "lg";
+export interface NumberFieldProps
+  extends RACNumberFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
+  /** How big it is */
+  size?: Size;
+  /** Shows − and + buttons, for small counts such as sets. Leave off for money. Arrow keys always work. */
+  showSteppers?: boolean;
+  /** Blurs the number while `UIProvider` has `isPrivate`, until the field is focused */
+  isSensitive?: boolean;
 }
 
+/**
+ * An exact number. `formatOptions` handles money and percent.
+ *
+ * @example
+ * <NumberField
+ *   label="Budget"
+ *   minValue={0}
+ *   formatOptions={{ style: "currency", currency: "USD" }}
+ *   onChange={(value) => console.log(value)}
+ * />
+ *
+ * @example
+ * <NumberField label="Sets" minValue={1} defaultValue={3} showSteppers />
+ */
 export function NumberField({
   label,
   description,
   errorMessage,
   size = "md",
+  showSteppers = false,
+  isSensitive,
   className,
   ...props
 }: NumberFieldProps) {
@@ -34,19 +52,23 @@ export function NumberField({
         cx("ct-field", "ct-field--number", cls),
       )}
       data-size={size}
+      data-sensitive={isSensitive || undefined}
     >
-      {label && <Label className="ct-field__label">{label}</Label>}
+      <FieldLabel>{label}</FieldLabel>
       <Group className="ct-field__group">
-        <Button slot="decrement" className="ct-field__stepper ct-field__stepper--dec">−</Button>
+        {showSteppers && (
+          <Button slot="decrement" className="ct-field__stepper ct-field__stepper--dec">
+            −
+          </Button>
+        )}
         <Input className="ct-field__input" />
-        <Button slot="increment" className="ct-field__stepper ct-field__stepper--inc">+</Button>
+        {showSteppers && (
+          <Button slot="increment" className="ct-field__stepper ct-field__stepper--inc">
+            +
+          </Button>
+        )}
       </Group>
-      {description && (
-        <Text slot="description" className="ct-field__description">
-          {description}
-        </Text>
-      )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
+      <FieldHelp description={description} errorMessage={errorMessage} />
     </RACNumberField>
   );
 }

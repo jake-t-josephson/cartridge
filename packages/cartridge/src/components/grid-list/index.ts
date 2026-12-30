@@ -1,2 +1,7 @@
-export { GridList, GridListItem } from "./grid-list";
-export type { GridListProps, GridListItemProps } from "./grid-list";
+export { GridList, GridListCell, GridListItem, GridListSection } from "./grid-list";
+export type {
+  GridListCellProps,
+  GridListItemProps,
+  GridListProps,
+  GridListSectionProps,
+} from "./grid-list";

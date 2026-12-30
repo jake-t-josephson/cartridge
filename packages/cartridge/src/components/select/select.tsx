@@ -1,57 +1,80 @@
 import {
+  Button,
+  ListBox,
+  type ListBoxProps,
+  Popover,
   Select as RACSelect,
   type SelectProps as RACSelectProps,
   SelectValue,
-  Button,
-  Label,
-  Popover,
-  ListBox,
-  ListBoxItem,
-  type ListBoxItemProps,
-  FieldError,
-  Text,
   composeRenderProps,
 } from "react-aria-components";
+import type { RefAttributes } from "react";
+import { ChevronDown } from "lucide-react";
 import { useScopeAttrs } from "../../provider/ui-provider";
-import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
-import { ChevronDown, Check } from "lucide-react";
+import type { Size } from "../../vocabulary";
+import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
+import type { OwnedByPicks, PickMode, PickProps } from "../field/picks";
+import { useStrings } from "../../provider/ui-provider";
 
-export interface SelectProps<T extends object> extends RACSelectProps<T> {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
+export interface SelectProps<T extends object, M extends PickMode = "single">
+  extends
+    Omit<RACSelectProps<T, M>, "children" | OwnedByPicks>,
+    PickProps<M>,
+    FieldProps,
+    Pick<ListBoxProps<T>, "items" | "children" | "dependencies">,
+    RefAttributes<HTMLDivElement> {
+  /** A hint in the empty field, such as an example. Not a label. */
   placeholder?: string;
-  size?: "sm" | "md" | "lg";
-  children: ReactNode;
+  /** How big it is */
+  size?: Size;
 }
 
-export function Select<T extends object>({
+/**
+ * Pick from a short list. Read it with `value` and `onChange`, which use the item's `id`.
+ * `selectionMode="multiple"` picks several and gives an array. When people need to search the list use `ComboBox`; for actions use `Menu`.
+ *
+ * @example
+ * <Select label="Account" items={[{ id: "a", name: "Checking" }]} onChange={(id) => console.log(id)}>
+ *   {(account) => <ListBoxItem>{account.name}</ListBoxItem>}
+ * </Select>
+ *
+ * @example
+ * <Select label="Accounts" selectionMode="multiple" defaultValue={["a"]} onChange={(ids) => console.log(ids)}>
+ *   <ListBoxItem id="a">Checking</ListBoxItem>
+ *   <ListBoxItem id="b">Savings</ListBoxItem>
+ * </Select>
+ */
+export function Select<T extends object, M extends PickMode = "single">({
   label,
   description,
   errorMessage,
-  placeholder = "Select…",
+  placeholder,
   size = "md",
   className,
+  items,
+  dependencies,
   children,
   ...props
-}: SelectProps<T>) {
+}: SelectProps<T, M>) {
+  const strings = useStrings();
   const scopeAttrs = useScopeAttrs();
-
   return (
     <RACSelect
-      {...props}
+      {...(props as RACSelectProps<T, M>)}
       className={composeRenderProps(className, (cls) =>
         cx("ct-field", "ct-field--select", cls),
       )}
       data-size={size}
     >
-      {label && <Label className="ct-field__label">{label}</Label>}
+      <FieldLabel>{label}</FieldLabel>
       <Button className="ct-field__trigger">
         <SelectValue className="ct-field__trigger-value">
           {({ isPlaceholder, selectedText }) =>
             isPlaceholder ? (
-              <span className="ct-field__placeholder">{placeholder}</span>
+              <span className="ct-field__placeholder">
+                {placeholder ?? strings.selectPlaceholder}
+              </span>
             ) : (
               selectedText
             )
@@ -59,44 +82,12 @@ export function Select<T extends object>({
         </SelectValue>
         <ChevronDown className="ct-field__chevron" aria-hidden="true" />
       </Button>
-      {description && (
-        <Text slot="description" className="ct-field__description">
-          {description}
-        </Text>
-      )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
-      <Popover
-        {...scopeAttrs}
-        className="ct-menu"
-      >
-        <ListBox className="ct-menu__list">
+      <FieldHelp description={description} errorMessage={errorMessage} />
+      <Popover {...scopeAttrs} className="ct-menu">
+        <ListBox items={items} dependencies={dependencies} className="ct-menu__list">
           {children}
         </ListBox>
       </Popover>
     </RACSelect>
-  );
-}
-
-// ── SelectItem ────────────────────────────────────────────────────────────────
-
-export interface SelectItemProps extends ListBoxItemProps {
-  children: ReactNode;
-}
-
-export function SelectItem({ className, children, ...props }: SelectItemProps) {
-  return (
-    <ListBoxItem
-      {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-menu__item", cls),
-      )}
-    >
-      {composeRenderProps(children, (ch, { isSelected }) => (
-        <>
-          {isSelected ? <Check size={14} aria-hidden="true" /> : <span className="ct-menu__item-check-gap" />}
-          {ch}
-        </>
-      ))}
-    </ListBoxItem>
   );
 }

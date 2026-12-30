@@ -1,103 +1,94 @@
 import {
-  Slider as RACSlider,
-  type SliderProps as RACSliderProps,
-  SliderTrack,
-  SliderThumb,
-  SliderOutput,
   Label,
-  FieldError,
-  Text,
+  Slider as RACSlider,
+  SliderOutput,
+  type SliderProps as RACSliderProps,
+  SliderThumb,
+  SliderTrack,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 
-export interface SliderProps extends RACSliderProps<number> {
+export interface SliderProps<T extends number | number[]>
+  extends RACSliderProps<T>, RefAttributes<HTMLDivElement> {
+  /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
+  /** Help text under the field */
   description?: ReactNode;
-  errorMessage?: ReactNode;
-  showOutput?: boolean;
+  /** Its name in a form. A range sends two values. */
+  name?: string;
+  /** Shows the value beside the label */
+  showValue?: boolean;
 }
 
-export function Slider({ label, description, errorMessage, showOutput = true, className, ...props }: SliderProps) {
+/**
+ * Pick a rough amount by dragging. Give it two numbers for a range. When the exact
+ * number matters, use `NumberField`.
+ *
+ * @example
+ * <Slider label="Amount" defaultValue={[20, 80]} maxValue={200} onChange={(range) => console.log(range)} />
+ */
+export function Slider<T extends number | number[]>({
+  label,
+  description,
+  showValue = true,
+  name,
+  className,
+  ...props
+}: SliderProps<T>) {
+  const helpId = useId();
   return (
     <RACSlider
       {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-slider", cls),
-      )}
+      className={composeRenderProps(className, (cls) => cx("ct-slider", cls))}
     >
-      {(label || showOutput) && (
+      {(label || showValue) && (
         <div className="ct-slider__header">
           {label && <Label className="ct-slider__label">{label}</Label>}
-          {showOutput && <SliderOutput className="ct-slider__output" />}
+          {showValue && (
+            <SliderOutput className="ct-slider__output">
+              {({ state }) =>
+                state.values.map((_, i) => state.getThumbValueLabel(i)).join(" – ")
+              }
+            </SliderOutput>
+          )}
         </div>
       )}
       <SliderTrack className="ct-slider__track">
-        {({ state }) => (
-          <>
-            <div
-              className="ct-slider__fill"
-              style={{ width: `${state.getThumbPercent(0) * 100}%` }}
-            />
-            <SliderThumb className="ct-slider__thumb" />
-          </>
-        )}
+        {({ state }) => {
+          const last = state.getThumbPercent(state.values.length - 1) * 100;
+          const first = state.values.length > 1 ? state.getThumbPercent(0) * 100 : 0;
+          return (
+            <>
+              <div
+                className="ct-slider__fill"
+                style={
+                  {
+                    "--ct-slider-from": `${first}%`,
+                    "--ct-slider-size": `${last - first}%`,
+                  } as CSSProperties
+                }
+              />
+              {state.values.map((_, i) => (
+                <SliderThumb
+                  key={i}
+                  index={i}
+                  name={name}
+                  aria-label={state.values.length > 1 ? String(i + 1) : undefined}
+                  aria-describedby={description ? helpId : undefined}
+                  className="ct-slider__thumb"
+                />
+              ))}
+            </>
+          );
+        }}
       </SliderTrack>
       {description && (
-        <Text slot="description" className="ct-field__description">
+        <span id={helpId} className="ct-field__description">
           {description}
-        </Text>
+        </span>
       )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
-    </RACSlider>
-  );
-}
-
-// ── RangeSlider (two thumbs) ─────────────────────────────────────────────────
-
-export interface RangeSliderProps extends RACSliderProps<number[]> {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
-  showOutput?: boolean;
-}
-
-export function RangeSlider({ label, description, errorMessage, showOutput = true, className, ...props }: RangeSliderProps) {
-  return (
-    <RACSlider
-      {...props}
-      className={composeRenderProps(className, (cls) =>
-        cx("ct-slider", cls),
-      )}
-    >
-      {(label || showOutput) && (
-        <div className="ct-slider__header">
-          {label && <Label className="ct-slider__label">{label}</Label>}
-          {showOutput && <SliderOutput className="ct-slider__output" />}
-        </div>
-      )}
-      <SliderTrack className="ct-slider__track">
-        {({ state }) => (
-          <>
-            <div
-              className="ct-slider__fill ct-slider__fill--range"
-              style={{
-                left: `${state.getThumbPercent(0) * 100}%`,
-                width: `${(state.getThumbPercent(1) - state.getThumbPercent(0)) * 100}%`,
-              }}
-            />
-            <SliderThumb index={0} className="ct-slider__thumb" />
-            <SliderThumb index={1} className="ct-slider__thumb" />
-          </>
-        )}
-      </SliderTrack>
-      {description && (
-        <Text slot="description" className="ct-field__description">
-          {description}
-        </Text>
-      )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
     </RACSlider>
   );
 }

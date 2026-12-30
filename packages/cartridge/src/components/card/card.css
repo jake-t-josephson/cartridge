@@ -1,19 +1,41 @@
 @layer cartridge.components {
   .ct-card {
     position: relative;
+    border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
-    border: var(--ct-outline-w) solid var(--ct-outline);
     background-color: var(--ct-surface);
     overflow: hidden;
-
-    /* Cards are flat — no box-shadow per spec */
+    overflow-wrap: break-word;
   }
 
   .ct-card[data-padded] {
+    --ct-bleed: 0px;
+
     padding: var(--ct-space-5);
   }
 
-  /* ── Stripe ─────────────────────────────────────────────────────── */
+  .ct-card > .ct-heading {
+    margin-block-end: var(--ct-space-4);
+  }
+
+  .ct-card:not([data-padded]) > .ct-heading {
+    margin-block-end: 0;
+    padding: var(--ct-space-4) var(--ct-space-5);
+  }
+
+  .ct-card[data-padded] > .ct-stripe {
+    margin: calc(-1 * var(--ct-space-5)) calc(-1 * var(--ct-space-5)) var(--ct-space-4);
+  }
+
+  .ct-card > :is(.ct-grid-list, .ct-table-wrap, .ct-disclosure-group) {
+    border: none;
+    border-radius: 0;
+    background: none;
+  }
+
+  .ct-card > .ct-heading + :is(.ct-grid-list, .ct-table-wrap, .ct-disclosure-group) {
+    border-block-start: var(--ct-box-w) solid var(--ct-rule);
+  }
 
   .ct-stripe {
     display: flex;
@@ -21,9 +43,7 @@
     overflow: hidden;
   }
 
-  /* Four-color N64 stripe segments */
   .ct-stripe::before {
-    content: "";
     display: block;
     flex: 1;
     background: linear-gradient(
@@ -33,11 +53,6 @@
       var(--ct-chart-5) 50% 75%,
       var(--ct-chart-8) 75% 100%
     );
-  }
-
-  /* Calm intensity hides the stripe via data-intensity on ancestor */
-  [data-intensity="calm"] .ct-stripe,
-  [data-intensity="calm"] [data-stripe] {
-    display: none;
+    content: "";
   }
 }

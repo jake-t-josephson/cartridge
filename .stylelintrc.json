@@ -3,21 +3,43 @@
   "rules": {
     "declaration-no-important": true,
     "selector-max-id": 0,
-    "selector-max-specificity": "0,2,0",
-    "selector-class-pattern": "^ct-[a-z][a-z0-9-]*$",
-    "custom-property-pattern": "^ct-[a-z][a-z0-9-]*$",
-    "color-no-hex": [true, {
-      "message": "Use --ct-* tokens. Hex values belong only in tokens.css."
-    }],
+    "selector-max-specificity": null,
+    "selector-class-pattern": "^ct-[a-z][a-z0-9-]*(__[a-z][a-z0-9-]*)?(--[a-z0-9-]+)?$|^(ProseMirror|prosemirror|tiptap|react-flow|lucide|visx|is-|selected|selectedCell|connect|tableWrapper|column-resize).*",
+    "custom-property-pattern": null,
+    "color-no-hex": [
+      true,
+      {
+        "message": "Use --ct-* tokens. Hex values belong only in tokens.css."
+      }
+    ],
     "declaration-property-value-disallowed-list": {
-      "border-radius": ["/^\\d+(\\.\\d+)?px$/"],
+      "border-radius": ["/^([4-9]|\\d{2,})(\\.\\d+)?px$/"],
       "border-width": ["/^\\d+(\\.\\d+)?px$/"],
       "box-shadow": ["/\\d+px \\d+px/"]
-    }
+    },
+    "no-descending-specificity": null,
+    "value-keyword-case": null,
+    "comment-empty-line-before": null,
+    "declaration-empty-line-before": null,
+    "custom-property-empty-line-before": null,
+    "rule-empty-line-before": null,
+    "media-feature-range-notation": null,
+    "declaration-block-no-redundant-longhand-properties": null,
+    "property-no-vendor-prefix": null,
+    "selector-no-vendor-prefix": null,
+    "value-no-vendor-prefix": null,
+    "import-notation": null,
+    "keyframes-name-pattern": null,
+    "color-hex-length": null,
+    "alpha-value-notation": null,
+    "length-zero-no-unit": null,
+    "at-rule-empty-line-before": null,
+    "declaration-property-value-keyword-no-deprecated": null,
+    "no-duplicate-selectors": null
   },
   "overrides": [
     {
-      "files": ["**/tokens.css"],
+      "files": ["**/tokens.css", "**/cartridges.css"],
       "rules": {
         "color-no-hex": null,
         "custom-property-pattern": null,

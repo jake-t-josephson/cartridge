@@ -1,111 +1,242 @@
-import { useState, useRef } from "react";
-import type { ReactNode } from "react";
-import { Popover, Button, type Placement, composeRenderProps } from "react-aria-components";
-import { useScopeAttrs } from "../../provider/ui-provider";
+import {
+  createContext,
+  useContext,
+  useState,
+  useRef,
+  useId,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
+import {
+  Popover,
+  Button,
+  type ButtonProps,
+  type PressEvent,
+  composeRenderProps,
+} from "react-aria-components";
+import { useScopeAttrs, useStrings } from "../../provider/ui-provider";
 import { Link } from "../link";
 import type { LinkProps } from "../link";
+import { Tooltip, TooltipTrigger } from "../tooltip";
 import { cx } from "../../utils/cx";
+import type { Placement } from "../../vocabulary";
 import { ChevronDown } from "lucide-react";
 
-// ── NavigationMenu container ────────────────────────────────────────────────
+type Orientation = "horizontal" | "vertical";
+const OrientationContext = createContext<Orientation>("horizontal");
+const IconOnlyContext = createContext(false);
+const CloseContext = createContext<(() => void) | undefined>(undefined);
 
-export interface NavigationMenuProps {
-  children: ReactNode;
-  "aria-label"?: string;
-  className?: string;
+export interface NavigationMenuProps extends ComponentProps<"nav"> {
+  /** `vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page. */
+  orientation?: Orientation;
+  /** Just icons, in a row that continues on the next line. For places people know by their picture, such as the apps of a suite. Give each item an `aria-label`: it shows to people who point at it. */
+  isIconOnly?: boolean;
 }
 
+/**
+ * The main links of a site or app. For commands use `Menubar`.
+ *
+ * @example
+ * <NavigationMenu aria-label="Main">
+ *   <NavigationMenuItem href="/" isCurrent>Home</NavigationMenuItem>
+ *   <NavigationMenuTrigger label="More">
+ *     <NavigationMenuContent>
+ *       <NavigationMenuItem href="/rules">Rules</NavigationMenuItem>
+ *     </NavigationMenuContent>
+ *   </NavigationMenuTrigger>
+ * </NavigationMenu>
+ *
+ * @example
+ * <NavigationMenu aria-label="Apps" isIconOnly>
+ *   <NavigationMenuItem href="/loot" aria-label="Loot" isCurrent>💎</NavigationMenuItem>
+ *   <NavigationMenuItem href="/quest" aria-label="Quest">🚩</NavigationMenuItem>
+ * </NavigationMenu>
+ */
 export function NavigationMenu({
   children,
-  "aria-label": ariaLabel = "Main navigation",
+  orientation = "horizontal",
+  isIconOnly = false,
+  "aria-label": ariaLabel,
   className,
+  ...props
 }: NavigationMenuProps) {
+  const strings = useStrings();
   return (
     <nav
-      aria-label={ariaLabel}
+      {...props}
+      aria-label={ariaLabel ?? strings.mainNavigationLabel}
       className={cx("ct-nav-menu", className)}
+      data-orientation={orientation}
+      data-icon-only={isIconOnly || undefined}
     >
-      <ul className="ct-nav-menu__list" role="list">
-        {children}
-      </ul>
+      <OrientationContext value={orientation}>
+        <IconOnlyContext value={isIconOnly}>
+          <ul className="ct-nav-menu__list" role="list">
+            {children}
+          </ul>
+        </IconOnlyContext>
+      </OrientationContext>
     </nav>
   );
 }
 
-// ── NavigationMenuItem — simple link ────────────────────────────────────────
-
-export interface NavigationMenuItemProps extends LinkProps {
-  children: ReactNode;
+export interface NavigationMenuItemProps extends Omit<LinkProps, "href"> {
+  /** Where it goes. Leave it out, with `onPress`, for a button among the links, such as New page, or with `isDisabled` for a page that isn't ready. */
+  href?: string;
+  /** The page people are on */
+  isCurrent?: boolean;
 }
 
-export function NavigationMenuItem({ children, className, ...props }: NavigationMenuItemProps) {
-  return (
-    <li className="ct-nav-menu__item">
+/**
+ * One link. Set `isCurrent` on the page people are on.
+ *
+ * @example
+ * <NavigationMenu>
+ *   <NavigationMenuItem href="/" isCurrent>Home</NavigationMenuItem>
+ * </NavigationMenu>
+ */
+export function NavigationMenuItem({
+  children,
+  className,
+  isCurrent,
+  onPress,
+  ...rest
+}: NavigationMenuItemProps) {
+  const props = isCurrent ? { ...rest, "aria-current": "page" as const } : rest;
+  const close = useContext(CloseContext);
+  const isIconOnly = useContext(IconOnlyContext);
+  const goAndClose = (event: PressEvent) => {
+    onPress?.(event);
+    close?.();
+  };
+  const item =
+    props.href === undefined && onPress && !props.isDisabled ? (
+      <Button
+        {...(props as ButtonProps)}
+        onPress={goAndClose}
+        className={composeRenderProps(className as ButtonProps["className"], (cls) =>
+          cx("ct-nav-menu__trigger", cls),
+        )}
+      >
+        {children as ReactNode}
+      </Button>
+    ) : (
       <Link
-        {...props}
+        {...(props as LinkProps)}
+        onPress={goAndClose}
         className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}
       >
         {children}
       </Link>
+    );
+  return (
+    <li className="ct-nav-menu__item">
+      {isIconOnly ? (
+        <TooltipTrigger delay={200}>
+          {item}
+          <Tooltip>{props["aria-label"]}</Tooltip>
+        </TooltipTrigger>
+      ) : (
+        item
+      )}
     </li>
   );
 }
 
-// ── NavigationMenuTrigger — item with dropdown ───────────────────────────────
-
 export interface NavigationMenuTriggerProps {
+  /** Text on the button */
   label: ReactNode;
+  /** The page people are on is inside. Show that page's icon and name as the `label`. */
+  isCurrent?: boolean;
+  /** One `NavigationMenuContent` */
   children: ReactNode;
+  /** Where the panel opens. Not used in a vertical menu. */
   placement?: Placement;
+  /** Open at first, such as the group of the current page */
+  defaultOpen?: boolean;
 }
 
+/**
+ * Opens more links: in a panel, or in place when the menu is vertical.
+ *
+ * @example
+ * <NavigationMenu>
+ *   <NavigationMenuTrigger label="More">
+ *     <NavigationMenuContent>
+ *       <NavigationMenuItem href="/rules">Rules</NavigationMenuItem>
+ *     </NavigationMenuContent>
+ *   </NavigationMenuTrigger>
+ * </NavigationMenu>
+ */
 export function NavigationMenuTrigger({
   label,
   children,
+  isCurrent,
   placement = "bottom start",
+  defaultOpen = false,
 }: NavigationMenuTriggerProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const isVertical = useContext(OrientationContext) === "vertical";
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const scopeAttrs = useScopeAttrs();
+  const panelId = useId();
+  const triggerId = useId();
 
   return (
     <li className="ct-nav-menu__item">
       <Button
         ref={triggerRef}
+        id={triggerId}
         className="ct-nav-menu__trigger"
         aria-expanded={isOpen}
-        aria-haspopup="menu"
+        aria-current={isCurrent ? "page" : undefined}
+        aria-controls={panelId}
         onPress={() => setIsOpen((v) => !v)}
       >
         {label}
         <ChevronDown className="ct-nav-menu__chevron" aria-hidden="true" />
       </Button>
-      <Popover
-        {...scopeAttrs}
-        triggerRef={triggerRef}
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-        placement={placement}
-        className="ct-nav-menu__panel"
-        isNonModal
-      >
-        {children}
-      </Popover>
+      {isVertical ? (
+        <div id={panelId} hidden={!isOpen}>
+          {children}
+        </div>
+      ) : (
+        <Popover
+          {...scopeAttrs}
+          triggerRef={triggerRef}
+          isOpen={isOpen}
+          onOpenChange={setIsOpen}
+          placement={placement}
+          className="ct-nav-menu__panel"
+          aria-labelledby={triggerId}
+        >
+          <CloseContext value={() => setIsOpen(false)}>
+            <div id={panelId}>{children}</div>
+          </CloseContext>
+        </Popover>
+      )}
     </li>
   );
 }
 
-// ── NavigationMenuContent — panel content ────────────────────────────────────
+export interface NavigationMenuContentProps extends ComponentProps<"ul"> {}
 
-export interface NavigationMenuContentProps {
-  children: ReactNode;
-  className?: string;
-}
-
-export function NavigationMenuContent({ children, className }: NavigationMenuContentProps) {
-  return (
-    <div className={cx("ct-nav-menu__content", className)}>
-      {children}
-    </div>
-  );
+/**
+ * The list of links inside a `NavigationMenuTrigger`.
+ *
+ * @example
+ * <NavigationMenu>
+ *   <NavigationMenuTrigger label="More">
+ *     <NavigationMenuContent>
+ *       <NavigationMenuItem href="/tags">Tags</NavigationMenuItem>
+ *     </NavigationMenuContent>
+ *   </NavigationMenuTrigger>
+ * </NavigationMenu>
+ */
+export function NavigationMenuContent({
+  className,
+  ...props
+}: NavigationMenuContentProps) {
+  return <ul role="list" {...props} className={cx("ct-nav-menu__content", className)} />;
 }

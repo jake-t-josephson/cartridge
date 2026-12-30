@@ -1,14 +1,24 @@
 @layer cartridge.components {
   .ct-scroll-area {
-    overflow: hidden;
     position: relative;
+    overflow: hidden;
   }
 
-  .ct-scroll-area[data-orientation="vertical"]   { overflow-y: auto; }
-  .ct-scroll-area[data-orientation="horizontal"] { overflow-x: auto; }
-  .ct-scroll-area[data-orientation="both"]       { overflow: auto; }
+  .ct-scroll-area[data-orientation="vertical"] {
+    overflow-y: auto;
+  }
+  .ct-scroll-area[data-orientation="horizontal"] {
+    overflow-x: auto;
+  }
+  .ct-scroll-area[data-orientation="both"] {
+    overflow: auto;
+  }
 
-  /* Styled scrollbar — Webkit */
+  .ct-scroll-area:focus-visible {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: calc(-1 * var(--ct-focus-w));
+  }
+
   .ct-scroll-area::-webkit-scrollbar {
     width: var(--ct-scrollbar-size);
     height: var(--ct-scrollbar-size);
@@ -19,9 +29,9 @@
   }
 
   .ct-scroll-area::-webkit-scrollbar-thumb {
-    background: var(--ct-rule);
-    border-radius: var(--ct-radius-pill);
     border: var(--ct-scrollbar-gap) solid transparent;
+    border-radius: var(--ct-radius-pill);
+    background: var(--ct-rule);
     background-clip: content-box;
   }
 
@@ -30,9 +40,8 @@
     background-clip: content-box;
   }
 
-  /* Firefox */
   .ct-scroll-area {
-    scrollbar-width: thin;
     scrollbar-color: var(--ct-rule) transparent;
+    scrollbar-width: thin;
   }
 }

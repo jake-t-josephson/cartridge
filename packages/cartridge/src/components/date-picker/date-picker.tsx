@@ -5,25 +5,31 @@ import {
   DateSegment,
   Button,
   Popover,
-  Label,
-  FieldError,
-  Text,
   Group,
   type DateValue,
   composeRenderProps,
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Calendar } from "../calendar/calendar";
-import type { ReactNode } from "react";
+import type { RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import type { Size } from "../../vocabulary";
+import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
+import { Calendar as CalendarIcon } from "lucide-react";
 
-export interface DatePickerProps<T extends DateValue> extends RACDatePickerProps<T> {
-  label?: ReactNode;
-  description?: ReactNode;
-  errorMessage?: ReactNode;
-  size?: "sm" | "md" | "lg";
+export interface DatePickerProps<T extends DateValue>
+  extends RACDatePickerProps<T>, FieldProps, RefAttributes<HTMLDivElement> {
+  /** How big it is */
+  size?: Size;
 }
 
+/**
+ * Type or pick one date. For a start and end, use `DateRangePicker`.
+ * Dates come from `@internationalized/date`.
+ *
+ * @example
+ * <DatePicker label="Due date" onChange={(date) => console.log(date?.toString())} />
+ */
 export function DatePicker<T extends DateValue>({
   label,
   description,
@@ -42,28 +48,18 @@ export function DatePicker<T extends DateValue>({
       )}
       data-size={size}
     >
-      {label && <Label className="ct-field__label">{label}</Label>}
+      <FieldLabel>{label}</FieldLabel>
       <Group className="ct-field__date-group">
         <DateInput className="ct-field__date-input">
           {(segment) => (
             <DateSegment segment={segment} className="ct-field__date-segment" />
           )}
         </DateInput>
-        <Button className="ct-field__date-btn" aria-label="Open calendar">
-          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" className="ct-field__cal-icon">
-            <rect x="1" y="3" width="14" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <line x1="1" y1="7" x2="15" y2="7" stroke="currentColor" strokeWidth="1.5" />
-            <line x1="5" y1="1" x2="5" y2="5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <line x1="11" y1="1" x2="11" y2="5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
+        <Button className="ct-field__date-btn">
+          <CalendarIcon size={16} aria-hidden="true" />
         </Button>
       </Group>
-      {description && (
-        <Text slot="description" className="ct-field__description">
-          {description}
-        </Text>
-      )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
+      <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-popover ct-popover--calendar">
         <Calendar />
       </Popover>

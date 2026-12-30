@@ -1,0 +1,336 @@
+# Cartridge
+
+> React components for Longplay apps, built on React Aria Components with plain CSS. Keyboard, focus and screen reader support is included.
+
+## Set up
+
+```tsx
+import "@longplay/cartridge/fonts.css";
+import "@longplay/cartridge/tokens.css";
+import "@longplay/cartridge/styles.css";
+import { ToastRegion, UIProvider } from "@longplay/cartridge";
+
+<UIProvider theme="system"><App /><ToastRegion /></UIProvider>
+```
+
+Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packages. `Editor` comes from `@longplay/cartridge/editor` and needs the `@tiptap/*` packages. `Canvas` comes from `@longplay/cartridge/canvas` and needs `@xyflow/react` and `html-to-image`.
+
+## Before you use a component
+
+This file lists every component in one line. Read its props and examples first: `npx cartridge docs Button Dialog`, `get_component` on the MCP server, or its part of `llms-full.txt`. Never guess a prop. Afterwards run `npx cartridge check <paths>`.
+
+## Words that mean the same everywhere
+
+- `tone` is what it means: neutral, info, success, warning, danger. Buttons only take neutral and danger.
+- `variant` is how strong it looks: solid, outline, ghost, link. Buttons default to solid. Never use it for meaning.
+- `size` is sm, md or lg. Defaults to md. `Badge` has no lg; `Text` and `Avatar` also have xs and xl.
+- `gap` is the space between things: none, xs, sm, md, lg or xl.
+- `title`, `description` and `actions` are the heading of a `Page`, `Section`, `Card` or `EmptyState`. `detail` is a short value on the right of a title.
+- `placement` is where it appears: top, bottom, left or right. Things that open beside a button also take `start` or `end`, as in `bottom end`.
+- On/off options start with `is`, `show` or `allows`: `isDisabled`, `showArrow`.
+- Pressing is `onPress`, not onClick. `onChange` gives you the value, not an event.
+- `label` is always visible. A name only for screen readers is `aria-label`, on charts and calendars too.
+- Fields take `label`, `description`, `errorMessage` and `isInvalid`.
+- Things in a list have the same parts everywhere: `title` or `label`, `detail`, `description` and `picture`. Never name, text or icon.
+- A button inside a component is named by `…Label` and runs `on…`: `confirmLabel` with `onConfirm`, `actionLabel` with `onAction`. `onCreate` makes something new. `format…` turns a value into words.
+- Lists take children, or `items` with a function: `<Select items={rows}>{(row) => <ListBoxItem>{row.name}</ListBoxItem>}</Select>`. Each item needs an `id`.
+- A thick bottom edge means you can press it. Fields look sunk, and boxes such as `Card` have a thin border. Don't add an edge to anything else.
+- Icons are children. There is no icon prop and no `as` prop.
+
+## Three ways to hold something
+
+Every component uses one of these, by what it does. Leave the first prop out and use the `default…` one when nothing else needs to know.
+
+| It is | Hold it with | Start it with | Hear about it with |
+|---|---|---|---|
+| Filled in or chosen, such as `TextField`, `Select`, `ToggleGroup`, `Pagination` | `value` | `defaultValue` | `onChange` |
+| Rows you pick, such as `GridList`, `Table`, `Menu`, `TagGroup` | `selectedKeys` | `defaultSelectedKeys` | `onSelectionChange` |
+| Open or shut, such as `Dialog`, `Popover`, `MenuTrigger` | `isOpen` | `defaultOpen` | `onOpenChange` |
+
+- One of a kind: `Tabs` and `BarChart` have one `selectedKey`. `Checkbox`, `Radio`, `Switch` and `ToggleButton` have `isSelected`. `Disclosure` has `isExpanded`.
+- `selectionMode="multiple"` picks several. `value` is then an array.
+- To open something from a button, put both in its trigger: `DialogTrigger` for `Dialog`, `FormDialog`, `AlertDialog` and `Popover`, `MenuTrigger` for `Menu`. To open it from anywhere else, use `isOpen`.
+
+## Long lists
+
+- `isVirtualized` on `GridList`, `ListBox`, `Table` and `Tree` draws only the rows in view. Use it above a few hundred rows.
+- `onLoadMore` gets the next rows as people near the end. Set `isPending` while they load, and leave `onLoadMore` out when there are no more. They go where `items` goes: on the list, or on `TableBody`.
+- When rows show something besides their own item, name it in `dependencies`, or they keep the old one.
+
+## Values you get back
+
+Import these types from `react-aria-components`: `Key`, `Selection`, `SortDescriptor`, `DateValue`.
+
+- `onSelectionChange` gives a `Selection`: the word `"all"` or a `Set` of ids. Handle both. Charts and `Tabs` give one key.
+- `Select`, `ComboBox` and `ToggleGroup` give the chosen `id` or null, and an array of them with `selectionMode="multiple"`. `DatePicker` gives a `DateValue` or null, and `TimeField` a time or null. An empty `NumberField` gives `NaN`.
+- With `items`, each item's own `id` is used, so you don't repeat it on the row.
+
+## Forms
+
+Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name` and `isRequired`, and the browser checks them and shows the message. To check yourself, set `isInvalid` and `errorMessage`. A `Dialog` forgets what was typed when it closes, unless you keep the state outside it. More in `guides/forms.md`.
+
+## Layout
+
+You shouldn't need CSS or utility classes to build a page. Nest these:
+
+```tsx
+<AppShell sidebar={<Sidebar title="Loot">…</Sidebar>}>
+  <Page title="Investments" actions={<Button>Add</Button>}>
+    <Card><Grid columns={3}><Stat label="Total" value="$8,210" />…</Grid></Card>
+    <Grid columns="main-side">
+      <Card title="Mix"><Stack gap="sm">…</Stack></Card>
+      <Card title="Accounts" isPadded={false}><GridList isDivided aria-label="Accounts">…</GridList></Card>
+    </Grid>
+  </Page>
+</AppShell>
+```
+
+- `Page` spaces its children. `Stack` spaces things in a row or column, `Grid` in columns.
+- Put a `GridList` straight inside `Card isPadded={false}` or `Disclosure isPadded={false}`, and its rows reach the edges.
+- Mark amounts `isSensitive` on `Text`, `Stat`, `Meter`, `NumberField` and the charts, and `UIProvider isPrivate` blurs them all.
+
+## Tokens
+
+- Colour: `--ct-bg`, `--ct-surface`, `--ct-raised`, `--ct-field`, `--ct-fg`, `--ct-fg-muted`, `--ct-outline`, `--ct-rule`, `--ct-box`, `--ct-primary`, `--ct-on-primary`, `--ct-danger`, `--ct-danger-text`, `--ct-accent`, `--ct-success`, `--ct-link`, `--ct-delta-good`, `--ct-delta-bad`, `--ct-outline-w`
+- Space: `--ct-space-1`, `--ct-space-2`, `--ct-space-3`, `--ct-space-4`, `--ct-space-5`, `--ct-space-6`, `--ct-space-7`, `--ct-space-8`
+- Text: `--ct-font-body`, `--ct-font-display`, `--ct-font-mono`, `--ct-text-2xs`, `--ct-text-xs`, `--ct-text-sm`, `--ct-text-md`, `--ct-text-lg`, `--ct-text-xl`, `--ct-text-2xl`, `--ct-text-3xl`, `--ct-weight-regular`, `--ct-weight-strong`, `--ct-weight-heavy`, `--ct-weight-display`, `--ct-label-tracking`
+- Shape: `--ct-radius-sm`, `--ct-radius-md`, `--ct-radius-lg`, `--ct-radius-item`, `--ct-radius-menu`, `--ct-radius-card`, `--ct-radius-dialog`, `--ct-radius-check`, `--ct-radius-pill`, `--ct-shadow`
+- Charts: `--ct-chart-1`, `--ct-chart-2`, `--ct-chart-3`, `--ct-chart-4`, `--ct-chart-5`, `--ct-chart-6`, `--ct-chart-7`, `--ct-chart-8`
+
+## Rules
+
+- No `className`, `style`, CSS files or hex colours in an app. The checker reports them. Tokens are for a drawing or a component that Cartridge doesn't have.
+- Everything without visible text needs `aria-label`.
+- Never let colour alone carry the meaning: say it in words too.
+- Don't build a dialog, menu, tooltip or field by hand. If something is missing, say so.
+
+## Whole pages
+
+Start from the one closest to what you need. They are in `examples`, and `get_example` or `npx cartridge example <name>` prints one.
+
+- `agent-chat`: A conversation with an agent: its answer appears as it's written, and it asks before it changes a page.
+- `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
+- `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
+- `long-list`: A long list by day: search it, load more while scrolling, pick several and undo.
+- `review`: A change waiting for a yes: what's different in a page, and in the files that go with it.
+- `settings`: A form that is saved with a button, beside a setting that applies at once.
+- `side-panel`: Tasks to filter and add, with the picked one open beside the list.
+- `table`: A table to sort and page through, with a menu on each row and a question before removing.
+
+Changing colours, letters or shape for a whole app is in `guides/theming.md`.
+
+## Which one
+
+| You want | Use |
+|---|---|
+| The frame of an app / a page with its title and actions | `AppShell` with `Sidebar` / `Page` |
+| Things in a row or column / in equal columns | `Stack` / `Grid` |
+| A titled part of a page: in a box / without one | `Card title` / `Section` |
+| Words / one headline number / facts about one thing | `Text` / `Stat` / `DescriptionList` |
+| Many things: with columns / as rows / as plain choices | `Table` / `GridList` / `ListBox` |
+| A list beside what you pick from it | `Grid columns="side-main"` with `GridList selectionMode="single" selectionBehavior="replace"` |
+| Pick several rows, then act on them | `GridList allowsHoldToSelect` with `ActionBar` |
+| Nothing to show yet, or no search results | `EmptyState` |
+| Search and filters that stay visible (sticky) while scrolling | `Page toolbar` |
+| An edit form / money or another number / a date / a time of day | `FormDialog` / `NumberField` / `DatePicker` / `TimeField` |
+| Several from a long list, in a form / with search | `Select selectionMode="multiple"` / `ComboBox selectionMode="multiple"` |
+| Hundreds of rows / rows that arrive in parts | `isVirtualized` / `onLoadMore` on the list |
+| Hide amounts, for privacy | `UIProvider isPrivate`, with `isSensitive` on the amounts |
+| Do something / go somewhere | `Button` / `Button href`, or `Link` in a sentence |
+| The links of an app: along the top / down the side | `NavigationMenu` / `NavigationMenu orientation="vertical"` |
+| A panel from the side | `Dialog placement="right"` |
+| Ask before something destructive / let people take it back instead | `AlertDialog tone="danger"` in a `DialogTrigger` / `toastQueue.add` with `actionLabel="Undo"` |
+| A small panel by a button | `DialogTrigger` with `Popover` |
+| A list of actions / the same on right-click / from the bottom of a phone | `MenuTrigger` with `Menu` / `ContextMenu` / `MenuDrawer` |
+| Buttons that each act / buttons where one stays on | `ButtonGroup` / `ToggleGroup`. Set `size` on the group |
+| Several of a few, in a form / as a filter | `CheckboxGroup` / `TagGroup selectionMode="multiple"` |
+| One of a few / one of many / search many | `RadioGroup` / `Select` / `ComboBox` |
+| Applies at once / applies on save | `Switch` / `Checkbox` |
+| Pick a colour from a set / show the one picked | `ColorSwatchPicker` / `ColorSwatch` |
+| A status / a message on the page / a passing message | `Badge` / `Alert` / `toastQueue` |
+| A level / work in progress | `Meter` / `ProgressBar` |
+| A calendar of events by hour / of whole weeks / as a list by day | `Schedule` / `ScheduleMonth` / `ScheduleList` |
+| One item opened beside its list | `SidePanel` |
+| Projects from one day to another, side by side | `Timeline` |
+| Code to read or copy / what changed in code or plain text / in several files | `CodeBlock` / `Diff` / `DiffList` |
+| What changed in a page made with `Editor` | `DocumentDiff` |
+| Text someone or an agent wrote in Markdown / letting people write it | `Markdown` / `Editor` |
+| An email, or other HTML from someone you don't know | `HtmlContent`, with `hasWebImages` to offer its pictures |
+| A conversation with an agent or a person | `Chat` with `ChatMessage` and `ChatInput` |
+| What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
+| Swipe between weeks, months or pages on a phone | `SwipeView` |
+| Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
+
+## Components
+
+Import from `@longplay/cartridge`.
+
+- `UIProvider`: Sets theme, density, cartridge and language for everything inside it.
+- `useScopeAttrs`: The current theme, density, cartridge and colours as attributes.
+- `cx`: Joins class names, filtering falsy values.
+- `ActionBar`: Floats at the bottom with what you can do to the picked rows of a `GridList` or `Table`.
+- `Alert`: A message that stays on the page, next to what it is about.
+- `AlertDialog`: Asks before doing one thing that matters.
+- `AppShell`: The frame around every page of an app: a sidebar, bars, and a panel that scrolls.
+- `Sidebar`: The side of an `AppShell`: a logo, the links, and a footer.
+- `TitleBar`: The top bar on a phone, in place of `Breadcrumbs`: the page's title, and a way back up.
+- `Avatar`: A person or household as a picture, or initials when there is none.
+- `Badge`: A short status, such as "Overdue" or "3 new".
+- `Breadcrumbs`: Where this page sits, from the top down.
+- `BreadcrumbItem`: One step in `Breadcrumbs`.
+- `Button`: Does something with `onPress`, or goes to a page with `href`.
+- `FileButton`: Opens the device's file picker, such as for an import.
+- `ToggleButton`: Stays pressed until pressed again.
+- `ButtonGroup`: Joins buttons for separate actions that belong together, such as back and forward.
+- `Barcode`: A barcode to hold up to a scanner, such as a gym pass or a loyalty card.
+- `Board`: Cards in columns, to drag from one step to the next.
+- `BoardCard`: One card in a `BoardColumn`.
+- `BoardColumn`: One step in a `Board`, with its `BoardCard`s.
+- `CommandMenu`: Finds anything and goes there, from the keyboard: a search box over a list of places and actions.
+- `TitleField`: A page's own title, changed in place: it looks like a heading, without a box, and long ones continue on the next line.
+- `Calendar`: A month that is always visible, for picking one day.
+- `Card`: A box around related content, with a small title.
+- `Stripe`: The four-colour bar, decoration only.
+- `Chat`: A conversation with a person or an agent.
+- `ChatInput`: Where people type in a `Chat`.
+- `ChatMessage`: One message in a `Chat`.
+- `ChatStep`: One thing an agent thought, looked up or changed, in a `Chat`.
+- `Checkbox`: Yes or no, applied when the form is saved.
+- `CheckboxGroup`: Pick any number from a short list.
+- `CodeBlock`: Code to read or copy, in colour.
+- `ColorSwatch`: Shows a colour someone picked, beside its name.
+- `ComboBox`: Pick from a long list by typing to filter it.
+- `ContextMenu`: A `Menu` that opens on right-click or the keyboard's menu key.
+- `CreditCard`: A picture of a bank card, so people know at a glance which one they are looking at.
+- `DatePicker`: Type or pick one date.
+- `DateRangePicker`: Type or pick a start and end date.
+- `DescriptionList`: Facts about one thing: a name on the left, its value on the right.
+- `DialogTrigger`: Opens a `Dialog` or `Popover` when its button is pressed.
+- `Dialog`: A task or detail that needs the whole attention, over the page.
+- `FormDialog`: Fill something in and save it: a `Dialog` around a form, with its Cancel and main button.
+- `Diff`: What changed in a file or any other plain text, line by line, with the changed words marked.
+- `DiffList`: Every file in a change, each with its `Diff`.
+- `Disclosure`: A heading that opens to show more.
+- `DisclosureGroup`: Several `Disclosure`s where opening one closes the others.
+- `EmptyState`: Shown where a list or chart has nothing in it yet.
+- `Grid`: Columns that turn into fewer columns, then one, on a narrow screen.
+- `GridList`: A list whose rows can hold buttons and be selected.
+- `GridListCell`: Something at the end of a row that lines up with the rows above and below, such as a date.
+- `GridListItem`: One row in a `GridList`.
+- `GridListSection`: A titled group of rows in a `GridList`, such as one day.
+- `ImageField`: Pick one picture, such as a book's cover.
+- `InputGroup`: Joins a field with text or a button on either side.
+- `InputAddon`: The text beside a field in an `InputGroup`.
+- `Kbd`: A key on the keyboard.
+- `Link`: Goes to another page, as text.
+- `ListBox`: Options that stay visible, to pick one or several.
+- `ListBoxItem`: One option in a `ListBox`, `Select` or `ComboBox`.
+- `ListBoxSection`: A titled group of `ListBoxItem`s, in a `ListBox`, `Select` or `ComboBox`.
+- `MenuTrigger`: Opens a `Menu` when its button is pressed.
+- `Menu`: A list of actions.
+- `MenuDrawer`: A `Menu` in a drawer from the bottom, for a phone.
+- `MenuItem`: One action in a `Menu`.
+- `MenuSection`: A titled group inside a `Menu`.
+- `SubmenuTrigger`: Opens a second `Menu` from a `MenuItem`.
+- `Markdown`: Shows Markdown someone else wrote, such as a comment or an agent's reply: headings, lists, tables, links and code.
+- `Menubar`: A row of menus, as in a desktop app.
+- `MenubarMenu`: One menu in a `Menubar`.
+- `Meter`: How full something is, such as a budget or a goal.
+- `NavigationMenu`: The main links of a site or app.
+- `NavigationMenuItem`: One link.
+- `NavigationMenuTrigger`: Opens more links: in a panel, or in place when the menu is vertical.
+- `NavigationMenuContent`: The list of links inside a `NavigationMenuTrigger`.
+- `NumberField`: An exact number.
+- `Page`: The main content of a page, with its title.
+- `HtmlContent`: HTML from someone you don't know, such as an email, in a frame of its own.
+- `hasWebImages`: Says if some HTML would load pictures from the web, so a button can offer to show them.
+- `Pagination`: Moves through numbered pages of results.
+- `Popover`: A small panel beside the button that opened it.
+- `Preview`: Keeps an example of a page apart from the real page around it, such as in a component gallery or a picker of layouts.
+- `ProgressBar`: How far along some work is.
+- `ColorSwatchPicker`: Pick one colour from a set you choose, such as a tag's colour.
+- `Radio`: One choice in a `RadioGroup`.
+- `RadioGroup`: Pick one from a few choices that should all be visible.
+- `ScrollArea`: Scrolls its content inside a fixed size.
+- `TimeField`: Type a time of day.
+- `SwipeView`: Swipe sideways on a phone to go back or forward, such as between weeks.
+- `Timeline`: What runs from one day to another, each on its own row, such as projects over a year.
+- `Schedule`: Days hour by hour, with things that have no hour along the top.
+- `ScheduleList`: Days under each other, with the date at the side and room for long titles.
+- `ScheduleMonth`: Events on a calendar page, in whole weeks.
+- `SearchField`: Text that filters or searches, with a clear button.
+- `Section`: A titled part of a page or card.
+- `Select`: Pick from a short list.
+- `Separator`: A line between groups.
+- `SidePanel`: One item opened beside the list it came from.
+- `Skeleton`: A grey shape where content is about to appear.
+- `Slider`: Pick a rough amount by dragging.
+- `Spinner`: Something is loading.
+- `Stack`: Puts things in a column or a row with even space between them.
+- `Stat`: One headline number.
+- `Switch`: Turns a setting on or off at once.
+- `Table`: Rows of data with the same columns.
+- `TableHeader`: The `Column`s of a `Table`.
+- `Column`: One column heading.
+- `TableBody`: The `Row`s of a `Table`.
+- `Row`: One row, with one `Cell` per `Column`.
+- `Cell`: One value in a `Row`.
+- `Tabs`: Switches between views in the same place.
+- `TabList`: The row of `Tab`s.
+- `Tab`: One tab.
+- `TabPanel`: What a `Tab` shows.
+- `Tag`: One label in a `TagGroup`; it does not work outside one.
+- `TagGroup`: Labels people can pick, such as categories to filter a list by (`selectionMode`), or remove (`onRemove`).
+- `Text`: Words on a page.
+- `TextArea`: Several lines of text.
+- `TextField`: One line of text.
+- `ToastRegion`: Where toasts appear, also over an open `Dialog`.
+- `toastQueue`: Shows a short message that goes away by itself, from anywhere in the app.
+- `ToggleGroup`: A row of `ToggleButton`s where one stays chosen.
+- `Tooltip`: A short hint on hover or focus.
+- `TooltipTrigger`: Pairs one focusable element with its `Tooltip`.
+- `Tree`: Nested items that open and close.
+- `TreeItem`: One item in a `Tree`.
+- `TreeItemCheckbox`: The checkbox for a `TreeItem` when the `Tree` allows several selections.
+
+## Charts
+
+Import from `@longplay/cartridge/charts`.
+
+- `ChartFrame`: A blank, responsive SVG for drawing a chart Cartridge doesn't have.
+- `LineChart`: How amounts change over time.
+- `BarChart`: Compares amounts between categories or months.
+- `Sparkline`: A tiny trend without axes, to sit beside a number.
+- `DonutChart`: Parts of a whole, at most eight.
+- `BarList`: A ranked list with a bar per row, for long names or comparing each row with its own limit.
+- `WaterfallChart`: How a total is reached: each change floats from where the last one ended.
+- `Treemap`: Many parts of a whole at once: area is size, colour is change.
+- `CalendarHeatmap`: One month, darker on bigger days.
+- `CHART_COLORS`: CSS variable references for the 8-slot categorical palette.
+- `chartColor`: Returns the CSS variable for a series by index (wraps after 8).
+- `CHART_GRID`: Colour of grid lines, for a custom `ChartFrame`.
+- `CHART_AXIS`: Colour of axis lines, for a custom `ChartFrame`.
+- `CHART_MUTED`: Colour for marks that should recede, for a custom `ChartFrame`.
+
+## Editor
+
+Import from `@longplay/cartridge/editor`.
+
+- `Editor`: Writing with headings, checklists, tables and links.
+- `toMarkdown`: The Markdown copy of what an `Editor` holds, for search, export and agents.
+- `fromMarkdown`: Turns Markdown into something an `Editor` can open.
+- `checklistOf`: Every checklist line in the page, in order.
+- `linkChecklist`: Links checklist lines, by their place in `checklistOf`.
+- `DocumentDiff`: What changed between two versions of a page made with `Editor`, shown on the page itself: new words underlined, old ones struck through, and tables, checklists and images in place.
+- `hasPageChanges`: Whether two versions of a page say something different.
+- `reviewChanges`: Splits a suggestion for a page into changes that can each be used or left out.
+
+## Canvas
+
+Import from `@longplay/cartridge/canvas`.
+
+- `Canvas`: An endless board for notes, shapes, drawings, pictures and cards, joined by arrows that follow when you move things.
+- `canvasToPicture`: Turns what's on an open `Canvas` into a PNG, however far it stretches.
+- `canvasToMarkdown`: Puts a canvas into words, for search and for agents: what's in each section, then what each arrow joins.
+- `isCanvasEmpty`: Whether nothing is on it yet.
+- `readCanvas`: Makes a safe `CanvasValue` from anything, such as saved JSON.

@@ -1,10 +1,14 @@
 @layer cartridge.components {
   .ct-popover {
-    border-radius: var(--ct-radius-menu);
-    border: var(--ct-outline-w) solid var(--ct-outline);
-    box-shadow: var(--ct-shadow);
-    background-color: var(--ct-surface);
+    display: flex;
+    flex-direction: column;
+    backdrop-filter: var(--ct-float-blur);
     outline: none;
+    box-shadow: var(--ct-float-shadow);
+    border: var(--ct-float-border);
+    border-radius: var(--ct-radius-menu);
+    background-color: var(--ct-float-panel);
+    max-inline-size: calc(100vw - 2 * var(--ct-space-3));
   }
 
   .ct-popover[data-entering] {
@@ -16,46 +20,60 @@
   }
 
   @keyframes ct-popover-in {
-    from { opacity: 0; scale: 0.97; }
-    to   { opacity: 1; scale: 1; }
+    from {
+      scale: 0.97;
+      opacity: 0;
+    }
+    to {
+      scale: 1;
+      opacity: 1;
+    }
   }
 
   .ct-popover__content {
-    padding: var(--ct-space-4);
     outline: none;
+    padding: var(--ct-space-4);
+    min-block-size: 0;
+    overflow: auto;
+    overflow-wrap: break-word;
   }
-
-  /* ── Arrow ──────────────────────────────────────────────────────── */
 
   .ct-popover__arrow {
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
   }
 
   .ct-popover__arrow svg {
     display: block;
-    inline-size: 12px;
-    block-size: 6px;
-    fill: var(--ct-surface);
+    fill: var(--ct-float-panel);
     stroke: var(--ct-outline);
     stroke-width: var(--ct-outline-w);
+    inline-size: 14px;
+    block-size: 7px;
+    overflow: visible;
   }
 
-  .ct-popover[data-placement="top"] .ct-popover__arrow {
+  .ct-popover__arrow[data-placement="bottom"] svg {
     rotate: 180deg;
-    translate: 0 -1px;
   }
-
-  .ct-popover[data-placement="bottom"] .ct-popover__arrow {
-    translate: 0 1px;
+  .ct-popover__arrow[data-placement="left"] svg {
+    rotate: -90deg;
   }
-
-  .ct-popover[data-placement="left"] .ct-popover__arrow {
+  .ct-popover__arrow[data-placement="right"] svg {
     rotate: 90deg;
   }
 
+  .ct-popover[data-placement="top"] .ct-popover__arrow {
+    translate: 0 calc(-1 * var(--ct-outline-w));
+  }
+  .ct-popover[data-placement="bottom"] .ct-popover__arrow {
+    translate: 0 var(--ct-outline-w);
+  }
+  .ct-popover[data-placement="left"] .ct-popover__arrow {
+    translate: calc(-1 * var(--ct-outline-w)) 0;
+  }
   .ct-popover[data-placement="right"] .ct-popover__arrow {
-    rotate: -90deg;
+    translate: var(--ct-outline-w) 0;
   }
 }

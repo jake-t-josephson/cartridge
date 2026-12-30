@@ -1,31 +1,57 @@
 import { Button } from "react-aria-components";
-import type { ReactNode } from "react";
-import { cx } from "../../utils/cx";
+import type { ComponentProps, ReactNode } from "react";
+import { useContext } from "react";
 import { X } from "lucide-react";
+import { StringsContext } from "../../provider/ui-provider";
+import { cx } from "../../utils/cx";
+import { TONE_ICONS } from "../../utils/tone-icons";
+import { hasContent } from "../../utils/has-content";
+import type { Tone } from "../../vocabulary";
 
-export type AlertVariant = "info" | "success" | "warning" | "danger";
-
-export interface AlertProps {
-  variant?: AlertVariant;
-  title?: string;
-  children?: ReactNode;
+export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
+  /** `warning` and `danger` interrupt screen readers; the others wait their turn */
+  tone?: Tone;
+  /** The message in a few words. The children say more. */
+  title?: ReactNode;
+  /** Shows a close button. You remove the alert. */
   onDismiss?: () => void;
-  className?: string;
 }
 
-export function Alert({ variant = "info", title, children, onDismiss, className }: AlertProps) {
+/**
+ * A message that stays on the page, next to what it is about. For a confirmation that
+ * goes away by itself, use `toastQueue`; to ask a question, use `AlertDialog`.
+ *
+ * @example
+ * <Alert tone="danger" title="Sync failed">Your bank needs you to sign in again.</Alert>
+ */
+export function Alert({
+  tone = "info",
+  title,
+  children,
+  onDismiss,
+  className,
+  ...props
+}: AlertProps) {
+  const strings = useContext(StringsContext);
+  const Icon = TONE_ICONS[tone];
   return (
     <div
-      role="alert"
+      role={tone === "danger" || tone === "warning" ? "alert" : "status"}
+      {...props}
       className={cx("ct-alert", className)}
-      data-variant={variant}
+      data-tone={tone}
     >
+      <Icon size={18} className="ct-alert__icon" aria-hidden="true" />
       <div className="ct-alert__body">
-        {title && <div className="ct-alert__title">{title}</div>}
-        {children && <div className="ct-alert__content">{children}</div>}
+        {hasContent(title) && <div className="ct-alert__title">{title}</div>}
+        {hasContent(children) && <div className="ct-alert__content">{children}</div>}
       </div>
       {onDismiss && (
-        <Button className="ct-alert__dismiss" onPress={onDismiss} aria-label="Dismiss">
+        <Button
+          className="ct-alert__dismiss"
+          onPress={onDismiss}
+          aria-label={strings.closeLabel}
+        >
           <X size={16} aria-hidden="true" />
         </Button>
       )}

@@ -2,77 +2,39 @@
   .ct-listbox {
     display: flex;
     flex-direction: column;
-    padding-block: var(--ct-space-1);
-    border: var(--ct-outline-w) solid var(--ct-outline);
+    outline: none;
+    border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
     background-color: var(--ct-surface);
+    padding-block: var(--ct-space-1);
     overflow-y: auto;
-    outline: none;
+  }
+
+  .ct-listbox[data-virtualized] {
+    display: block;
+  }
+
+  .ct-load-more {
+    display: flex;
+    justify-content: center;
+    padding: var(--ct-space-3);
   }
 
   .ct-listbox__item {
     display: flex;
     align-items: center;
     gap: var(--ct-space-2);
-    padding-block: var(--ct-space-2);
-    padding-inline: var(--ct-space-4);
-
-    font-family: var(--ct-font-body);
-    font-size: var(--ct-text-md);
-    color: var(--ct-fg);
-    cursor: default;
-    outline: none;
-    border-radius: var(--ct-radius-item);
     margin-inline: var(--ct-space-1);
-
-    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    padding-inline: var(--ct-space-3);
+    padding-block: 6px;
   }
 
-  .ct-listbox__item[data-focused] {
-    background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
-  }
-
-  .ct-listbox__item[data-selected] {
-    background-color: var(--ct-primary);
-    color: var(--ct-on-primary);
-    font-weight: var(--ct-weight-strong);
-  }
-
-  .ct-listbox__item[data-selected][data-focused] {
-    filter: brightness(1.1);
-  }
-
-  .ct-listbox__item-check-gap {
-    display: inline-block;
-    inline-size: 14px;
-    flex-shrink: 0;
-  }
-
-  .ct-listbox__item[data-disabled] {
-    opacity: 0.4;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-
-  .ct-listbox__section {
-    border-block-start: var(--ct-outline-w) solid var(--ct-rule);
-    margin-block-start: var(--ct-space-1);
-    padding-block-start: var(--ct-space-1);
-  }
-
-  .ct-listbox__section:first-child {
-    border-block-start: none;
-    margin-block-start: 0;
-    padding-block-start: 0;
-  }
-
-  .ct-listbox__section-label {
-    padding-block: var(--ct-space-1);
-    padding-inline: var(--ct-space-4);
-    font-size: var(--ct-text-xs);
-    font-weight: var(--ct-weight-strong);
-    color: var(--ct-fg-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--ct-label-tracking);
+  .ct-listbox__item-label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--ct-space-2);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 }

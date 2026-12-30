@@ -1,12 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import {
-  ChartFrame,
-  LineChart,
-  BarChart,
-  StackedBarChart,
-  Sparkline,
-  StatTile,
-} from "@jake-t-josephson/cartridge/charts";
+import { Card, Grid, Stat } from "@longplay/cartridge";
+import { ChartFrame, LineChart, BarChart, Sparkline } from "@longplay/cartridge/charts";
 
 const meta: Meta = {
   title: "Phase 4 / Charts",
@@ -14,8 +8,6 @@ const meta: Meta = {
 };
 export default meta;
 type Story = StoryObj;
-
-// ─── Sample data ────────────────────────────────────────────────────────────
 
 const lineData = Array.from({ length: 12 }, (_, i) => ({
   date: new Date(2024, i, 1),
@@ -44,8 +36,6 @@ const sparkData = Array.from({ length: 24 }, (_, i) => ({
   v: 100 + Math.sin(i * 0.4) * 20 + i * 2,
 }));
 
-// ─── Stories ────────────────────────────────────────────────────────────────
-
 export const LineChartSingleSeries: Story = {
   name: "LineChart / Single series",
   render: () => (
@@ -55,7 +45,7 @@ export const LineChartSingleSeries: Story = {
         x={(d) => d.date}
         y={(d) => d.value}
         height={240}
-        label="Monthly revenue"
+        aria-label="Monthly revenue"
         formatY={(v) => `$${(v / 1000).toFixed(1)}k`}
       />
     </div>
@@ -69,13 +59,13 @@ export const LineChartAreaMulti: Story = {
       <LineChart
         data={lineData}
         x={(d) => d.date}
-        area
+        showArea
         series={[
           { key: "value", label: "Revenue", y: (d) => d.value },
           { key: "value2", label: "Costs", y: (d) => d.value2 },
         ]}
         height={240}
-        label="Revenue vs costs"
+        aria-label="Revenue vs costs"
         formatY={(v) => `$${(v / 1000).toFixed(1)}k`}
       />
     </div>
@@ -91,43 +81,43 @@ export const BarChartStory: Story = {
         x={(d) => d.month}
         y={(d) => d.sales}
         height={220}
-        label="Monthly sales"
+        aria-label="Monthly sales"
         formatY={(v) => `$${v}`}
       />
     </div>
   ),
 };
 
-export const BarChartMulticolor: Story = {
-  name: "BarChart / Categorical colors",
+export const BarChartGap: Story = {
+  name: "BarChart / Missing month",
   render: () => (
     <div style={{ maxWidth: 480 }}>
       <BarChart
         data={barData}
         x={(d) => d.month}
-        y={(d) => d.sales}
-        color={(_, i) => `var(--ct-chart-${(i % 8) + 1})`}
+        y={(d) => (d.month === "Apr" ? null : d.sales)}
         height={220}
-        label="Monthly sales (categorical)"
+        aria-label="Monthly sales with a gap"
       />
     </div>
   ),
 };
 
 export const StackedBarChartStory: Story = {
-  name: "StackedBarChart / Default",
+  name: "BarChart / Stacked",
   render: () => (
     <div style={{ maxWidth: 560 }}>
-      <StackedBarChart
+      <BarChart
+        layout="stacked"
         data={stackedData}
         x={(d) => d.month}
         series={[
-          { key: "income", label: "Income" },
-          { key: "expenses", label: "Expenses" },
-          { key: "savings", label: "Savings" },
+          { key: "income", label: "Income", y: (d) => d.income },
+          { key: "expenses", label: "Expenses", y: (d) => d.expenses },
+          { key: "savings", label: "Savings", y: (d) => d.savings },
         ]}
         height={240}
-        label="Quarterly breakdown"
+        aria-label="Quarterly breakdown"
         formatY={(v) => `$${(v / 1000).toFixed(0)}k`}
       />
     </div>
@@ -143,50 +133,57 @@ export const SparklineStory: Story = {
         x={(d) => d.date}
         y={(d) => d.v}
         height={48}
-        label="Trend"
+        aria-label="Trend"
       />
     </div>
   ),
 };
 
-export const StatTileBasic: Story = {
-  name: "StatTile / Basic",
+export const StatBasic: Story = {
+  name: "Stat / In a card",
   render: () => (
-    <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-      <StatTile label="Revenue" value="$42,800" delta="+12%" deltaDirection="up" />
-      <StatTile label="Expenses" value="$18,200" delta="-3%" deltaDirection="down" />
-      <StatTile label="Users" value="1,284" deltaDirection="flat" />
-    </div>
+    <Card>
+      <Grid columns={3}>
+        <Stat
+          label="Revenue"
+          value="$42,800"
+          delta="12% this month"
+          direction="up"
+          tone="success"
+        />
+        <Stat
+          label="Expenses"
+          value="$18,200"
+          delta="3% this month"
+          direction="down"
+          tone="danger"
+        />
+        <Stat label="Users" value="1,284" description="No change" />
+      </Grid>
+    </Card>
   ),
 };
 
-export const StatTileWithSparkline: Story = {
-  name: "StatTile / With sparkline",
+export const StatWithSparkline: Story = {
+  name: "Stat / With a sparkline",
   render: () => (
-    <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-      <StatTile
-        label="Revenue"
-        value="$42,800"
-        delta="+12%"
-        deltaDirection="up"
-        sparkline={{
-          data: sparkData,
-          x: (d: { date: Date; v: number }) => d.date,
-          y: (d: { date: Date; v: number }) => d.v,
-        }}
-      />
-      <StatTile
-        label="Expenses"
-        value="$18,200"
-        delta="-3%"
-        deltaDirection="down"
-        sparkline={{
-          data: sparkData.map((d) => ({ ...d, v: d.v * 0.6 })),
-          x: (d: { date: Date; v: number }) => d.date,
-          y: (d: { date: Date; v: number }) => d.v,
-        }}
-      />
-    </div>
+    <Card>
+      <Stat
+        label="Net worth"
+        value="$142,300"
+        delta="4% this year"
+        direction="up"
+        tone="success"
+      >
+        <Sparkline
+          aria-label="Net worth"
+          data={sparkData}
+          x={(d) => d.date}
+          y={(d) => d.v}
+          showArea
+        />
+      </Stat>
+    </Card>
   ),
 };
 
@@ -194,7 +191,7 @@ export const ChartFrameRaw: Story = {
   name: "ChartFrame / Raw render prop",
   render: () => (
     <div style={{ maxWidth: 400 }}>
-      <ChartFrame height={160} label="Raw frame">
+      <ChartFrame height={160} aria-label="Raw frame">
         {({ innerWidth, innerHeight, margin }) => (
           <g transform={`translate(${margin.left},${margin.top})`}>
             <rect

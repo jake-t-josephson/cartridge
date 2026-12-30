@@ -1,0 +1,156 @@
+import { ArrowUp, Square } from "lucide-react";
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useRef,
+  useState,
+} from "react";
+import { TextArea, TextField } from "react-aria-components";
+import { StringsContext } from "../../provider/ui-provider";
+import { cx } from "../../utils/cx";
+import { useIsPhone } from "../../utils/use-is-phone";
+import { Button } from "../button";
+
+export interface ChatInputProps extends Omit<
+  ComponentProps<"form">,
+  "children" | "defaultValue" | "onChange" | "onSubmit"
+> {
+  /** What it's for, such as "Message Claude". For screen readers. */
+  "aria-label": string;
+  /** What is typed */
+  value?: string;
+  /** What is typed at first */
+  defaultValue?: string;
+  /** Runs on every key, with the text */
+  onChange?: (value: string) => void;
+  /** Sends the text, without spaces around it. The field empties, and gets the text back if this fails, before anything typed since. */
+  onSubmit: (value: string) => void | Promise<unknown>;
+  /** While an answer is being written. People can type on, but not send. */
+  isPending?: boolean;
+  /** Stops the answer. Shows a stop button while `isPending`. */
+  onStop?: () => void;
+  /** Buttons at the start, such as a `FileButton` or a `Select` for the model */
+  actions?: ReactNode;
+  /** Above the text, such as the files someone added in a `TagGroup` */
+  tags?: ReactNode;
+  /** A hint in the empty field, such as an example. Not a label. */
+  placeholder?: string;
+  /** Can't be used */
+  isDisabled?: boolean;
+}
+
+/**
+ * Where people type in a `Chat`. It grows with the text. Enter sends and Shift+Enter starts a new
+ * line; on a phone Enter starts a new line and the button sends.
+ *
+ * @example
+ * <ChatInput
+ *   aria-label="Message Claude"
+ *   placeholder="Ask about your money"
+ *   onSubmit={(text) => console.log(text)}
+ * />
+ */
+export function ChatInput({
+  "aria-label": label,
+  value,
+  defaultValue = "",
+  onChange,
+  onSubmit,
+  isPending = false,
+  onStop,
+  actions,
+  tags,
+  placeholder,
+  isDisabled = false,
+  className,
+  ...props
+}: ChatInputProps) {
+  const strings = useContext(StringsContext);
+  const isPhone = useIsPhone();
+  const [own, setOwn] = useState(defaultValue);
+  const text = value ?? own;
+  const latest = useRef(text);
+  latest.current = text;
+  const change = (next: string) => {
+    latest.current = next;
+    setOwn(next);
+    onChange?.(next);
+  };
+  const canSend = text.trim() !== "" && !isPending && !isDisabled;
+
+  const send = async () => {
+    if (!canSend) return;
+    const sent = text;
+    change("");
+    try {
+      await onSubmit(sent.trim());
+    } catch {
+      const since = latest.current;
+      if (since !== sent) change(since === "" ? sent : `${sent}\n${since}`);
+    }
+  };
+
+  const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    const isComposing = event.nativeEvent.isComposing || event.keyCode === 229;
+    if (event.key !== "Enter" || event.shiftKey || event.altKey || isComposing) return;
+    if (isPhone && !event.metaKey && !event.ctrlKey) return;
+    event.preventDefault();
+    if (canSend) event.currentTarget.form?.requestSubmit();
+  };
+
+  return (
+    <form
+      {...props}
+      className={cx("ct-chat-input", className)}
+      data-disabled={isDisabled || undefined}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void send();
+      }}
+    >
+      {tags && <div className="ct-chat-input__tags">{tags}</div>}
+      <TextField
+        className="ct-chat-input__field"
+        aria-label={label}
+        value={text}
+        onChange={change}
+        isDisabled={isDisabled}
+      >
+        <TextArea
+          className="ct-chat-input__text"
+          rows={1}
+          placeholder={placeholder}
+          enterKeyHint={isPhone ? "enter" : "send"}
+          onKeyDown={sendOnEnter}
+        />
+      </TextField>
+      <div className="ct-chat-input__bar">
+        <div className="ct-chat-input__actions">{actions}</div>
+        {isPending && onStop ? (
+          <Button
+            isIconOnly
+            size="sm"
+            variant="outline"
+            aria-label={strings.stopLabel}
+            isDisabled={isDisabled}
+            onPress={onStop}
+          >
+            <Square size={14} aria-hidden="true" />
+          </Button>
+        ) : (
+          <Button
+            isIconOnly
+            type="submit"
+            size="sm"
+            aria-label={strings.sendLabel}
+            isDisabled={!canSend}
+          >
+            <ArrowUp size={16} aria-hidden="true" />
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}

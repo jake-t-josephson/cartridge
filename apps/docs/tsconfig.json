@@ -1,11 +1,13 @@
 {
-  "extends": "@cartridge/tsconfig/base",
+  "extends": "../../tooling/tsconfig/base.json",
   "compilerOptions": {
     "jsx": "react-jsx",
+    "exactOptionalPropertyTypes": false,
     "baseUrl": ".",
     "paths": {
-      "@jake-t-josephson/cartridge": ["../../packages/cartridge/src/index.ts"]
+      "@longplay/cartridge": ["../../packages/cartridge/src/index.ts"],
+      "@longplay/cartridge/charts": ["../../packages/cartridge/src/charts/index.ts"]
     }
   },
-  "include": ["src", ".storybook"]
+  "include": ["src", ".storybook/**/*"]
 }
