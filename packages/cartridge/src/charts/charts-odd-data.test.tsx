@@ -270,6 +270,13 @@ it("counts a target of nothing as a target", () => {
 });
 
 describe("CalendarHeatmap", () => {
+  it("never gets so dark that the numbers can't be read", () => {
+    const { container } = render(
+      <CalendarHeatmap aria-label="c" month="2027-01" data={{ "2027-01-01": 5 }} />,
+    );
+    const cell = container.querySelector<HTMLElement>("[data-filled] > div")!;
+    expect(parseInt(cell.style.getPropertyValue("--ct-strength"))).toBe(40);
+  });
   it("starts the week where the language does, or where you say", () => {
     const first = () => screen.getAllByRole("columnheader")[0]!.getAttribute("abbr");
     const heat = (props: object) => (

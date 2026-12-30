@@ -38,7 +38,7 @@
     min-inline-size: 0;
   }
 
-  .ct-tree__item[data-href] > .ct-tree__content {
+  .ct-tree__item[data-href] .ct-tree__content {
     cursor: pointer;
   }
 

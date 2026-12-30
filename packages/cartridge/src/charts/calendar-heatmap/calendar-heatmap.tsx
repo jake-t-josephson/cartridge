@@ -110,7 +110,7 @@ export function CalendarHeatmap({
               const cell = {
                 className: "ct-calendar-heatmap__cell",
                 style: {
-                  "--ct-strength": `${Math.round(15 + strength * 40)}%`,
+                  "--ct-strength": `${Math.round(10 + strength * 30)}%`,
                 } as CSSProperties,
                 children: (
                   <>
