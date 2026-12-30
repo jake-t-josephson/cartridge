@@ -37,7 +37,7 @@ const LANGUAGES: Record<string, Rules> = {
     comment: String.raw`\/\*[\s\S]*?(?:\*\/|(?![\s\S]))`,
     string: `${DOUBLE}|${SINGLE}`,
     keyword: String.raw`@[\w-]+|!important`,
-    prop: String.raw`(?<=[{;]\s*)[\w-]+(?=\s*:)`,
+    prop: String.raw`(?<=[{;]\s{0,99})[\w-]+(?=\s*:)`,
     number: String.raw`#[\da-fA-F]{3,8}\b|${NUMBER}`,
   },
   sql: {
@@ -66,7 +66,7 @@ const LANGUAGES: Record<string, Rules> = {
   },
   yaml: {
     comment: HASH,
-    prop: String.raw`(?<=^\s*(?:- +)?)[\w.-]+(?=:(?:\s|$))`,
+    prop: String.raw`(?<=^[ \t]*(?:- +)?)[\w.-]+(?=:(?:\s|$))`,
     string: `${DOUBLE}|${SINGLE}`,
     keyword: words("true false null"),
     number: NUMBER,

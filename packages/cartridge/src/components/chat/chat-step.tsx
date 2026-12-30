@@ -1,13 +1,14 @@
 import { Check, ChevronDown, CircleX, Hand, TriangleAlert } from "lucide-react";
-import { type ReactNode, type RefAttributes, useContext } from "react";
+import { type ComponentProps, type ReactNode, useContext, useRef, useState } from "react";
 import { Button as RACButton, Disclosure, DisclosurePanel } from "react-aria-components";
 import { StringsContext } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import type { Tone } from "../../vocabulary";
+import { Alert } from "../alert";
 import { Button } from "../button";
 import { Spinner } from "../spinner";
 
-export interface ChatStepProps extends RefAttributes<HTMLDivElement> {
+export interface ChatStepProps extends Omit<ComponentProps<"div">, "title" | "children"> {
   /** What the agent does or did, such as "Looked at your bills" */
   title: ReactNode;
   /** On the right of the title, such as how much it found */
@@ -24,16 +25,18 @@ export interface ChatStepProps extends RefAttributes<HTMLDivElement> {
   defaultExpanded?: boolean;
   /** Runs when someone opens or closes it */
   onExpandedChange?: (isExpanded: boolean) => void;
-  /** Lets the agent go ahead. With it, the step waits for an answer. Leave it out once there is one. */
+  /** Lets the agent go ahead. With it, the step waits for an answer. Leave it out once there is one. Return a promise to show progress; if it rejects, the step says so and can be answered again. */
   onApprove?: () => void | Promise<void>;
   /** The words on the button that says yes */
   approveLabel?: string;
-  /** Tells the agent not to */
+  /** Tells the agent not to. Takes a promise too. */
   onDeny?: () => void | Promise<void>;
   /** The words on the button that says no */
   denyLabel?: string;
-  className?: string;
 }
+
+type Answer = "approve" | "deny";
+const DOUBLE_PRESS = 500;
 
 const ICONS = { neutral: Check, warning: TriangleAlert, danger: CircleX };
 
@@ -82,9 +85,35 @@ export function ChatStep({
   denyLabel,
   className,
   ref,
+  ...props
 }: ChatStepProps) {
   const strings = useContext(StringsContext);
+  const [answering, setAnswering] = useState<Answer>();
+  const [hasFailed, setFailed] = useState(false);
+  const last = useRef<{ answer: Answer; at: number; isRunning: boolean }>(null);
   const isWaiting = Boolean(onApprove ?? onDeny);
+
+  async function give(answer: Answer, run: () => void | Promise<void>) {
+    const before = last.current;
+    const now = performance.now();
+    if (before?.isRunning) return;
+    if (before?.answer === answer && now - before.at < DOUBLE_PRESS) return;
+    const current = { answer, at: now, isRunning: true };
+    last.current = current;
+    setAnswering(answer);
+    setFailed(false);
+    try {
+      await run();
+    } catch (error) {
+      current.at = -DOUBLE_PRESS;
+      setFailed(true);
+      reportError(error);
+    } finally {
+      current.isRunning = false;
+      setAnswering(undefined);
+    }
+  }
+
   const head = (
     <>
       <span className="ct-chat-step__icon">
@@ -96,19 +125,32 @@ export function ChatStep({
   );
   const answers = isWaiting && (
     <div className="ct-chat-step__answers">
+      {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
       {onApprove && (
-        <Button size="sm" onPress={() => void onApprove()}>
+        <Button
+          size="sm"
+          isPending={answering === "approve"}
+          isDisabled={answering === "deny"}
+          onPress={() => void give("approve", onApprove)}
+        >
           {approveLabel ?? strings.approveLabel}
         </Button>
       )}
       {onDeny && (
-        <Button size="sm" variant="outline" onPress={() => void onDeny()}>
+        <Button
+          size="sm"
+          variant="outline"
+          isPending={answering === "deny"}
+          isDisabled={answering === "approve"}
+          onPress={() => void give("deny", onDeny)}
+        >
           {denyLabel ?? strings.denyLabel}
         </Button>
       )}
     </div>
   );
   const look = {
+    ...props,
     className: cx("ct-chat-step", className),
     "data-tone": tone,
     "data-waiting": isWaiting || undefined,
@@ -127,6 +169,7 @@ export function ChatStep({
       isExpanded={isExpanded}
       defaultExpanded={defaultExpanded ?? isWaiting}
       onExpandedChange={onExpandedChange}
+      render={(own) => <div {...props} {...own} />}
     >
       <RACButton slot="trigger" className="ct-chat-step__head">
         {head}

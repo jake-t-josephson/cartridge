@@ -167,6 +167,19 @@ interface Piece {
 const isGap = ({ kind, node }: Piece) =>
   kind === "same" && isText(node) && !node.text?.trim();
 
+/** A space on both sides that only looks different, such as a bold one, isn't a change. */
+function sameSpace(removed: Piece[], added: Piece[]) {
+  const isSame = (a?: Piece, b?: Piece) =>
+    a && b && !a.node.text?.trim() && isText(a.node) && a.node.text === b.node.text;
+  const ends: [Piece | undefined, Piece | undefined][] = [
+    [removed[0], added[0]],
+    [removed.at(-1), added.at(-1)],
+  ];
+  const at = ends.findIndex(([a, b]) => isSame(a, b));
+  const [before, after] = ends[at] ?? [];
+  return before && after ? { before, after, isFirst: at === 0 } : undefined;
+}
+
 function gather(pieces: Piece[]): Piece[] {
   const out: Piece[] = [];
   let i = 0;
@@ -190,8 +203,12 @@ function gather(pieces: Piece[]): Piece[] {
     }
     const hasWords = (list: Piece[]) =>
       list.some(({ node }) => !isText(node) || node.text?.trim());
-    if (removed.length && (hasWords(removed) || !added.length)) out.push(...removed);
-    if (added.length && (hasWords(added) || !removed.length)) out.push(...added);
+    const isJustSpace = !hasWords(removed) || !hasWords(added);
+    const space = isJustSpace ? sameSpace(removed, added) : undefined;
+    const isKept = (piece: Piece) => piece !== space?.before && piece !== space?.after;
+    if (space?.isFirst) out.push({ kind: "same", node: space.after.node });
+    out.push(...removed.filter(isKept), ...added.filter(isKept));
+    if (space && !space.isFirst) out.push({ kind: "same", node: space.after.node });
   }
   return out;
 }
@@ -206,7 +223,9 @@ function mergeNode(before: Node, after: Node): Node {
     ? mergeText(old, now)
     : after.type === "tableRow"
       ? now.map((cell, i) => (old[i] ? mergeNode(old[i], cell) : cell))
-      : align(old, now);
+      : after.type === "toggle" && old[0] && now[0]
+        ? [mergeNode(old[0], now[0]), ...align(old.slice(1), now.slice(1))]
+        : align(old, now);
   return {
     ...own,
     ...(after.type === "toggle" && { attrs: { ...after.attrs, isOpen: true } }),
@@ -251,16 +270,29 @@ const clean = ({ change: _, ...node }: Node): EditorValue => ({
 });
 
 let schema: ReturnType<typeof getSchema> | undefined;
+const pageSchema = () => (schema ??= getSchema(contentExtensions));
+
+/** Whether a block may hold the blocks it has. One the editor doesn't know may hold anything. */
+export function canHold({ type, content = [] }: Node): boolean {
+  const { nodes } = pageSchema();
+  let match = nodes[type ?? ""]?.contentMatch;
+  if (!match || content.some((child) => !nodes[child.type ?? ""])) return true;
+  for (const child of content) {
+    const next = match.matchType(nodes[child.type!]!);
+    if (!next) return false;
+    match = next;
+  }
+  return match.validEnd;
+}
 const isEmptyLine = (node: Node | undefined) =>
   node?.type === "paragraph" && !node.content?.length;
 
 /** The blocks of a page, with every setting filled in and without empty lines at the end. */
 export function blocksOf(value: EditorValue | null | undefined): Node[] {
   if (!value?.content) return [];
-  schema ??= getSchema(contentExtensions);
   let blocks = value.content;
   try {
-    blocks = (schema.nodeFromJSON(value).toJSON() as EditorValue).content ?? [];
+    blocks = (pageSchema().nodeFromJSON(value).toJSON() as EditorValue).content ?? [];
   } catch {
     blocks = value.content;
   }

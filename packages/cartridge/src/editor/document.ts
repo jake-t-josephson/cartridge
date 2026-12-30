@@ -4,7 +4,8 @@ import { TableKit } from "@tiptap/extension-table";
 import { MarkdownManager } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
 import { ImageBlock } from "./images";
-import { Callout, Highlight, Toggle, ToggleTitle } from "./rich-blocks";
+import { holdMeaning, release, tidy } from "./markdown-text";
+import { Callout, HTML_IN_MARKDOWN, Highlight, Toggle, ToggleTitle } from "./rich-blocks";
 
 /** What an `Editor` holds. Save it as JSON; it is the original, and Markdown is a copy. */
 export type EditorValue = JSONContent;
@@ -40,6 +41,7 @@ export const contentExtensions = [
   Toggle,
   ToggleTitle,
   Highlight,
+  ...HTML_IN_MARKDOWN,
 ];
 
 let manager: MarkdownManager | undefined;
@@ -48,12 +50,12 @@ const markdown = () =>
 
 /** The Markdown copy of what an `Editor` holds, for search, export and agents. */
 export function toMarkdown(value: EditorValue): string {
-  return markdown().serialize(value).trim();
+  return release(markdown().serialize(holdMeaning(value))).trim();
 }
 
 /** Turns Markdown into something an `Editor` can open. */
 export function fromMarkdown(text: string): EditorValue {
-  return markdown().parse(text);
+  return tidy(markdown().parse(text))[0]!;
 }
 
 const plainText = (node: EditorValue): string =>

@@ -25,18 +25,51 @@ const INLINE = new RegExp(
   [
     String.raw`\\(?<escaped>[!-/:-@[-\`{-~])`,
     String.raw`(?<ticks>\`+)(?<code>[^\`]|[^\`][\s\S]*?[^\`])\k<ticks>(?!\`)`,
-    String.raw`!?\[(?<label>(?:\\.|[^[\]\\]|\[[^[\]]*\])*)\]\(<?(?<href>[^\s()<>]*(?:\([^\s()]*\)[^\s()<>]*)*)>?(?:\s+"[^"]*")?\)`,
-    String.raw`<?(?<url>https?:\/\/[^\s<>]*[^\s<>.,:;"')\]!?*_])>?`,
-    String.raw`\*\*(?<strong>(?=\S)(?:\\.|[^\\])*?\S)\*\*(?!\*)`,
-    String.raw`(?<!\w)__(?<strong2>(?=\S)[^\n]*?\S)__(?!\w)`,
-    String.raw`\*(?<em>(?![\s*])(?:\\.|\*\*[^*]+\*\*|[^*\\])*?)(?<!\s)\*(?!\*)`,
+    String.raw`!?\[(?<label>(?:\\.|[^[\]\\]|\[[^[\]]*\])*)\]\((?:<(?<spaced>[^<>\n]*)>|(?<href>[^\s()<>]*(?:\([^\s()]*\)[^\s()<>]*)*))(?:\s+(?:"(?:\\.|[^"\\])*"|'[^']*'))?\)`,
+    String.raw`<?(?<url>https?:\/\/(?:\([^\s<>()]*\)|[^\s<>()])*(?:\([^\s<>()]*\)|[^\s<>().,:;"'\]!?*_]))>?`,
+    String.raw`(?<entity>&(?:[a-z]{2,6}|#\d{1,7}|#x[\da-f]{1,6});)`,
+    String.raw`(?<br><br\s*\/?>)`,
+    String.raw`\*\*(?<strong>(?=\S)(?:\\.|(?!(?<=\s)\*\*)[^\\])+?)(?<!\s)\*\*(?!\*)`,
+    String.raw`(?<!\w)__(?<strong2>(?=\S)(?:\\.|(?!(?<=\s)__)[^\\\n])+?)(?<!\s)__(?!\w)`,
+    String.raw`\*(?<em>(?![\s*])(?:\\.|\*\*(?=\S)[^*]+(?<!\s)\*\*|[^*\\])*?)(?<!\s)\*(?!\*)`,
     String.raw`(?<!\w)_(?<em2>(?![\s_])[^_]*?)(?<!\s)_(?!\w)`,
-    String.raw`~~(?<del>(?=\S)[^~]*?\S)~~`,
-    String.raw`==(?<mark>(?=\S)[^=]*?\S)==`,
+    String.raw`~~(?<del>(?=\S)(?:\\.|[^~\\])+?)(?<!\s)~~`,
+    String.raw`==(?!=)(?<mark>(?=\S)(?:\\.|=(?!=)|[^=\\])+?)(?<!\s)==(?!=)`,
     String.raw`(?<hard> {2,}|\\)?\n`,
   ].join("|"),
-  "g",
+  "gi",
 );
+
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: "\u00a0",
+};
+const letterFor = (code: number) =>
+  code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "\ufffd";
+const decode = (text: string) =>
+  text.replace(
+    /&(?:#x([\da-f]{1,6})|#(\d{1,7})|([a-z]{2,6}));/gi,
+    (all, hex, code, name) =>
+      hex
+        ? letterFor(parseInt(hex, 16))
+        : code
+          ? letterFor(Number(code))
+          : (ENTITIES[name] ?? all),
+  );
+const addressIn = (text: string) => decode(text).replace(/[\t\r\n]/g, "");
+
+/** A link inside a link would be two things to press in one place. */
+const withoutLinks = (parts: Inline[]): Inline[] =>
+  parts.flatMap((part) => {
+    if (part.type === "link") return withoutLinks(part.children);
+    return "children" in part
+      ? [{ ...part, children: withoutLinks(part.children) }]
+      : [part];
+  });
 
 export function readInline(text: string, isMultiline: boolean, depth = 0): Inline[] {
   const out: Inline[] = [];
@@ -57,15 +90,20 @@ export function readInline(text: string, isMultiline: boolean, depth = 0): Inlin
     else if (g.code !== undefined)
       out.push({ type: "code", text: g.code.replace(/^ (.*[^ ].*) $/, "$1") });
     else if (g.label !== undefined) {
-      const children = inside(g.label || g.href!);
-      if (SAFE_LINK.test(g.href!)) out.push({ type: "link", href: g.href!, children });
+      const href = addressIn((g.spaced ?? g.href)!);
+      const children = g.label
+        ? withoutLinks(inside(g.label))
+        : [{ type: "text", text: href } as const];
+      if (SAFE_LINK.test(href)) out.push({ type: "link", href, children });
       else out.push(...children);
     } else if (g.url !== undefined)
       out.push({
         type: "link",
-        href: g.url,
-        children: [{ type: "text", text: g.url }],
+        href: addressIn(g.url),
+        children: [{ type: "text", text: decode(g.url) }],
       });
+    else if (g.entity) say(decode(g.entity));
+    else if (g.br) out.push({ type: "break" });
     else if (g.strong ?? g.strong2)
       out.push({ type: "strong", children: inside((g.strong ?? g.strong2)!) });
     else if (g.em ?? g.em2) out.push({ type: "em", children: inside((g.em ?? g.em2)!) });
@@ -85,7 +123,8 @@ const HEADING = /^ {0,3}(#{1,6})(?:\s+(.*?))?(?:\s+#+)?\s*$/;
 const DIVIDER = /^ {0,3}([-*_])(?: *\1){2,}\s*$/;
 const QUOTE = /^ {0,3}> ?/;
 const ITEM = /^( *)([-*+]|\d{1,9}[.)])( +|$)(.*)$/;
-const TASK = /^\[([ xX])\]\s+/;
+const TASK = /^\[([ xX])\](?:\s+|$)/;
+const LATER_NUMBER = /^ *(?!1[.)])\d{1,9}[.)]/;
 const TABLE_LINE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
 
 const isBlank = (line: string | undefined) => line === undefined || !line.trim();
@@ -163,7 +202,10 @@ function readLines(lines: string[], isMultiline: boolean, depth: number): Block[
       while (i < lines.length && lines[i]!.includes("|")) i++;
       const rows = lines.slice(start, i).map((l) => {
         const cells = cellsOf(l);
-        return head.map((_, at) => words(cells[at] ?? ""));
+        const last = head.length - 1;
+        return head.map((_, at) =>
+          words((at < last ? cells[at] : cells.slice(last).join(" | ")) ?? ""),
+        );
       });
       blocks.push({ type: "table", head: head.map(words), rows });
       continue;
@@ -211,7 +253,8 @@ function readLines(lines: string[], isMultiline: boolean, depth: number): Block[
       continue;
     }
     const start = i++;
-    while (i < lines.length && !startsBlock(lines, i)) i++;
+    while (i < lines.length && (!startsBlock(lines, i) || LATER_NUMBER.test(lines[i]!)))
+      i++;
     const text = lines
       .slice(start, i)
       .map((l) => l.trimStart())
@@ -221,10 +264,20 @@ function readLines(lines: string[], isMultiline: boolean, depth: number): Block[
   return blocks;
 }
 
+/** Tabs only count as spaces outside code, where they are part of what people copy. */
+function withoutTabs(lines: string[]) {
+  let closes: RegExp | undefined;
+  return lines.map((line) => {
+    if (closes) {
+      if (closes.test(line)) closes = undefined;
+      return line;
+    }
+    const fence = /^(?:[\s>]|[-*+]\s|\d{1,9}[.)]\s)*(`{3,}|~{3,})[^`]*$/.exec(line)?.[1];
+    if (fence) closes = new RegExp(`^[\\s>]*${fence[0]}{${fence.length},}\\s*$`);
+    return line.replaceAll("\t", "    ");
+  });
+}
+
 /** Reads Markdown, also while it is still being written. HTML in it stays text. */
 export const readMarkdown = (text: string, isMultiline = false): Block[] =>
-  readLines(
-    text.replaceAll("\r\n", "\n").replaceAll("\t", "    ").split("\n"),
-    isMultiline,
-    0,
-  );
+  readLines(withoutTabs(text.replaceAll("\r\n", "\n").split("\n")), isMultiline, 0);

@@ -2,6 +2,7 @@ import { type Editor as TiptapEditor, Extension, Node } from "@tiptap/core";
 import type { Node as Block } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { addressFor, apart } from "./markdown-text";
 
 const FROM_THE_WEB = /^https:/i;
 const CANT_KEEP = /^(data|blob|file|http|javascript|about|cid|webkit-fake-url):/i;
@@ -31,8 +32,12 @@ export const ImageBlock = Node.create<ImageOptions>({
   markdownTokenName: "image",
   parseMarkdown: (token, helpers) =>
     helpers.createNode("image", { src: token.href ?? "", alt: token.text ?? "" }),
-  renderMarkdown: ({ attrs }) =>
-    `![${String(attrs?.alt ?? "").replace(/[[\]\n]/g, " ")}](${attrs?.src ?? ""})`,
+  renderMarkdown: ({ attrs }, _helpers, { parentType }) => {
+    const alt = String(attrs?.alt ?? "")
+      .replace(/\n/g, " ")
+      .replace(/[[\]]/g, "\\$&");
+    return apart(`![${alt}](${addressFor(String(attrs?.src ?? ""))})`, parentType);
+  },
   addNodeView() {
     const { load, hidesWeb } = this.options;
     return ({ node }) => {

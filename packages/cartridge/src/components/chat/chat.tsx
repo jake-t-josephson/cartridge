@@ -51,6 +51,7 @@ export function Chat({
   const log = useRef<HTMLDivElement>(null);
   const messages = useRef<HTMLDivElement>(null);
   const isFollowing = useRef(true);
+  const lastTop = useRef(0);
   const [isBehind, setBehind] = useState(false);
 
   const goToNewest = () => {
@@ -93,6 +94,9 @@ export function Chat({
           tabIndex={0}
           style={{ maxHeight }}
           onScroll={({ currentTarget: box }) => {
+            const isBelow = box.scrollTop >= lastTop.current;
+            lastTop.current = box.scrollTop;
+            if (isFollowing.current && isBelow) return;
             const isNear = box.scrollHeight - box.scrollTop - box.clientHeight <= NEAR;
             isFollowing.current = isNear;
             setBehind(!isNear);
