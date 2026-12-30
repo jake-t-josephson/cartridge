@@ -187,9 +187,9 @@ export function checks(options) {
       mix(t("surface"), t("status-critical-bg"), share),
     );
   }
+  for (const s of ["good", "warning", "critical"])
     text(`${s} badge`, t(`status-${s}-fg`), t(`status-${s}-bg`));
   text("on-accent on accent", t("on-accent"), t("accent"));
-  text("on-danger on danger", t("on-danger"), t("danger"));
   for (let i = 1; i <= 8; i++)
     shape(`chart-${i} on surface`, t(`chart-${i}`), t("surface"));
   text("busiest heatmap day", t("fg"), mix(t("surface"), t("chart-1"), HEAT));

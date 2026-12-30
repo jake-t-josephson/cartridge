@@ -22,6 +22,20 @@ const call = (name: string, args: object) =>
   };
 
 describe("check_code", () => {
+  it("points from an old name to the new one", () => {
+    const problems = check(
+      `import { DonutChart, ToggleGroup } from "@longplay/cartridge";
+       <><DonutChart label="Spending" data={[]} /><ToggleGroup aria-label="Period" selectedKeys={["a"]} /></>`,
+    );
+    expect(problems.join("\n")).toContain("Use aria-label");
+  });
+  it("doesn't take a type for a component", () => {
+    expect(
+      check(
+        `import { Canvas, type CanvasValue } from "@longplay/cartridge/canvas"; const now = useRef<CanvasValue>(start);`,
+      ),
+    ).toEqual([]);
+  });
   it("accepts every example in the guide", () => {
     const examples = (
       library.components as { name: string; example: string; moreExamples: string[] }[]

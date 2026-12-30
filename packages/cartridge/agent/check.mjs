@@ -24,6 +24,13 @@ const INSTEAD = {
   ol: "GridList, or Stack isDivided",
 };
 const RENAMED = {
+  label: "aria-label",
+  max: "maxValue",
+  min: "minValue",
+  background: "color",
+  selectedKeys: "value",
+  saveLabel: "submitLabel",
+  onSave: "onSubmit",
   onClick: "onPress",
   disabled: "isDisabled",
   loading: "isPending",
@@ -156,7 +163,7 @@ export function checkCode(code) {
       !/Props$|^(ActionTone|Cartridge|Placement|Size|Space|Tone|Variant|ToastOptions)$/.test(
         name,
       ) &&
-      new RegExp(`<${local}[\\s/>]`).test(code)
+      new RegExp(`(?<![\\w.])<${local}[\\s/>]`).test(code)
     ) {
       const near = closest(name, names);
       report(
