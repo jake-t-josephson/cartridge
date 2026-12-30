@@ -15,8 +15,14 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Old names** are listed in `agent/check.mjs`, so the checker points to the new one.
 - **Page examples and guides** are run, type-checked and passed through the checker. An example that agents copy has to be right.
 
+- **Every component at once.** `conformance.test.tsx` gives each one a class, a `data-` attribute and a ref, and checks they arrive. `server.test.tsx` renders every example without a browser. `rules.test.ts` reads the CSS for raw colours, left and right, `!important`, and movement that can't stop. A new component is checked by itself, as soon as it has an example.
+- **Two guides for agents.** `llms.txt` names every component in one line and is short enough to read first. `llms-full.txt` has every prop, and the MCP server and `npx cartridge docs` read from it.
+- **The checker** (`agent/parse.mjs`) reads JSX by itself, so it needs no packages. It skips comments, strings and templates, and always ends, also on half a file.
+
 ## Styles
 
+- **Cartridge resets the browser's own styles** (`base.css`), so apps need no reset and look the same with or without Tailwind. The last step, hiding `[hidden]`, is in the `touch` layer, because it has to win over a component's `display`.
+- **The focus ring** is in `base.css` too, on what React Aria marks with `data-focus-visible` and on plain elements the browser marks. A component that needs another shape sets its own.
 - **Cartridges** (`cartridges.css`) only change tokens, never layout. Tokens built from other tokens are declared again for each one, so a provider inside another still works.
 - **Pressing** (`press.css`): a thick bottom edge means "press me". What you type in is sunk. The pointer stays on a button after it sinks, so a press on its top edge still counts.
 - **Tone** (`tone.css`): components set `data-tone` and read three variables.
@@ -41,6 +47,8 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Tree:** `--tree-item-level` starts at 1. `data-has-child-items` is only there when true.
 - **Tree rows** have a `gridcell` from React Aria between the item and its content, so `>` never matches there. A nested `Collection` or fragment counts as rows, not as content.
 - **Hold to pick** finds the row by the text of its key, because an attribute turns the number 2 into "2".
+- **An item in a schedule** is only a button when pressing it does something. A second press on the same hour within 0.4 seconds is a double click and makes nothing.
+- **Boards** only take cards from themselves: the kind of data a card carries has the board's id in it.
 - **Schedules:** 00:00 as an end is the end of the day before. Weeks start and times are written as the language does. `onCreate` after a drag is ignored only for a pointer, so a screen reader can still press the hour.
 - **High contrast mode** drops backgrounds, so what is only a background (bars, swatches, marks, today) opts out of it there.
 - **Breadcrumbs:** the current page's link is disabled but isn't faded, because it isn't unavailable.
@@ -55,6 +63,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 
 - Targets are as tall as the plot, so a short bar is as easy to hit as a tall one.
 - What the arrow keys read out is always mounted, or the first value is missed. Escape with nothing open is left to the dialog around the chart.
+- Every value is also in a hidden list, because a screen reader on a phone has no arrow keys. It goes away while someone reads the chart.
 - The calendar heatmap uses a square root, so one rent payment doesn't wash out every other day. Colour is capped at 40%, the most that keeps the numbers readable in every cartridge.
 - The donut never folds a single slice into "Other", which would only hide its name.
 - What isn't a finite number is a gap, in every chart. It never counts as zero, or one missing day would undo `isZoomed`.

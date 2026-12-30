@@ -1,6 +1,6 @@
 # Cartridge
 
-React Aria Components library with plain CSS in cascade layers. How to use the components: `packages/cartridge/llms.txt` (generated). Built for agents first: one word for one idea, everywhere.
+React Aria Components library with plain CSS in cascade layers. How to use the components: `packages/cartridge/llms.txt` and `llms-full.txt` (generated). Built for agents first: one word for one idea, everywhere.
 
 ## Hard rules
 
@@ -34,7 +34,7 @@ Types live in `src/vocabulary.ts`. `src/guide.test.ts` enforces this list.
 - Spread the rest of the props and accept `ref` and `className` on anything with an element.
 - Every export has TSDoc: when to use it, what to use instead, and an `@example` that type-checks.
 
-After changing a component, run `pnpm guide` to rewrite `llms.txt`, `components.json` and `props.json`, and commit what it writes. Run `pnpm format` before committing.
+After changing a component, run `pnpm guide` to rewrite `llms.txt`, `llms-full.txt`, `components.json` and `props.json`, and commit what it writes. Run `pnpm format` before committing.
 
 No comments besides TSDoc on exports and props. Reasons go in `docs/how-it-works.md`.
 
@@ -55,7 +55,7 @@ pnpm typecheck    # tsc --noEmit
 pnpm test         # vitest run
 pnpm storybook    # start docs app
 pnpm validate:palette
-pnpm --filter @longplay/cartridge guide   # rewrite llms.txt and components.json
+pnpm --filter @longplay/cartridge guide   # rewrite the guide files
 ```
 
 ## Ask before
@@ -64,12 +64,12 @@ Adding a word to the vocabulary, a prop React Aria does not have, adding a depen
 
 ## Phase roadmap
 
-| Phase | Scope |
-|---|---|
-| 0. Bootstrap | Workspace, build, Storybook with toolbar, tokens, base, fonts, UIProvider |
-| 1. Core controls | Button, ToggleButton, Link, TextField, TextArea, NumberField, SearchField, Checkbox, Radio, Switch, Select, ComboBox, Tag, Badge, Card, Stripe, Spinner |
-| 2. Overlays + nav | Popover, Tooltip, Menu, Dialog, Tabs, Toast, Disclosure |
-| 3. Data | Table, ListBox, GridList, Tree, Calendar, Schedule, ScheduleMonth, DatePicker, DateRangePicker, Slider, ProgressBar, Meter, Pagination |
-| 4. Charts | ChartFrame, ChartPalette, LineChart, BarChart, Sparkline, DonutChart, BarList, WaterfallChart, Treemap, CalendarHeatmap |
-| 5. Layout + agents | Page, Section, Stack, Grid, Text, Stat, DescriptionList, EmptyState, ColorSwatch, AppShell, Sidebar; MCP server and checker |
-| 6. Adoption | Migrate Henge (finance app), then second app. Cut 1.0. |
+| Phase              | Scope                                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0. Bootstrap       | Workspace, build, Storybook with toolbar, tokens, base, fonts, UIProvider                                                                               |
+| 1. Core controls   | Button, ToggleButton, Link, TextField, TextArea, NumberField, SearchField, Checkbox, Radio, Switch, Select, ComboBox, Tag, Badge, Card, Stripe, Spinner |
+| 2. Overlays + nav  | Popover, Tooltip, Menu, Dialog, Tabs, Toast, Disclosure                                                                                                 |
+| 3. Data            | Table, ListBox, GridList, Tree, Calendar, Schedule, ScheduleMonth, DatePicker, DateRangePicker, Slider, ProgressBar, Meter, Pagination                  |
+| 4. Charts          | ChartFrame, ChartPalette, LineChart, BarChart, Sparkline, DonutChart, BarList, WaterfallChart, Treemap, CalendarHeatmap                                 |
+| 5. Layout + agents | Page, Section, Stack, Grid, Text, Stat, DescriptionList, EmptyState, ColorSwatch, AppShell, Sidebar; MCP server and checker                             |
+| 6. Adoption        | Migrate Henge (finance app), then second app. Cut 1.0.                                                                                                  |

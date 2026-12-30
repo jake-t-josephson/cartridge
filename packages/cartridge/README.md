@@ -29,11 +29,11 @@ import { BarChart } from "@longplay/cartridge/charts";
 
 ## For coding agents
 
-Read `node_modules/@longplay/cartridge/llms.txt` before writing any UI. It covers every component: when to use it, its props and a working example. `components.json` has the same facts as data. In your project's `CLAUDE.md` or `AGENTS.md`, add:
+Read `node_modules/@longplay/cartridge/llms.txt` before writing any UI. It is short: the shared words, and every component in one line. `npx cartridge docs Button Dialog` prints the props and examples of the ones you need, and `llms-full.txt` has them all. `components.json` has the same facts as data. In your project's `CLAUDE.md` or `AGENTS.md`, add:
 
 > Build all UI from `@longplay/cartridge`. Read `node_modules/@longplay/cartridge/llms.txt` first.
 
-Both files are generated from the source, and tests check that every example compiles.
+They are generated from the source, and tests check that every example compiles.
 
 ### MCP server
 
@@ -47,14 +47,14 @@ Add this to `.mcp.json` in your project:
 }
 ```
 
-| Tool | What it does |
-|---|---|
-| `find_component` | Suggests a component from plain words |
-| `get_component` | Props, defaults and examples |
-| `list_components` | Everything, one line each |
-| `get_guide` | Set-up, layout, shared words, and guides to forms and theming |
-| `get_example` | The code of a whole page to start from |
-| `check_code` | Finds wrong components, props and values, and plain HTML that has a component |
+| Tool              | What it does                                                                  |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `find_component`  | Suggests a component from plain words                                         |
+| `get_component`   | Props, defaults and examples                                                  |
+| `list_components` | Everything, one line each                                                     |
+| `get_guide`       | Set-up, layout, shared words, and guides to forms and theming                 |
+| `get_example`     | The code of a whole page to start from                                        |
+| `check_code`      | Finds wrong components, props and values, and plain HTML that has a component |
 
 It runs on your machine, reads only the files in this package and sends nothing anywhere.
 

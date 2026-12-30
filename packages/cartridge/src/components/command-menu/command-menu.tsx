@@ -12,12 +12,12 @@ import { Search } from "lucide-react";
 import { StringsContext } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { pressFirstMatch } from "../../utils/press-first-match";
-import { Dialog } from "../dialog/dialog";
+import { Dialog, type DialogProps } from "../dialog/dialog";
 
-export interface CommandMenuProps<T extends object> extends Pick<
-  MenuProps<T>,
-  "items" | "children" | "dependencies"
-> {
+export interface CommandMenuProps<T extends object>
+  extends
+    Pick<MenuProps<T>, "items" | "children" | "dependencies">,
+    Pick<DialogProps, "id" | "style"> {
   /** Gets the `id` of the item that was picked */
   onAction?: (key: Key) => void;
   /** What it's for, such as "Search Longplay" */
@@ -61,10 +61,12 @@ export function CommandMenu<T extends object>({
   dependencies,
   className,
   ref,
+  ...props
 }: CommandMenuProps<T>) {
   const strings = useContext(StringsContext);
   return (
     <Dialog
+      {...props}
       title={label}
       isTitleHidden
       isOpen={isOpen}
