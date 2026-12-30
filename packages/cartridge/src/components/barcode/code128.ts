@@ -23,5 +23,5 @@ export function code128(value: string) {
   if (!/^[ -~]+$/.test(value)) return null;
   const codes = symbols(value);
   const check = codes.reduce((sum, code, i) => sum + code * Math.max(i, 1), 0) % 103;
-  return [...codes, check, STOP].flatMap((code) => [...BARS[code]].map(Number));
+  return [...codes, check, STOP].flatMap((code) => [...BARS[code]!].map(Number));
 }

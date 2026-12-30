@@ -52,7 +52,7 @@ export const LineCompared: Story = {
       data={pace}
       x={(d) => d.day}
       showArea
-      label="Spending so far"
+      aria-label="Spending so far"
       series={[
         { key: "now", label: "This month", y: (d) => d.now },
         {
@@ -81,7 +81,7 @@ export const ComboNet: Story = {
         { key: "out", label: "Spending", y: (d) => d.spending },
       ]}
       line={{ key: "net", label: "Net", y: (d) => d.income - d.spending }}
-      label="Income and spending by month"
+      aria-label="Income and spending by month"
       formatX={monthName}
       formatTitle={monthTitle}
       formatY={usd}
@@ -100,7 +100,7 @@ function Budget() {
       isStepped
       selectedKey={month}
       onSelectionChange={setMonth}
-      label="Spending against budget"
+      aria-label="Spending against budget"
       formatX={monthName}
       formatTitle={monthTitle}
       formatY={usd}
@@ -116,7 +116,7 @@ export const Donut: Story = {
   name: "DonutChart / Spending by category",
   render: () => (
     <DonutChart
-      label="Spending by category"
+      aria-label="Spending by category"
       centerLabel="Spent"
       formatValue={usd}
       data={[
@@ -139,7 +139,7 @@ export const BarListBudgets: Story = {
   render: () => (
     <div style={{ maxWidth: 480 }}>
       <BarList
-        label="Budgets"
+        aria-label="Budgets"
         formatValue={usd}
         data={[
           { label: "Food & drink", value: 940, target: 800 },
@@ -156,7 +156,7 @@ export const Waterfall: Story = {
   name: "WaterfallChart / Where income went",
   render: () => (
     <WaterfallChart
-      label="Where income went"
+      aria-label="Where income went"
       formatY={usd}
       data={[
         { label: "Income", value: 6600 },
@@ -174,7 +174,7 @@ export const TreemapHoldings: Story = {
   name: "Treemap / Holdings",
   render: () => (
     <Treemap
-      label="Holdings by value and gain"
+      aria-label="Holdings by value and gain"
       formatValue={usd}
       data={[
         { label: "VTI", value: 42000, change: 0.18 },
@@ -196,9 +196,9 @@ export const Calendar: Story = {
       <CalendarHeatmap
         month="2026-12"
         today="2026-12-25"
-        label="Spending by day in December 2026"
+        aria-label="Spending by day in December 2026"
         formatValue={usd}
-        values={Object.fromEntries(
+        data={Object.fromEntries(
           Array.from({ length: 25 }, (_, i) => [
             `2026-12-${String(i + 1).padStart(2, "0")}`,
             i === 0 ? 1850 : (i * 37) % 210,

@@ -61,7 +61,12 @@ export default tseslint.config(
   },
   {
     // Stories and test files are allowed default exports and looser rules
-    files: ["**/*.stories.{ts,tsx}", "**/*.test.{ts,tsx}", "**/utils/test-*.ts"],
+    files: [
+      "**/*.stories.{ts,tsx}",
+      "**/*.test.{ts,tsx}",
+      "**/utils/test-*.ts",
+      "**/examples/**",
+    ],
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-unsafe-assignment": "off",

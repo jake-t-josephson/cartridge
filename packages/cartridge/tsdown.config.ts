@@ -1,7 +1,12 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: ["src/index.ts", "src/charts/index.ts", "src/editor/index.ts", "src/canvas/index.ts"],
+  entry: [
+    "src/index.ts",
+    "src/charts/index.ts",
+    "src/editor/index.ts",
+    "src/canvas/index.ts",
+  ],
   format: "esm",
   dts: true,
   clean: true,

@@ -45,7 +45,7 @@ export const LineChartSingleSeries: Story = {
         x={(d) => d.date}
         y={(d) => d.value}
         height={240}
-        label="Monthly revenue"
+        aria-label="Monthly revenue"
         formatY={(v) => `$${(v / 1000).toFixed(1)}k`}
       />
     </div>
@@ -65,7 +65,7 @@ export const LineChartAreaMulti: Story = {
           { key: "value2", label: "Costs", y: (d) => d.value2 },
         ]}
         height={240}
-        label="Revenue vs costs"
+        aria-label="Revenue vs costs"
         formatY={(v) => `$${(v / 1000).toFixed(1)}k`}
       />
     </div>
@@ -81,7 +81,7 @@ export const BarChartStory: Story = {
         x={(d) => d.month}
         y={(d) => d.sales}
         height={220}
-        label="Monthly sales"
+        aria-label="Monthly sales"
         formatY={(v) => `$${v}`}
       />
     </div>
@@ -97,7 +97,7 @@ export const BarChartGap: Story = {
         x={(d) => d.month}
         y={(d) => (d.month === "Apr" ? null : d.sales)}
         height={220}
-        label="Monthly sales with a gap"
+        aria-label="Monthly sales with a gap"
       />
     </div>
   ),
@@ -117,7 +117,7 @@ export const StackedBarChartStory: Story = {
           { key: "savings", label: "Savings", y: (d) => d.savings },
         ]}
         height={240}
-        label="Quarterly breakdown"
+        aria-label="Quarterly breakdown"
         formatY={(v) => `$${(v / 1000).toFixed(0)}k`}
       />
     </div>
@@ -133,7 +133,7 @@ export const SparklineStory: Story = {
         x={(d) => d.date}
         y={(d) => d.v}
         height={48}
-        label="Trend"
+        aria-label="Trend"
       />
     </div>
   ),
@@ -176,7 +176,7 @@ export const StatWithSparkline: Story = {
         tone="success"
       >
         <Sparkline
-          label="Net worth"
+          aria-label="Net worth"
           data={sparkData}
           x={(d) => d.date}
           y={(d) => d.v}
@@ -191,7 +191,7 @@ export const ChartFrameRaw: Story = {
   name: "ChartFrame / Raw render prop",
   render: () => (
     <div style={{ maxWidth: 400 }}>
-      <ChartFrame height={160} label="Raw frame">
+      <ChartFrame height={160} aria-label="Raw frame">
         {({ innerWidth, innerHeight, margin }) => (
           <g transform={`translate(${margin.left},${margin.top})`}>
             <rect

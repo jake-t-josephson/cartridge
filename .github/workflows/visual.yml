@@ -20,16 +20,18 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright browsers
-        run: pnpx playwright install --with-deps chromium
+        run: pnpm --filter docs exec playwright install --with-deps chromium
 
       - name: Build Storybook
         run: pnpm --filter docs storybook:build
 
-      - name: Run accessibility tests
-        run: pnpm --filter docs test:stories
-        env:
-          # test-runner needs the built static dir
-          TARGET_URL: "file://$(pwd)/apps/docs/storybook-static/index.html"
+      - name: Open every story
+        run: |
+          mkdir site
+          ln -s "$PWD/apps/docs/storybook-static" site/cartridge
+          python3 -m http.server 6006 --directory site &
+          sleep 2
+          pnpm --filter docs test:stories --url http://127.0.0.1:6006/cartridge
 
       - name: Upload Storybook artifact
         if: always()

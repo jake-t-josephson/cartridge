@@ -260,8 +260,13 @@ export const PaginationStory: Story = {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <p style={{ color: "var(--ct-fg-muted)", fontSize: 13 }}>Page {page} of 24</p>
-        <Pagination page={page} totalPages={24} onChange={setPage} />
-        <Pagination aria-label="Short list" page={3} totalPages={5} onChange={() => {}} />
+        <Pagination value={page} totalPages={24} onChange={setPage} />
+        <Pagination
+          aria-label="Short list"
+          value={3}
+          totalPages={5}
+          onChange={() => {}}
+        />
       </div>
     );
   },

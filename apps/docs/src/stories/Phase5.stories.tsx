@@ -63,19 +63,21 @@ export const AlertVariants: Story = {
 export const AlertDialogDefault: Story = {
   name: "AlertDialog / Default",
   render: () => (
-    <AlertDialog
-      trigger={<Button>Open dialog</Button>}
-      title="Are you sure?"
-      description="This will permanently delete your account and all its data."
-      confirmLabel="Delete"
-      cancelLabel="Cancel"
-      tone="danger"
-      onConfirm={() =>
-        new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("Example failure")), 600),
-        )
-      }
-    />
+    <DialogTrigger>
+      <Button>Open dialog</Button>
+      <AlertDialog
+        title="Are you sure?"
+        description="This will permanently delete your account and all its data."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        tone="danger"
+        onConfirm={() =>
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Example failure")), 600),
+          )
+        }
+      />
+    </DialogTrigger>
   ),
 };
 

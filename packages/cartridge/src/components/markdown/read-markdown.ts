@@ -53,12 +53,12 @@ const letterFor = (code: number) =>
 const decode = (text: string) =>
   text.replace(
     /&(?:#x([\da-f]{1,6})|#(\d{1,7})|([a-z]{2,6}));/gi,
-    (all: string, hex?: string, code?: string, name = "") =>
+    (all: string, hex?: string, code?: string, name?: string) =>
       hex
         ? letterFor(parseInt(hex, 16))
         : code
           ? letterFor(Number(code))
-          : (ENTITIES[name] ?? all),
+          : (ENTITIES[name ?? ""] ?? all),
   );
 const addressIn = (text: string) => decode(text).replace(/[\t\r\n]/g, "");
 
