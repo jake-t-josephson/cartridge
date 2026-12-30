@@ -22,16 +22,9 @@ import { useIsPhone } from "../utils/use-is-phone";
 import { AddBar, PickedBar, ViewBar } from "./bars";
 import { CanvasContext, type CanvasLink } from "./context";
 import { DrawLayer } from "./draw-layer";
+import { routesOf } from "./route";
 import { Arrow, type ArrowEdge, Shape, type ShapeNode } from "./shapes";
-import {
-  reduce,
-  sidesBetween,
-  startState,
-  valueIn,
-  withArrow,
-  withCopies,
-  without,
-} from "./state";
+import { reduce, startState, valueIn, withArrow, withCopies, without } from "./state";
 import {
   type CanvasShape,
   type CanvasShapeName,
@@ -137,12 +130,12 @@ function CanvasBody({
     return node;
   });
 
-  const byId = new Map(value.shapes.map((shape) => [shape.id, shape]));
+  const routes = useMemo(() => routesOf(value), [value]);
   const edges = value.arrows.flatMap((arrow): ArrowEdge[] => {
-    const from = byId.get(arrow.from);
-    const to = byId.get(arrow.to);
-    if (!from || !to) return [];
-    const [sourceHandle, targetHandle] = sidesBetween(from, to);
+    const found = routes.get(arrow.id);
+    if (!found) return [];
+    const { from, to, route } = found;
+    const [sourceHandle, targetHandle] = route.sides;
     return [
       {
         id: arrow.id,
@@ -159,7 +152,7 @@ function CanvasBody({
           height: 18,
         },
         ariaLabel: `Arrow from ${describe(from)} to ${describe(to)}`,
-        data: { arrow },
+        data: { arrow, offset: route.offset },
       },
     ];
   });

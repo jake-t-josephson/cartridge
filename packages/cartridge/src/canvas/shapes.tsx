@@ -16,7 +16,7 @@ import { CanvasContext } from "./context";
 import { type CanvasArrow, type CanvasShape, pathThrough } from "./value";
 
 export type ShapeNode = Node<{ shape: CanvasShape }, "shape">;
-export type ArrowEdge = Edge<{ arrow: CanvasArrow }, "arrow">;
+export type ArrowEdge = Edge<{ arrow: CanvasArrow; offset: number }, "arrow">;
 
 const SIDES = [
   ["top", Position.Top],
@@ -228,6 +228,7 @@ export function Arrow({
     sourcePosition,
     targetPosition,
     borderRadius: 14,
+    offset: data?.offset,
   });
   const isEditing = editing === id;
   const text = data?.arrow.text ?? "";

@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Canvas } from "./canvas";
 import { redo, remember, startHistory, undo } from "./history";
+import { routeBetween } from "./route";
 import {
   type CanvasState,
   reduce,
@@ -198,6 +199,15 @@ describe("arrows and copies", () => {
   });
   it("takes a shape's arrows with it", () =>
     expect(without(saved, new Set(["a"]))).toEqual(value(saved.shapes.slice(1))));
+  it("goes around a shape that's in the way", () => {
+    const at = (id: string, x: number, y = 0) =>
+      ({ ...saved.shapes[0]!, id, x, y, width: 100, height: 60 }) as CanvasShape;
+    const [a, b, c] = [at("a", 0), at("b", 200), at("c", 400)];
+    expect(routeBetween(c, a, [a, c]).sides).toEqual(["left", "right"]);
+    expect(routeBetween(c, a, [a, b, c]).sides).toEqual(["bottom", "bottom"]);
+    const below = at("d", 0, 200);
+    expect(routeBetween(c, below, [a, b, c, below]).sides).toEqual(["bottom", "right"]);
+  });
   it("leaves from the side that faces the other shape", () => {
     expect(sidesBetween(saved.shapes[0]!, saved.shapes[1]!)).toEqual(["right", "left"]);
     expect(sidesBetween(saved.shapes[2]!, saved.shapes[0]!)).toEqual(["top", "bottom"]);
