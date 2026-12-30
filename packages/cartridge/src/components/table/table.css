@@ -104,6 +104,11 @@
     line-height: 0;
   }
 
+  .ct-table__cell[role="rowheader"],
+  .ct-table__cell[role="rowheader"] * {
+    overflow-wrap: break-word;
+  }
+
   .ct-table__cell > .ct-meter {
     inline-size: clamp(72px, 20vw, 280px);
   }
