@@ -11,5 +11,6 @@ export function pressFirstMatch(event: KeyboardEvent<HTMLInputElement>) {
   );
   if (!first) return;
   event.preventDefault();
+  event.stopPropagation();
   first.click();
 }

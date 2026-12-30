@@ -1,6 +1,13 @@
-import { MenuContext, PopoverContext, Provider } from "react-aria-components";
 import {
-  useRef,
+  Button,
+  MenuContext,
+  type MenuProps,
+  MenuTrigger,
+  PopoverContext,
+  type PopoverProps,
+} from "react-aria-components";
+import {
+  useContext,
   useState,
   type ComponentProps,
   type CSSProperties,
@@ -36,9 +43,9 @@ export function ContextMenu({
 }: ContextMenuProps) {
   const [isOpen, setOpen] = useState(false);
   const [point, setPoint] = useState({ x: 0, y: 0 });
-  const anchorRef = useRef<HTMLSpanElement>(null);
 
   function handleContextMenu(e: MouseEvent<HTMLDivElement>) {
+    if (!e.currentTarget.contains(e.target as Node)) return;
     onContextMenu?.(e);
     if (e.defaultPrevented) return;
     e.preventDefault();
@@ -53,30 +60,28 @@ export function ContextMenu({
       onContextMenu={handleContextMenu}
     >
       {children}
-      <span
-        ref={anchorRef}
-        aria-hidden="true"
-        className="ct-context-menu__anchor"
-        style={{ "--ct-x": `${point.x}px`, "--ct-y": `${point.y}px` } as CSSProperties}
-      />
-      <Provider
-        values={[
-          [
-            PopoverContext,
-            {
-              trigger: "MenuTrigger",
-              triggerRef: anchorRef,
-              isOpen,
-              onOpenChange: setOpen,
-              placement: "bottom start",
-              offset: 0,
-            },
-          ],
-          [MenuContext, { onClose: () => setOpen(false), autoFocus: "first" }],
-        ]}
-      >
-        {menu}
-      </Provider>
+      <MenuTrigger isOpen={isOpen} onOpenChange={setOpen}>
+        <span aria-hidden="true">
+          <Button
+            excludeFromTabOrder
+            className="ct-context-menu__anchor"
+            style={
+              { "--ct-x": `${point.x}px`, "--ct-y": `${point.y}px` } as CSSProperties
+            }
+          />
+        </span>
+        <AtPointer>{menu}</AtPointer>
+      </MenuTrigger>
     </div>
+  );
+}
+
+function AtPointer({ children }: { children: ReactNode }) {
+  const menu = useContext(MenuContext) as MenuProps<object>;
+  const popover = useContext(PopoverContext) as PopoverProps;
+  return (
+    <MenuContext value={{ ...menu, autoFocus: "first" }}>
+      <PopoverContext value={{ ...popover, offset: 0 }}>{children}</PopoverContext>
+    </MenuContext>
   );
 }

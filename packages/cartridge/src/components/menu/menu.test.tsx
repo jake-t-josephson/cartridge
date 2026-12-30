@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { Badge } from "../badge";
 import { Button } from "../button";
-import { Menu, MenuItem, MenuTrigger } from "./menu";
+import userEvent from "@testing-library/user-event";
+import { Dialog } from "../dialog";
+import { ContextMenu } from "./context-menu";
+import { Menu, MenuDrawer, MenuItem, MenuTrigger, SubmenuTrigger } from "./menu";
 
 afterEach(cleanup);
 
@@ -66,6 +70,7 @@ it("closes on Escape without losing what was picked", () => {
 });
 
 it("offers to create what was typed, without picking it", () => {
+  const onAction = vi.fn();
   const onCreate = vi.fn();
   const onSelectionChange = vi.fn();
   render(
@@ -77,6 +82,7 @@ it("offers to create what was typed, without picking it", () => {
         searchLabel="Change category"
         selectionMode="single"
         onSelectionChange={onSelectionChange}
+        onAction={onAction}
         onCreate={onCreate}
       >
         <MenuItem id="food">Food</MenuItem>
@@ -89,5 +95,139 @@ it("offers to create what was typed, without picking it", () => {
   fireEvent.click(screen.getByText("Create “Pets”"));
   expect(onCreate).toHaveBeenCalledWith("Pets");
   expect(onSelectionChange).not.toHaveBeenCalled();
+  expect(onAction).not.toHaveBeenCalled();
   expect(screen.queryByRole("menu")).toBeNull();
+});
+
+it("picks once when Enter follows right after typing", async () => {
+  const onSelectionChange = vi.fn();
+  render(
+    <MenuTrigger defaultOpen>
+      <Button>Tags</Button>
+      <Menu
+        searchLabel="Change tags"
+        selectionMode="multiple"
+        onSelectionChange={onSelectionChange}
+      >
+        <MenuItem id="trip">Trip</MenuItem>
+        <MenuItem id="work">Work</MenuItem>
+      </Menu>
+    </MenuTrigger>,
+  );
+  await userEvent.type(screen.getByRole("searchbox"), "wor{Enter}");
+  expect(
+    onSelectionChange.mock.calls.map(([keys]) => [...(keys as Set<string>)]),
+  ).toEqual([["work"]]);
+});
+
+it("finds an item whose name has a number in it", async () => {
+  render(
+    <MenuTrigger defaultOpen>
+      <Button>Go</Button>
+      <Menu searchLabel="Find">
+        <MenuItem id="open">{3} open bills</MenuItem>
+      </Menu>
+    </MenuTrigger>,
+  );
+  await userEvent.type(screen.getByRole("searchbox"), "bills");
+  expect(screen.getByRole("menuitem").textContent).toBe("3 open bills");
+});
+
+const rightClick = (target: Element) =>
+  userEvent.pointer({ keys: "[MouseRight]", target });
+
+it("closes the whole right-click menu after a choice in its submenu", async () => {
+  render(
+    <ContextMenu
+      menu={
+        <Menu>
+          <SubmenuTrigger>
+            <MenuItem id="move">Move</MenuItem>
+            <Menu>
+              <MenuItem id="up">Up</MenuItem>
+            </Menu>
+          </SubmenuTrigger>
+        </Menu>
+      }
+    >
+      <Button>Row</Button>
+    </ContextMenu>,
+  );
+  await rightClick(screen.getByRole("button", { name: "Row" }));
+  await userEvent.keyboard("{ArrowRight}");
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Up" }));
+  expect(screen.queryByRole("menu")).toBeNull();
+});
+
+it("leaves a right-click in a dialog opened from the row alone", async () => {
+  render(
+    <ContextMenu
+      menu={
+        <Menu>
+          <MenuItem id="hide">Hide</MenuItem>
+        </Menu>
+      }
+    >
+      <Dialog title="Edit" isOpen>
+        Words
+      </Dialog>
+    </ContextMenu>,
+  );
+  await rightClick(screen.getByText("Words"));
+  expect(screen.queryByRole("menu")).toBeNull();
+});
+
+it("opens a searchable right-click menu as a drawer on a phone", async () => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("max-width"),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+  render(
+    <ContextMenu
+      menu={
+        <Menu aria-label="Row" searchLabel="Find">
+          <MenuItem id="hide">Hide</MenuItem>
+        </Menu>
+      }
+    >
+      <Button>Row</Button>
+    </ContextMenu>,
+  );
+  await rightClick(screen.getByRole("button", { name: "Row" }));
+  expect(screen.getByRole("dialog", { name: "Row" })).toBeTruthy();
+  vi.unstubAllGlobals();
+});
+
+it("goes a step deeper with other items, and keeps the focus in the drawer", async () => {
+  function Steps() {
+    const [isDeeper, setDeeper] = useState(false);
+    return (
+      <MenuDrawer
+        title={isDeeper ? "Tags" : "3 selected"}
+        isOpen
+        onBack={isDeeper ? () => setDeeper(false) : undefined}
+        onAction={() => setDeeper(true)}
+      >
+        {isDeeper ? (
+          <MenuItem id="trip">Trip</MenuItem>
+        ) : (
+          <MenuItem id="tags" showArrow>
+            Edit tags
+          </MenuItem>
+        )}
+      </MenuDrawer>
+    );
+  }
+  render(<Steps />);
+  screen.getByRole("menuitem", { name: "Edit tags" }).focus();
+  await userEvent.keyboard("{Enter}");
+  const drawer = screen.getByRole("dialog", { name: "Tags" });
+  expect(screen.getByRole("menuitem", { name: "Trip" })).toBeTruthy();
+  expect(drawer.contains(document.activeElement)).toBe(true);
+  await userEvent.click(screen.getByRole("button", { name: "Back" }));
+  expect(screen.getByRole("menuitem", { name: "Edit tags" })).toBeTruthy();
+  expect(
+    screen.getByRole("dialog", { name: "3 selected" }).contains(document.activeElement),
+  ).toBe(true);
 });
