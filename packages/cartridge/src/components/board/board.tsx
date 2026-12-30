@@ -168,6 +168,8 @@ export function BoardColumn<T extends object>({
 
 export interface BoardCardProps extends GridListItemProps, RefAttributes<HTMLDivElement> {
   id: string;
+  /** Marks the one that is open beside the list, for example in a `SidePanel` */
+  isCurrent?: boolean;
 }
 
 /**
@@ -186,9 +188,16 @@ export interface BoardCardProps extends GridListItemProps, RefAttributes<HTMLDiv
  *   </BoardColumn>
  * </Board>
  */
-export function BoardCard({ className, children, textValue, ...props }: BoardCardProps) {
+export function BoardCard({
+  isCurrent,
+  className,
+  children,
+  textValue,
+  ...props
+}: BoardCardProps) {
   return (
     <GridListItem
+      data-current={isCurrent || undefined}
       {...props}
       textValue={textValue ?? (typeof children === "string" ? children : undefined)}
       className={composeRenderProps(className, (cls) => cx("ct-board__card", cls))}

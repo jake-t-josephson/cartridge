@@ -838,6 +838,12 @@
         "description": "The unique id of the item."
       },
       {
+        "name": "isCurrent",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Marks the one that is open beside the list, for example in a `SidePanel`"
+      },
+      {
         "name": "value",
         "type": "object",
         "isRequired": false,
@@ -2859,6 +2865,12 @@
         "type": "string | null",
         "isRequired": false,
         "description": "Address of the picture on top of a card, for `layout=\"cards\"`. `null` keeps its place when\nthere is no picture. It is hidden from screen readers, so write the name as well."
+      },
+      {
+        "name": "isCurrent",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Marks the one that is open beside the list, for example in a `SidePanel`"
       },
       {
         "name": "value",
@@ -6145,6 +6157,12 @@
     "example": "<Table aria-label=\"Accounts\" onRowAction={(id) => console.log(id)}>\n  <TableHeader><Column isRowHeader>Account</Column></TableHeader>\n  <TableBody><Row id=\"checking\"><Cell>Checking</Cell></Row></TableBody>\n</Table>",
     "moreExamples": [],
     "props": [
+      {
+        "name": "isCurrent",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Marks the one that is open beside the list, for example in a `SidePanel`"
+      },
       {
         "name": "columns",
         "type": "Iterable<T>",

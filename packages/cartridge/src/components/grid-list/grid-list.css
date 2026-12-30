@@ -110,6 +110,10 @@
     }
   }
 
+  .ct-grid-list__item[data-current] {
+    background-color: color-mix(in srgb, var(--ct-primary) 14%, transparent);
+  }
+
   .ct-grid-list[data-hold] .ct-grid-list__item {
     -webkit-touch-callout: none;
   }

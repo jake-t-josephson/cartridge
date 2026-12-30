@@ -128,6 +128,8 @@ export interface GridListItemProps
    * there is no picture. It is hidden from screen readers, so write the name as well.
    */
   image?: string | null;
+  /** Marks the one that is open beside the list, for example in a `SidePanel` */
+  isCurrent?: boolean;
 }
 
 /**
@@ -155,6 +157,7 @@ export interface GridListItemProps
  */
 export function GridListItem({
   image,
+  isCurrent,
   className,
   children,
   textValue,
@@ -162,6 +165,7 @@ export function GridListItem({
 }: GridListItemProps) {
   return (
     <RACGridListItem
+      data-current={isCurrent || undefined}
       {...props}
       textValue={textValue ?? (typeof children === "string" ? children : undefined)}
       className={composeRenderProps(className, (cls) => cx("ct-grid-list__item", cls))}

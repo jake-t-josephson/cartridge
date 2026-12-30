@@ -443,6 +443,7 @@ One card in a `BoardColumn`. `href` or `onAction` makes all of it pressable, and
 inside still work. Pass `textValue` when the content is not plain text.
 
 - `id`: `string` — The unique id of the item.
+- `isCurrent?`: `boolean` — Marks the one that is open beside the list, for example in a `SidePanel`
 
 Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `focusMode: "row" | "child"`, `allowsArrowNavigation`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
@@ -926,6 +927,7 @@ One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and
 inside still work. Pass `textValue` when the content is not plain text.
 
 - `image?`: `string | null` — Address of the picture on top of a card, for `layout="cards"`. `null` keeps its place when there is no picture. It is hidden from screen readers, so write the name as well.
+- `isCurrent?`: `boolean` — Marks the one that is open beside the list, for example in a `SidePanel`
 
 Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `focusMode: "row" | "child"`, `allowsArrowNavigation`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
@@ -1923,6 +1925,8 @@ Also: `renderEmptyState: (props: TableBodyRenderProps) => ReactNode`, `items: It
 ### Row
 
 One row, with one `Cell` per `Column`. `id` is what selection gives you back.
+
+- `isCurrent?`: `boolean` — Marks the one that is open beside the list, for example in a `SidePanel`
 
 Also: `columns: Iterable<T>`, `value: T`, `dependencies: readonly any[]`, `textValue: string`, `isDisabled`, `disabledBehavior: "all" | "selection"`, `onAction: () => void`, `hasChildItems`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 

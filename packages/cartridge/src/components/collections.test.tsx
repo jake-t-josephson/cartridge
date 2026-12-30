@@ -4,6 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
 import {
+  Board,
+  BoardCard,
+  BoardColumn,
   Breadcrumbs,
   BreadcrumbItem,
   Cell,
@@ -59,6 +62,27 @@ const table = (props: object) => (
   </Table>
 );
 
+it("marks the row, card or table row that is open beside its list", () => {
+  render(
+    <>
+      <GridList aria-label="Tasks">
+        <GridListItem id="a" isCurrent>
+          Oil
+        </GridListItem>
+      </GridList>
+      <Board aria-label="Tasks board">
+        <BoardColumn id="todo" title="To do">
+          <BoardCard id="b" isCurrent>
+            Filter
+          </BoardCard>
+        </BoardColumn>
+      </Board>
+    </>,
+  );
+  for (const name of ["Oil", "Filter"])
+    expect(screen.getByRole("row", { name }).hasAttribute("data-current")).toBe(true);
+});
+
 it("adds the checkboxes to a table with several choices, and picks all", async () => {
   const onSelectionChange = vi.fn();
   render(table({ selectionMode: "multiple", onSelectionChange }));
@@ -112,7 +136,7 @@ it("opens a row of a list, and picks one without opening it", async () => {
         <GridListItem id="a" textValue="Oil">
           Oil
         </GridListItem>
-        <GridListItem id="b" textValue="Filter">
+        <GridListItem id="b" textValue="Filter" isCurrent>
           <GridListCell width="sm">Due</GridListCell>
           Filter
         </GridListItem>

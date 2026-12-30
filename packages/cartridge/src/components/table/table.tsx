@@ -195,7 +195,10 @@ export function TableBody<T extends object>({ className, ...props }: TableBodyPr
 }
 
 export interface RowProps<T extends object>
-  extends RACRowProps<T>, RefAttributes<HTMLTableRowElement> {}
+  extends RACRowProps<T>, RefAttributes<HTMLTableRowElement> {
+  /** Marks the one that is open beside the list, for example in a `SidePanel` */
+  isCurrent?: boolean;
+}
 
 /**
  * One row, with one `Cell` per `Column`. `id` is what selection gives you back.
@@ -210,11 +213,13 @@ export function Row<T extends object>({
   className,
   columns,
   children,
+  isCurrent,
   ...props
 }: RowProps<T>) {
   const { allowsDragging, allowsSelecting } = useControlColumns();
   return (
     <RACRow
+      data-current={isCurrent || undefined}
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-table__row", cls))}
     >

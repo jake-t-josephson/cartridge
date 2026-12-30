@@ -74,6 +74,10 @@
     background-color: color-mix(in srgb, var(--ct-fg) 3%, transparent);
   }
 
+  .ct-table__row[data-current] {
+    background-color: color-mix(in srgb, var(--ct-primary) 14%, transparent);
+  }
+
   .ct-table__row[data-selected] {
     background-color: color-mix(in srgb, var(--ct-primary) 16%, transparent);
   }
