@@ -5,6 +5,7 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import { parseDate } from "@internationalized/date";
 import {
+  Button,
   AppShell,
   Avatar,
   Calendar,
@@ -202,6 +203,9 @@ it("keeps an example apart from the app it's shown in", () => {
               <SidePanel title="One rule" onOpenChange={() => {}}>
                 Words
               </SidePanel>
+              <ActionBar selectedCount={2} onClear={() => {}}>
+                <Button>Review</Button>
+              </ActionBar>
             </Page>
           </AppShell>
         </Preview>
@@ -213,6 +217,7 @@ it("keeps an example apart from the app it's shown in", () => {
   expect(bar.textContent).toBe("Copy page");
   expect(example.contains(screen.getByRole("button", { name: "New rule" }))).toBe(true);
   expect(example.contains(screen.getByRole("complementary"))).toBe(true);
+  expect(example.contains(screen.getByRole("button", { name: "Review" }))).toBe(true);
   expect(document.documentElement.style.getPropertyValue("--ct-bottom-bar")).toBe("");
 });
 

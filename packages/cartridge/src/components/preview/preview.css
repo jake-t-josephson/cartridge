@@ -5,4 +5,8 @@
     inline-size: 100%;
     max-inline-size: 100%;
   }
+
+  .ct-preview .ct-action-bar {
+    position: relative;
+  }
 }

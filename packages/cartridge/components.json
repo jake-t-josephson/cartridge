@@ -4551,7 +4551,7 @@
     "name": "Preview",
     "group": "preview",
     "from": "@longplay/cartridge",
-    "description": "Keeps an example of a page apart from the real page around it, such as in a component\ngallery or a picker of layouts. A `Page`, `SidePanel` or `AppShell` in here stays in here,\ninstead of filling the bars of the app it's shown in.",
+    "description": "Keeps an example of a page apart from the real page around it, such as in a component\ngallery or a picker of layouts. A `Page`, `SidePanel`, `ActionBar` or `AppShell` in here stays in here,\ninstead of filling the bars of the app it's shown in.",
     "example": "<Preview>\n  <Page title=\"Rules\" actions={<Button>New rule</Button>}>\n    <Card>Contains “trader joe”</Card>\n  </Page>\n</Preview>",
     "moreExamples": [],
     "props": []

@@ -8,7 +8,7 @@ const OWN_SLOTS = { actions: null, side: null, isPreview: true };
 
 /**
  * Keeps an example of a page apart from the real page around it, such as in a component
- * gallery or a picker of layouts. A `Page`, `SidePanel` or `AppShell` in here stays in here,
+ * gallery or a picker of layouts. A `Page`, `SidePanel`, `ActionBar` or `AppShell` in here stays in here,
  * instead of filling the bars of the app it's shown in.
  *
  * @example
