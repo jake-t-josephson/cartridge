@@ -264,8 +264,7 @@
   }
 
   .ct-chat-input:focus-within {
-    box-shadow: 0 0 0 var(--ct-focus-w)
-      color-mix(in srgb, var(--ct-focus) 25%, transparent);
+    box-shadow: 0 0 0 var(--ct-outline-w) var(--ct-focus);
     border-color: var(--ct-focus);
   }
 

@@ -96,6 +96,12 @@ export interface CartridgeStrings {
   chartKeysHint: string;
   endsInLabel: string;
   barcodeLabel: string;
+  previousPageLabel: string;
+  nextPageLabel: string;
+  pageLabel: string;
+  addPictureLabel: string;
+  changePictureLabel: string;
+  selectPlaceholder: string;
 }
 
 const defaultStrings: CartridgeStrings = {
@@ -148,6 +154,12 @@ const defaultStrings: CartridgeStrings = {
   chartKeysHint: "Use the left and right arrow keys to read values.",
   endsInLabel: "Ends in",
   barcodeLabel: "barcode",
+  previousPageLabel: "Previous page",
+  nextPageLabel: "Next page",
+  pageLabel: "Page",
+  addPictureLabel: "Add picture",
+  changePictureLabel: "Change picture",
+  selectPlaceholder: "Select…",
 };
 
 const LocaleContext = createContext("en-US");

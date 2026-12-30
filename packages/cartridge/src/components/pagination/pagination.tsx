@@ -2,6 +2,7 @@ import { useState, type ComponentProps } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cx } from "../../utils/cx";
 import { Button } from "../button";
+import { useStrings } from "../../provider/ui-provider";
 
 export interface PaginationProps extends Omit<
   ComponentProps<"nav">,
@@ -54,6 +55,7 @@ export function Pagination({
   className,
   ...props
 }: PaginationProps) {
+  const strings = useStrings();
   const [ownPage, setOwnPage] = useState(defaultValue);
   const page = value ?? ownPage;
   const goTo = (next: number) => {
@@ -65,7 +67,7 @@ export function Pagination({
       <Button
         variant="outline"
         isIconOnly
-        aria-label="Previous page"
+        aria-label={strings.previousPageLabel}
         isDisabled={page <= 1}
         onPress={() => {
           goTo(page - 1);
@@ -83,7 +85,7 @@ export function Pagination({
             key={p}
             isIconOnly
             variant={p === page ? "solid" : "outline"}
-            aria-label={`Page ${p}`}
+            aria-label={`${strings.pageLabel} ${p}`}
             aria-current={p === page ? "page" : undefined}
             onPress={() => {
               goTo(p);
@@ -96,7 +98,7 @@ export function Pagination({
       <Button
         variant="outline"
         isIconOnly
-        aria-label="Next page"
+        aria-label={strings.nextPageLabel}
         isDisabled={page >= totalPages}
         onPress={() => {
           goTo(page + 1);

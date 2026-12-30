@@ -3,8 +3,9 @@ import {
   ColorSwatchPicker as RACColorSwatchPicker,
   ColorSwatchPickerItem,
   type ColorSwatchPickerProps as RACColorSwatchPickerProps,
+  parseColor,
 } from "react-aria-components";
-import { useId, type ReactNode, type RefAttributes } from "react";
+import { useId, useState, type ReactNode, type RefAttributes } from "react";
 import { Check } from "lucide-react";
 import { cx } from "../../utils/cx";
 
@@ -17,6 +18,10 @@ export interface ColorSwatchPickerProps
     RefAttributes<HTMLDivElement> {
   /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
+  /** Help text under the field */
+  description?: ReactNode;
+  /** Its name in a form, which gets the hex you passed in */
+  name?: string;
   /** The choices, as hex. Each is read out by name, such as "dark blue". */
   colors: string[];
   /** Choices already taken, as hex */
@@ -29,6 +34,10 @@ export interface ColorSwatchPickerProps
   onChange?: (color: string) => void;
   className?: string;
 }
+
+const NOTHING = "#00000000";
+const same = (a: string, b: string) =>
+  parseColor(a).toString("hex") === parseColor(b).toString("hex");
 
 /**
  * Pick one colour from a set you choose, such as a tag's colour.
@@ -43,15 +52,20 @@ export interface ColorSwatchPickerProps
  */
 export function ColorSwatchPicker({
   label,
+  description,
+  name,
   colors,
   disabledColors = [],
   value,
+  defaultValue,
   onChange,
   className,
   ...props
 }: ColorSwatchPickerProps) {
   const labelId = useId();
-  const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+  const helpId = useId();
+  const [own, setOwn] = useState(defaultValue);
+  const picked = value ?? own;
   return (
     <div className={cx("ct-swatches", className)}>
       {label && (
@@ -61,11 +75,14 @@ export function ColorSwatchPicker({
       )}
       <RACColorSwatchPicker
         {...(label && { "aria-labelledby": labelId })}
+        {...(description && { "aria-describedby": helpId })}
         {...props}
-        {...(value !== undefined && { value })}
+        value={picked ?? NOTHING}
         onChange={(color) => {
-          const picked = color.toString("hex");
-          onChange?.(colors.find((c) => same(c, picked)) ?? picked);
+          const hex = color.toString("hex");
+          const next = colors.find((c) => same(c, hex)) ?? hex;
+          setOwn(next);
+          onChange?.(next);
         }}
         className="ct-swatches__list"
       >
@@ -86,6 +103,12 @@ export function ColorSwatchPicker({
           </ColorSwatchPickerItem>
         ))}
       </RACColorSwatchPicker>
+      {name && <input type="hidden" name={name} value={picked ?? ""} />}
+      {description && (
+        <span id={helpId} className="ct-field__description">
+          {description}
+        </span>
+      )}
     </div>
   );
 }

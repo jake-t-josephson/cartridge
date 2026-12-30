@@ -4,7 +4,7 @@ import {
   type ToggleButtonGroupProps,
   composeRenderProps,
 } from "react-aria-components";
-import { useMemo, type RefAttributes } from "react";
+import { useMemo, useRef, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 import { ButtonLookContext } from "../button/button";
@@ -54,6 +54,7 @@ export function ToggleGroup<M extends PickMode = "single">({
   const look = useMemo(() => ({ size }), [size]);
   const isMultiple = selectionMode === "multiple";
   const change = onChange as ((value: Key | Key[]) => void) | undefined;
+  const picked = useRef(defaultValue as Key | null | undefined);
   const selectedKeys = keysOf(value);
   const defaultSelectedKeys = keysOf(defaultValue);
   return (
@@ -65,9 +66,12 @@ export function ToggleGroup<M extends PickMode = "single">({
         {...(selectedKeys && { selectedKeys })}
         {...(defaultSelectedKeys && { defaultSelectedKeys })}
         onSelectionChange={(keys) => {
-          const picked = [...keys];
-          if (isMultiple) change?.(picked);
-          else if (picked[0] !== undefined) change?.(picked[0]);
+          if (isMultiple) return change?.([...keys]);
+          const [key] = keys;
+          if (key === undefined || key === (value === undefined ? picked.current : value))
+            return;
+          picked.current = key;
+          change?.(key);
         }}
         className={composeRenderProps(className, (cls) => cx("ct-button-group", cls))}
       />

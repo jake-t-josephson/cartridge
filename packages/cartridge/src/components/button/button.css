@@ -100,7 +100,14 @@
   }
 
   .ct-button__pending {
-    visibility: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+    opacity: 0;
+  }
+
+  .ct-button > .ct-spinner:has(+ .ct-button__pending) {
+    position: absolute;
   }
 
   .ct-button[data-size="sm"] {
@@ -153,9 +160,16 @@
       color: ButtonText;
     }
 
-    .ct-button[data-variant="solid"] {
+    .ct-button[data-variant="link"] {
+      border: none;
+    }
+
+    .ct-button[data-variant="solid"],
+    .ct-button--toggle[data-selected][data-variant] {
+      border-color: ButtonText;
       background-color: Highlight;
       color: HighlightText;
+      forced-color-adjust: none;
     }
   }
 }

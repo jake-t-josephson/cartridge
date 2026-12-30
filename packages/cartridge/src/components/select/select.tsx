@@ -15,6 +15,7 @@ import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 import type { OwnedByPicks, PickMode, PickProps } from "../field/picks";
+import { useStrings } from "../../provider/ui-provider";
 
 export interface SelectProps<T extends object, M extends PickMode = "single">
   extends
@@ -48,7 +49,7 @@ export function Select<T extends object, M extends PickMode = "single">({
   label,
   description,
   errorMessage,
-  placeholder = "Select…",
+  placeholder,
   size = "md",
   className,
   items,
@@ -56,6 +57,7 @@ export function Select<T extends object, M extends PickMode = "single">({
   children,
   ...props
 }: SelectProps<T, M>) {
+  const strings = useStrings();
   const scopeAttrs = useScopeAttrs();
   return (
     <RACSelect
@@ -70,7 +72,9 @@ export function Select<T extends object, M extends PickMode = "single">({
         <SelectValue className="ct-field__trigger-value">
           {({ isPlaceholder, selectedText }) =>
             isPlaceholder ? (
-              <span className="ct-field__placeholder">{placeholder}</span>
+              <span className="ct-field__placeholder">
+                {placeholder ?? strings.selectPlaceholder}
+              </span>
             ) : (
               selectedText
             )

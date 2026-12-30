@@ -26,8 +26,13 @@
     padding-inline-end: var(--ct-control-px);
   }
 
-  .ct-field--search:not([data-focused], [data-invalid]) .ct-field__input {
+  .ct-field--search:not([data-invalid]) .ct-field__input:not([data-focused]) {
     border-color: var(--ct-box);
+  }
+
+  .ct-field--search .ct-field__input[data-focused] {
+    box-shadow: 0 0 0 var(--ct-outline-w) var(--ct-focus);
+    border-color: var(--ct-focus);
   }
 
   .ct-field--search .ct-field__clear {
@@ -47,7 +52,7 @@
     font-size: var(--ct-text-xs);
   }
 
-  .ct-field--search:not([data-empty]) .ct-field__clear {
+  .ct-field--search:not([data-empty], [data-readonly]) .ct-field__clear {
     display: flex;
   }
 
@@ -68,13 +73,12 @@
     min-block-size: calc(var(--ct-control-h) + var(--ct-space-2));
   }
 
-  .ct-field--search[data-joined][data-focused] .ct-field__inner {
-    box-shadow: 0 0 0 var(--ct-focus-w)
-      color-mix(in srgb, var(--ct-focus) 25%, transparent);
+  .ct-field--search[data-joined] .ct-field__inner:focus-within {
+    box-shadow: 0 0 0 var(--ct-outline-w) var(--ct-focus);
     border-color: var(--ct-focus);
   }
 
-  .ct-field--search[data-joined] .ct-field__input {
+  .ct-field--search[data-joined] .ct-field__inner .ct-field__input {
     flex: 1 1 72px;
     box-shadow: none;
     border: none;

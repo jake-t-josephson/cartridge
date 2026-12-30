@@ -44,6 +44,11 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Schedules:** 00:00 as an end is the end of the day before. Weeks start and times are written as the language does. `onCreate` after a drag is ignored only for a pointer, so a screen reader can still press the hour.
 - **High contrast mode** drops backgrounds, so what is only a background (bars, swatches, marks, today) opts out of it there.
 - **Breadcrumbs:** the current page's link is disabled but isn't faded, because it isn't unavailable.
+- **Focus in a field** is a full-strength ring as thin as the outline. React Aria marks the input or its group as focused, never the field, and `handheld` has one colour for outline and focus, so a border that only changes colour shows nothing. `field.test.tsx` checks that the selectors match.
+- **Tags in a combo box** remember their words, because a list you filter yourself no longer has the items that were picked.
+- **Colour picker:** nothing picked is see-through black. React Aria would otherwise start with black, which then can't be picked.
+- **Enter in a menu's search** stops there after picking the first match. React Aria would pick it again.
+- **A busy button** keeps its words, unseen, so its name and width stay the same.
 - **Nested providers** keep what the outer one set.
 
 ## Charts

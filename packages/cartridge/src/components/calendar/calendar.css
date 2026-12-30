@@ -46,7 +46,18 @@
     outline-offset: var(--ct-focus-offset);
   }
 
+  .ct-calendar__nav > svg:dir(rtl) {
+    scale: -1 1;
+  }
+
+  .ct-calendar__months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ct-space-4);
+  }
+
   .ct-calendar__grid {
+    flex: 1;
     border-collapse: collapse;
   }
 
@@ -68,7 +79,7 @@
       background-color var(--ct-dur-fast) var(--ct-ease),
       color var(--ct-dur-fast) var(--ct-ease);
     cursor: pointer;
-    outline: none;
+    margin-inline: auto;
     border-radius: var(--ct-radius-sm);
     inline-size: 36px;
     block-size: 36px;
@@ -111,6 +122,13 @@
     color: var(--ct-on-primary);
   }
 
+  .ct-calendar__cell[data-focus-visible] {
+    position: relative;
+    z-index: 1;
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: var(--ct-focus-offset);
+  }
+
   .ct-calendar__cell[data-unavailable] {
     cursor: not-allowed;
     pointer-events: none;
@@ -122,5 +140,13 @@
     opacity: 0.4;
     cursor: not-allowed;
     pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .ct-calendar__cell[data-selected] {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
   }
 }

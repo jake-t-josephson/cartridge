@@ -4,6 +4,7 @@
     cursor: pointer;
     color: var(--ct-link);
     text-underline-offset: 3px;
+    overflow-wrap: break-word;
   }
 
   .ct-link[data-hovered] {

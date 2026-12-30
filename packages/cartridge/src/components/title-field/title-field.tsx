@@ -1,10 +1,11 @@
 import {
+  FieldError,
   TextArea,
   TextField,
   type TextFieldProps,
   composeRenderProps,
 } from "react-aria-components";
-import type { RefAttributes } from "react";
+import { useState, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 
@@ -37,14 +38,23 @@ export function TitleField({
   size = "lg",
   placeholder,
   className,
+  value,
+  defaultValue = "",
   onChange,
   onSubmit,
   ...props
 }: TitleFieldProps) {
+  const [own, setOwn] = useState(defaultValue);
   return (
     <TextField
       {...props}
-      onChange={onChange && ((text) => onChange(text.replace(/\s*\n\s*/g, " ")))}
+      value={value ?? own}
+      defaultValue={defaultValue}
+      onChange={(text) => {
+        const line = text.replace(/\s*\n\s*/g, " ");
+        setOwn(line);
+        onChange?.(line);
+      }}
       className={composeRenderProps(className, (cls) => cx("ct-title-field", cls))}
       data-size={size}
     >
@@ -60,6 +70,7 @@ export function TitleField({
           else event.currentTarget.blur();
         }}
       />
+      <FieldError className="ct-field__error" />
     </TextField>
   );
 }

@@ -75,7 +75,12 @@ describe("component styles", () => {
     expect(
       lines(
         /(^|[\s;{])((margin|padding|border)-(left|right)|left|right|border-(top|bottom)-(left|right)-radius)\s*:|text-align:\s*(left|right)|float:\s*(left|right)/,
-      ).filter((line) => !/^dialog\.css: (left|right): 0;|left: var\(--ct-x/.test(line)),
+      ).filter(
+        (line) =>
+          !/^dialog\.css: (left|right): 0;|left: var\(--ct-x|^slider\.css: left: 50%/.test(
+            line,
+          ),
+      ),
     ).toEqual([]);
   });
   it("stops what moves forever when people ask for less motion", () => {

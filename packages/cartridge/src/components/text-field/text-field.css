@@ -21,24 +21,18 @@
     color: var(--ct-fg-muted);
   }
 
-  .ct-field[data-focused] .ct-field__input {
-    box-shadow: 0 0 0 var(--ct-focus-w)
-      color-mix(in srgb, var(--ct-focus) 25%, transparent);
+  :where(.ct-field) > .ct-field__input[data-focused] {
+    box-shadow: 0 0 0 var(--ct-outline-w) var(--ct-focus);
     border-color: var(--ct-focus);
   }
 
-  .ct-field[data-invalid] .ct-field__input {
+  .ct-field[data-invalid] .ct-field__input:not([data-focused]) {
     border-color: var(--ct-danger);
   }
 
   .ct-field[data-disabled] .ct-field__input {
     opacity: 0.4;
     cursor: not-allowed;
-  }
-
-  .ct-field[data-read-only] .ct-field__input {
-    cursor: default;
-    background-color: color-mix(in srgb, var(--ct-fg) 5%, transparent);
   }
 
   .ct-field[data-size="sm"] {

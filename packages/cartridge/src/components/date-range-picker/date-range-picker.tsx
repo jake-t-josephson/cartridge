@@ -7,18 +7,13 @@ import {
   Popover,
   Group,
   RangeCalendar,
-  CalendarGrid,
-  CalendarCell,
-  CalendarGridHeader,
-  CalendarHeaderCell,
-  CalendarGridBody,
-  Heading,
   type DateValue,
   composeRenderProps,
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import type { ReactNode, RefAttributes } from "react";
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar as CalendarIcon } from "lucide-react";
+import { CalendarHeader, CalendarMonth } from "../calendar/month";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
@@ -68,43 +63,15 @@ export function DateRangePicker<T extends DateValue>({
             <DateSegment segment={segment} className="ct-field__date-segment" />
           )}
         </DateInput>
-        <Button className="ct-field__date-btn" aria-label="Open calendar">
+        <Button className="ct-field__date-btn">
           <CalendarIcon size={16} aria-hidden="true" />
         </Button>
       </Group>
       <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-popover ct-popover--calendar">
         <RangeCalendar className="ct-calendar">
-          <div className="ct-calendar__header">
-            <Button
-              slot="previous"
-              className="ct-calendar__nav"
-              aria-label="Previous month"
-            >
-              <ChevronLeft size={16} aria-hidden="true" />
-            </Button>
-            <Heading className="ct-calendar__title" />
-            <Button slot="next" className="ct-calendar__nav" aria-label="Next month">
-              <ChevronRight size={16} aria-hidden="true" />
-            </Button>
-          </div>
-          <CalendarGrid className="ct-calendar__grid">
-            <CalendarGridHeader className="ct-calendar__grid-head">
-              {(day) => (
-                <CalendarHeaderCell className="ct-calendar__weekday">
-                  {day}
-                </CalendarHeaderCell>
-              )}
-            </CalendarGridHeader>
-            <CalendarGridBody className="ct-calendar__grid-body">
-              {(date) => (
-                <CalendarCell
-                  date={date}
-                  className="ct-calendar__cell ct-calendar__cell--range"
-                />
-              )}
-            </CalendarGridBody>
-          </CalendarGrid>
+          <CalendarHeader />
+          <CalendarMonth isRange />
         </RangeCalendar>
       </Popover>
     </RACDateRangePicker>

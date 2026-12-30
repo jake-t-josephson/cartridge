@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import { useLocale } from "react-aria-components";
 import { describe, expect, it } from "vitest";
 import { useContext } from "react";
+import { ImageField, Pagination, Select } from "..";
 import { StringsContext, UIProvider, useScopeAttrs } from "./ui-provider";
 
 function Shown() {
@@ -82,4 +83,28 @@ describe("scope", () => {
       "data-cartridge": "classic",
     });
   });
+});
+
+it("says everything a control adds by itself in your words", () => {
+  render(
+    <UIProvider
+      strings={{
+        previousPageLabel: "Vorige",
+        nextPageLabel: "Volgende",
+        pageLabel: "Pagina",
+        selectPlaceholder: "Kies…",
+        addPictureLabel: "Foto toevoegen",
+      }}
+    >
+      <Pagination total={2} />
+      <Select label="Fruit" items={[]}>
+        {[]}
+      </Select>
+      <ImageField label="Foto" onSelect={() => undefined} />
+    </UIProvider>,
+  );
+  for (const name of ["Vorige", "Volgende", "Pagina 1"])
+    expect(screen.getByRole("button", { name })).toBeTruthy();
+  expect(screen.getByText("Kies…")).toBeTruthy();
+  expect(screen.getByText("Foto toevoegen")).toBeTruthy();
 });

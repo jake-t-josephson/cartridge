@@ -3,6 +3,7 @@ import { useId, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import { Button } from "../button";
 import type { FieldProps } from "../field/field";
+import { useStrings } from "../../provider/ui-provider";
 
 export interface ImageFieldProps
   extends
@@ -34,6 +35,7 @@ export function ImageField({
   className,
   ...props
 }: ImageFieldProps) {
+  const strings = useStrings();
   const id = useId();
   return (
     <Group
@@ -61,7 +63,7 @@ export function ImageField({
                 isPending={isPending}
                 isDisabled={isDisabled}
               >
-                {src ? "Change picture" : "Add picture"}
+                {src ? strings.changePictureLabel : strings.addPictureLabel}
               </Button>
             </FileTrigger>
             {src && (

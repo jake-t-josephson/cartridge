@@ -23,6 +23,11 @@
     overflow-wrap: anywhere;
   }
 
+  .ct-title-field__text[data-focused] {
+    box-shadow: 0 var(--ct-outline-w) 0 var(--ct-focus);
+    border-radius: 0;
+  }
+
   .ct-title-field[data-size="md"] .ct-title-field__text {
     font-size: var(--ct-text-2xl);
   }
@@ -39,5 +44,11 @@
 
   .ct-title-field__text::placeholder {
     color: var(--ct-fg-muted);
+  }
+
+  @media (forced-colors: active) {
+    .ct-title-field__text[data-focused] {
+      outline: var(--ct-outline-w) solid Highlight;
+    }
   }
 }

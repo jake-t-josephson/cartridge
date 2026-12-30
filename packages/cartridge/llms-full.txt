@@ -1734,6 +1734,8 @@ Also: `valueLabel: ReactNode`, `value: number`, `minValue: number`, `maxValue: n
 Pick one colour from a set you choose, such as a tag's colour.
 
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `name?`: `string` — Its name in a form, which gets the hex you passed in
 - `colors`: `string[]` — The choices, as hex. Each is read out by name, such as "dark blue".
 - `disabledColors?`: `string[]` — Choices already taken, as hex
 - `value?`: `string` — What is picked. Update it in `onChange`.
@@ -2015,7 +2017,7 @@ A titled part of a page or card. For a box around it use `Card title`.
 Pick from a short list. Read it with `value` and `onChange`, which use the item's `id`.
 `selectionMode="multiple"` picks several and gives an array. When people need to search the list use `ComboBox`; for actions use `Menu`.
 
-- `placeholder?`: `string`, default `Select…` — A hint in the empty field, such as an example. Not a label.
+- `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
 - `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
 - `selectionMode?`: `"single" | "multiple"`, default `single` — `multiple` picks several, and `value` is then an array
 - `value?`: `M extends "multiple" ? readonly Key[] : Key | null` — The `id` of what is picked, or null. With `multiple`, an array of them.
@@ -2085,6 +2087,7 @@ number matters, use `NumberField`.
 
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
+- `name?`: `string` — Its name in a form. A range sends two values.
 - `showValue?`: `boolean`, default `true` — Shows the value beside the label
 
 Also: `formatOptions: Intl.NumberFormatOptions`, `step: number`, `defaultValue: number | number[]`, `onChange: (value: T) => void`, `isDisabled`, `value: number | number[]`, `minValue: number`, `maxValue: number`, `orientation: "horizontal" | "vertical"`, `onChangeEnd: (value: T) => void`

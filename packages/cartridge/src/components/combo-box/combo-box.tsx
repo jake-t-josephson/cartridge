@@ -3,6 +3,8 @@ import {
   ButtonContext,
   ComboBox as RACComboBox,
   ComboBoxValue,
+  Group,
+  type Key,
   LabelContext,
   Provider,
   TextContext,
@@ -13,7 +15,7 @@ import {
   Popover,
   composeRenderProps,
 } from "react-aria-components";
-import { useContext, type RefAttributes } from "react";
+import { useContext, useRef, type RefAttributes } from "react";
 import { ChevronDown } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
@@ -35,35 +37,52 @@ export interface ComboBoxProps<T extends object, M extends PickMode = "single">
   size?: Size;
 }
 
-function PickedTags() {
+function PickedTags({
+  isDisabled,
+  isReadOnly,
+}: {
+  isDisabled?: boolean;
+  isReadOnly?: boolean;
+}) {
   const { pickedLabel } = useContext(StringsContext);
+  const words = useRef(new Map<Key, string>());
   return (
     <ComboBoxValue className="ct-field__tags">
-      {({ state }) =>
-        state.selectedItems.length > 0 && (
-          <Provider
-            values={[
-              [ButtonContext, null],
-              [LabelContext, null],
-              [TextContext, null],
-            ]}
-          >
-            <TagGroup
-              aria-label={pickedLabel}
-              onRemove={(ids) => {
-                if (Array.isArray(state.value))
-                  state.setValue(state.value.filter((id) => !ids.has(id)));
-              }}
+      {({ state }) => {
+        for (const { key, textValue } of state.selectedItems)
+          words.current.set(key, textValue);
+        const picked = [state.value ?? []].flat().filter((key) => words.current.has(key));
+        return (
+          picked.length > 0 && (
+            <Provider
+              values={[
+                [ButtonContext, null],
+                [LabelContext, null],
+                [TextContext, null],
+              ]}
             >
-              {state.selectedItems.map(({ key, textValue }) => (
-                <Tag key={key} id={key}>
-                  {textValue}
-                </Tag>
-              ))}
-            </TagGroup>
-          </Provider>
-        )
-      }
+              <TagGroup
+                aria-label={pickedLabel}
+                disabledKeys={isDisabled ? picked : undefined}
+                onRemove={
+                  isDisabled || isReadOnly
+                    ? undefined
+                    : (ids) => {
+                        if (Array.isArray(state.value))
+                          state.setValue(state.value.filter((id) => !ids.has(id)));
+                      }
+                }
+              >
+                {picked.map((key) => (
+                  <Tag key={key} id={key}>
+                    {words.current.get(key)}
+                  </Tag>
+                ))}
+              </TagGroup>
+            </Provider>
+          )
+        );
+      }}
     </ComboBoxValue>
   );
 }
@@ -101,6 +120,7 @@ export function ComboBox<T extends object, M extends PickMode = "single">({
   ...props
 }: ComboBoxProps<T, M>) {
   const scopeAttrs = useScopeAttrs();
+  const { noMatches } = useContext(StringsContext);
   return (
     <RACComboBox
       {...(props as RACComboBoxProps<T, M>)}
@@ -110,18 +130,24 @@ export function ComboBox<T extends object, M extends PickMode = "single">({
       data-size={size}
     >
       <FieldLabel>{label}</FieldLabel>
-      <div className="ct-field__group">
+      <Group className="ct-field__group">
         <div className="ct-field__entry">
-          {props.selectionMode === "multiple" && <PickedTags />}
+          {props.selectionMode === "multiple" && (
+            <PickedTags isDisabled={props.isDisabled} isReadOnly={props.isReadOnly} />
+          )}
           <Input className="ct-field__input" placeholder={placeholder} />
         </div>
         <Button className="ct-field__combo-btn">
           <ChevronDown className="ct-field__chevron" aria-hidden="true" />
         </Button>
-      </div>
+      </Group>
       <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-menu">
-        <ListBox dependencies={dependencies} className="ct-menu__list">
+        <ListBox
+          dependencies={dependencies}
+          renderEmptyState={() => <span className="ct-menu__empty">{noMatches}</span>}
+          className="ct-menu__list"
+        >
           {children}
         </ListBox>
       </Popover>

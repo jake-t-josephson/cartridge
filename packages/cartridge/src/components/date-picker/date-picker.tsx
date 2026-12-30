@@ -55,7 +55,7 @@ export function DatePicker<T extends DateValue>({
             <DateSegment segment={segment} className="ct-field__date-segment" />
           )}
         </DateInput>
-        <Button className="ct-field__date-btn" aria-label="Open calendar">
+        <Button className="ct-field__date-btn">
           <CalendarIcon size={16} aria-hidden="true" />
         </Button>
       </Group>

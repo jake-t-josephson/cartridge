@@ -54,3 +54,32 @@ it("picks the first match with Enter, also when typing leaves the list as it was
   expect(onAction).toHaveBeenCalledOnce();
   expect(onAction.mock.calls[0]![0]).toBe("gear");
 });
+
+it("runs an action once, however soon Enter follows the typing", async () => {
+  const onAction = vi.fn();
+  function Places() {
+    const [search, setSearch] = useState("");
+    return (
+      <CommandMenu
+        aria-label="Search"
+        isOpen
+        onOpenChange={() => {}}
+        inputValue={search}
+        onInputChange={setSearch}
+        onAction={onAction}
+      >
+        {["Inbox", "Money"]
+          .filter((name) => name.toLowerCase().includes(search))
+          .map((name) => (
+            <MenuItem key={name} id={name}>
+              {name}
+            </MenuItem>
+          ))}
+      </CommandMenu>
+    );
+  }
+  render(<Places />);
+  await userEvent.keyboard("mo");
+  await userEvent.keyboard("{Enter}");
+  expect(onAction).toHaveBeenCalledOnce();
+});
