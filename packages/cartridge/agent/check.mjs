@@ -73,6 +73,8 @@ const RENAMED = {
   onClose: "onOpenChange",
   onValueChange: "onChange",
   defaultChecked: "defaultSelected",
+  isTwentyFourHour: "hourCycle",
+  "aria-current": "isCurrent",
 };
 
 const WORDS_INSIDE = [

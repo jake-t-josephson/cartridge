@@ -15,6 +15,7 @@ import {
   createContext,
   useContext,
   useId,
+  useMemo,
   useRef,
   type ComponentProps,
   type ReactNode,
@@ -34,7 +35,9 @@ export interface BoardMove {
   before: string | null;
 }
 
-const MoveContext = createContext<((move: BoardMove) => void) | undefined>(undefined);
+const MoveContext = createContext<{ onMove?: (move: BoardMove) => void; card: string }>({
+  card: CARD,
+});
 
 export interface BoardProps extends ComponentProps<"div"> {
   /** What the board shows, for screen readers */
@@ -58,8 +61,10 @@ export interface BoardProps extends ComponentProps<"div"> {
  * </Board>
  */
 export function Board({ onMove, className, ...props }: BoardProps) {
+  const card = `${CARD}-${useId().replace(/\W/g, "")}`.toLowerCase();
+  const value = useMemo(() => ({ onMove, card }), [onMove, card]);
   return (
-    <MoveContext value={onMove}>
+    <MoveContext value={value}>
       <div {...props} role="group" className={cx("ct-board", className)} />
     </MoveContext>
   );
@@ -102,7 +107,7 @@ export function BoardColumn<T extends object>({
 }: BoardColumnProps<T>) {
   const titleId = useId();
   const list = useRef<HTMLDivElement>(null);
-  const onMove = useContext(MoveContext);
+  const { onMove, card } = useContext(MoveContext);
 
   const move = (cards: Iterable<Key>, target?: { key: Key; isAfter: boolean }) => {
     const moved = [...cards].map(String);
@@ -119,15 +124,15 @@ export function BoardColumn<T extends object>({
     Promise.all(
       dropped
         .filter(isTextDropItem)
-        .filter(({ types }) => types.has(CARD))
-        .map((item) => item.getText(CARD)),
+        .filter(({ types }) => types.has(card))
+        .map((item) => item.getText(card)),
     );
 
   const { dragAndDropHooks } = useDragAndDrop({
     isDisabled: !onMove,
     getItems: (keys) =>
-      [...keys].map((key) => ({ [CARD]: String(key), "text/plain": String(key) })),
-    acceptedDragTypes: [CARD],
+      [...keys].map((key) => ({ [card]: String(key), "text/plain": String(key) })),
+    acceptedDragTypes: [card],
     getDropOperation: () => "move",
     onReorder: ({ keys, target }) =>
       move(keys, { key: target.key, isAfter: target.dropPosition === "after" }),
