@@ -1,5 +1,12 @@
-import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useContext,
+  useMemo,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { ChevronLeft } from "lucide-react";
+import { StringsContext } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ShellSlots } from "../../utils/shell-slots";
 import { Link } from "../link";
@@ -60,6 +67,7 @@ export function AppShell({
   children,
   ...props
 }: AppShellProps) {
+  const strings = useContext(StringsContext);
   const [actions, setActions] = useState<HTMLElement | null>(null);
   const [side, setSide] = useState<HTMLElement | null>(null);
   const slots = useMemo(() => ({ actions, side }), [actions, side]);
@@ -76,7 +84,12 @@ export function AppShell({
           {header && (
             <div className="ct-app-shell__bar" data-bar="header">
               {header}
-              <div className="ct-app-shell__actions" ref={setActions} />
+              <div
+                role="region"
+                aria-label={strings.pageActionsLabel}
+                className="ct-app-shell__actions"
+                ref={setActions}
+              />
             </div>
           )}
           <div className="ct-app-shell__body">

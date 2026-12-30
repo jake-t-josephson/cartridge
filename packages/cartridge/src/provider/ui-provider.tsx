@@ -59,6 +59,7 @@ interface CartridgeStrings {
   byHourLabel: string;
   untimedLabel: string;
   openPageLabel: string;
+  pageActionsLabel: string;
 }
 
 const defaultStrings: CartridgeStrings = {
@@ -76,6 +77,7 @@ const defaultStrings: CartridgeStrings = {
   byHourLabel: "by hour",
   untimedLabel: "Show everything without an hour",
   openPageLabel: "Open as a page",
+  pageActionsLabel: "Page actions",
 };
 
 const LocaleContext = createContext("en-US");

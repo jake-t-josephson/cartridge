@@ -58,7 +58,11 @@
     min-block-size: 48px;
   }
 
-  .ct-app-shell__actions {
+  .ct-app-shell__actions:empty {
+    display: none;
+  }
+
+  .ct-app-shell__actions:not(:empty) {
     --ct-control-h: 32px;
     --ct-control-px: 12px;
     --ct-press-lift: 3px;
