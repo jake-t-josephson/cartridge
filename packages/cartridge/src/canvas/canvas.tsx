@@ -130,6 +130,7 @@ function CanvasBody({
     return node;
   });
 
+  const byId = new Map(value.shapes.map((shape) => [shape.id, shape]));
   const routes = useMemo(() => routesOf(value), [value]);
   const edges = value.arrows.flatMap((arrow): ArrowEdge[] => {
     const found = routes.get(arrow.id);

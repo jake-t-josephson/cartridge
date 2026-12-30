@@ -9,27 +9,31 @@ export interface Route {
 
 type Point = { x: number; y: number };
 
-const AROUND: Route[] = (
-  [
-    ["bottom", "right"],
-    ["bottom", "left"],
-    ["top", "right"],
-    ["top", "left"],
-    ["right", "top"],
-    ["left", "top"],
-    ["right", "bottom"],
-    ["left", "bottom"],
-    ["bottom", "bottom"],
-    ["right", "right"],
-    ["top", "top"],
-    ["left", "left"],
-    ["bottom", "top"],
-    ["right", "left"],
-  ] as [Side, Side][]
-).flatMap((sides) => [
-  { sides, offset: 24 },
-  { sides, offset: 60 },
-]);
+const CORNERS: [Side, Side][] = [
+  ["bottom", "right"],
+  ["bottom", "left"],
+  ["top", "right"],
+  ["top", "left"],
+  ["right", "top"],
+  ["left", "top"],
+  ["right", "bottom"],
+  ["left", "bottom"],
+];
+const LOOPS: [Side, Side][] = [
+  ["bottom", "bottom"],
+  ["right", "right"],
+  ["top", "top"],
+  ["left", "left"],
+];
+
+const isInLine = (from: CanvasShape, to: CanvasShape) =>
+  (from.y < to.y + to.height && to.y < from.y + from.height) ||
+  (from.x < to.x + to.width && to.x < from.x + from.width);
+
+const waysAround = (from: CanvasShape, to: CanvasShape): Route[] =>
+  (isInLine(from, to) ? [...LOOPS, ...CORNERS] : [...CORNERS, ...LOOPS]).flatMap(
+    (sides) => [24, 60].map((offset) => ({ sides, offset })),
+  );
 
 const edgeOf = ({ x, y, width, height }: CanvasShape, side: Side): Point => ({
   x: side === "left" ? x : side === "right" ? x + width : x + width / 2,
@@ -103,7 +107,8 @@ export function routeBetween(
   };
   let best = direct;
   let least = cost(direct);
-  for (const route of AROUND) {
+  if (least === 0) return direct;
+  for (const route of waysAround(from, to)) {
     if (least === 0) break;
     const next = cost(route);
     if (next < least) [best, least] = [route, next];
