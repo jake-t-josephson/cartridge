@@ -49,3 +49,13 @@ The code has few comments. TSDoc on exported components and props stays, because
 - The calendar heatmap uses a square root, so one rent payment doesn't wash out every other day. Colour is capped to keep the numbers readable.
 - The donut never folds a single slice into "Other", which would only hide its name.
 - Waterfall steps are told apart by position, because two may share a name.
+
+## Code, diffs and chat
+
+- **No packages of their own.** `utils/diff.ts` finds the fewest changes between two lists (Myers), `utils/highlight.ts` colours common languages with patterns, and `components/markdown/read-markdown.ts` reads Markdown. A real parser would colour more languages, but weighs far more.
+- **`Markdown` never trusts its text.** HTML stays text, only web, mail, phone and own addresses become links, and images are links too: loading one could send what's in an agent's answer to someone else.
+- **It reads half-written Markdown,** so an answer can grow on screen. An open code block runs to the end.
+- **`DocumentDiff` makes one page out of two** (`editor/merge.ts`) and lets the editor draw it, so every block looks as it does while writing. The changes are decorations and never part of the page. A test makes random pages and checks that taking out one side always gives the other.
+- **Blocks that are alike are compared word by word,** the others count as replaced. A table with other columns is replaced as a whole.
+- **`Chat` follows new messages only when you're at the end.** Sending goes to the end again.
+- **`ChatStep` covers what an agent thinks, does and asks.** With `onApprove` it waits, and is open so people see what they say yes to.
