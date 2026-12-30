@@ -3,14 +3,13 @@ import {
   type CSSProperties,
   type ReactNode,
   Fragment,
-  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { Button, Link, useLocale } from "react-aria-components";
-import { StringsContext } from "../../provider/ui-provider";
+import { type CartridgeStrings, useStrings } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ChevronDown } from "lucide-react";
 import { Checkbox } from "../checkbox/checkbox";
@@ -69,8 +68,8 @@ interface Actions {
 }
 
 interface Clock {
-  /** Writes 19:00 instead of 7 PM. Defaults to what the language does. */
-  isTwentyFourHour?: boolean;
+  /** 24 writes 19:00 and 12 writes 7 PM. Defaults to what the language does. */
+  hourCycle?: 12 | 24;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -86,10 +85,11 @@ const longDay = (date: string, locale: string) =>
 const nameOf = (
   { title, startTime, endTime, description }: ScheduleItem,
   clock: ClockWords,
+  { toLabel }: CartridgeStrings,
 ) =>
   [
     title,
-    startTime && `${clock(startTime)}${endTime ? ` to ${clock(endTime)}` : ""}`,
+    startTime && `${clock(startTime)}${endTime ? ` ${toLabel} ${clock(endTime)}` : ""}`,
     description,
   ]
     .filter(Boolean)
@@ -118,7 +118,7 @@ function Entry({
   onAction,
   onDoneChange,
 }: EntryProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const { id, title, detail, color, picture, href, isOutlined, isDone, isQuiet } = item;
   const time = place && place !== "plain" ? timeOf(item, place, clock) : null;
   const inside = {
@@ -134,7 +134,7 @@ function Entry({
       </>
     ),
   };
-  const label = place === "listed" ? undefined : nameOf(item, clock);
+  const label = place === "listed" ? undefined : nameOf(item, clock, strings);
   return (
     <div
       className="ct-schedule-item"
@@ -153,12 +153,12 @@ function Entry({
           onChange={(next) => onDoneChange?.(id, next)}
         />
       )}
-      {place === "plain" ? (
-        <span {...inside} />
-      ) : href ? (
+      {href && place !== "plain" ? (
         <Link {...inside} aria-label={label} href={href} />
+      ) : !onAction || place === "plain" ? (
+        <span {...inside} />
       ) : (
-        <Button {...inside} aria-label={label} onPress={() => onAction?.(id)} />
+        <Button {...inside} aria-label={label} onPress={() => onAction(id)} />
       )}
     </div>
   );
@@ -189,14 +189,15 @@ export interface ScheduleProps extends Element<"div">, Actions, Clock {
   /** The current time. Defaults to the clock. */
   now?: Date;
   /**
-   * Pressing an empty hour. Gets "YYYY-MM-DD" and "HH:MM". Dragging over a stretch (after a hold
-   * on touch) also gives its end, "00:00" for midnight. Give another way to add, since keyboards
-   * skip these.
+   * Pressing an empty hour. Gets the start of a new item: `date` and `startTime`. Dragging over a
+   * stretch (after a hold on touch) also gives `endTime`, "00:00" for midnight. Give another way to
+   * add, since keyboards skip these.
    */
-  onCreate?: (date: string, time: string, endTime?: string) => void;
+  onCreate?: (item: { date: string; startTime: string; endTime?: string }) => void;
 }
 
 const SHORT = 45;
+const DOUBLE_PRESS_MS = 400;
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
 /**
@@ -221,7 +222,7 @@ export function Schedule({
   items,
   firstHour = 7,
   maxItems = Infinity,
-  isTwentyFourHour,
+  hourCycle,
   now: fixedNow,
   onAction,
   onDoneChange,
@@ -232,15 +233,23 @@ export function Schedule({
   ...props
 }: ScheduleProps) {
   const { locale } = useLocale();
-  const strings = useContext(StringsContext);
-  const clock = useClock(isTwentyFourHour);
+  const strings = useStrings();
+  const clock = useClock(hourCycle);
   const now = useNow(fixedNow);
   const today = isoDay(now);
   const hours = useRef<HTMLDivElement>(null);
   const { range, start, wasMarked } = useRange(
     hours,
-    onCreate && (({ date, from, to }) => onCreate(date, timeAt(from), timeAt(to))),
+    onCreate &&
+      (({ date, from, to }) =>
+        onCreate({ date, startTime: timeAt(from), endTime: timeAt(to) })),
   );
+  const lastPress = useRef({ slot: "", at: 0 });
+  const isDoublePress = (slot: string) => {
+    const { slot: last, at } = lastPress.current;
+    lastPress.current = { slot, at: Date.now() };
+    return slot === last && Date.now() - at < DOUBLE_PRESS_MS;
+  };
   const entry = { onAction, onDoneChange, clock };
   const [isAllShown, setIsAllShown] = useState(false);
   const untimedOn = (date: string) =>
@@ -263,7 +272,7 @@ export function Schedule({
     >
       <div className="ct-schedule__top">
         <div className="ct-schedule__corner">
-          {days.some((date) => untimedOn(date).length > 0) && "Any time"}
+          {days.some((date) => untimedOn(date).length > 0) && strings.anyTimeLabel}
           {isLong && (
             <Button
               className="ct-schedule__fold"
@@ -347,8 +356,9 @@ export function Schedule({
                   aria-label={`${strings.addLabel} ${longDay(date, locale)}, ${clock(`${hour}:00`)}`}
                   onPress={({ pointerType }) => {
                     const isPointed = !["keyboard", "virtual"].includes(pointerType);
-                    if (!isPointed || !wasMarked.current)
-                      onCreate(date, `${pad(hour)}:00`);
+                    const isRepeat = isPointed && isDoublePress(`${date} ${hour}`);
+                    if (!isRepeat && (!isPointed || !wasMarked.current))
+                      onCreate({ date, startTime: `${pad(hour)}:00` });
                   }}
                 />
               ))}
@@ -457,7 +467,7 @@ export function ScheduleMonth({
   selectedDay,
   isCompact = false,
   maxItems = 3,
-  isTwentyFourHour,
+  hourCycle,
   today: fixedToday,
   firstDayOfWeek,
   onAction,
@@ -467,8 +477,8 @@ export function ScheduleMonth({
   ...props
 }: ScheduleMonthProps) {
   const { locale } = useLocale();
-  const strings = useContext(StringsContext);
-  const clock = useClock(isTwentyFourHour);
+  const strings = useStrings();
+  const clock = useClock(hourCycle);
   const now = useNow();
   const today = fixedToday ?? isoDay(now);
   const start = weekStart(locale, firstDayOfWeek);
@@ -500,7 +510,7 @@ export function ScheduleMonth({
               const shown =
                 own.length > maxItems ? own.slice(0, Math.max(0, maxItems - 1)) : own;
               const rest = own.length - shown.length;
-              const name = `${longDay(date, locale)}, ${own.length} ${own.length === 1 ? "item" : "items"}`;
+              const name = `${longDay(date, locale)}, ${own.length} ${own.length === 1 ? strings.itemLabel : strings.itemsLabel}`;
               const inside = (
                 <>
                   <span className="ct-schedule-month__number">
@@ -557,7 +567,9 @@ export function ScheduleMonth({
                         />
                       ))}
                     {!isCompact && (isWholeDay || !onDayAction) && rest > 0 && (
-                      <span className="ct-schedule-month__more">{rest} more</span>
+                      <span className="ct-schedule-month__more">
+                        {rest} {strings.moreCountLabel}
+                      </span>
                     )}
                     {!isCompact && !isWholeDay && onDayAction && rest > 0 && (
                       <Button
@@ -565,7 +577,7 @@ export function ScheduleMonth({
                         aria-label={`${rest} ${strings.moreLabel} ${longDay(date, locale)}`}
                         onPress={() => onDayAction(date)}
                       >
-                        {rest} more
+                        {rest} {strings.moreCountLabel}
                       </Button>
                     )}
                   </div>
@@ -610,7 +622,7 @@ export function ScheduleList({
   "aria-label": label,
   days,
   items,
-  isTwentyFourHour,
+  hourCycle,
   now: fixedNow,
   onAction,
   onDoneChange,
@@ -619,7 +631,8 @@ export function ScheduleList({
   ...props
 }: ScheduleListProps) {
   const { locale } = useLocale();
-  const clock = useClock(isTwentyFourHour);
+  const strings = useStrings();
+  const clock = useClock(hourCycle);
   const now = useNow(fixedNow);
   const today = isoDay(now);
   const minute = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -667,7 +680,7 @@ export function ScheduleList({
             )}
             <div className="ct-schedule-list__items">
               {own.length === 0 && (
-                <span className="ct-schedule-list__empty">Nothing planned</span>
+                <span className="ct-schedule-list__empty">{strings.nothingPlanned}</span>
               )}
               {own.map((item, n) => (
                 <Fragment key={item.id}>

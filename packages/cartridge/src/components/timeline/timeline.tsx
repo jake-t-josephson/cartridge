@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes, RefAttributes } from "react";
 import { Link, useLocale } from "react-aria-components";
 import { cx } from "../../utils/cx";
 import { atNoon, isoDay } from "../schedule/layout";
+import { useStrings } from "../../provider/ui-provider";
 
 export interface TimelineMark {
   id: string;
@@ -100,6 +101,7 @@ export function Timeline({
   className,
   ...props
 }: TimelineProps) {
+  const strings = useStrings();
   const { locale } = useLocale();
   const dayName = dayIn(locale, today);
   const months = monthsOver(items, today);
@@ -135,8 +137,8 @@ export function Timeline({
             const last = endDate && endDate > startDate ? endDate : startDate;
             const done = Math.min(100, Math.max(0, value || 0));
             const days = endDate
-              ? `${dayName(startDate)} to ${dayName(last)}`
-              : `From ${dayName(startDate)}`;
+              ? `${dayName(startDate)} ${strings.toLabel} ${dayName(last)}`
+              : `${strings.fromLabel} ${dayName(startDate)}`;
             return (
               <li key={id} className="ct-timeline__row">
                 <span className="ct-timeline__about">

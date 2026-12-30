@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { cx } from "../../utils/cx";
 import { code128 } from "./code128";
+import { useStrings } from "../../provider/ui-provider";
 
 const QUIET = 10;
 
@@ -30,6 +31,7 @@ export function Barcode({
   className,
   ...props
 }: BarcodeProps) {
+  const strings = useStrings();
   const widths = code128(value);
   let x = QUIET;
   let path = "";
@@ -50,7 +52,7 @@ export function Barcode({
           preserveAspectRatio="none"
           shapeRendering="crispEdges"
           role="img"
-          aria-label={`${label} barcode`}
+          aria-label={`${label} ${strings.barcodeLabel}`}
         >
           <path d={path} />
         </svg>

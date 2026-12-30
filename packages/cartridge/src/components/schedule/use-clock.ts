@@ -3,13 +3,13 @@ import { useLocale } from "react-aria-components";
 import { minutesOf } from "./layout";
 
 /** Turns "19:30" into words, the way the language does unless you say otherwise. */
-export function useClock(isTwentyFourHour?: boolean) {
+export function useClock(hourCycle?: 12 | 24) {
   const { locale } = useLocale();
   return useMemo(() => {
     const { hour12 } = new Intl.DateTimeFormat(locale, {
       hour: "numeric",
     }).resolvedOptions();
-    if (isTwentyFourHour ?? hour12 === false)
+    if (hourCycle ? hourCycle === 24 : hour12 === false)
       return (time: string) => {
         const at = minutesOf(time);
         const pad = (n: number) => String(n).padStart(2, "0");
@@ -29,5 +29,5 @@ export function useClock(isTwentyFourHour?: boolean) {
         .format(minutes * 60_000)
         .replace(/\u202f/g, " ");
     };
-  }, [locale, isTwentyFourHour]);
+  }, [locale, hourCycle]);
 }

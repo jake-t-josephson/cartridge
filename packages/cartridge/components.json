@@ -4404,6 +4404,12 @@
         "description": "Blurs the value while `UIProvider` has `isPrivate`"
       },
       {
+        "name": "valueLabel",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The content to display as the value's label (e.g. 1 of 4)."
+      },
+      {
         "name": "value",
         "type": "number",
         "isRequired": false,
@@ -4429,12 +4435,6 @@
         "type": "Intl.NumberFormatOptions",
         "isRequired": false,
         "description": "The display format of the value label."
-      },
-      {
-        "name": "valueLabel",
-        "type": "ReactNode",
-        "isRequired": false,
-        "description": "The content to display as the value's label (e.g. 1 of 4)."
       }
     ]
   },
@@ -5024,6 +5024,12 @@
         "default": "md"
       },
       {
+        "name": "valueLabel",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The content to display as the value's label (e.g. 1 of 4)."
+      },
+      {
         "name": "value",
         "type": "number",
         "isRequired": false,
@@ -5055,12 +5061,6 @@
         "type": "Intl.NumberFormatOptions",
         "isRequired": false,
         "description": "The display format of the value label."
-      },
-      {
-        "name": "valueLabel",
-        "type": "ReactNode",
-        "isRequired": false,
-        "description": "The content to display as the value's label (e.g. 1 of 4)."
       }
     ]
   },
@@ -5523,9 +5523,9 @@
       },
       {
         "name": "onCreate",
-        "type": "(date: string, time: string, endTime?: string) => void",
+        "type": "(item: { date: string; startTime: string; endTime?: string }) => void",
         "isRequired": false,
-        "description": "Pressing an empty hour. Gets \"YYYY-MM-DD\" and \"HH:MM\". Dragging over a stretch (after a hold\non touch) also gives its end, \"00:00\" for midnight. Give another way to add, since keyboards\nskip these."
+        "description": "Pressing an empty hour. Gets the start of a new item: `date` and `startTime`. Dragging over a\nstretch (after a hold on touch) also gives `endTime`, \"00:00\" for midnight. Give another way to\nadd, since keyboards skip these."
       },
       {
         "name": "onAction",
@@ -5546,10 +5546,10 @@
         "description": "Pressing a day's name or number. Gets \"YYYY-MM-DD\"."
       },
       {
-        "name": "isTwentyFourHour",
-        "type": "boolean",
+        "name": "hourCycle",
+        "type": "12 | 24",
         "isRequired": false,
-        "description": "Writes 19:00 instead of 7 PM. Defaults to what the language does."
+        "description": "24 writes 19:00 and 12 writes 7 PM. Defaults to what the language does."
       }
     ]
   },
@@ -5604,10 +5604,10 @@
         "description": "Pressing a day's name or number. Gets \"YYYY-MM-DD\"."
       },
       {
-        "name": "isTwentyFourHour",
-        "type": "boolean",
+        "name": "hourCycle",
+        "type": "12 | 24",
         "isRequired": false,
-        "description": "Writes 19:00 instead of 7 PM. Defaults to what the language does."
+        "description": "24 writes 19:00 and 12 writes 7 PM. Defaults to what the language does."
       }
     ]
   },
@@ -5696,10 +5696,10 @@
         "description": "Pressing a day's name or number. Gets \"YYYY-MM-DD\"."
       },
       {
-        "name": "isTwentyFourHour",
-        "type": "boolean",
+        "name": "hourCycle",
+        "type": "12 | 24",
         "isRequired": false,
-        "description": "Writes 19:00 instead of 7 PM. Defaults to what the language does."
+        "description": "24 writes 19:00 and 12 writes 7 PM. Defaults to what the language does."
       }
     ]
   },
@@ -7987,10 +7987,11 @@
         "description": "The content of the tree item along with any nested children. Supports static nested tree items\nor use of a Collection to dynamically render nested tree items."
       },
       {
-        "name": "aria-current",
-        "type": "\"page\"",
+        "name": "isCurrent",
+        "type": "boolean",
         "isRequired": false,
-        "description": "`page` marks the item for the page you're on"
+        "description": "Marks the item for the page you're on",
+        "default": "false"
       },
       {
         "name": "value",
@@ -8463,8 +8464,7 @@
         "name": "centerLabel",
         "type": "string",
         "isRequired": false,
-        "description": "The words under the number in the middle",
-        "default": "Total"
+        "description": "The words under the number in the middle"
       },
       {
         "name": "formatValue",

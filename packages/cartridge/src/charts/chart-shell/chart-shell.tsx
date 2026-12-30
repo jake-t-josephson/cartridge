@@ -9,6 +9,7 @@ import {
 import { ChartFrame, type ChartFrameRenderProps } from "../chart-frame/chart-frame";
 import type { Margin } from "../_utils/margin";
 import { cx } from "../../utils/cx";
+import { useStrings } from "../../provider/ui-provider";
 
 /** What every chart passes on to its outer element. Internal: charts extend it. */
 export type ChartElementProps = Omit<ComponentProps<"div">, "children" | "onSelect">;
@@ -88,6 +89,7 @@ export function ChartShell({
   onPointerLeave,
   ...props
 }: ChartShellProps) {
+  const strings = useStrings();
   const [position, setActive] = useState<number | null>(null);
   const active = position !== null && position < count ? position : null;
 
@@ -136,9 +138,7 @@ export function ChartShell({
       className={cx("ct-chart", className)}
       data-sensitive={isSensitive || undefined}
       role="group"
-      aria-label={
-        count > 0 ? `${label}. Use the left and right arrow keys to read values.` : label
-      }
+      aria-label={count > 0 ? `${label}. ${strings.chartKeysHint}` : label}
       tabIndex={count > 0 ? 0 : undefined}
       onKeyDown={(e) => {
         onKeyDown?.(e);
@@ -184,6 +184,13 @@ export function ChartShell({
       </ChartFrame>
       {legend?.some((item) => item.label) && (
         <Legend items={legend.filter((item) => item.label)} />
+      )}
+      {active === null && count > 0 && (
+        <ul className="ct-visually-hidden">
+          {Array.from({ length: count }, (_, i) => (
+            <li key={i}>{spoken(readout(i))}</li>
+          ))}
+        </ul>
       )}
       <div role="status" className="ct-visually-hidden">
         {active !== null && spoken(readout(active))}

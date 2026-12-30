@@ -3,6 +3,7 @@ import { Link } from "react-aria-components";
 import { cx } from "../../utils/cx";
 import { chartColor } from "../_utils/chart-colors";
 import { known } from "../_utils/known";
+import { useStrings } from "../../provider/ui-provider";
 
 export interface BarListItem {
   label: string;
@@ -71,6 +72,7 @@ export function BarList({
   style,
   ...props
 }: BarListProps) {
+  const strings = useStrings();
   const full =
     maxValue ??
     Math.max(0, ...data.flatMap((d) => [known(d.value) ?? 0, known(d.target) ?? 0]));
@@ -92,7 +94,7 @@ export function BarList({
         const over = target === null ? 0 : (value ?? 0) - target;
         const text =
           target !== null
-            ? `of ${formatValue(target)}${over > 0 ? `, ${formatValue(over)} over` : ""}`
+            ? `${strings.ofLabel} ${formatValue(target)}${over > 0 ? `, ${formatValue(over)} ${strings.overLabel}` : ""}`
             : formatDetail?.(d);
         return (
           <li

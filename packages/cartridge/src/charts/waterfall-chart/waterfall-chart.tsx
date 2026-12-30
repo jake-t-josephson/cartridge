@@ -8,6 +8,7 @@ import { chartColor, CHART_AXIS, CHART_GRID } from "../_utils/chart-colors";
 import { axisMargin } from "../_utils/margin";
 import { domainWithZero, shorten } from "../_utils/scales";
 import { waterfallBars, type WaterfallStep } from "../_utils/waterfall";
+import { useStrings } from "../../provider/ui-provider";
 
 export type { WaterfallStep };
 
@@ -60,6 +61,7 @@ export function WaterfallChart({
   numTicksY = 4,
   ...props
 }: WaterfallChartProps) {
+  const strings = useStrings();
   const bars = waterfallBars(data);
   const ids = bars.map((_, i) => String(i));
   const signed = (kind: string, v: number, format: (v: number) => string) =>
@@ -99,7 +101,7 @@ export function WaterfallChart({
             },
             ...(b.kind === "total"
               ? []
-              : [{ label: "Leaves", value: formatValue(b.end) }]),
+              : [{ label: strings.leavesLabel, value: formatValue(b.end) }]),
           ],
         };
       }}

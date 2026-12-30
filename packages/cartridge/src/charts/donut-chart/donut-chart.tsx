@@ -6,6 +6,7 @@ import { Group } from "@visx/group";
 import { ChartFrame } from "../chart-frame/chart-frame";
 import { known } from "../_utils/known";
 import { chartColor, CHART_MUTED } from "../_utils/chart-colors";
+import { useStrings } from "../../provider/ui-provider";
 
 export interface DonutSlice {
   label: string;
@@ -39,14 +40,21 @@ export interface DonutChartProps extends ChartElementProps {
 const NO_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
 
 /** Biggest first, with the tail added up as "Other". Drops zero and negative values. */
-export function donutSlices(data: DonutSlice[], maxSlices: number): DonutSlice[] {
+export function donutSlices(
+  data: DonutSlice[],
+  maxSlices: number,
+  otherLabel = "Other",
+): DonutSlice[] {
   const sorted = data
     .filter((d) => (known(d.value) ?? 0) > 0)
     .sort((a, b) => b.value - a.value);
   if (sorted.length <= maxSlices + 1 && sorted.length <= 8) return sorted;
   const kept = sorted.length === maxSlices + 1 ? maxSlices - 1 : maxSlices;
   const rest = sorted.slice(kept).reduce((s, d) => s + d.value, 0);
-  return [...sorted.slice(0, kept), { label: "Other", value: rest, color: CHART_MUTED }];
+  return [
+    ...sorted.slice(0, kept),
+    { label: otherLabel, value: rest, color: CHART_MUTED },
+  ];
 }
 
 /**
@@ -76,7 +84,7 @@ export function DonutChart({
   "aria-label": label,
   isSensitive,
   center,
-  centerLabel = "Total",
+  centerLabel,
   formatValue = String,
   maxSlices = 6,
   height = 180,
@@ -86,10 +94,13 @@ export function DonutChart({
   style,
   ...props
 }: DonutChartProps) {
-  const slices = donutSlices(data, Math.min(8, maxSlices)).map((d, i) => ({
-    ...d,
-    color: d.color ?? chartColor(i),
-  }));
+  const strings = useStrings();
+  const slices = donutSlices(data, Math.min(8, maxSlices), strings.otherLabel).map(
+    (d, i) => ({
+      ...d,
+      color: d.color ?? chartColor(i),
+    }),
+  );
   const sum = slices.reduce((s, d) => s + d.value, 0);
   const total = Math.max(sum, whole);
   const radius = height / 2 - 1;
@@ -135,7 +146,7 @@ export function DonutChart({
         </ChartFrame>
         <div className="ct-donut__center">
           <span className="ct-donut__total">{center ?? formatValue(sum)}</span>
-          <span className="ct-donut__caption">{centerLabel}</span>
+          <span className="ct-donut__caption">{centerLabel ?? strings.totalLabel}</span>
         </div>
       </div>
       {showList && (

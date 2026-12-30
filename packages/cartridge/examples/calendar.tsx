@@ -39,7 +39,7 @@ const START: ScheduleItem[] = [
 
 interface Slot {
   date: string;
-  time: string;
+  startTime: string;
   endTime: string;
 }
 
@@ -74,7 +74,9 @@ export default function Calendar() {
       width="full"
       actions={
         <Button
-          onPress={() => setSlot({ date: DAYS[0]!, time: "09:00", endTime: "10:00" })}
+          onPress={() =>
+            setSlot({ date: DAYS[0]!, startTime: "09:00", endTime: "10:00" })
+          }
         >
           Add
         </Button>
@@ -85,8 +87,8 @@ export default function Calendar() {
         days={DAYS}
         items={items}
         now={new Date("2026-12-30T11:20")}
-        onCreate={(date, time, endTime = hourAfter(time)) =>
-          setSlot({ date, time, endTime })
+        onCreate={({ date, startTime, endTime = hourAfter(startTime) }) =>
+          setSlot({ date, startTime, endTime })
         }
         onDoneChange={(id, isDone) =>
           setItems((all) =>
@@ -113,7 +115,7 @@ export default function Calendar() {
             <TimeField
               name="start"
               label="Starts"
-              defaultValue={parseTime(slot.time)}
+              defaultValue={parseTime(slot.startTime)}
               isRequired
             />
             <TimeField

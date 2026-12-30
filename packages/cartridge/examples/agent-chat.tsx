@@ -15,9 +15,7 @@ type Entry =
   | { id: number; from: "me" | "agent"; text: string }
   | { id: number; from: "step"; answer?: "yes" | "no" };
 
-const BEFORE = fromMarkdown(
-  "We leave on Friday.\n\n- [x] Passports\n- [ ] Sun cream",
-);
+const BEFORE = fromMarkdown("We leave on Friday.\n\n- [x] Passports\n- [ ] Sun cream");
 const AFTER = fromMarkdown(
   "We leave on Friday at 7:40.\n\n- [x] Passports\n- [ ] Sun cream\n- [ ] Rain jackets",
 );

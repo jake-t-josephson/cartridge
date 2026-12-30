@@ -46,7 +46,7 @@ export interface UIProviderProps {
   strings?: Partial<CartridgeStrings>;
 }
 
-interface CartridgeStrings {
+export interface CartridgeStrings {
   spinnerLabel: string;
   clearLabel: string;
   closeLabel: string;
@@ -78,6 +78,24 @@ interface CartridgeStrings {
   answeringLabel: string;
   approveLabel: string;
   denyLabel: string;
+  anyTimeLabel: string;
+  nothingPlanned: string;
+  moreCountLabel: string;
+  itemLabel: string;
+  itemsLabel: string;
+  toLabel: string;
+  fromLabel: string;
+  ofLabel: string;
+  overLabel: string;
+  otherLabel: string;
+  totalLabel: string;
+  valueLabel: string;
+  shareLabel: string;
+  differenceLabel: string;
+  leavesLabel: string;
+  chartKeysHint: string;
+  endsInLabel: string;
+  barcodeLabel: string;
 }
 
 const defaultStrings: CartridgeStrings = {
@@ -112,10 +130,30 @@ const defaultStrings: CartridgeStrings = {
   answeringLabel: "Writing an answer",
   approveLabel: "Allow",
   denyLabel: "Don’t allow",
+  anyTimeLabel: "Any time",
+  nothingPlanned: "Nothing planned",
+  moreCountLabel: "more",
+  itemLabel: "item",
+  itemsLabel: "items",
+  toLabel: "to",
+  fromLabel: "From",
+  ofLabel: "of",
+  overLabel: "over",
+  otherLabel: "Other",
+  totalLabel: "Total",
+  valueLabel: "Value",
+  shareLabel: "Share",
+  differenceLabel: "Change",
+  leavesLabel: "Leaves",
+  chartKeysHint: "Use the left and right arrow keys to read values.",
+  endsInLabel: "Ends in",
+  barcodeLabel: "barcode",
 };
 
 const LocaleContext = createContext("en-US");
 export const StringsContext = createContext<CartridgeStrings>(defaultStrings);
+/** The words Cartridge adds by itself, for its own components. */
+export const useStrings = () => useContext(StringsContext);
 
 /**
  * Sets theme, density, cartridge and language for everything inside it. Render it once,

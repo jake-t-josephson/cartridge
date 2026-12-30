@@ -1,6 +1,7 @@
 import { ChartShell, type ChartElementProps } from "../chart-shell/chart-shell";
 import { known } from "../_utils/known";
 import { squarify } from "../_utils/squarify";
+import { useStrings } from "../../provider/ui-provider";
 
 export interface TreemapItem {
   label: string;
@@ -60,6 +61,7 @@ export function Treemap({
   changeLimit = 0.25,
   ...props
 }: TreemapProps) {
+  const strings = useStrings();
   const items = data
     .map((d) => ({ ...d, value: known(d.value) ?? 0, change: known(d.change) }))
     .filter((d) => d.value > 0)
@@ -85,11 +87,14 @@ export function Treemap({
         return {
           title: d.label,
           rows: [
-            { label: "Value", value: formatValue(d.value) },
-            { label: "Share", value: `${((d.value / total) * 100).toFixed(1)}%` },
+            { label: strings.valueLabel, value: formatValue(d.value) },
+            {
+              label: strings.shareLabel,
+              value: `${((d.value / total) * 100).toFixed(1)}%`,
+            },
             ...(d.change == null
               ? []
-              : [{ label: "Change", value: formatChange(d.change) }]),
+              : [{ label: strings.differenceLabel, value: formatChange(d.change) }]),
           ],
         };
       }}

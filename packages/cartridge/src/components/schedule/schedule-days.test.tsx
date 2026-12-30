@@ -44,6 +44,7 @@ describe("events around midnight", () => {
           item({ id: "b", title: "Lunch", date: "2027-01-13", startTime: "12:00" }),
           item({ startTime: "22:00", endTime: "02:00", endDate: "2027-01-13" }),
         ]}
+        onAction={vi.fn()}
       />,
     );
     expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual([
@@ -84,13 +85,14 @@ describe("in another language", () => {
         aria-label="Tage"
         days={[DAY]}
         items={[item({ startTime: "19:30" })]}
+        onAction={vi.fn()}
         {...props}
       />
     );
     german(list({}));
     expect(screen.getByRole("button").textContent).toContain("19:30");
     cleanup();
-    german(list({ isTwentyFourHour: false }));
+    german(list({ hourCycle: 12 }));
     expect(screen.getByRole("button").textContent).toContain("7:30 PM");
   });
 });
@@ -223,5 +225,24 @@ it("still adds from a screen reader after a stretch was marked", async () => {
   slot.focus();
   await userEvent.keyboard("{Enter}");
   expect(onCreate).toHaveBeenCalledTimes(2);
-  expect(onCreate).toHaveBeenLastCalledWith(DAY, "15:00");
+  expect(onCreate).toHaveBeenLastCalledWith({ date: DAY, startTime: "15:00" });
+});
+
+it("makes one new item from a double press", async () => {
+  const onCreate = vi.fn();
+  render(<Schedule aria-label="Day" days={[DAY]} items={[]} onCreate={onCreate} />);
+  await userEvent.dblClick(screen.getAllByRole("button", { name: /3 PM$/ })[0]!);
+  expect(onCreate).toHaveBeenCalledTimes(1);
+});
+
+it("only makes a button of an item that does something", () => {
+  const items = [{ id: "1", title: "Dentist", date: DAY, startTime: "12:00" }];
+  const { rerender } = render(<Schedule aria-label="Day" days={[DAY]} items={items} />);
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.getByText("Dentist")).toBeTruthy();
+  expect(screen.getByText("12 PM", { selector: ".ct-schedule-item__time" })).toBeTruthy();
+  rerender(
+    <Schedule aria-label="Day" days={[DAY]} items={items} onAction={() => undefined} />,
+  );
+  expect(screen.getByRole("button", { name: /Dentist/ })).toBeTruthy();
 });

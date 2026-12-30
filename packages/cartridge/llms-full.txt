@@ -1519,7 +1519,7 @@ How full something is, such as a budget or a goal. For work in progress use
 - `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — You decide what the level means: 90% of a budget is a warning, 90% of a goal is good.
 - `isSensitive?`: `boolean` — Blurs the value while `UIProvider` has `isPrivate`
 
-Also: `value: number`, `minValue: number`, `maxValue: number`, `formatOptions: Intl.NumberFormatOptions`, `valueLabel: ReactNode`
+Also: `valueLabel: ReactNode`, `value: number`, `minValue: number`, `maxValue: number`, `formatOptions: Intl.NumberFormatOptions`
 
 ```tsx
 <Meter label="Groceries" value={92} valueLabel="$460 of $500" tone="warning" />
@@ -1723,7 +1723,7 @@ For a level such as a budget, use `Meter`.
 - `showValue?`: `boolean`, default `true` — Shows the value beside the label
 - `size?`: `"sm" | "md"`, default `md` — How big it is
 
-Also: `value: number`, `minValue: number`, `maxValue: number`, `isIndeterminate`, `formatOptions: Intl.NumberFormatOptions`, `valueLabel: ReactNode`
+Also: `valueLabel: ReactNode`, `value: number`, `minValue: number`, `maxValue: number`, `isIndeterminate`, `formatOptions: Intl.NumberFormatOptions`
 
 ```tsx
 <ProgressBar label="Importing" value={40} />
@@ -1879,11 +1879,11 @@ the width. Seven days fit on a phone, with short names. To read a few days use `
 - `firstHour?`: `number`, default `7` — The hour at the top when it opens
 - `maxItems?`: `number` — Things without an hour in a day before the rest become "+2", which opens them. Leave out for all.
 - `now?`: `Date` — The current time. Defaults to the clock.
-- `onCreate?`: `(date: string, time: string, endTime?: string) => void` — Pressing an empty hour. Gets "YYYY-MM-DD" and "HH:MM". Dragging over a stretch (after a hold on touch) also gives its end, "00:00" for midnight. Give another way to add, since keyboards skip these.
+- `onCreate?`: `(item: { date: string; startTime: string; endTime?: string }) => void` — Pressing an empty hour. Gets the start of a new item: `date` and `startTime`. Dragging over a stretch (after a hold on touch) also gives `endTime`, "00:00" for midnight. Give another way to add, since keyboards skip these.
 - `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
 - `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
 - `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
-- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM. Defaults to what the language does.
+- `hourCycle?`: `12 | 24` — 24 writes 19:00 and 12 writes 7 PM. Defaults to what the language does.
 
 ```tsx
 <Schedule
@@ -1910,7 +1910,7 @@ how full the hours are use `Schedule`.
 - `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
 - `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
 - `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
-- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM. Defaults to what the language does.
+- `hourCycle?`: `12 | 24` — 24 writes 19:00 and 12 writes 7 PM. Defaults to what the language does.
 
 ```tsx
 <ScheduleList
@@ -1942,7 +1942,7 @@ it. For amounts per day use `CalendarHeatmap`; to pick a date use `Calendar`.
 - `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
 - `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
 - `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
-- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM. Defaults to what the language does.
+- `hourCycle?`: `12 | 24` — 24 writes 19:00 and 12 writes 7 PM. Defaults to what the language does.
 
 ```tsx
 <ScheduleMonth
@@ -2548,7 +2548,7 @@ One item in a `Tree`. Nest `TreeItem`s inside it, or a `Collection` of them from
 `react-aria-components`. `textValue` is its plain name.
 
 - `children`: `ReactNode` — The content of the tree item along with any nested children. Supports static nested tree items or use of a Collection to dynamically render nested tree items.
-- `aria-current?`: `"page"` — `page` marks the item for the page you're on
+- `isCurrent?`: `boolean`, default `false` — Marks the item for the page you're on
 - `textValue`: `string` — A string representation of the tree item's contents, used for features like typeahead.
 
 Also: `value: object`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`, `hasChildItems`, `focusMode: "row" | "child"`
@@ -2814,7 +2814,7 @@ compare sizes closely use `BarList`; for many parts use `Treemap`.
 - `data`: `DonutSlice[]` — What to draw
 - `aria-label`: `string` — Names the chart for screen readers
 - `center?`: `ReactNode` — Shown in the middle. Defaults to the total.
-- `centerLabel?`: `string`, default `Total` — The words under the number in the middle
+- `centerLabel?`: `string` — The words under the number in the middle
 - `formatValue?`: `(v: number) => string` — Turns a value into words, such as "$2,140"
 - `maxSlices?`: `number`, default `6` — Slices after this many are added up as "Other". At most 8, one per chart colour.
 - `height?`: `number`, default `180` — In px, and as wide. The list of parts goes beside it.

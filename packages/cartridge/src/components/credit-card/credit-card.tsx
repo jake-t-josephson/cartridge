@@ -1,6 +1,7 @@
 import type { ComponentProps, CSSProperties } from "react";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
+import { useStrings } from "../../provider/ui-provider";
 
 export interface CreditCardProps extends Omit<ComponentProps<"div">, "title"> {
   /** The bank or the card's own name */
@@ -47,6 +48,7 @@ export function CreditCard({
   style,
   ...props
 }: CreditCardProps) {
+  const strings = useStrings();
   const isSmall = size === "sm";
   const digits = lastDigits?.slice(-4);
   return (
@@ -88,7 +90,7 @@ export function CreditCard({
             <p
               className="ct-credit-card__digits"
               role="img"
-              aria-label={`Ends in ${digits}`}
+              aria-label={`${strings.endsInLabel} ${digits}`}
             >
               •••• {digits}
             </p>

@@ -314,3 +314,30 @@ it("hides an unnamed frame from screen readers", () => {
   expect(screen.queryByRole("img")).toBeNull();
   expect(container.querySelector("svg")!.getAttribute("aria-hidden")).toBe("true");
 });
+
+it("lists every value for people who can't point or use arrow keys", () => {
+  render(
+    <Treemap
+      aria-label="Holdings"
+      data={[
+        { label: "VTI", value: 60 },
+        { label: "BND", value: 40 },
+      ]}
+    />,
+  );
+  expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+    "VTI: Value 60, Share 60.0%",
+    "BND: Value 40, Share 40.0%",
+  ]);
+});
+
+it("says the parts and the total in your own words", () => {
+  const data = Array.from({ length: 12 }, (_, i) => ({ label: `P${i}`, value: 12 - i }));
+  render(
+    <UIProvider strings={{ otherLabel: "Overig", totalLabel: "Totaal" }}>
+      <DonutChart aria-label="c" data={data} />
+    </UIProvider>,
+  );
+  expect(screen.getAllByText("Overig").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("Totaal").length).toBeGreaterThan(0);
+});

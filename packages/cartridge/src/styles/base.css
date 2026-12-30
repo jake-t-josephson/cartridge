@@ -149,10 +149,6 @@
     block-size: auto;
   }
 
-  :where([hidden]:not([hidden="until-found"])) {
-    display: none !important;
-  }
-
   :where(html) {
     -webkit-text-size-adjust: 100%;
     tab-size: 4;

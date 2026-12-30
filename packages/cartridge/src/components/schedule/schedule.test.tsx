@@ -69,7 +69,7 @@ it("opens items, ticks tasks and adds at an hour", async () => {
   await user.click(
     screen.getByRole("button", { name: "Add on Tuesday, January 12, 3 PM" }),
   );
-  expect(onCreate).toHaveBeenCalledWith("2027-01-12", "15:00");
+  expect(onCreate).toHaveBeenCalledWith({ date: "2027-01-12", startTime: "15:00" });
 });
 
 it("folds a full day into a count that opens it", async () => {
@@ -113,7 +113,7 @@ it("lists days with times on a 24-hour clock", async () => {
       aria-label="Next days"
       days={["2027-01-12", "2027-01-13"]}
       items={[at("Dinner", "19:00", "20:30", { detail: "Corner Cafe" })]}
-      isTwentyFourHour
+      hourCycle={24}
       onAction={onAction}
     />,
   );
@@ -157,7 +157,9 @@ describe("marking a stretch of time", () => {
     expect(screen.getByText(/3 PM – 3:30 PM/)).toBeTruthy();
     fireEvent.pointerUp(slot, point(932, "mouse"));
     fireEvent.click(slot);
-    expect(onCreate.mock.calls).toEqual([["2027-01-12", "15:00", "15:30"]]);
+    expect(onCreate.mock.calls).toEqual([
+      [{ date: "2027-01-12", startTime: "15:00", endTime: "15:30" }],
+    ]);
   });
 
   it("drags up, and to midnight", () => {
@@ -168,8 +170,8 @@ describe("marking a stretch of time", () => {
       fireEvent.pointerUp(window, point(y, "mouse"));
     }
     expect(onCreate.mock.calls).toEqual([
-      ["2027-01-12", "13:30", "15:00"],
-      ["2027-01-12", "15:00", "00:00"],
+      [{ date: "2027-01-12", startTime: "13:30", endTime: "15:00" }],
+      [{ date: "2027-01-12", startTime: "15:00", endTime: "00:00" }],
     ]);
   });
 
@@ -187,7 +189,9 @@ describe("marking a stretch of time", () => {
     expect(screen.getByText(/3 PM – 4 PM/)).toBeTruthy();
     fireEvent.pointerMove(window, point(1005, "touch"));
     fireEvent.pointerUp(window, point(1005, "touch"));
-    expect(onCreate.mock.calls).toEqual([["2027-01-12", "15:00", "16:45"]]);
+    expect(onCreate.mock.calls).toEqual([
+      [{ date: "2027-01-12", startTime: "15:00", endTime: "16:45" }],
+    ]);
   });
 
   it("lets go with Escape", () => {
@@ -203,11 +207,11 @@ describe("marking a stretch of time", () => {
 it("folds a long list without hours, and opens it", async () => {
   const items = ["a", "b", "c", "d"].map((id) => ({ id, title: id, date: "2027-01-12" }));
   render(<Schedule aria-label="Day" days={["2027-01-12"]} items={items} maxItems={3} />);
-  expect(screen.queryByRole("button", { name: "c" })).toBeNull();
+  expect(screen.queryByText("c")).toBeNull();
   await userEvent.click(
     screen.getByRole("button", { name: "+2 more on Tuesday, January 12" }),
   );
-  expect(screen.getByRole("button", { name: "d" })).toBeTruthy();
+  expect(screen.getByText("d")).toBeTruthy();
   await userEvent.click(
     screen.getByRole("button", { name: "Show everything without an hour" }),
   );

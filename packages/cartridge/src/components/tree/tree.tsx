@@ -77,8 +77,8 @@ export function Tree<T extends object>({
 
 export interface TreeItemProps extends RACTreeItemProps, RefAttributes<HTMLDivElement> {
   children: ReactNode;
-  /** `page` marks the item for the page you're on */
-  "aria-current"?: "page";
+  /** Marks the item for the page you're on */
+  isCurrent?: boolean;
 }
 
 const flat = (children: ReactNode): ReactNode[] =>
@@ -102,7 +102,7 @@ const isNested = (child: ReactNode) =>
 export function TreeItem({
   className,
   children,
-  "aria-current": current,
+  isCurrent = false,
   ...props
 }: TreeItemProps) {
   const parts = flat(children);
@@ -114,7 +114,7 @@ export function TreeItem({
     >
       <RACTreeItemContent>
         {({ allowsDragging }) => (
-          <div className="ct-tree__content" aria-current={current}>
+          <div className="ct-tree__content" aria-current={isCurrent ? "page" : undefined}>
             {allowsDragging && (
               <Button slot="drag" className="ct-grid-list__drag">
                 <GripVertical size={16} aria-hidden="true" />
