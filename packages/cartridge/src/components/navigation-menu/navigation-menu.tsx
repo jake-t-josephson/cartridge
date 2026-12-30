@@ -146,6 +146,7 @@ export interface NavigationMenuTriggerProps {
   children: ReactNode;
   /** Where the panel opens. Not used in a vertical menu. */
   placement?: Placement;
+  /** Open at first, such as the group of the current page */
   defaultOpen?: boolean;
 }
 

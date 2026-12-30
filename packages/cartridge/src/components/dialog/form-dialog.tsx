@@ -13,6 +13,7 @@ export interface FormDialogProps extends Omit<
   children: ReactNode;
   /** Name the action, such as "Add account" */
   submitLabel: string;
+  /** Names the button that closes it without doing anything */
   cancelLabel?: string;
   /** Another button, on the left, such as one that deletes what is being edited */
   extraAction?: ReactNode;

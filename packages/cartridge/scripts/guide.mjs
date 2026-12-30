@@ -12,7 +12,7 @@ const ENTRIES = {
   "@longplay/cartridge/canvas": path.join(src, "canvas/index.ts"),
 };
 const NOISE =
-  /^(aria-|data-|on(?!(Press|Change|Action|Submit|Clear|SelectionChange|OpenChange|SortChange|ExpandedChange|InputChange|Remove|RowAction|ChangeEnd)$)|form(Action|EncType|Method|NoValidate|Target)?$|slot$|translate$|render$|dir$|lang$|hidden$|inert$|key$|ref$|style$|className$|children$|id$|dangerously|inputRef$|preventFocusOnPress|routerOptions|ping|referrerPolicy|UNSTABLE|suppressHydration|excludeFromTabOrder)/;
+  /^(aria-|data-|on(?!(Press|Change|Action|Submit|Clear|SelectionChange|OpenChange|SortChange|ExpandedChange|InputChange|Remove|RowAction|ChangeEnd)$)|form(Action|EncType|Method|NoValidate|Target)?$|slot$|translate$|render$|dir$|lang$|hidden$|inert$|key$|ref$|style$|className$|children$|id$|dangerously|inputRef$|preventFocusOnPress|isEntering$|isExiting$|arrowRef$|scrollRef$|boundaryElement$|arrowBoundaryOffset$|getTargetRect$|containerPadding$|shouldUpdatePosition$|shouldSkipAnimation$|allowsArrowNavigation$|elementType$|routerOptions|ping|referrerPolicy|UNSTABLE|suppressHydration|excludeFromTabOrder)/;
 
 const config = ts.parseJsonConfigFileContent(
   ts.readConfigFile(path.join(root, "tsconfig.json"), ts.sys.readFile).config,
@@ -105,6 +105,8 @@ function readProps(symbol, declaration) {
     const d = p.declarations?.[0];
     let of = checker.getTypeOfSymbolAtLocation(p, declaration);
     if (p.flags & ts.SymbolFlags.Optional) of = checker.getNonNullableType(of);
+    const isAny = Boolean(of.flags & ts.TypeFlags.TypeParameter);
+    if (isAny) of = checker.getBaseConstraintOfType(of) ?? of;
     const isOnOff = same.every((s) =>
       /^(true|false|boolean)$/.test(
         checker.typeToString(
@@ -119,16 +121,17 @@ function readProps(symbol, declaration) {
       return own.isUnion() ? own.types : [own];
     });
     const isWords =
-      (of.isUnion() || same.length > 1) && words.every((t) => t.isStringLiteral());
+      (of.isUnion() || same.length > 1) &&
+      (isAny ? of.types : words).every((t) => t.isStringLiteral());
     return {
       name: p.name,
       type: isWords
-        ? inOrder([...new Set(words.map((t) => t.value))])
+        ? inOrder([...new Set((isAny ? of.types : words).map((t) => t.value))])
             .map((v) => JSON.stringify(v))
             .join(" | ")
         : isOnOff
           ? "boolean"
-          : printType(p, d, of, declaration),
+          : printType(p, isAny ? undefined : d, of, declaration),
       isRequired:
         same.length === forms.length &&
         same.every((s) => !(s.flags & ts.SymbolFlags.Optional)),
@@ -372,7 +375,7 @@ ${TOKENS}
 | Per month, with a budget line / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |
 `;
 
-const isListed = (p) =>
+export const isListed = (p) =>
   p.isOwn
     ? !["children", "className", "style", "ref"].includes(p.name) ||
       (p.description && p.name === "children")

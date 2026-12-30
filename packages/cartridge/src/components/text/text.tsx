@@ -3,9 +3,11 @@ import { cx } from "../../utils/cx";
 import type { Size, Tone } from "../../vocabulary";
 
 export interface TextProps extends ComponentProps<"p"> {
+  /** How big it is */
   size?: Size | "xs" | "xl";
   /** What it means. Say it in words too. */
   tone?: Tone;
+  /** Bold, for the words that matter most */
   isStrong?: boolean;
   /** For details that matter less */
   isMuted?: boolean;

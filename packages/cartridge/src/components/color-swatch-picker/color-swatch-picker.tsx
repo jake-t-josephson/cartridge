@@ -21,7 +21,9 @@ export interface ColorSwatchPickerProps
   colors: string[];
   /** Choices already taken, as hex */
   disabledColors?: string[];
+  /** What is picked. Update it in `onChange`. */
   value?: string;
+  /** What is picked at first, when you don't hold `value` yourself */
   defaultValue?: string;
   /** Gives the hex you passed in */
   onChange?: (color: string) => void;

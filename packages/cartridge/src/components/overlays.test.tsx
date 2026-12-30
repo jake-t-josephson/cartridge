@@ -68,13 +68,15 @@ it("asks once, waits, and stays open when it fails", async () => {
     fail ? Promise.reject(new Error("no")) : Promise.resolve(),
   );
   render(
-    <AlertDialog
-      trigger={<Button>Delete</Button>}
-      title="Delete it?"
-      confirmLabel="Yes, delete"
-      tone="danger"
-      onConfirm={onConfirm}
-    />,
+    <DialogTrigger>
+      <Button>Delete</Button>
+      <AlertDialog
+        title="Delete it?"
+        confirmLabel="Yes, delete"
+        tone="danger"
+        onConfirm={onConfirm}
+      />
+    </DialogTrigger>,
   );
   await userEvent.click(screen.getByRole("button", { name: "Delete" }));
   const dialog = screen.getByRole("alertdialog", { name: "Delete it?" });
@@ -92,17 +94,30 @@ it("does nothing when a question is cancelled", async () => {
   const onConfirm = vi.fn();
   const onCancel = vi.fn();
   render(
-    <AlertDialog
-      trigger={<Button>Delete</Button>}
-      title="Delete it?"
-      onConfirm={onConfirm}
-      onCancel={onCancel}
-    />,
+    <DialogTrigger>
+      <Button>Delete</Button>
+      <AlertDialog title="Delete it?" onConfirm={onConfirm} onCancel={onCancel} />
+    </DialogTrigger>,
   );
   await userEvent.click(screen.getByRole("button", { name: "Delete" }));
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(onCancel).toHaveBeenCalledTimes(1);
   expect(onConfirm).not.toHaveBeenCalled();
+});
+
+it("reports a question that was cancelled while you hold isOpen", async () => {
+  const [onCancel, onOpenChange] = [vi.fn(), vi.fn()];
+  render(
+    <AlertDialog
+      title="Delete it?"
+      isOpen
+      onOpenChange={onOpenChange}
+      onCancel={onCancel}
+    />,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(onCancel).toHaveBeenCalledTimes(1);
+  expect(onOpenChange).toHaveBeenLastCalledWith(false);
 });
 
 it("opens a small panel by a button", async () => {
@@ -234,6 +249,15 @@ it("shows a message and takes it away", async () => {
   expect(await screen.findByText("Saved")).toBeTruthy();
   toastQueue.remove(id);
   await waitFor(() => expect(screen.queryByText("Saved")).toBeNull());
+});
+
+it("offers Undo in a message, once", async () => {
+  const onAction = vi.fn();
+  render(<ToastRegion />);
+  toastQueue.add("Skipped", { actionLabel: "Undo", onAction });
+  await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+  expect(onAction).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(screen.queryByText("Skipped")).toBeNull());
 });
 
 it("shows the bar only while something is picked, and clears with Escape", async () => {

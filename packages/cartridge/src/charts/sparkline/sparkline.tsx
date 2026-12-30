@@ -6,12 +6,17 @@ import { SPARKLINE_MARGIN } from "../_utils/margin";
 import { chartColor } from "../_utils/chart-colors";
 
 export interface SparklineProps<D> {
+  /** What to draw */
   data: D[];
+  /** Reads the day of a point */
   x: (d: D) => Date;
+  /** Reads the value of a point */
   y: (d: D) => number;
+  /** A chart colour, such as `var(--ct-chart-2)` */
   color?: string;
   /** Tint under the line */
   showArea?: boolean;
+  /** In pixels. The width follows the space there is. */
   height?: number;
   /** Fills the space it is in without one. Set it beside words in a row. */
   width?: number;

@@ -9,11 +9,12 @@ import {
 } from "react-aria-components";
 import { Children, isValidElement, type ReactNode, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import { LongList, type LongListProps } from "../../utils/long-list";
 import { Checkbox } from "../checkbox/checkbox";
 import { ChevronRight } from "lucide-react";
 
 export interface TreeProps<T extends object>
-  extends RACTreeProps<T>, RefAttributes<HTMLDivElement> {}
+  extends RACTreeProps<T>, LongListProps, RefAttributes<HTMLDivElement> {}
 
 /**
  * Nested items that open and close. For one level use `GridList`.
@@ -26,12 +27,19 @@ export interface TreeProps<T extends object>
  *   </TreeItem>
  * </Tree>
  */
-export function Tree<T extends object>({ className, ...props }: TreeProps<T>) {
+export function Tree<T extends object>({
+  isVirtualized,
+  className,
+  ...props
+}: TreeProps<T>) {
   return (
-    <RACTree
-      {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-tree", cls))}
-    />
+    <LongList isOn={isVirtualized} rowHeight={37} gap={1}>
+      <RACTree
+        {...props}
+        data-virtualized={isVirtualized || undefined}
+        className={composeRenderProps(className, (cls) => cx("ct-tree", cls))}
+      />
+    </LongList>
   );
 }
 
@@ -82,6 +90,7 @@ export function TreeItem({
 }
 
 export interface TreeItemCheckboxProps {
+  /** Always the box that picks the item */
   slot?: "selection";
 }
 

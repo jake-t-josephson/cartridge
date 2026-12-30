@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../../utils/cx";
 
 export interface DescriptionListProps extends Omit<ComponentProps<"dl">, "children"> {
+  /** Each fact: its `label`, and its `value` */
   items: { label: ReactNode; value: ReactNode }[];
   /** Puts each value right beside its label, without lines, for values people change in place, such as a `Badge isPressable` */
   isEditable?: boolean;

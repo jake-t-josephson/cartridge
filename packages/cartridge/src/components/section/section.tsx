@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../../utils/cx";
 
 export interface HeadingProps {
+  /** The heading. On a `Page` it is also the name of the page. */
   title?: ReactNode;
   /** A line under the title */
   description?: ReactNode;

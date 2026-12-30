@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { LinePath } from "@visx/shape";
 import { scaleBand, scaleLinear } from "@visx/scale";
 import { AxisBottom, AxisLeft } from "@visx/axis";
@@ -12,6 +12,7 @@ import { resolveSeries, type ChartSeries } from "../_utils/series";
 import { stackValues } from "../_utils/stack";
 
 export interface BarChartProps<D> {
+  /** What to draw */
   data: D[];
   /** Names the chart for screen readers */
   "aria-label": string;
@@ -29,19 +30,25 @@ export interface BarChartProps<D> {
   isStepped?: boolean;
   /** The category to mark as selected */
   selectedKey?: string;
+  /** The bar picked at first, when you don\'t hold `selectedKey` yourself */
+  defaultSelectedKey?: string;
   /** Makes categories selectable by click, or by arrow keys and Enter */
   onSelectionChange?: (key: string) => void;
   /** Names the colours above the chart. Turn it off when a list beside it does that. */
   showLegend?: boolean;
   /** Turn off in a small panel: no amounts beside the bars, every category named, and the selected category's `line` value in a tag. Use a short `formatX`, such as "J". */
   showAxes?: boolean;
+  /** In pixels. The width follows the space there is. */
   height?: number;
+  /** The words on the axis below, such as "Jan" */
   formatX?: (v: string) => string;
+  /** The words on the axis at the side, such as "$2k" */
   formatY?: (v: number) => string;
   /** Exact value in the readout. Defaults to `formatY`. */
   formatValue?: (v: number) => string;
   /** Category in the readout. Defaults to `formatX`. */
   formatTitle?: (v: string) => string;
+  /** About how many marks the axis at the side has */
   numTicksY?: number;
   /** Blurs the amounts while `UIProvider` has `isPrivate` */
   isSensitive?: boolean;
@@ -108,7 +115,8 @@ export function BarChart<D>({
   layout = "grouped",
   line,
   isStepped = false,
-  selectedKey,
+  selectedKey: heldKey,
+  defaultSelectedKey,
   onSelectionChange,
   showLegend = true,
   showAxes = true,
@@ -119,6 +127,13 @@ export function BarChart<D>({
   formatTitle = formatX,
   numTicksY = 4,
 }: BarChartProps<D>) {
+  const [ownKey, setOwnKey] = useState(defaultSelectedKey);
+  const selectedKey = heldKey ?? ownKey;
+  const canPick = Boolean(onSelectionChange) || defaultSelectedKey !== undefined;
+  const pick = (key: string) => {
+    setOwnKey(key);
+    onSelectionChange?.(key);
+  };
   const bars = resolveSeries(series, y);
   const overlay = line && { ...line, color: line.color ?? "var(--ct-fg)" };
   const all = overlay ? [...bars, overlay] : bars;
@@ -169,10 +184,11 @@ export function BarChart<D>({
       count={data.length}
       legend={showLegend && all.length > 1 ? all : undefined}
       onSelect={
-        onSelectionChange &&
-        ((i) => {
-          onSelectionChange(keys[i]!);
-        })
+        canPick
+          ? (i) => {
+              pick(keys[i]!);
+            }
+          : undefined
       }
       readout={(i) => ({
         title: formatTitle(keys[i]!),
@@ -326,12 +342,13 @@ export function BarChart<D>({
                   height={innerHeight}
                   fill="transparent"
                   className="ct-chart-target"
-                  data-selectable={onSelectionChange ? "" : undefined}
+                  data-selectable={canPick ? "" : undefined}
                   onClick={
-                    onSelectionChange &&
-                    (() => {
-                      onSelectionChange(k);
-                    })
+                    canPick
+                      ? () => {
+                          pick(k);
+                        }
+                      : undefined
                   }
                 />
               ))}

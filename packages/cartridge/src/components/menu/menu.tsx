@@ -345,6 +345,7 @@ export function MenuItem({
 
 export interface MenuSectionProps<T extends object>
   extends RACMenuSectionProps<T>, RefAttributes<HTMLElement> {
+  /** Heading of the group */
   title?: ReactNode;
 }
 

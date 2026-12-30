@@ -175,7 +175,7 @@ describe("markup", () => {
       <CalendarHeatmap
         month="2026-12"
         aria-label="Spending by day"
-        values={{ "2026-12-25": 42 }}
+        data={{ "2026-12-25": 42 }}
       />,
     );
     expect(out).toContain("Spending by day");
@@ -188,7 +188,7 @@ describe("markup", () => {
       <CalendarHeatmap
         month="2026-12"
         aria-label="Sets by day"
-        values={{ "2026-12-25": 6 }}
+        data={{ "2026-12-25": 6 }}
         formatValue={(v) => `${v} sets`}
         showValue={false}
         onAction={() => {}}

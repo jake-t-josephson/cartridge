@@ -36,6 +36,7 @@ export interface MenubarMenuProps
   extends
     Pick<MenuTriggerProps, "isOpen" | "defaultOpen" | "onOpenChange">,
     Pick<MenuProps<object>, "onAction"> {
+  /** The word in the bar that opens it */
   label: ReactNode;
   /** `MenuItem`, `MenuSection` and `Separator` */
   children: ReactNode;

@@ -41,7 +41,7 @@ export interface ScheduleItem {
   /** Fills it. Whose or what kind it is, such as "var(--ct-chart-2)". Say it in `description` too. */
   color?: string;
   /** An `img` or icon before the title */
-  image?: ReactNode;
+  picture?: ReactNode;
   /** Read out after the title, such as "Alex, in Google Calendar" */
   description?: string;
   /** Under the title in a `ScheduleList`, such as a place or an amount */
@@ -129,13 +129,13 @@ function Entry({
   onDoneChange,
 }: EntryProps) {
   const strings = useContext(StringsContext);
-  const { id, title, detail, color, image, href, isOutlined, isDone, isQuiet } = item;
+  const { id, title, detail, color, picture, href, isOutlined, isDone, isQuiet } = item;
   const time = place && place !== "plain" ? timeOf(item, place, isTwentyFourHour) : null;
   const inside = {
     className: "ct-schedule-item__open",
     children: (
       <>
-        {image && <span className="ct-schedule-item__image">{image}</span>}
+        {picture && <span className="ct-schedule-item__image">{picture}</span>}
         <span className="ct-schedule-item__title">{title}</span>{" "}
         {time && <span className="ct-schedule-item__time">{time}</span>}
         {place === "listed" && detail && (
@@ -187,6 +187,7 @@ export interface ScheduleProps extends Actions, Clock {
   "aria-label": string;
   /** The days to show side by side, "YYYY-MM-DD". One for a day, seven for a week. */
   days: string[];
+  /** What to show */
   items: ScheduleItem[];
   /** The hour at the top when it opens */
   firstHour?: number;
@@ -199,7 +200,7 @@ export interface ScheduleProps extends Actions, Clock {
    * on touch) also gives its end, "00:00" for midnight. Give another way to add, since keyboards
    * skip these.
    */
-  onAdd?: (date: string, time: string, endTime?: string) => void;
+  onCreate?: (date: string, time: string, endTime?: string) => void;
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }
@@ -234,7 +235,7 @@ export function Schedule({
   onAction,
   onDoneChange,
   onDayAction,
-  onAdd,
+  onCreate,
   className,
   ref,
 }: ScheduleProps) {
@@ -245,7 +246,7 @@ export function Schedule({
   const hours = useRef<HTMLDivElement>(null);
   const { range, start, wasMarked } = useRange(
     hours,
-    onAdd && (({ date, from, to }) => onAdd(date, timeAt(from), timeAt(to))),
+    onCreate && (({ date, from, to }) => onCreate(date, timeAt(from), timeAt(to))),
   );
   const entry = { onAction, onDoneChange, isTwentyFourHour };
   const [isAllShown, setIsAllShown] = useState(false);
@@ -297,6 +298,7 @@ export function Schedule({
               key={date}
               role="group"
               aria-label={longDay(date, locale)}
+              tabIndex={onDayAction ? undefined : 0}
               className="ct-schedule__day-top"
               data-today={date === today || undefined}
             >
@@ -341,14 +343,14 @@ export function Schedule({
             className="ct-schedule__day"
             onPointerDownCapture={(event) => start(date, event)}
           >
-            {onAdd &&
+            {onCreate &&
               HOURS.map((hour) => (
                 <Button
                   key={hour}
                   excludeFromTabOrder
                   className="ct-schedule__slot"
                   aria-label={`${strings.addLabel} ${longDay(date, locale)}, ${clock(`${hour}:00`, isTwentyFourHour)}`}
-                  onPress={() => wasMarked.current || onAdd(date, `${pad(hour)}:00`)}
+                  onPress={() => wasMarked.current || onCreate(date, `${pad(hour)}:00`)}
                 />
               ))}
             {placeDay(items, date).map(({ item, from, to, lane, lanes }) => (
@@ -402,6 +404,7 @@ export interface ScheduleMonthProps extends Actions, Clock {
   month: string;
   /** Shows only the week with this day, "YYYY-MM-DD", such as above that day's list */
   weekOf?: string;
+  /** What to show */
   items: ScheduleItem[];
   /** The day that is open, "YYYY-MM-DD" */
   selectedDay?: string;
@@ -574,6 +577,7 @@ export interface ScheduleListProps extends Actions, Clock {
   "aria-label": string;
   /** The days to show under each other, "YYYY-MM-DD" */
   days: string[];
+  /** What to show */
   items: ScheduleItem[];
   /** The current time. Defaults to the clock. */
   now?: Date;

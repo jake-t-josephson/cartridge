@@ -4,6 +4,7 @@ import type { Size, Variant } from "../../vocabulary";
 import { ButtonLookContext } from "../button/button";
 
 export interface ButtonGroupProps extends ComponentProps<"div"> {
+  /** Side by side, or one under the other */
   orientation?: "horizontal" | "vertical";
   /** For every button inside */
   variant?: Extract<Variant, "solid" | "outline">;

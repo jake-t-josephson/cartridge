@@ -5,6 +5,18 @@ export function giveSizes(width = 320, height = 200) {
     unobserve() {}
     disconnect() {}
   };
+  globalThis.IntersectionObserver ??= class {
+    root = null;
+    rootMargin = "";
+    scrollMargin = "";
+    thresholds = [];
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  };
   const size = (value: number) => ({ configurable: true, get: () => value });
   Object.defineProperty(HTMLElement.prototype, "offsetWidth", size(width));
   Object.defineProperty(HTMLElement.prototype, "offsetHeight", size(height));

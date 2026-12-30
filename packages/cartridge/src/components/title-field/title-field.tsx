@@ -19,6 +19,7 @@ export interface TitleFieldProps
    * @default "lg"
    */
   size?: Size;
+  /** A hint in the empty field, such as an example. Not a label. */
   placeholder?: string;
   /** Runs on Enter, such as to go on to the text under it. A title is always one line of text. */
   onSubmit?: () => void;

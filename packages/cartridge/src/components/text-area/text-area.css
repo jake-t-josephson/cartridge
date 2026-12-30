@@ -12,7 +12,7 @@
     min-block-size: var(--ct-control-h);
     color: var(--ct-fg);
     font-weight: var(--ct-weight-regular);
-    font-size: var(--ct-text-md);
+    font-size: var(--ct-control-text);
     line-height: var(--ct-line-height-relaxed);
 
     font-family: var(--ct-font-body);

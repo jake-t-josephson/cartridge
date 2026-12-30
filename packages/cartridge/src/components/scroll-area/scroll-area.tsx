@@ -2,8 +2,11 @@ import type { ComponentProps } from "react";
 import { cx } from "../../utils/cx";
 
 export interface ScrollAreaProps extends ComponentProps<"div"> {
+  /** Which way it scrolls */
   orientation?: "vertical" | "horizontal" | "both";
+  /** It scrolls when the content is taller than this */
   maxHeight?: string | number;
+  /** It scrolls when the content is wider than this */
   maxWidth?: string | number;
 }
 

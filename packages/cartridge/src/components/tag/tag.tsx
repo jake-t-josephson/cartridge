@@ -12,6 +12,7 @@ import {
 import type { ReactNode, RefAttributes } from "react";
 import { X } from "lucide-react";
 import { cx } from "../../utils/cx";
+import { Rows } from "../../utils/long-list";
 import type { Variant } from "../../vocabulary";
 
 export interface TagProps extends RACTagProps, RefAttributes<HTMLDivElement> {}
@@ -50,6 +51,8 @@ export interface TagGroupProps<T extends object>
     Omit<RACTagGroupProps, "children">,
     Pick<TagListProps<T>, "items" | "children" | "renderEmptyState">,
     RefAttributes<HTMLDivElement> {
+  /** Values the function you pass reads from outside `items`, so the tags change with them */
+  dependencies?: readonly unknown[];
   /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
   /** `ghost` is quieter, such as for the open pages in a top bar */
@@ -72,6 +75,7 @@ export function TagGroup<T extends object>({
   variant = "outline",
   isWrapped = true,
   items,
+  dependencies,
   children,
   renderEmptyState,
   className,
@@ -85,8 +89,10 @@ export function TagGroup<T extends object>({
       data-wrapped={isWrapped || undefined}
     >
       {label && <Label className="ct-tag-group__label">{label}</Label>}
-      <TagList items={items} renderEmptyState={renderEmptyState} className="ct-tag-list">
-        {children}
+      <TagList renderEmptyState={renderEmptyState} className="ct-tag-list">
+        <Rows items={items} dependencies={dependencies}>
+          {children}
+        </Rows>
       </TagList>
     </RACTagGroup>
   );

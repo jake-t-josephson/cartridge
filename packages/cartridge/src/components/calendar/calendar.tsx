@@ -17,6 +17,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export interface CalendarProps<T extends DateValue>
   extends RACCalendarProps<T>, RefAttributes<HTMLDivElement> {
+  /** What to fix. Shown only while it is invalid, so set `isInvalid` too. */
   errorMessage?: ReactNode;
 }
 

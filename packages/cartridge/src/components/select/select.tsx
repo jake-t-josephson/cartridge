@@ -14,27 +14,37 @@ import { useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
+import type { OwnedByPicks, PickMode, PickProps } from "../field/picks";
 
-export interface SelectProps<T extends object>
+export interface SelectProps<T extends object, M extends PickMode = "single">
   extends
-    Omit<RACSelectProps<T>, "children">,
+    Omit<RACSelectProps<T, M>, "children" | OwnedByPicks>,
+    PickProps<M>,
     FieldProps,
-    Pick<ListBoxProps<T>, "items" | "children">,
+    Pick<ListBoxProps<T>, "items" | "children" | "dependencies">,
     RefAttributes<HTMLDivElement> {
+  /** A hint in the empty field, such as an example. Not a label. */
   placeholder?: string;
+  /** How big it is */
   size?: Size;
 }
 
 /**
- * Pick one value from a short list. Read it with `value` and `onChange`, which use the
- * item's `id`. When people need to search the list use `ComboBox`; for actions use `Menu`.
+ * Pick from a short list. Read it with `value` and `onChange`, which use the item's `id`.
+ * `selectionMode="multiple"` picks several and gives an array. When people need to search the list use `ComboBox`; for actions use `Menu`.
  *
  * @example
  * <Select label="Account" items={[{ id: "a", name: "Checking" }]} onChange={(id) => console.log(id)}>
  *   {(account) => <ListBoxItem>{account.name}</ListBoxItem>}
  * </Select>
+ *
+ * @example
+ * <Select label="Accounts" selectionMode="multiple" defaultValue={["a"]} onChange={(ids) => console.log(ids)}>
+ *   <ListBoxItem id="a">Checking</ListBoxItem>
+ *   <ListBoxItem id="b">Savings</ListBoxItem>
+ * </Select>
  */
-export function Select<T extends object>({
+export function Select<T extends object, M extends PickMode = "single">({
   label,
   description,
   errorMessage,
@@ -42,13 +52,14 @@ export function Select<T extends object>({
   size = "md",
   className,
   items,
+  dependencies,
   children,
   ...props
-}: SelectProps<T>) {
+}: SelectProps<T, M>) {
   const scopeAttrs = useScopeAttrs();
   return (
     <RACSelect
-      {...props}
+      {...(props as RACSelectProps<T, M>)}
       className={composeRenderProps(className, (cls) =>
         cx("ct-field", "ct-field--select", cls),
       )}
@@ -69,7 +80,7 @@ export function Select<T extends object>({
       </Button>
       <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-menu">
-        <ListBox items={items} className="ct-menu__list">
+        <ListBox items={items} dependencies={dependencies} className="ct-menu__list">
           {children}
         </ListBox>
       </Popover>

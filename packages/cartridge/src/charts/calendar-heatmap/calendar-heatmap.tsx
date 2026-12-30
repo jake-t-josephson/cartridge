@@ -6,10 +6,12 @@ export interface CalendarHeatmapProps {
   /** "YYYY-MM" */
   month: string;
   /** Amount per "YYYY-MM-DD". Missing days are blank. */
-  values: Record<string, number>;
+  data: Record<string, number>;
   /** Names the chart for screen readers */
   "aria-label": string;
+  /** A chart colour, such as `var(--ct-chart-2)` */
   color?: string;
+  /** Turns a value into words, such as "$2,140" */
   formatValue?: (v: number) => string;
   /** The amount that gets the strongest shade. Defaults to the month's biggest. */
   maxValue?: number;
@@ -40,7 +42,7 @@ const dayName = (date: string, locale: string) =>
  * <CalendarHeatmap
  *   aria-label="Spending by day in December"
  *   month="2026-12"
- *   values={{ "2026-12-01": 1850, "2026-12-04": 62 }}
+ *   data={{ "2026-12-01": 1850, "2026-12-04": 62 }}
  *   formatValue={(v) => `$${v}`}
  * />
  *
@@ -48,7 +50,7 @@ const dayName = (date: string, locale: string) =>
  * <CalendarHeatmap
  *   aria-label="Sets by day in December"
  *   month="2026-12"
- *   values={{ "2026-12-01": 12, "2026-12-04": 18 }}
+ *   data={{ "2026-12-01": 12, "2026-12-04": 18 }}
  *   formatValue={(v) => `${v} sets`}
  *   showValue={false}
  *   onAction={(date) => console.log(date)}
@@ -56,7 +58,7 @@ const dayName = (date: string, locale: string) =>
  */
 export function CalendarHeatmap({
   month,
-  values,
+  data,
   "aria-label": label,
   isSensitive,
   color = "var(--ct-chart-1)",
@@ -69,7 +71,7 @@ export function CalendarHeatmap({
   const { locale } = useLocale();
   const weeks = monthGrid(month);
   const biggest =
-    maxValue ?? Math.max(0, ...weeks.flat().map((d) => (d ? (values[d] ?? 0) : 0)));
+    maxValue ?? Math.max(0, ...weeks.flat().map((d) => (d ? (data[d] ?? 0) : 0)));
 
   return (
     <table
@@ -94,7 +96,7 @@ export function CalendarHeatmap({
           <tr key={w}>
             {week.map((date, i) => {
               if (!date) return <td key={i} data-outside="" />;
-              const value = values[date];
+              const value = data[date];
               const strength =
                 biggest > 0
                   ? Math.sqrt(Math.min(1, Math.max(0, value ?? 0) / biggest))

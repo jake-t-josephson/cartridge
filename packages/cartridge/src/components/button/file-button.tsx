@@ -9,11 +9,15 @@ export interface FileButtonProps extends RefAttributes<HTMLButtonElement> {
   onChange: (files: File[]) => void;
   /** Endings or types to offer, such as `[".csv"]` or `["image/*"]`. Check the files too: people can still pick others. */
   acceptedFileTypes?: string[];
+  /** Lets people choose several files at once */
   allowsMultiple?: boolean;
+  /** How strong it looks */
   variant?: Variant;
+  /** How big it is */
   size?: Size;
   /** While you read or upload them */
   isPending?: boolean;
+  /** Can't be pressed */
   isDisabled?: boolean;
   className?: string;
 }

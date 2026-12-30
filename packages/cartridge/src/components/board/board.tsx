@@ -69,7 +69,9 @@ export interface BoardColumnProps<T extends object>
   extends
     Pick<GridListProps<T>, "items" | "children" | "dependencies">,
     RefAttributes<HTMLElement> {
+  /** What `onMove` gives you as `column` */
   id: string;
+  /** Heading of the column */
   title: ReactNode;
   /** Beside the title, such as how many there are */
   detail?: ReactNode;

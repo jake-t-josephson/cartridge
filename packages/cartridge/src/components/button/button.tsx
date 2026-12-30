@@ -21,7 +21,10 @@ interface ButtonLook {
   variant?: Variant;
   /** `danger` when it destroys something. Works with every variant. */
   tone?: ActionTone;
-  /** @default "md" */
+  /**
+   * How big it is
+   * @default "md"
+   */
   size?: Size;
   /** Fills the row it's in, as tall as its content, which starts at the left and can be a `Stack`. For a summary that opens the whole thing, such as what's playing. */
   isGrowing?: boolean;
@@ -137,7 +140,10 @@ interface ToggleProps
    * @default "outline"
    */
   variant?: Extract<Variant, "outline" | "ghost">;
-  /** @default "md" */
+  /**
+   * How big it is
+   * @default "md"
+   */
   size?: Size;
 }
 

@@ -11,19 +11,26 @@ import { Button } from "react-aria-components";
 import { X } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import type { Tone } from "../../vocabulary";
+import { Button as ActionButton } from "../button/button";
 
 interface Toast {
   id: number;
   message: ReactNode;
   tone: Tone;
   duration: number;
+  actionLabel?: string;
+  onAction?: () => void;
 }
 
 export interface ToastOptions {
   /** `danger` interrupts screen readers; the others wait their turn */
   tone?: Tone;
-  /** Milliseconds on screen. 0 keeps it until dismissed. Pauses while pointed at or focused. */
+  /** Milliseconds on screen: 4000, or 8000 with an action. 0 keeps it until dismissed. Pauses while pointed at or focused. */
   duration?: number;
+  /** Names a button in the message, such as "Undo" */
+  actionLabel?: string;
+  /** What that button does. The message goes away after it. */
+  onAction?: () => void;
 }
 
 let toasts: Toast[] = [];
@@ -47,16 +54,33 @@ function subscribe(listener: () => void) {
 /**
  * Shows a short message that goes away by itself, from anywhere in the app. Needs one
  * `ToastRegion` on the page. If people must act on it, use `Alert` or `AlertDialog`.
- * `toastQueue.add(message, { tone, duration })` returns an id for `toastQueue.remove(id)`.
- * It stays 4 seconds, and has no action such as Undo.
+ * `toastQueue.add(message, { tone, actionLabel, onAction })` returns an id for
+ * `toastQueue.remove(id)`. Offer Undo for what can be undone, instead of asking first.
  *
  * @example
  * <Button onPress={() => { toastQueue.add("Budget saved", { tone: "success" }); }}>Save</Button>
+ *
+ * @example
+ * <Button
+ *   onPress={() => {
+ *     toastQueue.add("Coffee Bar skipped", { actionLabel: "Undo", onAction: () => { console.log("undone"); } });
+ *   }}
+ * >
+ *   Skip
+ * </Button>
  */
 export const toastQueue = {
-  add(message: ReactNode, { tone = "neutral", duration = 4000 }: ToastOptions = {}) {
+  add(
+    message: ReactNode,
+    {
+      tone = "neutral",
+      actionLabel,
+      onAction,
+      duration = actionLabel ? 8000 : 4000,
+    }: ToastOptions = {},
+  ) {
     const id = nextId++;
-    update([...toasts, { id, message, tone, duration }]);
+    update([...toasts, { id, message, tone, duration, actionLabel, onAction }]);
     return id;
   },
   remove(id: number) {
@@ -65,6 +89,7 @@ export const toastQueue = {
 };
 
 export interface ToastRegionProps {
+  /** Where on the screen they appear */
   placement?: "top" | "top end" | "bottom" | "bottom end";
 }
 
@@ -155,6 +180,18 @@ function ToastItem({ toast }: { toast: Toast }) {
       }}
     >
       <span className="ct-toast__message">{toast.message}</span>
+      {toast.actionLabel && (
+        <ActionButton
+          variant="outline"
+          size="sm"
+          onPress={() => {
+            toast.onAction?.();
+            dismiss();
+          }}
+        >
+          {toast.actionLabel}
+        </ActionButton>
+      )}
       <Button
         className="ct-toast__close"
         aria-label={strings.closeLabel}

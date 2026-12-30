@@ -6,6 +6,10 @@
     outline: none;
   }
 
+  .ct-tree[data-virtualized] {
+    display: block;
+  }
+
   .ct-tree__item {
     outline: none;
   }

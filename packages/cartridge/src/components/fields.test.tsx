@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { parseDate } from "@internationalized/date";
+import { parseDate, parseTime } from "@internationalized/date";
 import {
   Checkbox,
   CheckboxGroup,
@@ -23,6 +23,7 @@ import {
   Switch,
   TextArea,
   TextField,
+  TimeField,
   UIProvider,
 } from "../index";
 
@@ -200,6 +201,63 @@ it("filters a combo box as you type, and picks with Enter", async () => {
   expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Gym"]);
   await userEvent.keyboard("{ArrowDown}{Enter}");
   expect(onChange).toHaveBeenLastCalledWith("b");
+});
+
+it("picks several from a select, as an array", async () => {
+  const onChange = vi.fn();
+  render(
+    <Select
+      label="Accounts"
+      selectionMode="multiple"
+      defaultValue={["chk"]}
+      onChange={onChange}
+    >
+      <ListBoxItem id="chk">Checking</ListBoxItem>
+      <ListBoxItem id="sav">Savings</ListBoxItem>
+    </Select>,
+  );
+  const button = screen.getByRole("button", { name: /Accounts/ });
+  await userEvent.click(button);
+  await userEvent.click(screen.getByRole("option", { name: "Savings" }));
+  expect(onChange).toHaveBeenLastCalledWith(["chk", "sav"]);
+  expect(button.textContent).toMatch(/Checking.*Savings/);
+});
+
+it("picks several from a combo box, and takes one back with its tag", async () => {
+  const onChange = vi.fn();
+  render(
+    <ComboBox
+      label="Merchants"
+      selectionMode="multiple"
+      defaultValue={["a"]}
+      onChange={onChange}
+    >
+      <ListBoxItem id="a">Coffee</ListBoxItem>
+      <ListBoxItem id="b">Gym</ListBoxItem>
+    </ComboBox>,
+  );
+  await userEvent.type(screen.getByRole("combobox", { name: "Merchants" }), "gy");
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  expect(onChange).toHaveBeenLastCalledWith(["a", "b"]);
+  await userEvent.keyboard("{Escape}");
+  const tag = screen.getByRole("row", { name: "Coffee" });
+  await userEvent.click(within(tag).getByRole("button"));
+  expect(onChange).toHaveBeenLastCalledWith(["b"]);
+});
+
+it("takes a time from the keyboard", async () => {
+  const onChange = vi.fn();
+  render(
+    <TimeField
+      label="Starts"
+      description="In your own time"
+      defaultValue={parseTime("09:00")}
+      onChange={onChange}
+    />,
+  );
+  await userEvent.click(screen.getByRole("spinbutton", { name: /hour/ }));
+  await userEvent.keyboard("{ArrowUp}");
+  expect(String(onChange.mock.lastCall?.[0])).toBe("10:00:00");
 });
 
 it("moves a slider with the arrow keys", async () => {

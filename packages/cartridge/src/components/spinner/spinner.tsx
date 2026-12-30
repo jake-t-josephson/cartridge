@@ -6,6 +6,7 @@ import type { Size } from "../../vocabulary";
 export interface SpinnerProps extends ComponentProps<"svg"> {
   /** What is loading. Without one it says "Loading", or your `spinnerLabel`. */
   "aria-label"?: string;
+  /** How big it is */
   size?: Size;
 }
 

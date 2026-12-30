@@ -9,6 +9,7 @@ import type { Tone } from "../../vocabulary";
 export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
   /** `warning` and `danger` interrupt screen readers; the others wait their turn */
   tone?: Tone;
+  /** The message in a few words. The children say more. */
   title?: ReactNode;
   /** Shows a close button. You remove the alert. */
   onDismiss?: () => void;

@@ -11,7 +11,9 @@ import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
 export interface TextFieldProps
   extends RACTextFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
+  /** How big it is */
   size?: Size;
+  /** A hint in the empty field, such as an example. Not a label. */
   placeholder?: string;
 }
 

@@ -169,6 +169,38 @@
     visibility: hidden;
   }
 
+  .ct-table[data-virtualized] {
+    display: block;
+
+    & .ct-table__row {
+      box-sizing: border-box;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    & .ct-table__head {
+      box-sizing: border-box;
+      background-color: color-mix(in srgb, var(--ct-fg) 3%, var(--ct-surface));
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    & :is(.ct-table__cell, .ct-table__col) {
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      padding-block: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    & :is(.ct-table__cell--num, .ct-table__col--num) {
+      justify-content: flex-end;
+    }
+  }
+
   .ct-table-wrap[data-size="sm"] {
     & .ct-table {
       font-size: var(--ct-text-sm);

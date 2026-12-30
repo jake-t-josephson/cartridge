@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   Board,
@@ -36,7 +36,9 @@ import {
   TreeItem,
   TreeItemCheckbox,
 } from "../index";
+import { giveSizes } from "../utils/test-sizes";
 
+beforeAll(() => giveSizes());
 afterEach(cleanup);
 
 const table = (props: object) => (
@@ -269,16 +271,66 @@ it("marks the last breadcrumb as this page", () => {
 it("goes to a page by number, and stops at both ends", async () => {
   const onChange = vi.fn();
   const { rerender } = render(
-    <Pagination page={1} totalPages={20} onChange={onChange} />,
+    <Pagination value={1} totalPages={20} onChange={onChange} />,
   );
   const all = () => screen.getAllByRole<HTMLButtonElement>("button");
   expect(all()[0]!.disabled).toBe(true);
   expect(all().length).toBeLessThan(12);
   await userEvent.click(all().at(-1)!);
   expect(onChange).toHaveBeenLastCalledWith(2);
-  rerender(<Pagination page={20} totalPages={20} onChange={onChange} />);
+  rerender(<Pagination value={20} totalPages={20} onChange={onChange} />);
   expect(all().at(-1)!.disabled).toBe(true);
   expect(document.querySelector("[aria-current=page]")?.textContent).toBe("20");
+});
+
+it("keeps its own page when you don't hold it", async () => {
+  render(<Pagination defaultValue={2} totalPages={5} />);
+  await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+  expect(document.querySelector("[aria-current=page]")?.textContent).toBe("3");
+});
+
+describe("a long list", () => {
+  beforeAll(() => {
+    vi.stubEnv("VIRT_ON", "1");
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(320);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 320, 400),
+    );
+  });
+  afterAll(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+  const rows = Array.from({ length: 2000 }, (_, id) => ({ id, name: `Row ${id}` }));
+  type Item = (typeof rows)[number];
+  it("draws only the rows of a table that fit", () => {
+    const { container } = render(
+      <Table aria-label="All" isVirtualized>
+        <TableHeader>
+          <Column isRowHeader>Name</Column>
+        </TableHeader>
+        <TableBody items={rows}>
+          {(row: Item) => (
+            <Row>
+              <Cell>{row.name}</Cell>
+            </Row>
+          )}
+        </TableBody>
+      </Table>,
+    );
+    expect(container.textContent).toContain("Row 0");
+    expect(container.textContent).not.toContain("Row 1999");
+  });
+
+  it("says that more is on its way", () => {
+    render(
+      <GridList aria-label="All" onLoadMore={() => {}} isPending>
+        <GridListItem id="a">Coffee</GridListItem>
+      </GridList>,
+    );
+    expect(screen.getByRole("img", { name: "Loading" })).toBeTruthy();
+  });
 });
 
 it("ticks a row of a tree without opening it", async () => {

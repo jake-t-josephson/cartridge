@@ -11,12 +11,15 @@ export interface DonutSlice {
 }
 
 export interface DonutChartProps {
+  /** What to draw */
   data: DonutSlice[];
   /** Names the chart for screen readers */
   "aria-label": string;
   /** Shown in the middle. Defaults to the total. */
   center?: ReactNode;
+  /** The words under the number in the middle */
   centerLabel?: string;
+  /** Turns a value into words, such as "$2,140" */
   formatValue?: (v: number) => string;
   /** Slices after this many are added up as "Other". At most 8, one per chart colour. */
   maxSlices?: number;

@@ -13,6 +13,7 @@ import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
 export interface NumberFieldProps
   extends RACNumberFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
+  /** How big it is */
   size?: Size;
   /** Shows − and + buttons, for small counts such as sets. Leave off for money. Arrow keys always work. */
   showSteppers?: boolean;

@@ -18,15 +18,19 @@ export interface CommandMenuProps<T extends object> extends Pick<
   MenuProps<T>,
   "items" | "children" | "dependencies"
 > {
-  onAction?: (id: Key) => void;
+  /** Gets the `id` of the item that was picked */
+  onAction?: (key: Key) => void;
   /** What it's for, such as "Search Longplay" */
   "aria-label": string;
+  /** Whether it is open. Update it in `onOpenChange`. */
   isOpen: boolean;
+  /** Tells you when it opens or closes */
   onOpenChange: (isOpen: boolean) => void;
   /** What is typed */
-  search: string;
+  inputValue: string;
   /** Change the items to what matches: the menu doesn't filter by itself, so results from a server can be in it */
-  onSearchChange: (search: string) => void;
+  onInputChange: (inputValue: string) => void;
+  /** A hint in the empty field, such as an example. Not a label. */
   placeholder?: string;
   className?: string;
   ref?: Ref<HTMLElement>;
@@ -38,7 +42,7 @@ export interface CommandMenuProps<T extends object> extends Pick<
  * `onAction`; it closes after one is picked. For a few actions beside a button use `Menu`.
  *
  * @example
- * <CommandMenu aria-label="Search" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} search="" onSearchChange={(text) => console.log(text)}>
+ * <CommandMenu aria-label="Search" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} inputValue="" onInputChange={(text) => console.log(text)}>
  *   <MenuSection title="Go to">
  *     <MenuItem id="inbox" href="/inbox">Inbox</MenuItem>
  *   </MenuSection>
@@ -48,8 +52,8 @@ export function CommandMenu<T extends object>({
   "aria-label": label,
   isOpen,
   onOpenChange,
-  search,
-  onSearchChange,
+  inputValue,
+  onInputChange,
   placeholder = label,
   items,
   children,
@@ -68,7 +72,7 @@ export function CommandMenu<T extends object>({
       ref={ref}
       className={cx("ct-command-menu", className)}
     >
-      <Autocomplete inputValue={search} onInputChange={onSearchChange}>
+      <Autocomplete inputValue={inputValue} onInputChange={onInputChange}>
         <SearchField aria-label={label} autoFocus className="ct-command-menu__search">
           <Search size={18} aria-hidden="true" />
           <Input
@@ -81,9 +85,9 @@ export function CommandMenu<T extends object>({
           aria-label={label}
           className="ct-menu__list ct-command-menu__list"
           dependencies={dependencies}
-          onAction={(id) => {
+          onAction={(key) => {
             onOpenChange(false);
-            onAction?.(id);
+            onAction?.(key);
           }}
           renderEmptyState={() => (
             <span className="ct-menu__empty">{strings.noMatches}</span>

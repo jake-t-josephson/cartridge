@@ -30,7 +30,9 @@ export interface UIProviderProps {
   locale?: string;
   /** Your router's navigate function */
   navigate?: (path: string, options?: unknown) => void;
+  /** Your router's function that turns an address into a link */
   useHref?: (href: string) => string;
+  /** `system` follows the device */
   theme?: Theme;
   /** `touch` makes controls bigger, `compact` smaller */
   density?: Density;
@@ -53,6 +55,7 @@ interface CartridgeStrings {
   noMatches: string;
   createLabel: string;
   selectedLabel: string;
+  pickedLabel: string;
   addLabel: string;
   doneLabel: string;
   moreLabel: string;
@@ -71,6 +74,7 @@ const defaultStrings: CartridgeStrings = {
   noMatches: "Nothing matches",
   createLabel: "Create",
   selectedLabel: "selected",
+  pickedLabel: "Picked",
   addLabel: "Add on",
   doneLabel: "Done",
   moreLabel: "more on",

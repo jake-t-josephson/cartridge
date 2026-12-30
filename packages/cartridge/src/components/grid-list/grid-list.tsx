@@ -4,6 +4,7 @@ import {
   type Selection,
   Collection,
   GridListHeader,
+  GridListLoadMoreItem,
   GridListItem as RACGridListItem,
   GridListSection as RACGridListSection,
   type GridListSectionProps as RACGridListSectionProps,
@@ -13,6 +14,13 @@ import {
 } from "react-aria-components";
 import { useState, type ComponentProps, type ReactNode, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import {
+  LongList,
+  MoreSpinner,
+  Rows,
+  type LoadMoreProps,
+  type LongListProps,
+} from "../../utils/long-list";
 import { useHold } from "../../utils/use-hold";
 import type { Size } from "../../vocabulary";
 import { Checkbox } from "../checkbox/checkbox";
@@ -21,6 +29,8 @@ import { Check, GripVertical, Image } from "lucide-react";
 export interface GridListProps<T extends object>
   extends
     Omit<RACGridListProps<T>, "orientation" | "layout">,
+    LongListProps,
+    LoadMoreProps,
     RefAttributes<HTMLDivElement> {
   /**
    * `stack` is rows. The rest sit side by side, and each item takes an `image`: `cards` for
@@ -40,6 +50,7 @@ export interface GridListProps<T extends object>
  * A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;
  * for columns use `Table`. When picking a row shows it beside the list, set
  * `selectionMode="single" selectionBehavior="replace"`: the row is tinted, without a tick.
+ * For hundreds of rows set `isVirtualized`, and for rows that arrive in parts `onLoadMore`.
  *
  * @example
  * <GridList aria-label="Rules" selectionMode="multiple" items={[{ id: "1", name: "Coffee" }, { id: "2", name: "Rent" }]}>
@@ -77,15 +88,34 @@ export interface GridListProps<T extends object>
  *   <GridListItem id="daily" textValue="The Daily" image="/covers/daily.jpg" href="/podcasts/daily" />
  *   <GridListItem id="local" image={null} href="/podcasts/local">Local News</GridListItem>
  * </GridList>
+ *
+ * @example
+ * <GridList
+ *   aria-label="All transactions"
+ *   isDivided
+ *   size="sm"
+ *   isVirtualized
+ *   items={Array.from({ length: 2000 }, (_, i) => ({ id: i, name: `Transaction ${i + 1}` }))}
+ *   onLoadMore={() => console.log("Get the next ones")}
+ * >
+ *   {(row) => <GridListItem textValue={row.name}>{row.name}</GridListItem>}
+ * </GridList>
  */
 export function GridList<T extends object>({
   layout = "stack",
   isDivided,
   size = "md",
   allowsHoldToSelect,
+  isVirtualized,
+  onLoadMore,
+  isPending,
   className,
+  items,
+  dependencies,
+  children,
   ...props
 }: GridListProps<T>) {
+  const isLong = isVirtualized && layout === "stack";
   const [ownKeys, setOwnKeys] = useState<Selection>(
     () => new Set(props.defaultSelectedKeys),
   );
@@ -102,9 +132,10 @@ export function GridList<T extends object>({
       : undefined,
   );
   const isPicking = keys === "all" || [...keys].length > 0;
-  return (
+  const list = (
     <RACGridList
       data-divided={isDivided || undefined}
+      data-virtualized={isLong || undefined}
       data-size={size}
       {...props}
       layout={layout === "stack" ? "stack" : "grid"}
@@ -117,7 +148,27 @@ export function GridList<T extends object>({
         "data-hold": isPicking ? "picking" : "ready",
       })}
       className={composeRenderProps(className, (cls) => cx("ct-grid-list", cls))}
-    />
+    >
+      <Rows items={items} dependencies={dependencies}>
+        {children}
+      </Rows>
+      {(onLoadMore || isPending) && (
+        <GridListLoadMoreItem onLoadMore={onLoadMore} isLoading={isPending}>
+          <MoreSpinner />
+        </GridListLoadMoreItem>
+      )}
+    </RACGridList>
+  );
+  return (
+    <LongList
+      isOn={isLong}
+      rowHeight={size === "sm" ? 41 : 56}
+      headingHeight={34}
+      gap={isDivided ? 0 : 4}
+      padding={isDivided ? 0 : 8}
+    >
+      {list}
+    </LongList>
   );
 }
 
@@ -234,6 +285,7 @@ export function GridListCell({ width = "md", className, ...props }: GridListCell
 
 export interface GridListSectionProps<T extends object>
   extends RACGridListSectionProps<T>, RefAttributes<HTMLDivElement> {
+  /** Heading of the group */
   title?: ReactNode;
   /** On the right of the title, such as a total */
   detail?: ReactNode;

@@ -1,13 +1,20 @@
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cx } from "../../utils/cx";
 import { Button } from "../button";
 
-export interface PaginationProps extends Omit<ComponentProps<"nav">, "onChange"> {
+export interface PaginationProps extends Omit<
+  ComponentProps<"nav">,
+  "onChange" | "defaultValue"
+> {
   /** The current page, counting from 1 */
-  page: number;
+  value?: number;
+  /** The first page shown, when you don't hold `value` yourself */
+  defaultValue?: number;
+  /** Gets the page to show */
+  onChange?: (value: number) => void;
+  /** How many pages there are */
   totalPages: number;
-  onChange: (page: number) => void;
   /** Most page numbers to show at once, at least 5 */
   maxPages?: number;
 }
@@ -32,19 +39,27 @@ export function pageRange(
 }
 
 /**
- * Moves through numbered pages of results. You hold `page` and update it in `onChange`.
+ * Moves through numbered pages of results. For a list that grows as people scroll, give
+ * `GridList` an `onLoadMore` instead.
  *
  * @example
- * <Pagination page={3} totalPages={12} onChange={(page) => console.log(page)} />
+ * <Pagination defaultValue={3} totalPages={12} onChange={(page) => console.log(page)} />
  */
 export function Pagination({
-  page,
+  value,
+  defaultValue = 1,
   totalPages,
   onChange,
   maxPages = 7,
   className,
   ...props
 }: PaginationProps) {
+  const [ownPage, setOwnPage] = useState(defaultValue);
+  const page = value ?? ownPage;
+  const goTo = (next: number) => {
+    setOwnPage(next);
+    onChange?.(next);
+  };
   return (
     <nav aria-label="Pagination" {...props} className={cx("ct-pagination", className)}>
       <Button
@@ -53,7 +68,7 @@ export function Pagination({
         aria-label="Previous page"
         isDisabled={page <= 1}
         onPress={() => {
-          onChange(page - 1);
+          goTo(page - 1);
         }}
       >
         <ChevronLeft size={16} aria-hidden="true" />
@@ -71,7 +86,7 @@ export function Pagination({
             aria-label={`Page ${p}`}
             aria-current={p === page ? "page" : undefined}
             onPress={() => {
-              onChange(p);
+              goTo(p);
             }}
           >
             {p}
@@ -84,7 +99,7 @@ export function Pagination({
         aria-label="Next page"
         isDisabled={page >= totalPages}
         onPress={() => {
-          onChange(page + 1);
+          goTo(page + 1);
         }}
       >
         <ChevronRight size={16} aria-hidden="true" />

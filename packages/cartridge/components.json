@@ -23,13 +23,13 @@
         "name": "useHref",
         "type": "(href: string) => string",
         "isRequired": false,
-        "description": ""
+        "description": "Your router's function that turns an address into a link"
       },
       {
         "name": "theme",
         "type": "\"light\" | \"dark\" | \"system\"",
         "isRequired": false,
-        "description": "",
+        "description": "`system` follows the device",
         "default": "system"
       },
       {
@@ -136,7 +136,7 @@
         "name": "title",
         "type": "ReactNode",
         "isRequired": false,
-        "description": ""
+        "description": "The message in a few words. The children say more."
       },
       {
         "name": "onDismiss",
@@ -150,16 +150,10 @@
     "name": "AlertDialog",
     "group": "alert-dialog",
     "from": "@longplay/cartridge",
-    "description": "Asks before doing one thing that matters. It runs `onConfirm` once, waits for it,\nand closes only if it worked. For forms or anything longer, use `Dialog`.",
-    "example": "<AlertDialog\n  trigger={<Button variant=\"outline\" tone=\"danger\">Delete</Button>}\n  title=\"Delete this budget?\"\n  description=\"This can't be undone.\"\n  confirmLabel=\"Delete\"\n  tone=\"danger\"\n  onConfirm={async () => { await Promise.resolve(); }}\n/>",
+    "description": "Asks before doing one thing that matters. It runs `onConfirm` once, waits for it,\nand closes only if it worked. Open it like a `Dialog`: in a `DialogTrigger`, or with\n`isOpen`. For forms or anything longer, use `Dialog`.",
+    "example": "<DialogTrigger>\n  <Button variant=\"outline\" tone=\"danger\">Delete</Button>\n  <AlertDialog\n    title=\"Delete this budget?\"\n    description=\"This can't be undone.\"\n    confirmLabel=\"Delete\"\n    tone=\"danger\"\n    onConfirm={async () => { await Promise.resolve(); }}\n  />\n</DialogTrigger>",
     "moreExamples": [],
     "props": [
-      {
-        "name": "trigger",
-        "type": "ReactNode",
-        "isRequired": false,
-        "description": "The button that opens it. Leave out when you control `isOpen`."
-      },
       {
         "name": "title",
         "type": "ReactNode",
@@ -183,7 +177,7 @@
         "name": "cancelLabel",
         "type": "string",
         "isRequired": false,
-        "description": "",
+        "description": "Names the button that closes it without doing anything",
         "default": "Cancel"
       },
       {
@@ -203,7 +197,7 @@
         "name": "onCancel",
         "type": "() => void",
         "isRequired": false,
-        "description": ""
+        "description": "Runs when it closes without the action: Cancel or Escape"
       },
       {
         "name": "isOpen",
@@ -366,7 +360,7 @@
         "name": "src",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "Address of the picture. Without one it shows `fallback`."
       },
       {
         "name": "alt",
@@ -411,7 +405,7 @@
         "name": "size",
         "type": "\"sm\" | \"md\"",
         "isRequired": false,
-        "description": "",
+        "description": "`sm` fits in a line of small text",
         "default": "md"
       },
       {
@@ -550,7 +544,7 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
       },
       {
@@ -633,20 +627,20 @@
         "name": "allowsMultiple",
         "type": "boolean",
         "isRequired": false,
-        "description": ""
+        "description": "Lets people choose several files at once"
       },
       {
         "name": "variant",
         "type": "\"solid\" | \"outline\" | \"ghost\" | \"link\"",
         "isRequired": false,
-        "description": "",
+        "description": "How strong it looks",
         "default": "outline"
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": ""
+        "description": "How big it is"
       },
       {
         "name": "isPending",
@@ -658,7 +652,7 @@
         "name": "isDisabled",
         "type": "boolean",
         "isRequired": false,
-        "description": ""
+        "description": "Can't be pressed"
       }
     ]
   },
@@ -681,7 +675,7 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
       },
       {
@@ -752,7 +746,7 @@
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": "",
+        "description": "Side by side, or one under the other",
         "default": "horizontal"
       },
       {
@@ -874,12 +868,6 @@
         "description": "Whether the row or its first focusable child element should be focused when navigating\nto the row. Defaults to 'row'."
       },
       {
-        "name": "allowsArrowNavigation",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the row should support arrow key navigation even when the containing collection uses\ntab keyboard navigation. Allows users to navigate between rows with arrow keys while\nfocus is on an interactive child element within the row."
-      },
-      {
         "name": "href",
         "type": "string",
         "isRequired": false,
@@ -929,13 +917,13 @@
         "name": "id",
         "type": "string",
         "isRequired": true,
-        "description": ""
+        "description": "What `onMove` gives you as `column`"
       },
       {
         "name": "title",
         "type": "ReactNode",
         "isRequired": true,
-        "description": ""
+        "description": "Heading of the column"
       },
       {
         "name": "detail",
@@ -968,14 +956,14 @@
     "group": "command-menu",
     "from": "@longplay/cartridge",
     "description": "Finds anything and goes there, from the keyboard: a search box over a list of places and\nactions. Open it with ⌘K. Fill it with `MenuItem`s in `MenuSection`s, with an `href` or an\n`onAction`; it closes after one is picked. For a few actions beside a button use `Menu`.",
-    "example": "<CommandMenu aria-label=\"Search\" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} search=\"\" onSearchChange={(text) => console.log(text)}>\n  <MenuSection title=\"Go to\">\n    <MenuItem id=\"inbox\" href=\"/inbox\">Inbox</MenuItem>\n  </MenuSection>\n</CommandMenu>",
+    "example": "<CommandMenu aria-label=\"Search\" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} inputValue=\"\" onInputChange={(text) => console.log(text)}>\n  <MenuSection title=\"Go to\">\n    <MenuItem id=\"inbox\" href=\"/inbox\">Inbox</MenuItem>\n  </MenuSection>\n</CommandMenu>",
     "moreExamples": [],
     "props": [
       {
         "name": "onAction",
-        "type": "(id: Key) => void",
+        "type": "(key: Key) => void",
         "isRequired": false,
-        "description": ""
+        "description": "Gets the `id` of the item that was picked"
       },
       {
         "name": "aria-label",
@@ -987,23 +975,23 @@
         "name": "isOpen",
         "type": "boolean",
         "isRequired": true,
-        "description": ""
+        "description": "Whether it is open. Update it in `onOpenChange`."
       },
       {
         "name": "onOpenChange",
         "type": "(isOpen: boolean) => void",
         "isRequired": true,
-        "description": ""
+        "description": "Tells you when it opens or closes"
       },
       {
-        "name": "search",
+        "name": "inputValue",
         "type": "string",
         "isRequired": true,
         "description": "What is typed"
       },
       {
-        "name": "onSearchChange",
-        "type": "(search: string) => void",
+        "name": "onInputChange",
+        "type": "(inputValue: string) => void",
         "isRequired": true,
         "description": "Change the items to what matches: the menu doesn't filter by itself, so results from a server can be in it"
       },
@@ -1011,7 +999,7 @@
         "name": "placeholder",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "A hint in the empty field, such as an example. Not a label."
       },
       {
         "name": "items",
@@ -1052,7 +1040,7 @@
         "name": "placeholder",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "A hint in the empty field, such as an example. Not a label."
       },
       {
         "name": "onSubmit",
@@ -1183,7 +1171,7 @@
         "name": "errorMessage",
         "type": "ReactNode",
         "isRequired": false,
-        "description": ""
+        "description": "What to fix. Shown only while it is invalid, so set `isInvalid` too."
       },
       {
         "name": "visibleDuration",
@@ -1199,7 +1187,7 @@
       },
       {
         "name": "defaultValue",
-        "type": "T",
+        "type": "DateValue",
         "isRequired": false,
         "description": "The default value (uncontrolled)."
       },
@@ -1225,7 +1213,7 @@
       },
       {
         "name": "value",
-        "type": "T",
+        "type": "DateValue",
         "isRequired": false,
         "description": "The current value (controlled)."
       },
@@ -1332,7 +1320,7 @@
         "name": "title",
         "type": "ReactNode",
         "isRequired": false,
-        "description": ""
+        "description": "The heading. On a `Page` it is also the name of the page."
       },
       {
         "name": "description",
@@ -1561,40 +1549,30 @@
     "name": "ComboBox",
     "group": "combo-box",
     "from": "@longplay/cartridge",
-    "description": "Pick from a long list by typing to filter it. Pass `defaultItems` to have it filter for\nyou, or `items` to filter yourself. For a handful of options use `Select`.",
+    "description": "Pick from a long list by typing to filter it. Pass `defaultItems` to have it filter for\nyou, or `items` to filter yourself. `selectionMode=\"multiple\"` picks several, shown as tags,\nand gives an array. For a handful of options use `Select`.",
     "example": "<ComboBox label=\"Merchant\" defaultItems={[{ id: \"1\", name: \"Coffee Bar\" }]}>\n  {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}\n</ComboBox>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<ComboBox\n  label=\"Merchants\"\n  selectionMode=\"multiple\"\n  defaultValue={[\"1\"]}\n  defaultItems={[{ id: \"1\", name: \"Coffee Bar\" }, { id: \"2\", name: \"Book Store\" }]}\n  onChange={(ids) => console.log(ids)}\n>\n  {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}\n</ComboBox>"
+    ],
     "props": [
       {
         "name": "placeholder",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "A hint in the empty field, such as an example. Not a label."
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
-      },
-      {
-        "name": "defaultValue",
-        "type": "Key",
-        "isRequired": false,
-        "description": "The default value (uncontrolled)."
       },
       {
         "name": "autoFocus",
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the element should receive focus on render."
-      },
-      {
-        "name": "onChange",
-        "type": "(value: Key | null) => void",
-        "isRequired": false,
-        "description": "Handler that is called when the value changes."
       },
       {
         "name": "onOpenChange",
@@ -1615,12 +1593,6 @@
         "description": "The name of the input element, used when submitting an HTML form. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdefname)."
       },
       {
-        "name": "value",
-        "type": "Key",
-        "isRequired": false,
-        "description": "The current value (controlled)."
-      },
-      {
         "name": "disabledKeys",
         "type": "Iterable<Key>",
         "isRequired": false,
@@ -1631,19 +1603,6 @@
         "type": "Iterable<T>",
         "isRequired": false,
         "description": "The list of ComboBox items (controlled)."
-      },
-      {
-        "name": "selectionMode",
-        "type": "\"single\"",
-        "isRequired": false,
-        "description": "Whether single or multiple selection is enabled.",
-        "default": "single"
-      },
-      {
-        "name": "onSelectionChange",
-        "type": "(key: Key | null) => void",
-        "isRequired": false,
-        "description": "Handler that is called when the selection changes."
       },
       {
         "name": "shouldFocusWrap",
@@ -1678,7 +1637,7 @@
       },
       {
         "name": "validate",
-        "type": "(value: ComboBoxValidationValue<\"single\">) => ValidationError | true | null | undefined",
+        "type": "(value: ComboBoxValidationValue<M>) => ValidationError | true | null | undefined",
         "isRequired": false,
         "description": "A function that returns an error message if a given value is invalid.\nValidation errors are displayed to the user when the form is submitted\nif `validationBehavior=\"native\"`. For realtime validation, use the `isInvalid`\nprop instead."
       },
@@ -1687,18 +1646,6 @@
         "type": "Iterable<T>",
         "isRequired": false,
         "description": "The list of ComboBox items (uncontrolled)."
-      },
-      {
-        "name": "selectedKey",
-        "type": "Key",
-        "isRequired": false,
-        "description": "The currently selected key in the collection (controlled)."
-      },
-      {
-        "name": "defaultSelectedKey",
-        "type": "Key",
-        "isRequired": false,
-        "description": "The initial selected key in the collection (uncontrolled)."
       },
       {
         "name": "inputValue",
@@ -1751,6 +1698,31 @@
         "description": "Whether the combo box allows the menu to be open when the collection is empty."
       },
       {
+        "name": "selectionMode",
+        "type": "\"single\" | \"multiple\"",
+        "isRequired": false,
+        "description": "`multiple` picks several, and `value` is then an array",
+        "default": "single"
+      },
+      {
+        "name": "value",
+        "type": "M extends \"multiple\" ? readonly Key[] : Key | null",
+        "isRequired": false,
+        "description": "The `id` of what is picked, or null. With `multiple`, an array of them."
+      },
+      {
+        "name": "defaultValue",
+        "type": "M extends \"multiple\" ? readonly Key[] : Key | null",
+        "isRequired": false,
+        "description": "What is picked at first, when you don't hold `value` yourself"
+      },
+      {
+        "name": "onChange",
+        "type": "(value: M extends \"multiple\" ? Key[] : Key | null) => void",
+        "isRequired": false,
+        "description": "Gets the `id` that was picked, or null. With `multiple`, an array of all of them."
+      },
+      {
         "name": "label",
         "type": "ReactNode",
         "isRequired": false,
@@ -1767,6 +1739,12 @@
         "type": "ReactNode",
         "isRequired": false,
         "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
+      },
+      {
+        "name": "dependencies",
+        "type": "readonly any[]",
+        "isRequired": false,
+        "description": "Values that should invalidate the item cache when using dynamic collections."
       }
     ]
   },
@@ -1867,12 +1845,12 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
       },
       {
         "name": "defaultValue",
-        "type": "T",
+        "type": "DateValue",
         "isRequired": false,
         "description": "The default value (uncontrolled)."
       },
@@ -1920,7 +1898,7 @@
       },
       {
         "name": "value",
-        "type": "T",
+        "type": "DateValue",
         "isRequired": false,
         "description": "The current value (controlled)."
       },
@@ -1986,7 +1964,7 @@
       },
       {
         "name": "placeholderValue",
-        "type": "T",
+        "type": "DateValue",
         "isRequired": false,
         "description": "A placeholder date that influences the format of the placeholder shown when no value is\nselected. Defaults to today's date at midnight."
       },
@@ -2061,7 +2039,7 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
       },
       {
@@ -2168,7 +2146,7 @@
       },
       {
         "name": "placeholderValue",
-        "type": "T",
+        "type": "DateValue",
         "isRequired": false,
         "description": "A placeholder date that influences the format of the placeholder shown when no value is\nselected. Defaults to today's date at midnight."
       },
@@ -2263,7 +2241,7 @@
         "name": "items",
         "type": "{ label: ReactNode; value: ReactNode }[]",
         "isRequired": true,
-        "description": ""
+        "description": "Each fact: its `label`, and its `value`"
       },
       {
         "name": "isEditable",
@@ -2384,12 +2362,6 @@
         "default": "dialog"
       },
       {
-        "name": "isEntering",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the dialog is currently performing an entry animation. Focus is not moved into the\ndialog until the animation completes, since moving the screen reader cursor may cause scrolling\nthat interrupts the animation."
-      },
-      {
         "name": "isOpen",
         "type": "boolean",
         "isRequired": false,
@@ -2440,7 +2412,7 @@
         "name": "cancelLabel",
         "type": "string",
         "isRequired": false,
-        "description": "",
+        "description": "Names the button that closes it without doing anything",
         "default": "Cancel"
       },
       {
@@ -2516,12 +2488,6 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Colour stripe along the top."
-      },
-      {
-        "name": "isEntering",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the dialog is currently performing an entry animation. Focus is not moved into the\ndialog until the animation completes, since moving the screen reader cursor may cause scrolling\nthat interrupts the animation."
       }
     ]
   },
@@ -2682,14 +2648,15 @@
     "name": "GridList",
     "group": "grid-list",
     "from": "@longplay/cartridge",
-    "description": "A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;\nfor columns use `Table`. When picking a row shows it beside the list, set\n`selectionMode=\"single\" selectionBehavior=\"replace\"`: the row is tinted, without a tick.",
+    "description": "A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;\nfor columns use `Table`. When picking a row shows it beside the list, set\n`selectionMode=\"single\" selectionBehavior=\"replace\"`: the row is tinted, without a tick.\nFor hundreds of rows set `isVirtualized`, and for rows that arrive in parts `onLoadMore`.",
     "example": "<GridList aria-label=\"Rules\" selectionMode=\"multiple\" items={[{ id: \"1\", name: \"Coffee\" }, { id: \"2\", name: \"Rent\" }]}>\n  {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}\n</GridList>",
     "moreExamples": [
       "<GridList aria-label=\"Transactions\" isDivided size=\"sm\">\n  <GridListSection title=\"Yesterday\" detail=\"−$82.45\">\n    <GridListItem textValue=\"Trader Joe's\" onAction={() => {}}>Trader Joe's</GridListItem>\n  </GridListSection>\n</GridList>",
       "<GridList aria-label=\"Transactions\" isDivided size=\"sm\" allowsHoldToSelect onSelectionChange={(keys) => console.log(keys)}>\n  <GridListItem id=\"1\" onAction={() => {}}>Coffee Shop</GridListItem>\n  <GridListItem id=\"2\" onAction={() => {}}>Book Store</GridListItem>\n</GridList>",
       "<GridList aria-label=\"Books\" layout=\"cards\">\n  <GridListItem id=\"dune\" image={null} href=\"/books/dune\">Dune</GridListItem>\n  <GridListItem id=\"emma\" image={null} href=\"/books/emma\">Emma</GridListItem>\n</GridList>",
       "<GridList aria-label=\"Bills\" layout=\"cards\" size=\"sm\">\n  <GridListItem id=\"rent\" onAction={() => {}}>Rent</GridListItem>\n  <GridListItem id=\"water\" onAction={() => {}}>Water</GridListItem>\n  <GridListItem id=\"phone\" onAction={() => {}}>Phone</GridListItem>\n</GridList>",
-      "<GridList aria-label=\"Podcasts\" layout=\"covers\">\n  <GridListItem id=\"daily\" textValue=\"The Daily\" image=\"/covers/daily.jpg\" href=\"/podcasts/daily\" />\n  <GridListItem id=\"local\" image={null} href=\"/podcasts/local\">Local News</GridListItem>\n</GridList>"
+      "<GridList aria-label=\"Podcasts\" layout=\"covers\">\n  <GridListItem id=\"daily\" textValue=\"The Daily\" image=\"/covers/daily.jpg\" href=\"/podcasts/daily\" />\n  <GridListItem id=\"local\" image={null} href=\"/podcasts/local\">Local News</GridListItem>\n</GridList>",
+      "<GridList\n  aria-label=\"All transactions\"\n  isDivided\n  size=\"sm\"\n  isVirtualized\n  items={Array.from({ length: 2000 }, (_, i) => ({ id: i, name: `Transaction ${i + 1}` }))}\n  onLoadMore={() => console.log(\"Get the next ones\")}\n>\n  {(row) => <GridListItem textValue={row.name}>{row.name}</GridListItem>}\n</GridList>"
     ],
     "props": [
       {
@@ -2830,6 +2797,24 @@
         "type": "(props: GridListRenderProps) => ReactNode",
         "isRequired": false,
         "description": "Provides content to display when there are no items in the list."
+      },
+      {
+        "name": "isVirtualized",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The\nbrowser's own search doesn't find the rest, so offer a `SearchField`."
+      },
+      {
+        "name": "onLoadMore",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Gets the next rows as people near the end. Leave it out when there are no more."
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Shows a spinner after the last row while more are on their way"
       }
     ]
   },
@@ -2903,12 +2888,6 @@
         "description": "Whether the row or its first focusable child element should be focused when navigating\nto the row. Defaults to 'row'."
       },
       {
-        "name": "allowsArrowNavigation",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the row should support arrow key navigation even when the containing collection uses\ntab keyboard navigation. Allows users to navigate between rows with arrow keys while\nfocus is on an interactive child element within the row."
-      },
-      {
         "name": "href",
         "type": "string",
         "isRequired": false,
@@ -2958,7 +2937,7 @@
         "name": "title",
         "type": "ReactNode",
         "isRequired": false,
-        "description": ""
+        "description": "Heading of the group"
       },
       {
         "name": "detail",
@@ -2968,7 +2947,7 @@
       },
       {
         "name": "value",
-        "type": "T",
+        "type": "object",
         "isRequired": false,
         "description": "The object value that this section represents. When using dynamic collections, this is set\nautomatically."
       },
@@ -3255,6 +3234,24 @@
         "type": "(props: ListBoxRenderProps) => ReactNode",
         "isRequired": false,
         "description": "Provides content to display when there are no items in the list."
+      },
+      {
+        "name": "isVirtualized",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The\nbrowser's own search doesn't find the rest, so offer a `SearchField`."
+      },
+      {
+        "name": "onLoadMore",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Gets the next rows as people near the end. Leave it out when there are no more."
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Shows a spinner after the last row while more are on their way"
       }
     ]
   },
@@ -3340,11 +3337,11 @@
         "name": "title",
         "type": "ReactNode",
         "isRequired": false,
-        "description": ""
+        "description": "Heading of the group"
       },
       {
         "name": "value",
-        "type": "T",
+        "type": "object",
         "isRequired": false,
         "description": "The object value that this section represents. When using dynamic collections, this is set\nautomatically."
       },
@@ -3751,7 +3748,7 @@
         "name": "title",
         "type": "ReactNode",
         "isRequired": false,
-        "description": ""
+        "description": "Heading of the group"
       },
       {
         "name": "shouldCloseOnSelect",
@@ -3761,7 +3758,7 @@
       },
       {
         "name": "value",
-        "type": "T",
+        "type": "object",
         "isRequired": false,
         "description": "The object value that this section represents. When using dynamic collections, this is set\nautomatically."
       },
@@ -3855,7 +3852,7 @@
         "name": "label",
         "type": "ReactNode",
         "isRequired": true,
-        "description": ""
+        "description": "The word in the bar that opens it"
       },
       {
         "name": "children",
@@ -3930,7 +3927,7 @@
         "name": "showValue",
         "type": "boolean",
         "isRequired": false,
-        "description": "",
+        "description": "Shows the value beside the label",
         "default": "true"
       },
       {
@@ -4108,7 +4105,7 @@
         "name": "defaultOpen",
         "type": "boolean",
         "isRequired": false,
-        "description": "",
+        "description": "Open at first, such as the group of the current page",
         "default": "false"
       }
     ]
@@ -4136,7 +4133,7 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
       },
       {
@@ -4328,7 +4325,7 @@
         "name": "title",
         "type": "ReactNode",
         "isRequired": false,
-        "description": ""
+        "description": "The heading. On a `Page` it is also the name of the page."
       },
       {
         "name": "description",
@@ -4348,27 +4345,34 @@
     "name": "Pagination",
     "group": "pagination",
     "from": "@longplay/cartridge",
-    "description": "Moves through numbered pages of results. You hold `page` and update it in `onChange`.",
-    "example": "<Pagination page={3} totalPages={12} onChange={(page) => console.log(page)} />",
+    "description": "Moves through numbered pages of results. For a list that grows as people scroll, give\n`GridList` an `onLoadMore` instead.",
+    "example": "<Pagination defaultValue={3} totalPages={12} onChange={(page) => console.log(page)} />",
     "moreExamples": [],
     "props": [
       {
-        "name": "page",
+        "name": "value",
         "type": "number",
-        "isRequired": true,
+        "isRequired": false,
         "description": "The current page, counting from 1"
+      },
+      {
+        "name": "defaultValue",
+        "type": "number",
+        "isRequired": false,
+        "description": "The first page shown, when you don't hold `value` yourself",
+        "default": "1"
+      },
+      {
+        "name": "onChange",
+        "type": "(value: number) => void",
+        "isRequired": false,
+        "description": "Gets the page to show"
       },
       {
         "name": "totalPages",
         "type": "number",
         "isRequired": true,
-        "description": ""
-      },
-      {
-        "name": "onChange",
-        "type": "(page: number) => void",
-        "isRequired": true,
-        "description": ""
+        "description": "How many pages there are"
       },
       {
         "name": "maxPages",
@@ -4438,23 +4442,10 @@
         "description": "When user interacts with the argument element outside of the popover ref,\nreturn true if onClose should be called. This gives you a chance to filter\nout interaction with elements that should not dismiss the popover.\nBy default, onClose will always be called on interaction outside the popover ref."
       },
       {
-        "name": "isEntering",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the popover is currently performing an entry animation."
-      },
-      {
         "name": "trigger",
         "type": "string",
         "isRequired": false,
         "description": "The name of the component that triggered the popover. This is reflected on the element\nas the `data-trigger` attribute, and can be used to provide specific\nstyles for the popover depending on which element triggered it."
-      },
-      {
-        "name": "containerPadding",
-        "type": "number",
-        "isRequired": false,
-        "description": "The placement padding that should be applied between the element and its\nsurrounding container.",
-        "default": "12"
       },
       {
         "name": "offset",
@@ -4484,66 +4475,16 @@
         "description": "The ref for the element which the popover positions itself with respect to.\n\nWhen used within a trigger component such as DialogTrigger, MenuTrigger, Select, etc.,\nthis is set automatically. It is only required when used standalone."
       },
       {
-        "name": "boundaryElement",
-        "type": "Element",
-        "isRequired": false,
-        "description": "Element that that serves as the positioning boundary."
-      },
-      {
-        "name": "arrowRef",
-        "type": "RefObject<Element | null>",
-        "isRequired": false,
-        "description": "A ref for the popover arrow element."
-      },
-      {
-        "name": "scrollRef",
-        "type": "RefObject<Element | null>",
-        "isRequired": false,
-        "description": "A ref for the scrollable region within the overlay."
-      },
-      {
-        "name": "shouldUpdatePosition",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the overlay should update its position automatically.",
-        "default": "true"
-      },
-      {
         "name": "maxHeight",
         "type": "number",
         "isRequired": false,
         "description": "The maxHeight specified for the overlay element.\nBy default, it will take all space up to the current viewport height."
       },
       {
-        "name": "arrowBoundaryOffset",
-        "type": "number",
-        "isRequired": false,
-        "description": "The minimum distance the arrow's edge should be from the edge of the overlay element.",
-        "default": "0"
-      },
-      {
-        "name": "getTargetRect",
-        "type": "(target: Element) => DOMRect | null | undefined",
-        "isRequired": false,
-        "description": "Overrides the target element's bounding rectangle. Useful for positioning relative to\na specific point such as the mouse cursor (e.g. context menus) or text selection."
-      },
-      {
         "name": "isNonModal",
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the popover is non-modal, i.e. elements outside the popover may be\ninteracted with by assistive technologies.\n\nMost popovers should not use this option as it may negatively impact the screen\nreader experience. Only use with components such as combobox, which are designed\nto handle this situation carefully."
-      },
-      {
-        "name": "isExiting",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the popover is currently performing an exit animation."
-      },
-      {
-        "name": "shouldSkipAnimation",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the popover should appear and disappear without an entry or exit animation. This is\nused by components such as PreviewTrigger to skip animations when quickly swapping between\noverlays."
       }
     ]
   },
@@ -4574,14 +4515,14 @@
         "name": "showValue",
         "type": "boolean",
         "isRequired": false,
-        "description": "",
+        "description": "Shows the value beside the label",
         "default": "true"
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
       },
       {
@@ -4655,13 +4596,13 @@
         "name": "value",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "What is picked. Update it in `onChange`."
       },
       {
         "name": "defaultValue",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "What is picked at first, when you don't hold `value` yourself"
       },
       {
         "name": "onChange",
@@ -4813,20 +4754,165 @@
         "name": "orientation",
         "type": "\"both\" | \"horizontal\" | \"vertical\"",
         "isRequired": false,
-        "description": "",
+        "description": "Which way it scrolls",
         "default": "vertical"
       },
       {
         "name": "maxHeight",
         "type": "string | number",
         "isRequired": false,
-        "description": ""
+        "description": "It scrolls when the content is taller than this"
       },
       {
         "name": "maxWidth",
         "type": "string | number",
         "isRequired": false,
-        "description": ""
+        "description": "It scrolls when the content is wider than this"
+      }
+    ]
+  },
+  {
+    "name": "TimeField",
+    "group": "time-field",
+    "from": "@longplay/cartridge",
+    "description": "Type a time of day. It follows the locale, so 3:30 PM or 15:30; set `hourCycle` to choose.\nTimes come from `@internationalized/date`: `parseTime(\"15:30\")` makes one, and `toString()`\ngives \"15:30:00\" back. For a day use `DatePicker`, which also takes a time with\n`granularity=\"minute\"`.",
+    "example": "<TimeField label=\"Starts\" onChange={(time) => console.log(time?.toString())} />",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "How big the field is",
+        "default": "md"
+      },
+      {
+        "name": "defaultValue",
+        "type": "TimeValue",
+        "isRequired": false,
+        "description": "The default value (uncontrolled)."
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the element should receive focus on render."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: MappedTimeValue<T> | null) => void",
+        "isRequired": false,
+        "description": "Handler that is called when the value changes."
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input is disabled."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "isRequired": false,
+        "description": "The name of the input element, used when submitting an HTML form. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdefname)."
+      },
+      {
+        "name": "value",
+        "type": "TimeValue",
+        "isRequired": false,
+        "description": "The current value (controlled)."
+      },
+      {
+        "name": "isReadOnly",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input can be selected but not changed by the user."
+      },
+      {
+        "name": "isRequired",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether user input is required on the input before form submission."
+      },
+      {
+        "name": "isInvalid",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input value is invalid."
+      },
+      {
+        "name": "validate",
+        "type": "(value: MappedTimeValue<T>) => ValidationError | true | null | undefined",
+        "isRequired": false,
+        "description": "A function that returns an error message if a given value is invalid.\nValidation errors are displayed to the user when the form is submitted\nif `validationBehavior=\"native\"`. For realtime validation, use the `isInvalid`\nprop instead."
+      },
+      {
+        "name": "minValue",
+        "type": "TimeValue",
+        "isRequired": false,
+        "description": "The minimum allowed time that a user may select."
+      },
+      {
+        "name": "maxValue",
+        "type": "TimeValue",
+        "isRequired": false,
+        "description": "The maximum allowed time that a user may select."
+      },
+      {
+        "name": "placeholderValue",
+        "type": "TimeValue",
+        "isRequired": false,
+        "description": "A placeholder time that influences the format of the placeholder shown when no value is\nselected. Defaults to 12:00 AM or 00:00 depending on the hour cycle."
+      },
+      {
+        "name": "hourCycle",
+        "type": "12 | 24",
+        "isRequired": false,
+        "description": "Whether to display the time in 12 or 24 hour format. By default, this is determined by the\nuser's locale."
+      },
+      {
+        "name": "granularity",
+        "type": "\"hour\" | \"minute\" | \"second\"",
+        "isRequired": false,
+        "description": "Determines the smallest unit that is displayed in the time picker.",
+        "default": "minute"
+      },
+      {
+        "name": "hideTimeZone",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether to hide the time zone abbreviation."
+      },
+      {
+        "name": "shouldForceLeadingZeros",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether to always show leading zeros in the hour field.\nBy default, this is determined by the user's locale."
+      },
+      {
+        "name": "validationBehavior",
+        "type": "\"native\" | \"aria\"",
+        "isRequired": false,
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Visible name. Without one, pass `aria-label`."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Help text under the field"
+      },
+      {
+        "name": "errorMessage",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
       }
     ]
   },
@@ -4869,14 +4955,14 @@
     "group": "timeline",
     "from": "@longplay/cartridge",
     "description": "What runs from one day to another, each on its own row, such as projects over a year.\nIt always fits its width. For events by hour use `Schedule`.",
-    "example": "<Timeline\n  aria-label=\"Projects\"\n  today=\"2027-02-10\"\n  items={[\n    {\n      id: \"race\",\n      name: \"Run a 5K\",\n      startDate: \"2027-01-04\",\n      endDate: \"2027-03-20\",\n      value: 40,\n      detail: \"4 of 10 done\",\n      href: \"#race\",\n      marks: [{ id: \"mile\", name: \"Run a mile\", date: \"2027-02-01\" }],\n    },\n    { id: \"garden\", name: \"Plant a garden\", startDate: \"2027-02-20\" },\n  ]}\n/>",
+    "example": "<Timeline\n  aria-label=\"Projects\"\n  today=\"2027-02-10\"\n  items={[\n    {\n      id: \"race\",\n      title: \"Run a 5K\",\n      startDate: \"2027-01-04\",\n      endDate: \"2027-03-20\",\n      value: 40,\n      detail: \"4 of 10 done\",\n      href: \"#race\",\n      marks: [{ id: \"mile\", title: \"Run a mile\", date: \"2027-02-01\" }],\n    },\n    { id: \"garden\", title: \"Plant a garden\", startDate: \"2027-02-20\" },\n  ]}\n/>",
     "moreExamples": [],
     "props": [
       {
         "name": "items",
         "type": "TimelineItem[]",
         "isRequired": true,
-        "description": ""
+        "description": "What to show"
       },
       {
         "name": "aria-label",
@@ -4916,7 +5002,7 @@
         "name": "items",
         "type": "ScheduleItem[]",
         "isRequired": true,
-        "description": ""
+        "description": "What to show"
       },
       {
         "name": "firstHour",
@@ -4938,7 +5024,7 @@
         "description": "The current time. Defaults to the clock."
       },
       {
-        "name": "onAdd",
+        "name": "onCreate",
         "type": "(date: string, time: string, endTime?: string) => void",
         "isRequired": false,
         "description": "Pressing an empty hour. Gets \"YYYY-MM-DD\" and \"HH:MM\". Dragging over a stretch (after a hold\non touch) also gives its end, \"00:00\" for midnight. Give another way to add, since keyboards\nskip these."
@@ -4993,7 +5079,7 @@
         "name": "items",
         "type": "ScheduleItem[]",
         "isRequired": true,
-        "description": ""
+        "description": "What to show"
       },
       {
         "name": "now",
@@ -5059,7 +5145,7 @@
         "name": "items",
         "type": "ScheduleItem[]",
         "isRequired": true,
-        "description": ""
+        "description": "What to show"
       },
       {
         "name": "selectedDay",
@@ -5127,14 +5213,14 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
       },
       {
         "name": "placeholder",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "A hint in the empty field, such as an example. Not a label."
       },
       {
         "name": "actions",
@@ -5314,7 +5400,7 @@
         "name": "title",
         "type": "ReactNode",
         "isRequired": false,
-        "description": ""
+        "description": "The heading. On a `Page` it is also the name of the page."
       },
       {
         "name": "description",
@@ -5334,41 +5420,31 @@
     "name": "Select",
     "group": "select",
     "from": "@longplay/cartridge",
-    "description": "Pick one value from a short list. Read it with `value` and `onChange`, which use the\nitem's `id`. When people need to search the list use `ComboBox`; for actions use `Menu`.",
+    "description": "Pick from a short list. Read it with `value` and `onChange`, which use the item's `id`.\n`selectionMode=\"multiple\"` picks several and gives an array. When people need to search the list use `ComboBox`; for actions use `Menu`.",
     "example": "<Select label=\"Account\" items={[{ id: \"a\", name: \"Checking\" }]} onChange={(id) => console.log(id)}>\n  {(account) => <ListBoxItem>{account.name}</ListBoxItem>}\n</Select>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<Select label=\"Accounts\" selectionMode=\"multiple\" defaultValue={[\"a\"]} onChange={(ids) => console.log(ids)}>\n  <ListBoxItem id=\"a\">Checking</ListBoxItem>\n  <ListBoxItem id=\"b\">Savings</ListBoxItem>\n</Select>"
+    ],
     "props": [
       {
         "name": "placeholder",
         "type": "string",
         "isRequired": false,
-        "description": "Temporary text that occupies the select when it is empty.",
+        "description": "A hint in the empty field, such as an example. Not a label.",
         "default": "Select…"
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
-      },
-      {
-        "name": "defaultValue",
-        "type": "Key",
-        "isRequired": false,
-        "description": "The default value (uncontrolled)."
       },
       {
         "name": "autoFocus",
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the element should receive focus on render."
-      },
-      {
-        "name": "onChange",
-        "type": "(value: Key | null) => void",
-        "isRequired": false,
-        "description": "Handler that is called when the value changes."
       },
       {
         "name": "isOpen",
@@ -5401,29 +5477,10 @@
         "description": "The name of the input, used when submitting an HTML form."
       },
       {
-        "name": "value",
-        "type": "Key",
-        "isRequired": false,
-        "description": "The current value (controlled)."
-      },
-      {
         "name": "disabledKeys",
         "type": "Iterable<Key>",
         "isRequired": false,
         "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
-      },
-      {
-        "name": "selectionMode",
-        "type": "\"single\"",
-        "isRequired": false,
-        "description": "Whether single or multiple selection is enabled.",
-        "default": "single"
-      },
-      {
-        "name": "onSelectionChange",
-        "type": "(key: Key | null) => void",
-        "isRequired": false,
-        "description": "Handler that is called when the selection changes."
       },
       {
         "name": "validationBehavior",
@@ -5446,7 +5503,7 @@
       },
       {
         "name": "validate",
-        "type": "(value: Key) => ValidationError | true | null | undefined",
+        "type": "(value: ValidationType<M>) => ValidationError | true | null | undefined",
         "isRequired": false,
         "description": "A function that returns an error message if a given value is invalid.\nValidation errors are displayed to the user when the form is submitted\nif `validationBehavior=\"native\"`. For realtime validation, use the `isInvalid`\nprop instead."
       },
@@ -5455,18 +5512,6 @@
         "type": "string",
         "isRequired": false,
         "description": "Describes the type of autocomplete functionality the input should provide if any. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdefautocomplete)."
-      },
-      {
-        "name": "selectedKey",
-        "type": "Key",
-        "isRequired": false,
-        "description": "The currently selected key in the collection (controlled)."
-      },
-      {
-        "name": "defaultSelectedKey",
-        "type": "Key",
-        "isRequired": false,
-        "description": "The initial selected key in the collection (uncontrolled)."
       },
       {
         "name": "allowsEmptyCollection",
@@ -5479,6 +5524,31 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Whether the Select should close when an item is selected. Defaults to true if selectionMode is\nsingle, false otherwise."
+      },
+      {
+        "name": "selectionMode",
+        "type": "\"single\" | \"multiple\"",
+        "isRequired": false,
+        "description": "`multiple` picks several, and `value` is then an array",
+        "default": "single"
+      },
+      {
+        "name": "value",
+        "type": "M extends \"multiple\" ? readonly Key[] : Key | null",
+        "isRequired": false,
+        "description": "The `id` of what is picked, or null. With `multiple`, an array of them."
+      },
+      {
+        "name": "defaultValue",
+        "type": "M extends \"multiple\" ? readonly Key[] : Key | null",
+        "isRequired": false,
+        "description": "What is picked at first, when you don't hold `value` yourself"
+      },
+      {
+        "name": "onChange",
+        "type": "(value: M extends \"multiple\" ? Key[] : Key | null) => void",
+        "isRequired": false,
+        "description": "Gets the `id` that was picked, or null. With `multiple`, an array of all of them."
       },
       {
         "name": "label",
@@ -5503,6 +5573,12 @@
         "type": "Iterable<T>",
         "isRequired": false,
         "description": "Item objects in the collection."
+      },
+      {
+        "name": "dependencies",
+        "type": "readonly any[]",
+        "isRequired": false,
+        "description": "Values that should invalidate the item cache when using dynamic collections."
       }
     ]
   },
@@ -5520,12 +5596,6 @@
         "isRequired": false,
         "description": "The orientation of the separator.",
         "default": "horizontal"
-      },
-      {
-        "name": "elementType",
-        "type": "string",
-        "isRequired": false,
-        "description": "The HTML element type that will be used to render the separator."
       }
     ]
   },
@@ -5575,13 +5645,13 @@
         "name": "width",
         "type": "string | number",
         "isRequired": false,
-        "description": ""
+        "description": "As wide as what is loading, such as `120` or \"60%\""
       },
       {
         "name": "height",
         "type": "string | number",
         "isRequired": false,
-        "description": ""
+        "description": "As tall as what is loading"
       },
       {
         "name": "radius",
@@ -5609,13 +5679,13 @@
         "name": "description",
         "type": "ReactNode",
         "isRequired": false,
-        "description": ""
+        "description": "Help text under the field"
       },
       {
         "name": "showValue",
         "type": "boolean",
         "isRequired": false,
-        "description": "",
+        "description": "Shows the value beside the label",
         "default": "true"
       },
       {
@@ -5633,7 +5703,7 @@
       },
       {
         "name": "defaultValue",
-        "type": "T",
+        "type": "number | number[]",
         "isRequired": false,
         "description": "The default value (uncontrolled)."
       },
@@ -5651,7 +5721,7 @@
       },
       {
         "name": "value",
-        "type": "T",
+        "type": "number | number[]",
         "isRequired": false,
         "description": "The current value (controlled)."
       },
@@ -5702,7 +5772,7 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
       }
     ]
@@ -5778,13 +5848,13 @@
         "name": "label",
         "type": "ReactNode",
         "isRequired": true,
-        "description": ""
+        "description": "What the number is"
       },
       {
         "name": "value",
         "type": "ReactNode",
         "isRequired": true,
-        "description": ""
+        "description": "The number, already written out, such as \"$8,210\""
       },
       {
         "name": "size",
@@ -5900,10 +5970,11 @@
     "name": "Table",
     "group": "table",
     "from": "@longplay/cartridge",
-    "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.\nFor rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.",
+    "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.\nFor hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally\nwide unless a `Column` has a `width`. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.",
     "example": "<Table aria-label=\"Transactions\" selectionMode=\"multiple\">\n  <TableHeader>\n    <Column isRowHeader>Merchant</Column>\n    <Column isNumeric>Amount</Column>\n  </TableHeader>\n  <TableBody items={[{ id: \"1\", merchant: \"Coffee Bar\", amount: \"$4.50\" }]}>\n    {(row) => <Row><Cell>{row.merchant}</Cell><Cell isNumeric>{row.amount}</Cell></Row>}\n  </TableBody>\n</Table>",
     "moreExamples": [
-      "<Table aria-label=\"Budgets\" size=\"sm\" treeColumn=\"name\" defaultExpandedKeys={[\"food\"]}>\n  <TableHeader>\n    <Column id=\"name\" isRowHeader>Category</Column>\n    <Column isNumeric>Spent</Column>\n  </TableHeader>\n  <TableBody>\n    <Row id=\"food\" textValue=\"Food\">\n      <Cell>Food</Cell><Cell isNumeric>$480</Cell>\n      <Row id=\"coffee\" textValue=\"Coffee\"><Cell>Coffee</Cell><Cell isNumeric>$35</Cell></Row>\n    </Row>\n  </TableBody>\n</Table>"
+      "<Table aria-label=\"Budgets\" size=\"sm\" treeColumn=\"name\" defaultExpandedKeys={[\"food\"]}>\n  <TableHeader>\n    <Column id=\"name\" isRowHeader>Category</Column>\n    <Column isNumeric>Spent</Column>\n  </TableHeader>\n  <TableBody>\n    <Row id=\"food\" textValue=\"Food\">\n      <Cell>Food</Cell><Cell isNumeric>$480</Cell>\n      <Row id=\"coffee\" textValue=\"Coffee\"><Cell>Coffee</Cell><Cell isNumeric>$35</Cell></Row>\n    </Row>\n  </TableBody>\n</Table>",
+      "<Table aria-label=\"All transactions\" size=\"sm\" isVirtualized>\n  <TableHeader>\n    <Column isRowHeader>Merchant</Column>\n    <Column isNumeric width={120}>Amount</Column>\n  </TableHeader>\n  <TableBody items={Array.from({ length: 2000 }, (_, i) => ({ id: i, amount: `$${i}.00` }))}>\n    {(row) => <Row><Cell>Coffee Bar</Cell><Cell isNumeric>{row.amount}</Cell></Row>}\n  </TableBody>\n</Table>"
     ],
     "props": [
       {
@@ -6042,6 +6113,12 @@
         "type": "Iterable<Key>",
         "isRequired": false,
         "description": "The initial expanded keys in the collection (uncontrolled)."
+      },
+      {
+        "name": "isVirtualized",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The\nbrowser's own search doesn't find the rest, so offer a `SearchField`."
       }
     ]
   },
@@ -6128,12 +6205,6 @@
         "type": "\"cell\" | \"child\"",
         "isRequired": false,
         "description": "Whether the column header or its first focusable child element should be focused when the\ncolumn header is focused. Defaults to 'child' in arrow keyboard navigation mode and 'cell' in\ntab keyboard navigation mode."
-      },
-      {
-        "name": "allowsArrowNavigation",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the column should support arrow key navigation even when the containing table uses tab\nkeyboard navigation. Allows users to navigate between columns and rows with arrow keys while\nfocus is on an interactive child element within the column header."
       }
     ]
   },
@@ -6162,6 +6233,18 @@
         "type": "readonly any[]",
         "isRequired": false,
         "description": "Values that should invalidate the item cache when using dynamic collections."
+      },
+      {
+        "name": "onLoadMore",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Gets the next rows as people near the end. Leave it out when there are no more."
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Shows a spinner after the last row while more are on their way"
       }
     ]
   },
@@ -6187,7 +6270,7 @@
       },
       {
         "name": "value",
-        "type": "T",
+        "type": "object",
         "isRequired": false,
         "description": "The object value that this row represents. When using dynamic collections, this is set\nautomatically."
       },
@@ -6296,12 +6379,6 @@
         "type": "\"cell\" | \"child\"",
         "isRequired": false,
         "description": "Whether the cell or its first focusable child element should be focused when the cell is\nfocused. Defaults to 'child' in arrow keyboard navigation mode and 'cell' in tab keyboard\nnavigation mode."
-      },
-      {
-        "name": "allowsArrowNavigation",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the cell should support arrow key navigation even when the containing table uses\ntab keyboard navigation. Allows users to navigate between cells and rows with arrow keys while\nfocus is on an interactive child element within the cell."
       }
     ]
   },
@@ -6523,6 +6600,12 @@
     "moreExamples": [],
     "props": [
       {
+        "name": "dependencies",
+        "type": "readonly unknown[]",
+        "isRequired": false,
+        "description": "Values the function you pass reads from outside `items`, so the tags change with them"
+      },
+      {
         "name": "label",
         "type": "ReactNode",
         "isRequired": false,
@@ -6638,7 +6721,7 @@
         "name": "size",
         "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
       },
       {
@@ -6652,7 +6735,7 @@
         "name": "isStrong",
         "type": "boolean",
         "isRequired": false,
-        "description": ""
+        "description": "Bold, for the words that matter most"
       },
       {
         "name": "isMuted",
@@ -6707,24 +6790,31 @@
     "moreExamples": [],
     "props": [
       {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "How big the field is",
+        "default": "md"
+      },
+      {
         "name": "rows",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "How many lines tall it is at first",
         "default": "4"
       },
       {
         "name": "resize",
         "type": "\"none\" | \"both\" | \"vertical\"",
         "isRequired": false,
-        "description": "",
+        "description": "Which way people can drag it bigger",
         "default": "vertical"
       },
       {
         "name": "placeholder",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "A hint in the empty field, such as an example. Not a label."
       },
       {
         "name": "defaultValue",
@@ -6867,14 +6957,14 @@
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "",
+        "description": "How big it is",
         "default": "md"
       },
       {
         "name": "placeholder",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "A hint in the empty field, such as an example. Not a label."
       },
       {
         "name": "isInvalid",
@@ -7030,7 +7120,7 @@
         "name": "placement",
         "type": "\"top\" | \"bottom\" | \"top end\" | \"bottom end\"",
         "isRequired": false,
-        "description": "",
+        "description": "Where on the screen they appear",
         "default": "bottom end"
       }
     ]
@@ -7039,19 +7129,21 @@
     "name": "toastQueue",
     "group": "toast",
     "from": "@longplay/cartridge",
-    "description": "Shows a short message that goes away by itself, from anywhere in the app. Needs one\n`ToastRegion` on the page. If people must act on it, use `Alert` or `AlertDialog`.\n`toastQueue.add(message, { tone, duration })` returns an id for `toastQueue.remove(id)`.\nIt stays 4 seconds, and has no action such as Undo.",
+    "description": "Shows a short message that goes away by itself, from anywhere in the app. Needs one\n`ToastRegion` on the page. If people must act on it, use `Alert` or `AlertDialog`.\n`toastQueue.add(message, { tone, actionLabel, onAction })` returns an id for\n`toastQueue.remove(id)`. Offer Undo for what can be undone, instead of asking first.",
     "example": "<Button onPress={() => { toastQueue.add(\"Budget saved\", { tone: \"success\" }); }}>Save</Button>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<Button\n  onPress={() => {\n    toastQueue.add(\"Coffee Bar skipped\", { actionLabel: \"Undo\", onAction: () => { console.log(\"undone\"); } });\n  }}\n>\n  Skip\n</Button>"
+    ],
     "props": []
   },
   {
     "name": "ToggleGroup",
     "group": "toggle-group",
     "from": "@longplay/cartridge",
-    "description": "A row of `ToggleButton`s where one stays chosen. Read it with `value` and `onChange`, like a\n`Select`. With `selectionMode=\"multiple\"` any number stay chosen, and it takes\n`selectedKeys` and `onSelectionChange`, like a list. For separate actions use\n`ButtonGroup`. To switch pages of content use `Tabs`.",
+    "description": "A row of `ToggleButton`s where one stays chosen. Read it with `value` and `onChange`, like a\n`Select`. With `selectionMode=\"multiple\"` any number stay chosen and `value` is an array. For separate actions use\n`ButtonGroup`. To switch pages of content use `Tabs`.",
     "example": "<ToggleGroup aria-label=\"Period\" defaultValue=\"month\" onChange={(id) => console.log(id)}>\n  <ToggleButton id=\"month\">Month</ToggleButton>\n  <ToggleButton id=\"year\">Year</ToggleButton>\n</ToggleGroup>",
     "moreExamples": [
-      "<ToggleGroup aria-label=\"Days\" selectionMode=\"multiple\" defaultSelectedKeys={[\"mon\"]}>\n  <ToggleButton id=\"mon\">Mon</ToggleButton>\n  <ToggleButton id=\"tue\">Tue</ToggleButton>\n</ToggleGroup>"
+      "<ToggleGroup aria-label=\"Days\" selectionMode=\"multiple\" defaultValue={[\"mon\"]}>\n  <ToggleButton id=\"mon\">Mon</ToggleButton>\n  <ToggleButton id=\"tue\">Tue</ToggleButton>\n</ToggleGroup>"
     ],
     "props": [
       {
@@ -7078,44 +7170,26 @@
         "name": "selectionMode",
         "type": "\"single\" | \"multiple\"",
         "isRequired": false,
-        "description": "`multiple` lets several stay chosen",
+        "description": "`multiple` picks several, and `value` is then an array",
         "default": "single"
       },
       {
         "name": "value",
-        "type": "Key",
+        "type": "M extends \"multiple\" ? readonly Key[] : Key | null",
         "isRequired": false,
-        "description": "The `id` of the chosen button. One is always chosen."
+        "description": "The `id` of what is picked, or null. With `multiple`, an array of them."
       },
       {
         "name": "defaultValue",
-        "type": "Key",
+        "type": "M extends \"multiple\" ? readonly Key[] : Key | null",
         "isRequired": false,
-        "description": ""
+        "description": "What is picked at first, when you don't hold `value` yourself"
       },
       {
         "name": "onChange",
-        "type": "(value: Key) => void",
+        "type": "(value: M extends \"multiple\" ? Key[] : Key | null) => void",
         "isRequired": false,
-        "description": ""
-      },
-      {
-        "name": "selectedKeys",
-        "type": "Iterable<Key>",
-        "isRequired": false,
-        "description": ""
-      },
-      {
-        "name": "defaultSelectedKeys",
-        "type": "Iterable<Key>",
-        "isRequired": false,
-        "description": ""
-      },
-      {
-        "name": "onSelectionChange",
-        "type": "(keys: Set<Key>) => void",
-        "isRequired": false,
-        "description": ""
+        "description": "Gets the `id` that was picked, or null. With `multiple`, an array of all of them."
       }
     ]
   },
@@ -7152,19 +7226,6 @@
         "description": "Handler that is called when the overlay's open state changes."
       },
       {
-        "name": "isEntering",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the tooltip is currently performing an entry animation."
-      },
-      {
-        "name": "containerPadding",
-        "type": "number",
-        "isRequired": false,
-        "description": "The placement padding that should be applied between the element and its\nsurrounding container.",
-        "default": "12"
-      },
-      {
         "name": "offset",
         "type": "number",
         "isRequired": false,
@@ -7190,19 +7251,6 @@
         "type": "RefObject<Element | null>",
         "isRequired": false,
         "description": "The ref for the element which the tooltip positions itself with respect to.\n\nWhen used within a TooltipTrigger this is set automatically. It is only required when used\nstandalone."
-      },
-      {
-        "name": "arrowBoundaryOffset",
-        "type": "number",
-        "isRequired": false,
-        "description": "The minimum distance the arrow's edge should be from the edge of the overlay element.",
-        "default": "0"
-      },
-      {
-        "name": "isExiting",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the tooltip is currently performing an exit animation."
       }
     ]
   },
@@ -7399,6 +7447,12 @@
         "type": "(keys: Set<Key>) => any",
         "isRequired": false,
         "description": "Handler that is called when items are expanded or collapsed."
+      },
+      {
+        "name": "isVirtualized",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The\nbrowser's own search doesn't find the rest, so offer a `SearchField`."
       }
     ]
   },
@@ -7494,12 +7548,6 @@
         "isRequired": false,
         "description": "Whether the row or its first focusable child element should be focused when the row is\nfocused.",
         "default": "row"
-      },
-      {
-        "name": "allowsArrowNavigation",
-        "type": "boolean",
-        "isRequired": false,
-        "description": "Whether the row should support arrow key navigation even when the containing collection uses\ntab keyboard navigation. Allows users to navigate between rows with arrow keys while\nfocus is on an interactive child element within the row."
       }
     ]
   },
@@ -7515,7 +7563,7 @@
         "name": "slot",
         "type": "\"selection\"",
         "isRequired": false,
-        "description": "",
+        "description": "Always the box that picks the item",
         "default": "selection"
       }
     ]
@@ -7538,7 +7586,7 @@
         "name": "margin",
         "type": "Partial<Margin>",
         "isRequired": false,
-        "description": ""
+        "description": "Room around the drawing for axes, in pixels"
       },
       {
         "name": "aria-label",
@@ -7568,7 +7616,7 @@
         "name": "data",
         "type": "D[]",
         "isRequired": true,
-        "description": ""
+        "description": "What to draw"
       },
       {
         "name": "aria-label",
@@ -7619,20 +7667,20 @@
         "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "In pixels. The width follows the space there is.",
         "default": "240"
       },
       {
         "name": "formatX",
         "type": "(v: Date) => string",
         "isRequired": false,
-        "description": ""
+        "description": "The words on the axis below, such as \"Jan\""
       },
       {
         "name": "formatY",
         "type": "(v: number) => string",
         "isRequired": false,
-        "description": ""
+        "description": "The words on the axis at the side, such as \"$2k\""
       },
       {
         "name": "formatValue",
@@ -7650,14 +7698,14 @@
         "name": "numTicksY",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "About how many marks the axis at the side has",
         "default": "4"
       },
       {
         "name": "numTicksX",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "About how many marks the axis below has",
         "default": "5"
       },
       {
@@ -7683,7 +7731,7 @@
         "name": "data",
         "type": "D[]",
         "isRequired": true,
-        "description": ""
+        "description": "What to draw"
       },
       {
         "name": "aria-label",
@@ -7736,6 +7784,12 @@
         "description": "The category to mark as selected"
       },
       {
+        "name": "defaultSelectedKey",
+        "type": "string",
+        "isRequired": false,
+        "description": "The bar picked at first, when you don\\'t hold `selectedKey` yourself"
+      },
+      {
         "name": "onSelectionChange",
         "type": "(key: string) => void",
         "isRequired": false,
@@ -7759,20 +7813,20 @@
         "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "In pixels. The width follows the space there is.",
         "default": "260"
       },
       {
         "name": "formatX",
         "type": "(v: string) => string",
         "isRequired": false,
-        "description": ""
+        "description": "The words on the axis below, such as \"Jan\""
       },
       {
         "name": "formatY",
         "type": "(v: number) => string",
         "isRequired": false,
-        "description": ""
+        "description": "The words on the axis at the side, such as \"$2k\""
       },
       {
         "name": "formatValue",
@@ -7790,7 +7844,7 @@
         "name": "numTicksY",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "About how many marks the axis at the side has",
         "default": "4"
       },
       {
@@ -7813,25 +7867,25 @@
         "name": "data",
         "type": "D[]",
         "isRequired": true,
-        "description": ""
+        "description": "What to draw"
       },
       {
         "name": "x",
         "type": "(d: D) => Date",
         "isRequired": true,
-        "description": ""
+        "description": "Reads the day of a point"
       },
       {
         "name": "y",
         "type": "(d: D) => number",
         "isRequired": true,
-        "description": ""
+        "description": "Reads the value of a point"
       },
       {
         "name": "color",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "A chart colour, such as `var(--ct-chart-2)`"
       },
       {
         "name": "showArea",
@@ -7844,7 +7898,7 @@
         "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "In pixels. The width follows the space there is.",
         "default": "48"
       },
       {
@@ -7875,7 +7929,7 @@
         "name": "data",
         "type": "DonutSlice[]",
         "isRequired": true,
-        "description": ""
+        "description": "What to draw"
       },
       {
         "name": "aria-label",
@@ -7893,14 +7947,14 @@
         "name": "centerLabel",
         "type": "string",
         "isRequired": false,
-        "description": "",
+        "description": "The words under the number in the middle",
         "default": "Total"
       },
       {
         "name": "formatValue",
         "type": "(v: number) => string",
         "isRequired": false,
-        "description": ""
+        "description": "Turns a value into words, such as \"$2,140\""
       },
       {
         "name": "maxSlices",
@@ -7952,7 +8006,7 @@
         "name": "data",
         "type": "BarListItem[]",
         "isRequired": true,
-        "description": ""
+        "description": "What to draw"
       },
       {
         "name": "aria-label",
@@ -7964,16 +8018,16 @@
         "name": "color",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "A chart colour, such as `var(--ct-chart-2)`"
       },
       {
         "name": "formatValue",
         "type": "(v: number) => string",
         "isRequired": false,
-        "description": ""
+        "description": "Turns a value into words, such as \"$2,140\""
       },
       {
-        "name": "detail",
+        "name": "formatDetail",
         "type": "(item: BarListItem) => string",
         "isRequired": false,
         "description": "Text after the value, such as a share. Targets are described for you."
@@ -8023,14 +8077,14 @@
         "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "In pixels. The width follows the space there is.",
         "default": "280"
       },
       {
         "name": "formatY",
         "type": "(v: number) => string",
         "isRequired": false,
-        "description": ""
+        "description": "The words on the axis at the side, such as \"$2k\""
       },
       {
         "name": "formatValue",
@@ -8042,7 +8096,7 @@
         "name": "numTicksY",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "About how many marks the axis at the side has",
         "default": "4"
       },
       {
@@ -8065,7 +8119,7 @@
         "name": "data",
         "type": "TreemapItem[]",
         "isRequired": true,
-        "description": ""
+        "description": "What to draw"
       },
       {
         "name": "aria-label",
@@ -8077,14 +8131,14 @@
         "name": "height",
         "type": "number",
         "isRequired": false,
-        "description": "",
+        "description": "In pixels. The width follows the space there is.",
         "default": "280"
       },
       {
         "name": "formatValue",
         "type": "(v: number) => string",
         "isRequired": false,
-        "description": ""
+        "description": "Turns a value into words, such as \"$2,140\""
       },
       {
         "name": "changeLimit",
@@ -8106,9 +8160,9 @@
     "group": "calendar-heatmap",
     "from": "@longplay/cartridge/charts",
     "description": "One month, darker on bigger days. With `onAction` those days are keys to press. For a\ntrend across months use `LineChart`; to pick a date use `Calendar`.",
-    "example": "<CalendarHeatmap\n  aria-label=\"Spending by day in December\"\n  month=\"2026-12\"\n  values={{ \"2026-12-01\": 1850, \"2026-12-04\": 62 }}\n  formatValue={(v) => `$${v}`}\n/>",
+    "example": "<CalendarHeatmap\n  aria-label=\"Spending by day in December\"\n  month=\"2026-12\"\n  data={{ \"2026-12-01\": 1850, \"2026-12-04\": 62 }}\n  formatValue={(v) => `$${v}`}\n/>",
     "moreExamples": [
-      "<CalendarHeatmap\n  aria-label=\"Sets by day in December\"\n  month=\"2026-12\"\n  values={{ \"2026-12-01\": 12, \"2026-12-04\": 18 }}\n  formatValue={(v) => `${v} sets`}\n  showValue={false}\n  onAction={(date) => console.log(date)}\n/>"
+      "<CalendarHeatmap\n  aria-label=\"Sets by day in December\"\n  month=\"2026-12\"\n  data={{ \"2026-12-01\": 12, \"2026-12-04\": 18 }}\n  formatValue={(v) => `${v} sets`}\n  showValue={false}\n  onAction={(date) => console.log(date)}\n/>"
     ],
     "props": [
       {
@@ -8118,7 +8172,7 @@
         "description": "\"YYYY-MM\""
       },
       {
-        "name": "values",
+        "name": "data",
         "type": "Record<string, number>",
         "isRequired": true,
         "description": "Amount per \"YYYY-MM-DD\". Missing days are blank."
@@ -8133,14 +8187,14 @@
         "name": "color",
         "type": "string",
         "isRequired": false,
-        "description": "",
+        "description": "A chart colour, such as `var(--ct-chart-2)`",
         "default": "var(--ct-chart-1)"
       },
       {
         "name": "formatValue",
         "type": "(v: number) => string",
         "isRequired": false,
-        "description": ""
+        "description": "Turns a value into words, such as \"$2,140\""
       },
       {
         "name": "maxValue",
@@ -8253,7 +8307,7 @@
         "name": "placeholder",
         "type": "string",
         "isRequired": false,
-        "description": ""
+        "description": "A hint in the empty field, such as an example. Not a label."
       },
       {
         "name": "links",

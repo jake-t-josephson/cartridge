@@ -15,8 +15,8 @@ it("picks with the arrows while typing, then closes", async () => {
       aria-label="Search"
       isOpen
       onOpenChange={onOpenChange}
-      search=""
-      onSearchChange={onSearchChange}
+      inputValue=""
+      onInputChange={onSearchChange}
       onAction={onAction}
     >
       <MenuItem id="inbox">Inbox</MenuItem>
@@ -39,8 +39,8 @@ it("picks the first match with Enter, also when typing leaves the list as it was
         aria-label="Tags"
         isOpen
         onOpenChange={() => {}}
-        search={search}
-        onSearchChange={setSearch}
+        inputValue={search}
+        onInputChange={setSearch}
         onAction={onAction}
       >
         <MenuItem id="gear">Gear</MenuItem>

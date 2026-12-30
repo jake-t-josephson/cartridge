@@ -8,15 +8,15 @@ afterEach(cleanup);
 const items = [
   {
     id: "a",
-    name: "Race",
+    title: "Race",
     startDate: "2027-01-01",
     endDate: "2027-01-31",
     detail: "2 of 4 done",
     value: 50,
     href: "#race",
-    marks: [{ id: "m", name: "Run a mile", date: "2027-01-16" }],
+    marks: [{ id: "m", title: "Run a mile", date: "2027-01-16" }],
   },
-  { id: "b", name: "Garden", startDate: "2027-02-15" },
+  { id: "b", title: "Garden", startDate: "2027-02-15" },
 ];
 const bars = () => [...document.querySelectorAll<HTMLElement>(".ct-timeline__bar")];
 
@@ -45,7 +45,7 @@ it("keeps today in view and names at most six months", () => {
     <Timeline
       aria-label="Projects"
       today="2029-06-01"
-      items={[{ id: "a", name: "Long", startDate: "2027-01-01", endDate: "2027-02-01" }]}
+      items={[{ id: "a", title: "Long", startDate: "2027-01-01", endDate: "2027-02-01" }]}
     />,
   );
   expect(document.querySelectorAll(".ct-timeline__month").length).toBeLessThanOrEqual(6);
@@ -61,7 +61,7 @@ it("draws nothing broken when there's nothing, or an end before the start", () =
     <Timeline
       aria-label="Projects"
       today="2027-01-10"
-      items={[{ id: "a", name: "Odd", startDate: "2027-01-10", endDate: "2027-01-01" }]}
+      items={[{ id: "a", title: "Odd", startDate: "2027-01-10", endDate: "2027-01-01" }]}
     />,
   );
   expect(screen.getByRole("listitem").textContent).toContain("Jan 10 to Jan 10");

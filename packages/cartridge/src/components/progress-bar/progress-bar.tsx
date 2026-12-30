@@ -12,7 +12,9 @@ export interface ProgressBarProps
   extends RACProgressBarProps, RefAttributes<HTMLDivElement> {
   /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
+  /** Shows the value beside the label */
   showValue?: boolean;
+  /** How big it is */
   size?: Extract<Size, "sm" | "md">;
 }
 

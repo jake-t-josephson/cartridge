@@ -60,21 +60,18 @@ it("follows the value it is given", () => {
 });
 
 it("keeps several chosen when asked", async () => {
-  const onSelectionChange = vi.fn();
+  const onChange = vi.fn();
   render(
     <ToggleGroup
       aria-label="Days"
       selectionMode="multiple"
-      defaultSelectedKeys={["mon"]}
-      onSelectionChange={onSelectionChange}
+      defaultValue={["mon"]}
+      onChange={onChange}
     >
       <ToggleButton id="mon">Mon</ToggleButton>
       <ToggleButton id="tue">Tue</ToggleButton>
     </ToggleGroup>,
   );
   await userEvent.click(screen.getByRole("button", { name: "Tue" }));
-  expect([...(onSelectionChange.mock.lastCall?.[0] as Set<string>)]).toEqual([
-    "mon",
-    "tue",
-  ]);
+  expect(onChange).toHaveBeenLastCalledWith(["mon", "tue"]);
 });

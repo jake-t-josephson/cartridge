@@ -20,7 +20,9 @@ import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
 export interface SearchFieldProps
   extends RACSearchFieldProps, FieldProps, RefAttributes<HTMLDivElement> {
+  /** How big it is */
   size?: Size;
+  /** A hint in the empty field, such as an example. Not a label. */
   placeholder?: string;
   /** Buttons inside the box at the end, such as one that opens the filters */
   actions?: ReactNode;

@@ -15,7 +15,9 @@ export interface SliderProps<T extends number | number[]>
   extends RACSliderProps<T>, RefAttributes<HTMLDivElement> {
   /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
+  /** Help text under the field */
   description?: ReactNode;
+  /** Shows the value beside the label */
   showValue?: boolean;
 }
 

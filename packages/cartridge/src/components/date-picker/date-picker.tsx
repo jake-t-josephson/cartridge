@@ -19,6 +19,7 @@ import { Calendar as CalendarIcon } from "lucide-react";
 
 export interface DatePickerProps<T extends DateValue>
   extends RACDatePickerProps<T>, FieldProps, RefAttributes<HTMLDivElement> {
+  /** How big it is */
   size?: Size;
 }
 

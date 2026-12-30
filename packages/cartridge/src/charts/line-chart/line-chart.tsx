@@ -12,6 +12,7 @@ import { nearestIndex } from "../_utils/scales";
 import { resolveSeries, type ChartSeries, type ColoredSeries } from "../_utils/series";
 
 export interface LineChartProps<D> {
+  /** What to draw */
   data: D[];
   /** Names the chart for screen readers */
   "aria-label": string;
@@ -27,14 +28,19 @@ export interface LineChartProps<D> {
   showAxes?: boolean;
   /** Fits the scale to the values instead of starting at zero, so a big balance that moves a little still shows it */
   isZoomed?: boolean;
+  /** In pixels. The width follows the space there is. */
   height?: number;
+  /** The words on the axis below, such as "Jan" */
   formatX?: (v: Date) => string;
+  /** The words on the axis at the side, such as "$2k" */
   formatY?: (v: number) => string;
   /** Exact value in the readout. Defaults to `formatY`, which is often rounded for the axis. */
   formatValue?: (v: number) => string;
   /** Date in the readout. Defaults to `formatX`. */
   formatTitle?: (v: Date) => string;
+  /** About how many marks the axis at the side has */
   numTicksY?: number;
+  /** About how many marks the axis below has */
   numTicksX?: number;
   /** Blurs the amounts while `UIProvider` has `isPrivate` */
   isSensitive?: boolean;

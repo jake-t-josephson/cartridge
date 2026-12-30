@@ -16,13 +16,16 @@ export interface BarListItem {
 }
 
 export interface BarListProps {
+  /** What to draw */
   data: BarListItem[];
   /** Names the chart for screen readers */
   "aria-label": string;
+  /** A chart colour, such as `var(--ct-chart-2)` */
   color?: string;
+  /** Turns a value into words, such as "$2,140" */
   formatValue?: (v: number) => string;
   /** Text after the value, such as a share. Targets are described for you. */
-  detail?: (item: BarListItem) => string;
+  formatDetail?: (item: BarListItem) => string;
   /** The value of a full-width bar. Defaults to the biggest value or target. */
   maxValue?: number;
   /** Puts the bar behind the label, for rows with their own `color` and `picture`. Leaves out targets. */
@@ -59,7 +62,7 @@ export function BarList({
   isSensitive,
   color = chartColor(0),
   formatValue = String,
-  detail,
+  formatDetail,
   maxValue,
   isFilled = false,
 }: BarListProps) {
@@ -82,7 +85,7 @@ export function BarList({
         const text =
           target > 0
             ? `of ${formatValue(target)}${over > 0 ? `, ${formatValue(over)} over` : ""}`
-            : detail?.(d);
+            : formatDetail?.(d);
         return (
           <li
             key={d.label}

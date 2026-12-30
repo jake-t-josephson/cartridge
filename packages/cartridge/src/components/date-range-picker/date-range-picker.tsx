@@ -25,6 +25,7 @@ import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
 export interface DateRangePickerProps<T extends DateValue>
   extends RACDateRangePickerProps<T>, FieldProps, RefAttributes<HTMLDivElement> {
+  /** How big it is */
   size?: Size;
 }
 

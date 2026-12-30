@@ -4,6 +4,7 @@ import { useChartSize } from "../_utils/use-chart-size";
 
 export interface ChartFrameRenderProps {
   width: number;
+  /** In pixels. The width follows the space there is. */
   height: number;
   innerWidth: number;
   innerHeight: number;
@@ -13,6 +14,7 @@ export interface ChartFrameRenderProps {
 export interface ChartFrameProps {
   /** Fixed height in px. Width is always 100% of the container. */
   height: number;
+  /** Room around the drawing for axes, in pixels */
   margin?: Partial<Margin>;
   /** What the drawing shows, for screen readers. Leave out when something around it says so. */
   "aria-label"?: string;

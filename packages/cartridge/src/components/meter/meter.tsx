@@ -18,6 +18,7 @@ export interface MeterProps
   children?: ReactNode;
   /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
+  /** Shows the value beside the label */
   showValue?: boolean;
   /** You decide what the level means: 90% of a budget is a warning, 90% of a goal is good. */
   tone?: Tone;

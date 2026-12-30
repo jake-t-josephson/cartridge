@@ -6,6 +6,7 @@ import type { Size, Tone } from "../../vocabulary";
 interface Look extends Omit<ComponentProps<"span">, "onClick"> {
   /** What the status means. Keep `success` for good news. */
   tone?: Tone;
+  /** `sm` fits in a line of small text */
   size?: Extract<Size, "sm" | "md">;
 }
 

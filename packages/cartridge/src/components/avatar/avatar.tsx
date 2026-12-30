@@ -3,6 +3,7 @@ import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 
 export interface AvatarProps extends ComponentProps<"div"> {
+  /** Address of the picture. Without one it shows `fallback`. */
   src?: string;
   /** Who it is. Leave empty when the name is written beside it. */
   alt?: string;

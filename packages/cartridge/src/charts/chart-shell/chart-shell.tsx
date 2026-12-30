@@ -45,6 +45,7 @@ interface TrackHandlers {
 interface ChartShellProps {
   "aria-label": string;
   isSensitive?: boolean;
+  /** In pixels. The width follows the space there is. */
   height: number;
   margin?: Partial<Margin>;
   /** How many positions the arrow keys step through */

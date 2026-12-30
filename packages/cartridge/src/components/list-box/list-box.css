@@ -10,6 +10,16 @@
     overflow-y: auto;
   }
 
+  .ct-listbox[data-virtualized] {
+    display: block;
+  }
+
+  .ct-load-more {
+    display: flex;
+    justify-content: center;
+    padding: var(--ct-space-3);
+  }
+
   .ct-listbox__item {
     display: flex;
     align-items: center;

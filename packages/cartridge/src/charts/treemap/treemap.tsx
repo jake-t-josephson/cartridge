@@ -10,10 +10,13 @@ export interface TreemapItem {
 }
 
 export interface TreemapProps {
+  /** What to draw */
   data: TreemapItem[];
   /** Names the chart for screen readers */
   "aria-label": string;
+  /** In pixels. The width follows the space there is. */
   height?: number;
+  /** Turns a value into words, such as "$2,140" */
   formatValue?: (v: number) => string;
   /** The change that gets the strongest colour */
   changeLimit?: number;

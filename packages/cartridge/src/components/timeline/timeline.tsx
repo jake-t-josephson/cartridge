@@ -5,23 +5,23 @@ import { atNoon, isoDay } from "../schedule/layout";
 
 export interface TimelineMark {
   id: string;
-  name: string;
+  title: string;
   /** Such as `2027-03-01` */
   date: string;
 }
 
 export interface TimelineItem {
   id: string;
-  name: string;
+  title: string;
   /** Such as `2027-03-01` */
   startDate: string;
   /** Without one, the bar fades out: it has no end yet. */
   endDate?: string;
   /** How much is done, from 0 to 100 */
   value?: number;
-  /** A few words under the name */
+  /** A few words under the title */
   detail?: string;
-  /** Makes the name a link */
+  /** Makes the title a link */
   href?: string;
   /** Days that matter on the way, drawn as diamonds */
   marks?: TimelineMark[];
@@ -31,6 +31,7 @@ export interface TimelineProps
   extends
     Omit<HTMLAttributes<HTMLDivElement>, "children">,
     RefAttributes<HTMLDivElement> {
+  /** What to show */
   items: TimelineItem[];
   /** Names the timeline for screen readers */
   "aria-label": string;
@@ -80,15 +81,15 @@ function monthsOver(items: TimelineItem[], today: string) {
  *   items={[
  *     {
  *       id: "race",
- *       name: "Run a 5K",
+ *       title: "Run a 5K",
  *       startDate: "2027-01-04",
  *       endDate: "2027-03-20",
  *       value: 40,
  *       detail: "4 of 10 done",
  *       href: "#race",
- *       marks: [{ id: "mile", name: "Run a mile", date: "2027-02-01" }],
+ *       marks: [{ id: "mile", title: "Run a mile", date: "2027-02-01" }],
  *     },
- *     { id: "garden", name: "Plant a garden", startDate: "2027-02-20" },
+ *     { id: "garden", title: "Plant a garden", startDate: "2027-02-20" },
  *   ]}
  * />
  */
@@ -128,7 +129,7 @@ export function Timeline({
       </div>
       <ul className="ct-timeline__rows" aria-label={label}>
         {items.map(
-          ({ id, name, startDate, endDate, value, detail, href, marks = [] }) => {
+          ({ id, title, startDate, endDate, value, detail, href, marks = [] }) => {
             const last = endDate && endDate > startDate ? endDate : startDate;
             const days = endDate
               ? `${dayName(startDate, today)} to ${dayName(last, today)}`
@@ -138,10 +139,10 @@ export function Timeline({
                 <span className="ct-timeline__about">
                   {href ? (
                     <Link href={href} className="ct-timeline__name">
-                      {name}
+                      {title}
                     </Link>
                   ) : (
-                    <span className="ct-timeline__name">{name}</span>
+                    <span className="ct-timeline__name">{title}</span>
                   )}
                   <span className="ct-timeline__detail">
                     {[days, detail].filter(Boolean).join(" · ")}
@@ -175,8 +176,8 @@ export function Timeline({
                       key={mark.id}
                       className="ct-timeline__mark"
                       role="img"
-                      aria-label={`${mark.name}, ${dayName(mark.date, today)}`}
-                      title={`${mark.name}, ${dayName(mark.date, today)}`}
+                      aria-label={`${mark.title}, ${dayName(mark.date, today)}`}
+                      title={`${mark.title}, ${dayName(mark.date, today)}`}
                       style={{ insetInlineStart: at(mark.date, 0.5) }}
                     />
                   ))}

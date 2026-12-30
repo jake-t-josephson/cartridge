@@ -15,10 +15,13 @@ export interface WaterfallChartProps {
   data: WaterfallStep[];
   /** Names the chart for screen readers */
   "aria-label": string;
+  /** In pixels. The width follows the space there is. */
   height?: number;
+  /** The words on the axis at the side, such as "$2k" */
   formatY?: (v: number) => string;
   /** Exact value in the readout. Defaults to `formatY`. */
   formatValue?: (v: number) => string;
+  /** About how many marks the axis at the side has */
   numTicksY?: number;
   /** Blurs the amounts while `UIProvider` has `isPrivate` */
   isSensitive?: boolean;

@@ -29,6 +29,25 @@ const RENAMED = {
   min: "minValue",
   background: "color",
   selectedKeys: "value",
+  selectedKey: "value",
+  defaultSelectedKeys: "defaultValue",
+  defaultSelectedKey: "defaultValue",
+  onSelectionChange: "onChange",
+  multiple: "selectionMode",
+  isMultiple: "selectionMode",
+  page: "value",
+  onPageChange: "onChange",
+  search: "inputValue",
+  onSearchChange: "onInputChange",
+  onSearch: "onInputChange",
+  onAdd: "onCreate",
+  onUndo: "onAction",
+  hasMore: "onLoadMore",
+  onEndReached: "onLoadMore",
+  virtualized: "isVirtualized",
+  virtualize: "isVirtualized",
+  detail: "formatDetail",
+  values: "data",
   saveLabel: "submitLabel",
   onSave: "onSubmit",
   onClick: "onPress",
@@ -62,6 +81,7 @@ const FIELDS = [
   "SearchField",
   "Select",
   "ComboBox",
+  "TimeField",
   "DatePicker",
   "DateRangePicker",
 ];
@@ -143,7 +163,8 @@ function readImports(code) {
         .replace(/^type\s+/, "")
         .split(/\s+as\s+/);
       if (!name) continue;
-      if (/^@longplay\/cartridge(\/(charts|editor|canvas))?$/.test(from)) ours.set(local, name);
+      if (/^@longplay\/cartridge(\/(charts|editor|canvas))?$/.test(from))
+        ours.set(local, name);
     }
   }
   return ours;
@@ -239,7 +260,10 @@ export function checkCode(code) {
         FIELDS.includes(name) &&
         !tag.props.some((p) => p.name === "label" || /^aria-label/.test(p.name))
       )
-        report(match.index, `${name} needs a label, or an aria-label if it can't show one.`);
+        report(
+          match.index,
+          `${name} needs a label, or an aria-label if it can't show one.`,
+        );
       if (
         tag.props.some((p) => p.name === "isIconOnly") &&
         !tag.props.some((p) => /^aria-label/.test(p.name))

@@ -2,6 +2,7 @@ import {
   Collection,
   Header,
   ListBox as RACListBox,
+  ListBoxLoadMoreItem,
   ListBoxItem as RACListBoxItem,
   type ListBoxItemProps as RACListBoxItemProps,
   type ListBoxProps as RACListBoxProps,
@@ -12,10 +13,19 @@ import {
 import type { ReactNode, RefAttributes } from "react";
 import { Check } from "lucide-react";
 import { cx } from "../../utils/cx";
+import {
+  LongList,
+  MoreSpinner,
+  Rows,
+  type LoadMoreProps,
+  type LongListProps,
+} from "../../utils/long-list";
 
 export interface ListBoxProps<T extends object>
   extends
     Omit<RACListBoxProps<T>, "layout" | "orientation">,
+    LongListProps,
+    LoadMoreProps,
     RefAttributes<HTMLDivElement> {}
 
 /**
@@ -28,12 +38,33 @@ export interface ListBoxProps<T extends object>
  *   <ListBoxItem id="savings">Savings</ListBoxItem>
  * </ListBox>
  */
-export function ListBox<T extends object>({ className, ...props }: ListBoxProps<T>) {
+export function ListBox<T extends object>({
+  isVirtualized,
+  onLoadMore,
+  isPending,
+  className,
+  items,
+  dependencies,
+  children,
+  ...props
+}: ListBoxProps<T>) {
   return (
-    <RACListBox
-      {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-listbox", cls))}
-    />
+    <LongList isOn={isVirtualized} rowHeight={32} headingHeight={28}>
+      <RACListBox
+        {...props}
+        data-virtualized={isVirtualized || undefined}
+        className={composeRenderProps(className, (cls) => cx("ct-listbox", cls))}
+      >
+        <Rows items={items} dependencies={dependencies}>
+          {children}
+        </Rows>
+        {(onLoadMore || isPending) && (
+          <ListBoxLoadMoreItem onLoadMore={onLoadMore} isLoading={isPending}>
+            <MoreSpinner />
+          </ListBoxLoadMoreItem>
+        )}
+      </RACListBox>
+    </LongList>
   );
 }
 
@@ -75,6 +106,7 @@ export function ListBoxItem({
 
 export interface ListBoxSectionProps<T extends object>
   extends RACListBoxSectionProps<T>, RefAttributes<HTMLElement> {
+  /** Heading of the group */
   title?: ReactNode;
 }
 

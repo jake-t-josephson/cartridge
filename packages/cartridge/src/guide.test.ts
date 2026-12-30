@@ -8,6 +8,7 @@ interface Prop {
   type: string;
   isRequired: boolean;
   isOwn: boolean;
+  isHtml: boolean;
   description: string;
 }
 interface Component {
@@ -99,6 +100,127 @@ describe("vocabulary", () => {
         .filter((p) => /^on(Click|Select|PageChange|Close|Toggle)$/.test(p.name))
         .map((p) => p.id),
     ).toEqual([]);
+  });
+});
+
+const drift = (
+  isWrong: (has: (name: string) => boolean, component: Component) => boolean,
+  except: Record<string, string> = {},
+) =>
+  components
+    .filter((c) => c.example && !(c.name in except))
+    .filter((c) =>
+      isWrong((name) => c.props.some((p) => p.name === name && !p.isHtml), c),
+    )
+    .map((c) => c.name);
+
+describe("one way to do each thing", () => {
+  it("reads what you fill in or pick with value, defaultValue and onChange", () => {
+    expect(
+      drift(
+        (has) =>
+          has("onChange") &&
+          !(has("value") && has("defaultValue")) &&
+          !(has("isSelected") && has("defaultSelected")),
+        {
+          FileButton: "a file can't be given back",
+          ImageField: "a file can't be given back, so it takes the address as src",
+          Editor: "keeps its own document",
+          Canvas: "keeps its own document",
+        },
+      ),
+    ).toEqual([]);
+    expect(drift((has) => has("onChange") && has("onSelectionChange"))).toEqual([]);
+  });
+  it("reads the picked rows of a list with selectedKeys, and the picked part with selectedKey", () => {
+    expect(
+      drift(
+        (has) =>
+          has("onSelectionChange") &&
+          !(has("selectedKeys") && has("defaultSelectedKeys")) &&
+          !(has("selectedKey") && has("defaultSelectedKey")),
+      ),
+    ).toEqual([]);
+  });
+  it("opens and closes with isOpen and onOpenChange", () => {
+    expect(
+      drift((has) => has("isOpen") !== has("onOpenChange"), {
+        ComboBox: "opens as people type",
+        SidePanel: "is on the page only while it is open",
+      }),
+    ).toEqual([]);
+    expect(
+      drift(
+        (has) => has("onExpandedChange") && !has("isExpanded") && !has("expandedKeys"),
+      ),
+    ).toEqual([]);
+    expect(
+      drift((has) => has("trigger"), {
+        Popover: "names how it was opened",
+        TooltipTrigger: "says what shows it",
+      }),
+    ).toEqual([]);
+  });
+  it("gives every field a label, a description, an error and a size", () => {
+    expect(
+      drift(
+        (has) =>
+          has("errorMessage") &&
+          !["label", "description", "size", "isInvalid", "isRequired"].every(has),
+        {
+          Calendar: "always open, and named by what is around it",
+          CheckboxGroup: "its boxes have one size",
+          RadioGroup: "its options have one size",
+        },
+      ),
+    ).toEqual([]);
+  });
+  it("takes items the same way in every list", () => {
+    expect(
+      drift(
+        (has, c) =>
+          has("items") &&
+          !has("dependencies") &&
+          c.props.some((p) => p.name === "items" && p.type.startsWith("Iterable")),
+      ),
+    ).toEqual([]);
+    expect(
+      drift((has) => has("onLoadMore") && !(has("items") && has("isPending"))),
+    ).toEqual([]);
+    const long = components.filter((c) =>
+      c.props.some((p) => p.name === "isVirtualized"),
+    );
+    expect(long.map((c) => c.name).sort()).toEqual([
+      "GridList",
+      "ListBox",
+      "Table",
+      "Tree",
+    ]);
+  });
+  it("gives every chart data, with formatValue to write its values", () => {
+    expect(
+      drift(
+        (has, c) =>
+          c.from.endsWith("/charts") &&
+          !["data", "formatValue", "isSensitive"].every(has),
+        { ChartFrame: "you draw in it", Sparkline: "shows no values" },
+      ),
+    ).toEqual([]);
+  });
+  it("describes every prop", () => {
+    expect(
+      components.flatMap((c) =>
+        c.props
+          .filter((p) => guide.isListed(p) && !p.description)
+          .map((p) => `${c.name}.${p.name}`),
+      ),
+    ).toEqual([]);
+  });
+  it("names the parts of an item with the same words", () => {
+    const shapes = (guide.readShapes() as { text: string }[])
+      .map((s) => s.text)
+      .join("\n");
+    expect(shapes).not.toMatch(/`(name|image|icon|caption|heading|subtitle)\??: /);
   });
 });
 

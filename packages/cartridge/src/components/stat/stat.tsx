@@ -3,7 +3,9 @@ import { cx } from "../../utils/cx";
 import type { Size, Tone } from "../../vocabulary";
 
 export interface StatProps extends ComponentProps<"div"> {
+  /** What the number is */
   label: ReactNode;
+  /** The number, already written out, such as "$8,210" */
   value: ReactNode;
   /** `sm` for the numbers under a headline one */
   size?: Extract<Size, "sm" | "md">;

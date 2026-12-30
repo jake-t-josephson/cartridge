@@ -45,6 +45,7 @@ export interface EditorProps extends RefAttributes<HTMLDivElement> {
   defaultValue?: EditorValue | null;
   /** Runs after every change. Wait for a pause before you save. */
   onChange?: (value: EditorValue) => void;
+  /** A hint in the empty field, such as an example. Not a label. */
   placeholder?: string;
   /** Your own pages, offered after `@` and in the `/` menu */
   links?: EditorLink[];

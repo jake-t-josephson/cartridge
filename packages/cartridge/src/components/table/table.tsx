@@ -11,6 +11,9 @@ import {
   TableBody as RACTableBody,
   type TableBodyProps as RACTableBodyProps,
   TableHeader as RACTableHeader,
+  TableLayout,
+  TableLoadMoreItem,
+  Virtualizer,
   type TableHeaderProps as RACTableHeaderProps,
   type TableProps as RACTableProps,
   composeRenderProps,
@@ -25,10 +28,17 @@ import {
   GripVertical,
 } from "lucide-react";
 import { cx } from "../../utils/cx";
+import {
+  MoreSpinner,
+  Rows,
+  type LoadMoreProps,
+  type LongListProps,
+} from "../../utils/long-list";
 import type { Size } from "../../vocabulary";
 import { Checkbox } from "../checkbox";
 
-export interface TableProps extends RACTableProps, RefAttributes<HTMLTableElement> {
+export interface TableProps
+  extends RACTableProps, LongListProps, RefAttributes<HTMLTableElement> {
   /** Tint every other row */
   isStriped?: boolean;
   /** Drop the lines between rows */
@@ -40,7 +50,8 @@ export interface TableProps extends RACTableProps, RefAttributes<HTMLTableElemen
 /**
  * Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.
  * `selectionMode="multiple"` adds the checkboxes for you. For a simple list use `GridList`.
- * For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
+ * For hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally
+ * wide unless a `Column` has a `width`. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
  *
  * @example
  * <Table aria-label="Transactions" selectionMode="multiple">
@@ -66,22 +77,50 @@ export interface TableProps extends RACTableProps, RefAttributes<HTMLTableElemen
  *     </Row>
  *   </TableBody>
  * </Table>
+ *
+ * @example
+ * <Table aria-label="All transactions" size="sm" isVirtualized>
+ *   <TableHeader>
+ *     <Column isRowHeader>Merchant</Column>
+ *     <Column isNumeric width={120}>Amount</Column>
+ *   </TableHeader>
+ *   <TableBody items={Array.from({ length: 2000 }, (_, i) => ({ id: i, amount: `$${i}.00` }))}>
+ *     {(row) => <Row><Cell>Coffee Bar</Cell><Cell isNumeric>{row.amount}</Cell></Row>}
+ *   </TableBody>
+ * </Table>
  */
 export function Table({
   className,
   isStriped,
   isBorderless,
   size = "md",
+  isVirtualized,
   ...props
 }: TableProps) {
+  const table = (
+    <RACTable
+      {...props}
+      className={composeRenderProps(className, (cls) => cx("ct-table", cls))}
+      data-striped={isStriped || undefined}
+      data-borderless={isBorderless || undefined}
+      data-virtualized={isVirtualized || undefined}
+    />
+  );
   return (
     <div className="ct-table-wrap" data-size={size}>
-      <RACTable
-        {...props}
-        className={composeRenderProps(className, (cls) => cx("ct-table", cls))}
-        data-striped={isStriped || undefined}
-        data-borderless={isBorderless || undefined}
-      />
+      {isVirtualized ? (
+        <Virtualizer
+          layout={TableLayout}
+          layoutOptions={{
+            rowHeight: size === "sm" ? 41 : 48,
+            headingHeight: size === "sm" ? 34 : 44,
+          }}
+        >
+          {table}
+        </Virtualizer>
+      ) : (
+        table
+      )}
     </div>
   );
 }
@@ -119,9 +158,11 @@ export function TableHeader<T extends object>({
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-table__head", cls))}
     >
-      {allowsDragging && <RACColumn className="ct-table__col ct-table__control" />}
+      {allowsDragging && (
+        <RACColumn width={40} className="ct-table__col ct-table__control" />
+      )}
       {allowsSelecting && (
-        <RACColumn className="ct-table__col ct-table__control">
+        <RACColumn width={48} className="ct-table__col ct-table__control">
           <Checkbox slot="selection" />
         </RACColumn>
       )}
@@ -174,7 +215,7 @@ export function Column({ className, isNumeric, children, ...props }: ColumnProps
 }
 
 export interface TableBodyProps<T extends object>
-  extends RACTableBodyProps<T>, RefAttributes<HTMLTableSectionElement> {}
+  extends RACTableBodyProps<T>, LoadMoreProps, RefAttributes<HTMLTableSectionElement> {}
 
 /**
  * The `Row`s of a `Table`. Pass `renderEmptyState` for when there are none.
@@ -185,12 +226,29 @@ export interface TableBodyProps<T extends object>
  *   <TableBody renderEmptyState={() => "No accounts yet"}>{[]}</TableBody>
  * </Table>
  */
-export function TableBody<T extends object>({ className, ...props }: TableBodyProps<T>) {
+export function TableBody<T extends object>({
+  className,
+  items,
+  dependencies,
+  children,
+  onLoadMore,
+  isPending,
+  ...props
+}: TableBodyProps<T>) {
   return (
     <RACTableBody
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-table__body", cls))}
-    />
+    >
+      <Rows items={items} dependencies={dependencies}>
+        {children}
+      </Rows>
+      {(onLoadMore || isPending) && (
+        <TableLoadMoreItem onLoadMore={onLoadMore} isLoading={isPending}>
+          <MoreSpinner />
+        </TableLoadMoreItem>
+      )}
+    </RACTableBody>
   );
 }
 

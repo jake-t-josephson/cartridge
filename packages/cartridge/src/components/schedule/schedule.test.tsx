@@ -48,7 +48,7 @@ it("shows whole weeks of a month", () => {
 
 it("opens items, ticks tasks and adds at an hour", async () => {
   const user = userEvent.setup();
-  const [onAction, onDoneChange, onAdd] = [vi.fn(), vi.fn(), vi.fn()];
+  const [onAction, onDoneChange, onCreate] = [vi.fn(), vi.fn(), vi.fn()];
   render(
     <Schedule
       aria-label="Week"
@@ -58,7 +58,7 @@ it("opens items, ticks tasks and adds at an hour", async () => {
         { id: "p", title: "Plants", date: "2027-01-12", isDone: false },
         { id: "r", title: "Rent", date: "2027-01-12", href: "/bills" },
       ]}
-      {...{ onAction, onDoneChange, onAdd }}
+      {...{ onAction, onDoneChange, onCreate }}
     />,
   );
   await user.click(screen.getByRole("button", { name: "Dentist, 12 PM to 1 PM" }));
@@ -69,7 +69,7 @@ it("opens items, ticks tasks and adds at an hour", async () => {
   await user.click(
     screen.getByRole("button", { name: "Add on Tuesday, January 12, 3 PM" }),
   );
-  expect(onAdd).toHaveBeenCalledWith("2027-01-12", "15:00");
+  expect(onCreate).toHaveBeenCalledWith("2027-01-12", "15:00");
 });
 
 it("folds a full day into a count that opens it", async () => {
@@ -137,35 +137,37 @@ describe("marking a stretch of time", () => {
     isPrimary: true,
   });
   function open() {
-    const onAdd = vi.fn();
-    render(<Schedule aria-label="Day" days={["2027-01-12"]} items={[]} onAdd={onAdd} />);
+    const onCreate = vi.fn();
+    render(
+      <Schedule aria-label="Day" days={["2027-01-12"]} items={[]} onCreate={onCreate} />,
+    );
     const day = screen.getByRole("group", { name: "Tuesday, January 12, by hour" });
     day.getBoundingClientRect = () => ({ top: 0, height: 1440 }) as DOMRect;
     const slot = screen.getByRole("button", {
       name: "Add on Tuesday, January 12, 3 PM",
     });
-    return { onAdd, slot };
+    return { onCreate, slot };
   }
   afterEach(() => vi.useRealTimers());
 
   it("drags with a mouse, and doesn't also press the hour", () => {
-    const { onAdd, slot } = open();
+    const { onCreate, slot } = open();
     fireEvent.pointerDown(slot, point(905, "mouse"));
     fireEvent.pointerMove(window, point(932, "mouse"));
     expect(screen.getByText(/3 PM – 3:30 PM/)).toBeTruthy();
     fireEvent.pointerUp(slot, point(932, "mouse"));
     fireEvent.click(slot);
-    expect(onAdd.mock.calls).toEqual([["2027-01-12", "15:00", "15:30"]]);
+    expect(onCreate.mock.calls).toEqual([["2027-01-12", "15:00", "15:30"]]);
   });
 
   it("drags up, and to midnight", () => {
-    const { onAdd, slot } = open();
+    const { onCreate, slot } = open();
     for (const y of [812, 1500]) {
       fireEvent.pointerDown(slot, point(905, "mouse"));
       fireEvent.pointerMove(window, point(y, "mouse"));
       fireEvent.pointerUp(window, point(y, "mouse"));
     }
-    expect(onAdd.mock.calls).toEqual([
+    expect(onCreate.mock.calls).toEqual([
       ["2027-01-12", "13:30", "15:00"],
       ["2027-01-12", "15:00", "00:00"],
     ]);
@@ -173,28 +175,28 @@ describe("marking a stretch of time", () => {
 
   it("needs a hold on touch, so scrolling adds nothing", () => {
     vi.useFakeTimers();
-    const { onAdd, slot } = open();
+    const { onCreate, slot } = open();
     fireEvent.pointerDown(slot, point(905, "touch"));
     fireEvent.pointerMove(window, point(960, "touch"));
     act(() => void vi.advanceTimersByTime(1000));
     fireEvent.pointerUp(window, point(960, "touch"));
-    expect(onAdd).not.toHaveBeenCalled();
+    expect(onCreate).not.toHaveBeenCalled();
 
     fireEvent.pointerDown(slot, point(905, "touch"));
     act(() => void vi.advanceTimersByTime(400));
     expect(screen.getByText(/3 PM – 4 PM/)).toBeTruthy();
     fireEvent.pointerMove(window, point(1005, "touch"));
     fireEvent.pointerUp(window, point(1005, "touch"));
-    expect(onAdd.mock.calls).toEqual([["2027-01-12", "15:00", "16:45"]]);
+    expect(onCreate.mock.calls).toEqual([["2027-01-12", "15:00", "16:45"]]);
   });
 
   it("lets go with Escape", () => {
-    const { onAdd, slot } = open();
+    const { onCreate, slot } = open();
     fireEvent.pointerDown(slot, point(905, "mouse"));
     fireEvent.pointerMove(window, point(990, "mouse"));
     fireEvent.keyDown(window, { key: "Escape" });
     fireEvent.pointerUp(window, point(990, "mouse"));
-    expect(onAdd).not.toHaveBeenCalled();
+    expect(onCreate).not.toHaveBeenCalled();
   });
 });
 
