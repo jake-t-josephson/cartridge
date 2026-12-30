@@ -636,7 +636,7 @@ line; on a phone Enter starts a new line and the button sends.
 - `value?`: `string` — What is typed
 - `defaultValue?`: `string` — What is typed at first
 - `onChange?`: `(value: string) => void` — Runs on every key, with the text
-- `onSubmit`: `(value: string) => void | Promise<unknown>` — Sends the text, without spaces around it. The field empties, and gets the text back if this fails.
+- `onSubmit`: `(value: string) => void | Promise<unknown>` — Sends the text, without spaces around it. The field empties, and gets the text back if this fails, before anything typed since.
 - `isPending?`: `boolean`, default `false` — While an answer is being written. People can type on, but not send.
 - `onStop?`: `() => void` — Stops the answer. Shows a stop button while `isPending`.
 - `actions?`: `ReactNode` — Buttons at the start, such as a `FileButton` or a `Select` for the model
@@ -688,9 +688,9 @@ yes first: put what would change in its children, such as a `Diff`.
 - `isExpanded?`: `boolean` — Whether what's inside shows
 - `defaultExpanded?`: `boolean` — Whether what's inside shows at first. On when it waits for an answer.
 - `onExpandedChange?`: `(isExpanded: boolean) => void` — Runs when someone opens or closes it
-- `onApprove?`: `() => void | Promise<void>` — Lets the agent go ahead. With it, the step waits for an answer. Leave it out once there is one.
+- `onApprove?`: `() => void | Promise<void>` — Lets the agent go ahead. With it, the step waits for an answer. Leave it out once there is one. Return a promise to show progress; if it rejects, the step says so and can be answered again.
 - `approveLabel?`: `string` — The words on the button that says yes
-- `onDeny?`: `() => void | Promise<void>` — Tells the agent not to
+- `onDeny?`: `() => void | Promise<void>` — Tells the agent not to. Takes a promise too.
 - `denyLabel?`: `string` — The words on the button that says no
 
 ```tsx

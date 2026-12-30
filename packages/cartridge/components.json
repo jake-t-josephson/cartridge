@@ -1423,7 +1423,7 @@
         "name": "onSubmit",
         "type": "(value: string) => void | Promise<unknown>",
         "isRequired": true,
-        "description": "Sends the text, without spaces around it. The field empties, and gets the text back if this fails."
+        "description": "Sends the text, without spaces around it. The field empties, and gets the text back if this fails, before anything typed since."
       },
       {
         "name": "isPending",
@@ -1585,7 +1585,7 @@
         "name": "onApprove",
         "type": "() => void | Promise<void>",
         "isRequired": false,
-        "description": "Lets the agent go ahead. With it, the step waits for an answer. Leave it out once there is one."
+        "description": "Lets the agent go ahead. With it, the step waits for an answer. Leave it out once there is one. Return a promise to show progress; if it rejects, the step says so and can be answered again."
       },
       {
         "name": "approveLabel",
@@ -1597,7 +1597,7 @@
         "name": "onDeny",
         "type": "() => void | Promise<void>",
         "isRequired": false,
-        "description": "Tells the agent not to"
+        "description": "Tells the agent not to. Takes a promise too."
       },
       {
         "name": "denyLabel",
