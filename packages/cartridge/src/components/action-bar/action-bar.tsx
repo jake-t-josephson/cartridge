@@ -4,6 +4,7 @@ import { Toolbar } from "react-aria-components";
 import { X } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
+import { ShellSlots } from "../../utils/shell-slots";
 import { Button, ButtonLookContext } from "../button/button";
 
 export interface ActionBarProps extends ComponentProps<"section"> {
@@ -41,10 +42,11 @@ export function ActionBar({
 }: ActionBarProps) {
   const scopeAttrs = useScopeAttrs();
   const { clearLabel, selectedLabel } = useContext(StringsContext);
+  const { isPreview } = useContext(ShellSlots);
   const look = useMemo(() => ({ variant: "ghost", size: "md" }) as const, []);
   if (selectedCount === 0 || typeof document === "undefined") return null;
   const count = `${selectedCount} ${selectedLabel}`;
-  return createPortal(
+  const bar = (
     <section
       {...scopeAttrs}
       aria-label={count}
@@ -68,7 +70,7 @@ export function ActionBar({
           {children}
         </Toolbar>
       </ButtonLookContext>
-    </section>,
-    document.body,
+    </section>
   );
+  return isPreview ? bar : createPortal(bar, document.body);
 }
