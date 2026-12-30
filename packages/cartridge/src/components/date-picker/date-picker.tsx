@@ -11,7 +11,7 @@ import {
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Calendar } from "../calendar/calendar";
-import type { ReactNode, RefAttributes } from "react";
+import type { RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";

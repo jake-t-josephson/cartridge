@@ -18,7 +18,6 @@ import {
   DAY_MINUTES,
   isoDay,
   isOn,
-  minutesOf,
   monthWeeks,
   placeDay,
   startOn,

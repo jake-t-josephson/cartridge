@@ -1,4 +1,4 @@
-import { Position, getSmoothStepPath } from "@xyflow/react";
+import { type Position, getSmoothStepPath } from "@xyflow/react";
 import { type Side, sidesBetween } from "./state";
 import type { CanvasShape, CanvasValue } from "./value";
 

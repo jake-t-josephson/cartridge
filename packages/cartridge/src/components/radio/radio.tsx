@@ -5,7 +5,7 @@ import {
   type RadioGroupProps as RACRadioGroupProps,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode, RefAttributes } from "react";
+import type { RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 

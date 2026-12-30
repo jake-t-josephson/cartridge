@@ -9,7 +9,7 @@ import {
   type TabPanelProps as RACTabPanelProps,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode, RefAttributes } from "react";
+import type { RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 
 export interface TabsProps extends RACTabsProps, RefAttributes<HTMLDivElement> {}

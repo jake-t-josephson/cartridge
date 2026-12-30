@@ -3,7 +3,7 @@ import {
   type SwitchProps as RACSwitchProps,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode, RefAttributes } from "react";
+import type { RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 
 export interface SwitchProps extends RACSwitchProps, RefAttributes<HTMLLabelElement> {}

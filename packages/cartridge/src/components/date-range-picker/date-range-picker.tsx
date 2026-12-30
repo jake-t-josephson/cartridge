@@ -11,7 +11,7 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
-import type { ReactNode, RefAttributes } from "react";
+import type { RefAttributes } from "react";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { CalendarHeader, CalendarMonth } from "../calendar/month";
 import { cx } from "../../utils/cx";

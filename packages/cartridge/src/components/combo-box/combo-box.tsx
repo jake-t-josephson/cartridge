@@ -69,7 +69,9 @@ function PickedTags({
                     ? undefined
                     : (ids) => {
                         if (Array.isArray(state.value))
-                          state.setValue(state.value.filter((id) => !ids.has(id)));
+                          state.setValue(
+                            (state.value as Key[]).filter((id) => !ids.has(id)),
+                          );
                       }
                 }
               >
