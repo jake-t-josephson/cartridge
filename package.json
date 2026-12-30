@@ -9,7 +9,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "storybook": "turbo run storybook",
-    "validate:palette": "node tooling/scripts/validate-palette.mjs",
+    "validate:palette": "pnpm --filter @longplay/cartridge validate:palette",
     "clean": "turbo run clean",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

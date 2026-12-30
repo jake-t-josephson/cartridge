@@ -1,55 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import * as jsx from "react/jsx-runtime";
-import type { ReactElement } from "react";
-import * as react from "react";
-import * as dates from "@internationalized/date";
-import * as icons from "lucide-react";
-import ts from "typescript";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 // @ts-expect-error a plain script without types
-import * as guide from "../scripts/guide.mjs";
-// @ts-expect-error a plain script without types
 import { readExamples } from "../agent/examples.mjs";
+import { files, run } from "./utils/test-examples";
 import { giveSizes } from "./utils/test-sizes";
 import * as cartridge from "./index";
-import * as canvas from "./canvas";
-import * as charts from "./charts";
-import * as editor from "./editor";
-
-const src = `${guide.root as string}/src`;
-const modules: Record<string, unknown> = {
-  [`${src}/index`]: cartridge,
-  [`${src}/canvas/index`]: canvas,
-  [`${src}/charts/index`]: charts,
-  [`${src}/editor/index`]: editor,
-  "@longplay/cartridge": cartridge,
-  "@longplay/cartridge/charts": charts,
-  "@longplay/cartridge/editor": editor,
-  "@internationalized/date": dates,
-  "lucide-react": icons,
-  react,
-  "react/jsx-runtime": jsx,
-};
-
-const files = guide.exampleFiles(guide.readComponents()) as {
-  name: string;
-  code: string;
-}[];
-
-function run(code: string) {
-  const { outputText } = ts.transpileModule(code, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
-  });
-  const exports: { example?: ReactElement; default?: () => ReactElement } = {};
-  const load = (name: string) => {
-    const found = modules[name];
-    if (!found) throw new Error(`The example imports ${name}`);
-    return found;
-  };
-  new Function("exports", "require", outputText)(exports, load);
-  return exports;
-}
 
 const NAMED = [
   "button",

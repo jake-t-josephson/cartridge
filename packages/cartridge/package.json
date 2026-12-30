@@ -1,6 +1,21 @@
 {
   "name": "@longplay/cartridge",
   "version": "0.0.1",
+  "description": "React components with one word for one idea, made for people and for coding agents. Built on React Aria, styled with plain CSS.",
+  "keywords": [
+    "react",
+    "react-aria",
+    "components",
+    "design-system",
+    "charts",
+    "accessibility",
+    "mcp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jake-t-josephson/cartridge.git",
+    "directory": "packages/cartridge"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -57,6 +72,7 @@
     "typecheck": "tsc --noEmit && tsc -p examples",
     "lint": "eslint . && stylelint 'src/**/*.css'",
     "test": "vitest run",
+    "validate:palette": "vitest run src/styles/colors.test.ts",
     "clean": "rm -rf dist"
   },
   "browserslist": [
@@ -186,7 +202,7 @@
     "jsdom": "^31.3.0",
     "lightningcss-cli": "*",
     "react": "^19.0.0",
-    "react-aria-components": "^1.0.0",
+    "react-aria-components": "^1.22.0",
     "react-dom": "^19.0.0",
     "stylelint": "*",
     "tsdown": "*",
