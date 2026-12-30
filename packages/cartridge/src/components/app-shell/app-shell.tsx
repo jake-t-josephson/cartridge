@@ -1,6 +1,7 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { cx } from "../../utils/cx";
+import { ShellSlots } from "../../utils/shell-slots";
 import { Link } from "../link";
 
 function measureBottomBar(bar: HTMLElement | null) {
@@ -21,7 +22,7 @@ export interface AppShellProps extends ComponentProps<"div"> {
   sidebar?: ReactNode;
   /** The bar above the page, such as open pages. On a phone, a `TitleBar`. */
   topBar?: ReactNode;
-  /** The bar inside the page's panel, such as `Breadcrumbs` */
+  /** The bar on top of the page, such as `Breadcrumbs`. It names the page and shows the `actions` of the `Page` inside, which leaves its own title out. */
   header?: ReactNode;
   /** The bar below the page */
   footer?: ReactNode;
@@ -59,6 +60,9 @@ export function AppShell({
   children,
   ...props
 }: AppShellProps) {
+  const [actions, setActions] = useState<HTMLElement | null>(null);
+  const [side, setSide] = useState<HTMLElement | null>(null);
+  const slots = useMemo(() => ({ actions, side }), [actions, side]);
   return (
     <div {...props} className={cx("ct-app-shell", className)}>
       {sidebar}
@@ -72,9 +76,15 @@ export function AppShell({
           {header && (
             <div className="ct-app-shell__bar" data-bar="header">
               {header}
+              <div className="ct-app-shell__actions" ref={setActions} />
             </div>
           )}
-          <div className="ct-app-shell__page">{children}</div>
+          <div className="ct-app-shell__body">
+            <ShellSlots value={slots}>
+              <div className="ct-app-shell__page">{children}</div>
+            </ShellSlots>
+            <div className="ct-app-shell__side" ref={setSide} />
+          </div>
         </div>
         {footer && (
           <footer className="ct-app-shell__bar" data-bar="footer">

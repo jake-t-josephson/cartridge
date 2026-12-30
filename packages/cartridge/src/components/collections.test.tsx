@@ -11,6 +11,7 @@ import {
   Disclosure,
   DisclosureGroup,
   GridList,
+  GridListCell,
   GridListItem,
   GridListSection,
   Link,
@@ -112,6 +113,7 @@ it("opens a row of a list, and picks one without opening it", async () => {
           Oil
         </GridListItem>
         <GridListItem id="b" textValue="Filter">
+          <GridListCell width="sm">Due</GridListCell>
           Filter
         </GridListItem>
       </GridListSection>

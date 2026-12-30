@@ -42,6 +42,24 @@
     text-decoration: none;
   }
 
+  .ct-app-shell__bar .ct-breadcrumbs {
+    flex-wrap: nowrap;
+  }
+
+  .ct-app-shell__bar .ct-breadcrumb__item {
+    flex-shrink: 0;
+  }
+
+  .ct-app-shell__bar .ct-breadcrumb__item[data-current] {
+    display: block;
+    flex-shrink: 1;
+    min-inline-size: 0;
+    max-inline-size: 28em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .ct-breadcrumb__sep {
     color: var(--ct-fg-muted);
     font-weight: var(--ct-weight-regular);

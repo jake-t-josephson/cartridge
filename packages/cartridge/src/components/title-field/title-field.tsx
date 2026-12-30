@@ -14,8 +14,11 @@ export interface TitleFieldProps
     RefAttributes<HTMLDivElement> {
   /** What it names, such as "Title". For screen readers. */
   "aria-label": string;
-  /** `lg` is a page's title, `md` one in a dialog */
-  size?: Extract<Size, "md" | "lg">;
+  /**
+   * `lg` for a page that is mostly writing, `md` for one thing with its details, `sm` in a dialog
+   * @default "lg"
+   */
+  size?: Size;
   placeholder?: string;
   /** Runs on Enter, such as to go on to the text under it. A title is always one line of text. */
   onSubmit?: () => void;

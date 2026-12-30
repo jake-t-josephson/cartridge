@@ -17,14 +17,24 @@
     resize: none;
     color: var(--ct-fg);
     font-weight: var(--ct-weight-heavy);
-    font-size: var(--ct-text-2xl);
+    font-size: var(--ct-text-3xl);
     line-height: var(--ct-line-height-tight);
     font-family: var(--ct-font-body);
     overflow-wrap: anywhere;
   }
 
   .ct-title-field[data-size="md"] .ct-title-field__text {
+    font-size: var(--ct-text-2xl);
+  }
+
+  .ct-title-field[data-size="sm"] .ct-title-field__text {
     font-size: var(--ct-text-xl);
+  }
+
+  @media (max-width: 767px) {
+    .ct-title-field[data-size="lg"] .ct-title-field__text {
+      font-size: var(--ct-text-2xl);
+    }
   }
 
   .ct-title-field__text::placeholder {

@@ -18,6 +18,7 @@ import {
   NavigationMenu,
   NavigationMenuItem,
   Page,
+  SidePanel,
   ProgressBar,
   ScrollArea,
   Section,
@@ -142,6 +143,57 @@ it("frames an app: links, the page, and a way back", () => {
     "page",
   );
   expect(screen.getByRole("link", { name: /Plans/ }).getAttribute("href")).toBe("/plans");
+});
+
+it("names the page once in the bar on top, with the page's own buttons", () => {
+  render(
+    <AppShell header={<nav aria-label="Breadcrumb">Tasks</nav>}>
+      <Page title="Tasks" actions={<button>New task</button>}>
+        Words
+      </Page>
+    </AppShell>,
+  );
+  const button = screen.getByRole("button", { name: "New task" });
+  expect(button.closest(".ct-app-shell__bar")).toBeTruthy();
+  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+});
+
+it("opens one thing beside the page, and closes with Escape", async () => {
+  const onOpenChange = vi.fn();
+  render(
+    <AppShell>
+      <Page title="Tasks">
+        <SidePanel title="RUN-1" href="/run-1" onOpenChange={onOpenChange}>
+          <button>Inside</button>
+        </SidePanel>
+      </Page>
+    </AppShell>,
+  );
+  const panel = screen.getByRole("complementary", { name: "RUN-1" });
+  expect(screen.getByRole("main").contains(panel)).toBe(false);
+  expect(screen.getByRole("link", { name: "Open as a page" }).getAttribute("href")).toBe(
+    "/run-1",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Inside" }));
+  await userEvent.keyboard("{Escape}");
+  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+it("names icons, and lets a button stand among links", async () => {
+  const onPress = vi.fn();
+  render(
+    <NavigationMenu isIconOnly aria-label="Apps">
+      <NavigationMenuItem href="/loot" aria-label="Loot">
+        L
+      </NavigationMenuItem>
+      <NavigationMenuItem aria-label="New page" onPress={onPress}>
+        +
+      </NavigationMenuItem>
+    </NavigationMenu>,
+  );
+  expect(screen.getByRole("link", { name: "Loot" }).getAttribute("href")).toBe("/loot");
+  await userEvent.click(screen.getByRole("button", { name: "New page" }));
+  expect(onPress).toHaveBeenCalledTimes(1);
 });
 
 it("pairs each fact with its name", () => {

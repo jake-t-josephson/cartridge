@@ -9,6 +9,7 @@ import {
   type RefAttributes,
 } from "react";
 import { cx } from "../utils/cx";
+import { useIsInside } from "../utils/use-is-inside";
 import { useIsPhone } from "../utils/use-is-phone";
 import { BlockKeys } from "./block-actions";
 import { BlockHandle } from "./block-handle";
@@ -49,7 +50,7 @@ export interface EditorProps extends RefAttributes<HTMLDivElement> {
   links?: EditorLink[];
   /** Your own choices, first in the `/` menu */
   blocks?: EditorBlock[];
-  /** Makes it part of the page, for a page that is mostly writing: no bar on top, a small one over the words you pick, and a handle beside each block to move or change it. On a phone the bar is there, on one line. Don't put it in a `Card`. */
+  /** Makes it part of the page, for a page that is mostly writing: no bar on top, a small one over the words you pick, and a handle beside each block to move or change it. On a phone the bar shows on one line while someone is writing. Don't put it in a `Card`. */
   isPlain?: boolean;
   /** Runs when a link to your own site is pressed, so your router can open it */
   onLinkPress?: (href: string) => void;
@@ -124,6 +125,8 @@ export function Editor({
   const menuId = useId();
   const isPhone = useIsPhone();
   const isBare = isPlain && !isPhone;
+  const box = useRef<HTMLDivElement>(null);
+  const isWriting = useIsInside(box, isPlain && isPhone && !isReadOnly);
   const [menu, setMenu] = useState<BlockMenuState | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const canAddImages = Boolean(onAddImage) && !isReadOnly;
@@ -256,7 +259,11 @@ export function Editor({
 
   return (
     <div
-      ref={ref}
+      ref={(node) => {
+        box.current = node;
+        if (typeof ref === "function") return ref(node);
+        if (ref) ref.current = node;
+      }}
       className={cx("ct-editor", className)}
       data-readonly={isReadOnly || undefined}
       data-plain={isPlain || undefined}
@@ -269,7 +276,7 @@ export function Editor({
           <BlockHandle editor={editor} />
         </>
       )}
-      {!isReadOnly && !isBare && (
+      {!isReadOnly && !isBare && (!isPlain || isWriting) && (
         <EditorToolbar
           editor={editor}
           extra={blocks}

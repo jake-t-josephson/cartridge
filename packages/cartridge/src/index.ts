@@ -95,9 +95,15 @@ export type { EmptyStateProps } from "./components/empty-state";
 export { Grid } from "./components/grid";
 export type { GridProps } from "./components/grid";
 
-export { GridList, GridListItem, GridListSection } from "./components/grid-list";
+export {
+  GridList,
+  GridListCell,
+  GridListItem,
+  GridListSection,
+} from "./components/grid-list";
 export type {
   GridListProps,
+  GridListCellProps,
   GridListItemProps,
   GridListSectionProps,
 } from "./components/grid-list";
@@ -203,6 +209,9 @@ export type { SelectProps } from "./components/select";
 
 export { Separator } from "./components/separator";
 export type { SeparatorProps } from "./components/separator";
+
+export { SidePanel } from "./components/side-panel";
+export type { SidePanelProps } from "./components/side-panel";
 
 export { Skeleton } from "./components/skeleton";
 export type { SkeletonProps } from "./components/skeleton";

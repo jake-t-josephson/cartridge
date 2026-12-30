@@ -15,7 +15,7 @@ import { Tooltip, TooltipTrigger } from "../tooltip/tooltip";
 
 interface ButtonLook {
   /**
-   * `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
+   * `solid` for the one main action, which stands up from the page, `outline` for the rest, which lie flat, `ghost` for quiet ones, `link` inside text
    * @default "solid"
    */
   variant?: Variant;

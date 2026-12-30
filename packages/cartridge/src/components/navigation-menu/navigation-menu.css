@@ -156,6 +156,23 @@
     background: color-mix(in srgb, var(--ct-fg) 12%, transparent);
   }
 
+  .ct-nav-menu[data-icon-only] .ct-nav-menu__list {
+    flex-flow: row wrap;
+    gap: 2px;
+  }
+
+  .ct-nav-menu[data-icon-only] .ct-nav-menu__link {
+    justify-content: center;
+    border-radius: var(--ct-radius-item);
+    padding: 0;
+    inline-size: 38px;
+    block-size: 38px;
+  }
+
+  .ct-nav-menu[data-icon-only] .ct-nav-menu__link[aria-current="page"] {
+    background: color-mix(in srgb, var(--ct-fg) 12%, transparent);
+  }
+
   .ct-nav-menu[data-orientation="vertical"] .ct-nav-menu__content {
     margin: 0;
     padding: 0;

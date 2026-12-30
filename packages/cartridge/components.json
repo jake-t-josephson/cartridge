@@ -249,7 +249,7 @@
         "name": "header",
         "type": "ReactNode",
         "isRequired": false,
-        "description": "The bar inside the page's panel, such as `Breadcrumbs`"
+        "description": "The bar on top of the page, such as `Breadcrumbs`. It names the page and shows the `actions` of the `Page` inside, which leaves its own title out."
       },
       {
         "name": "footer",
@@ -536,7 +536,7 @@
         "name": "variant",
         "type": "\"solid\" | \"outline\" | \"ghost\" | \"link\"",
         "isRequired": false,
-        "description": "`solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text",
+        "description": "`solid` for the one main action, which stands up from the page, `outline` for the rest, which lie flat, `ghost` for quiet ones, `link` inside text",
         "default": "solid"
       },
       {
@@ -1037,9 +1037,9 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"lg\"",
+        "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
-        "description": "`lg` is a page's title, `md` one in a dialog",
+        "description": "`lg` for a page that is mostly writing, `md` for one thing with its details, `sm` in a dialog",
         "default": "lg"
       },
       {
@@ -2828,6 +2828,23 @@
     ]
   },
   {
+    "name": "GridListCell",
+    "group": "grid-list",
+    "from": "@longplay/cartridge",
+    "description": "Something at the end of a row that lines up with the rows above and below, such as a date.\nKeep it in rows without a value too: an empty `Badge` in it shows when people point at the\nrow or reach it with the keyboard. Rows on a phone are too narrow for more than one.",
+    "example": "<GridList aria-label=\"Tasks\" isDivided size=\"sm\">\n  <GridListItem id=\"1\" textValue=\"Buy shoes\">\n    <Stack orientation=\"horizontal\" align=\"center\">\n      <Stack isGrowing><Text>Buy shoes</Text></Stack>\n      <GridListCell width=\"md\"><Badge>Saturday</Badge></GridListCell>\n    </Stack>\n  </GridListItem>\n  <GridListItem id=\"2\" textValue=\"Stretch\">\n    <Stack orientation=\"horizontal\" align=\"center\">\n      <Stack isGrowing><Text>Stretch</Text></Stack>\n      <GridListCell width=\"md\"><Badge isPressable isEmpty>Add a date</Badge></GridListCell>\n    </Stack>\n  </GridListItem>\n</GridList>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "width",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "The same for this place in every row: `sm` fits a short word, `md` a date, `lg` a name",
+        "default": "md"
+      }
+    ]
+  },
+  {
     "name": "GridListItem",
     "group": "grid-list",
     "from": "@longplay/cartridge",
@@ -3958,7 +3975,9 @@
     "from": "@longplay/cartridge",
     "description": "The main links of a site or app. For commands use `Menubar`.",
     "example": "<NavigationMenu aria-label=\"Main\">\n  <NavigationMenuItem href=\"/\" aria-current=\"page\">Home</NavigationMenuItem>\n  <NavigationMenuTrigger label=\"More\">\n    <NavigationMenuContent>\n      <NavigationMenuItem href=\"/rules\">Rules</NavigationMenuItem>\n    </NavigationMenuContent>\n  </NavigationMenuTrigger>\n</NavigationMenu>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<NavigationMenu aria-label=\"Apps\" isIconOnly>\n  <NavigationMenuItem href=\"/loot\" aria-label=\"Loot\" aria-current=\"page\">💎</NavigationMenuItem>\n  <NavigationMenuItem href=\"/quest\" aria-label=\"Quest\">🚩</NavigationMenuItem>\n</NavigationMenu>"
+    ],
     "props": [
       {
         "name": "orientation",
@@ -3966,6 +3985,13 @@
         "isRequired": false,
         "description": "`vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page.",
         "default": "horizontal"
+      },
+      {
+        "name": "isIconOnly",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Just icons, in a row that continues on the next line. For places people know by their picture, such as the apps of a suite. Give each item an `aria-label`: it shows to people who point at it.",
+        "default": "false"
       }
     ]
   },
@@ -3981,7 +4007,7 @@
         "name": "href",
         "type": "string",
         "isRequired": false,
-        "description": "Where it goes. Leave out, with `isDisabled`, for a page that isn't ready."
+        "description": "Where it goes. Leave it out, with `onPress`, for a button among the links, such as New page, or with `isDisabled` for a page that isn't ready."
       },
       {
         "name": "autoFocus",
@@ -4254,7 +4280,7 @@
     "name": "Page",
     "group": "page",
     "from": "@longplay/cartridge",
-    "description": "The main content of a page, with its title. Use one per page. The bars around it belong\nto `AppShell`.",
+    "description": "The main content of a page, with its title. Use one per page. The bars around it belong\nto `AppShell`: when it has a `header`, that names the page and holds the `actions`, so the\ncontent starts right under it.",
     "example": "<Page title=\"Rules\" description=\"Applied to new transactions on every sync.\" actions={<Button>New rule</Button>}>\n  <Card>Contains “trader joe”</Card>\n</Page>",
     "moreExamples": [
       "<Page title=\"Bills\" toolbar={<><SearchField aria-label=\"Search bills\" /><Button variant=\"outline\">Filters</Button></>}>\n  <Card>Netflix</Card>\n</Page>"
@@ -4262,9 +4288,9 @@
     "props": [
       {
         "name": "width",
-        "type": "\"narrow\" | \"standard\" | \"wide\" | \"full\"",
+        "type": "\"narrow\" | \"reading\" | \"standard\" | \"wide\" | \"full\"",
         "isRequired": false,
-        "description": "`narrow` for one form, `standard` for settings, `wide` for most pages, `full` for dense ones",
+        "description": "`narrow` for one form, `reading` for long text, `standard` for settings, `wide` for most pages, `full` for dense ones",
         "default": "wide"
       },
       {
@@ -5472,6 +5498,40 @@
         "type": "string",
         "isRequired": false,
         "description": "The HTML element type that will be used to render the separator."
+      }
+    ]
+  },
+  {
+    "name": "SidePanel",
+    "group": "side-panel",
+    "from": "@longplay/cartridge",
+    "description": "One item opened beside the list it came from. The list still works, so picking another row\nchanges what's in here. Inside an `AppShell` it stands beside the page and scrolls by itself.\nOn a phone open the item's own page instead. For a form that has to be finished first use\n`Dialog`.",
+    "example": "<SidePanel title=\"RUN-1\" href=\"/tasks/1\" onOpenChange={(isOpen) => console.log(isOpen)}>\n  <Text>Buy running shoes</Text>\n</SidePanel>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "What is open. One line, so the content can have its own heading."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(isOpen: boolean) => void",
+        "isRequired": true,
+        "description": "Runs with `false` when it's closed, also with Escape from inside it. Show it only while something is open."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "isRequired": false,
+        "description": "The page of its own for the same thing. Shows a button that goes there."
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Buttons, before those that open and close it"
       }
     ]
   },
@@ -8177,7 +8237,7 @@
         "name": "isPlain",
         "type": "boolean",
         "isRequired": false,
-        "description": "Makes it part of the page, for a page that is mostly writing: no bar on top, a small one over the words you pick, and a handle beside each block to move or change it. On a phone the bar is there, on one line. Don't put it in a `Card`.",
+        "description": "Makes it part of the page, for a page that is mostly writing: no bar on top, a small one over the words you pick, and a handle beside each block to move or change it. On a phone the bar shows on one line while someone is writing. Don't put it in a `Card`.",
         "default": "false"
       },
       {

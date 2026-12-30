@@ -108,6 +108,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 | A status / a message on the page / a passing message | `Badge` / `Alert` / `toastQueue` |
 | A level / work in progress | `Meter` / `ProgressBar` |
 | A calendar of events by hour / of whole weeks / as a list by day | `Schedule` / `ScheduleMonth` / `ScheduleList` |
+| One item opened beside its list | `SidePanel` |
 | Projects from one day to another, side by side | `Timeline` |
 | Swipe between weeks, months or pages on a phone | `SwipeView` |
 | Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
@@ -206,7 +207,7 @@ it once, around your router. On a phone only the page, `topBar` and `bottomBar` 
 
 - `sidebar?`: `ReactNode` — A `Sidebar`
 - `topBar?`: `ReactNode` — The bar above the page, such as open pages. On a phone, a `TitleBar`.
-- `header?`: `ReactNode` — The bar inside the page's panel, such as `Breadcrumbs`
+- `header?`: `ReactNode` — The bar on top of the page, such as `Breadcrumbs`. It names the page and shows the `actions` of the `Page` inside, which leaves its own title out.
 - `footer?`: `ReactNode` — The bar below the page
 - `bottomBar?`: `ReactNode` — Links in a bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then a `NavigationMenuTrigger` for the rest. Anything else in here, such as a player, floats above the links.
 - `children`: `ReactNode` — The page. Only this part scrolls.
@@ -329,7 +330,7 @@ Does something with `onPress`, or goes to a page with `href`. Icons go in the ch
 for an icon alone add `isIconOnly`. `isPending` shows a spinner and blocks presses.
 Inside a sentence use `Link`.
 
-- `variant?`: `"solid" | "outline" | "ghost" | "link"`, default `solid` — `solid` for the one main action, `outline` for the rest, `ghost` for quiet ones, `link` inside text
+- `variant?`: `"solid" | "outline" | "ghost" | "link"`, default `solid` — `solid` for the one main action, which stands up from the page, `outline` for the rest, which lie flat, `ghost` for quiet ones, `link` inside text
 - `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` when it destroys something. Works with every variant.
 - `size?`: `"sm" | "md" | "lg"`, default `md`
 - `isGrowing?`: `boolean` — Fills the row it's in, as tall as its content, which starts at the left and can be a `Stack`. For a summary that opens the whole thing, such as what's playing.
@@ -508,7 +509,7 @@ continue on the next line. For any other text use `TextField`. Don't give the `P
 `title` too.
 
 - `aria-label`: `string` — What it names, such as "Title". For screen readers.
-- `size?`: `"md" | "lg"`, default `lg` — `lg` is a page's title, `md` one in a dialog
+- `size?`: `"sm" | "md" | "lg"`, default `lg` — `lg` for a page that is mostly writing, `md` for one thing with its details, `sm` in a dialog
 - `placeholder?`: `string`
 - `onSubmit?`: `() => void` — Runs on Enter, such as to go on to the text under it. A title is always one line of text.
 
@@ -894,6 +895,31 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
 </GridList>
 ```
 
+### GridListCell
+
+Something at the end of a row that lines up with the rows above and below, such as a date.
+Keep it in rows without a value too: an empty `Badge` in it shows when people point at the
+row or reach it with the keyboard. Rows on a phone are too narrow for more than one.
+
+- `width?`: `"sm" | "md" | "lg"`, default `md` — The same for this place in every row: `sm` fits a short word, `md` a date, `lg` a name
+
+```tsx
+<GridList aria-label="Tasks" isDivided size="sm">
+  <GridListItem id="1" textValue="Buy shoes">
+    <Stack orientation="horizontal" align="center">
+      <Stack isGrowing><Text>Buy shoes</Text></Stack>
+      <GridListCell width="md"><Badge>Saturday</Badge></GridListCell>
+    </Stack>
+  </GridListItem>
+  <GridListItem id="2" textValue="Stretch">
+    <Stack orientation="horizontal" align="center">
+      <Stack isGrowing><Text>Stretch</Text></Stack>
+      <GridListCell width="md"><Badge isPressable isEmpty>Add a date</Badge></GridListCell>
+    </Stack>
+  </GridListItem>
+</GridList>
+```
+
 ### GridListItem
 
 One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and buttons
@@ -1249,6 +1275,7 @@ Also: `value: number`, `minValue: number`, `maxValue: number`, `formatOptions: I
 The main links of a site or app. For commands use `Menubar`.
 
 - `orientation?`: `"horizontal" | "vertical"`, default `horizontal` — `vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page.
+- `isIconOnly?`: `boolean`, default `false` — Just icons, in a row that continues on the next line. For places people know by their picture, such as the apps of a suite. Give each item an `aria-label`: it shows to people who point at it.
 
 ```tsx
 <NavigationMenu aria-label="Main">
@@ -1259,13 +1286,18 @@ The main links of a site or app. For commands use `Menubar`.
     </NavigationMenuContent>
   </NavigationMenuTrigger>
 </NavigationMenu>
+
+<NavigationMenu aria-label="Apps" isIconOnly>
+  <NavigationMenuItem href="/loot" aria-label="Loot" aria-current="page">💎</NavigationMenuItem>
+  <NavigationMenuItem href="/quest" aria-label="Quest">🚩</NavigationMenuItem>
+</NavigationMenu>
 ```
 
 ### NavigationMenuItem
 
 One link. Set `aria-current="page"` on the page people are on.
 
-- `href?`: `string` — Where it goes. Leave out, with `isDisabled`, for a page that isn't ready.
+- `href?`: `string` — Where it goes. Leave it out, with `onPress`, for a button among the links, such as New page, or with `isDisabled` for a page that isn't ready.
 - `isQuiet?`: `boolean` — Muted, and underlined only when pointed at
 
 Also: `autoFocus`, `rel: string`, `onPress: (e: PressEvent) => void`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `hrefLang: string`, `download: string | boolean`
@@ -1337,9 +1369,10 @@ Also: `step: number`, `defaultValue: number`, `autoFocus`, `onChange: (value: nu
 ### Page
 
 The main content of a page, with its title. Use one per page. The bars around it belong
-to `AppShell`.
+to `AppShell`: when it has a `header`, that names the page and holds the `actions`, so the
+content starts right under it.
 
-- `width?`: `"narrow" | "standard" | "wide" | "full"`, default `wide` — `narrow` for one form, `standard` for settings, `wide` for most pages, `full` for dense ones
+- `width?`: `"narrow" | "reading" | "standard" | "wide" | "full"`, default `wide` — `narrow` for one form, `reading` for long text, `standard` for settings, `wide` for most pages, `full` for dense ones
 - `toolbar?`: `ReactNode` — Search and filters that stay visible at the top while the page scrolls. Keep it to one line.
 - `isCentered?`: `boolean` — In the middle of the screen, such as sign-in or an error
 - `title?`: `ReactNode`
@@ -1690,6 +1723,24 @@ Also: `orientation: "horizontal" | "vertical"`, `elementType: string`
 
 ```tsx
 <Separator orientation="horizontal" />
+```
+
+### SidePanel
+
+One item opened beside the list it came from. The list still works, so picking another row
+changes what's in here. Inside an `AppShell` it stands beside the page and scrolls by itself.
+On a phone open the item's own page instead. For a form that has to be finished first use
+`Dialog`.
+
+- `title`: `ReactNode` — What is open. One line, so the content can have its own heading.
+- `onOpenChange`: `(isOpen: boolean) => void` — Runs with `false` when it's closed, also with Escape from inside it. Show it only while something is open.
+- `href?`: `string` — The page of its own for the same thing. Shows a button that goes there.
+- `actions?`: `ReactNode` — Buttons, before those that open and close it
+
+```tsx
+<SidePanel title="RUN-1" href="/tasks/1" onOpenChange={(isOpen) => console.log(isOpen)}>
+  <Text>Buy running shoes</Text>
+</SidePanel>
 ```
 
 ### Skeleton

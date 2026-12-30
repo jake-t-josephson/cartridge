@@ -11,7 +11,7 @@ import {
   Button,
   composeRenderProps,
 } from "react-aria-components";
-import { useState, type ReactNode, type RefAttributes } from "react";
+import { useState, type ComponentProps, type ReactNode, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import { useHold } from "../../utils/use-hold";
 import type { Size } from "../../vocabulary";
@@ -193,6 +193,38 @@ export function GridListItem({
         ),
       )}
     </RACGridListItem>
+  );
+}
+
+export interface GridListCellProps extends ComponentProps<"div"> {
+  /** The same for this place in every row: `sm` fits a short word, `md` a date, `lg` a name */
+  width?: Size;
+}
+
+/**
+ * Something at the end of a row that lines up with the rows above and below, such as a date.
+ * Keep it in rows without a value too: an empty `Badge` in it shows when people point at the
+ * row or reach it with the keyboard. Rows on a phone are too narrow for more than one.
+ *
+ * @example
+ * <GridList aria-label="Tasks" isDivided size="sm">
+ *   <GridListItem id="1" textValue="Buy shoes">
+ *     <Stack orientation="horizontal" align="center">
+ *       <Stack isGrowing><Text>Buy shoes</Text></Stack>
+ *       <GridListCell width="md"><Badge>Saturday</Badge></GridListCell>
+ *     </Stack>
+ *   </GridListItem>
+ *   <GridListItem id="2" textValue="Stretch">
+ *     <Stack orientation="horizontal" align="center">
+ *       <Stack isGrowing><Text>Stretch</Text></Stack>
+ *       <GridListCell width="md"><Badge isPressable isEmpty>Add a date</Badge></GridListCell>
+ *     </Stack>
+ *   </GridListItem>
+ * </GridList>
+ */
+export function GridListCell({ width = "md", className, ...props }: GridListCellProps) {
+  return (
+    <div {...props} className={cx("ct-grid-list__cell", className)} data-width={width} />
   );
 }
 

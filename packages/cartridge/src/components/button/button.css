@@ -38,11 +38,16 @@
     cursor: wait;
   }
 
+  .ct-button[data-variant="solid"] {
+    --ct-press-depth: min(var(--ct-shadow-offset), var(--ct-press-lift, 99px));
+  }
+
   .ct-button[data-size="sm"] {
-    --ct-press-depth: min(var(--ct-shadow-offset), 3px);
+    --ct-press-lift: 3px;
   }
 
   .ct-button[data-variant="outline"] {
+    border: var(--ct-box-w) solid var(--ct-box);
     --ct-press-bg: var(--ct-raised);
     --ct-press-ink: var(--ct-fg);
     color: var(--ct-fg);

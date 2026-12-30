@@ -21,8 +21,13 @@
 
   .ct-field--search .ct-field__input {
     flex: 1;
+    border-width: var(--ct-box-w);
     padding-inline-start: calc(var(--ct-space-3) + 16px + var(--ct-space-2));
     padding-inline-end: var(--ct-control-px);
+  }
+
+  .ct-field--search:not([data-focused], [data-invalid]) .ct-field__input {
+    border-color: var(--ct-box);
   }
 
   .ct-field--search .ct-field__clear {
@@ -56,7 +61,7 @@
     transition:
       border-color var(--ct-dur-fast) var(--ct-ease),
       box-shadow var(--ct-dur-fast) var(--ct-ease);
-    border: var(--ct-outline-w) solid var(--ct-outline);
+    border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-control-radius);
     background-color: var(--ct-field);
     padding-inline: calc(var(--ct-space-3) + 16px + var(--ct-space-2)) var(--ct-space-1);

@@ -15,11 +15,16 @@ export function HeadingRow({
   description,
   actions,
   level,
-}: HeadingProps & { level: "page" | "section" | "card" }) {
+  isTitleHidden,
+}: HeadingProps & { level: "page" | "section" | "card"; isTitleHidden?: boolean }) {
   if (!title && !description && !actions) return null;
   const Heading = level === "page" ? "h1" : "h2";
   return (
-    <header className="ct-heading" data-level={level}>
+    <header
+      className="ct-heading"
+      data-level={level}
+      data-title-hidden={isTitleHidden || undefined}
+    >
       <div className="ct-heading__text">
         {title && <Heading className="ct-heading__title">{title}</Heading>}
         {description && <div className="ct-heading__description">{description}</div>}

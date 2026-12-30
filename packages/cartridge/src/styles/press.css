@@ -8,7 +8,7 @@
     --ct-press-bg: var(--ct-raised);
     --ct-press-ink: var(--ct-fg);
     --ct-press-edge: var(--ct-outline);
-    --ct-press-depth: var(--ct-shadow-offset);
+    --ct-press-depth: 0px;
     position: relative;
     transition:
       translate var(--ct-dur-fast) var(--ct-ease),
