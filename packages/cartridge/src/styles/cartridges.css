@@ -17,6 +17,7 @@
 
   --ct-outline-w: 1px;
   --ct-box-w: 1px;
+  --ct-tab-line-w: 2px;
   --ct-focus-w: 2px;
   --ct-shadow-offset: 0px;
   --ct-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);

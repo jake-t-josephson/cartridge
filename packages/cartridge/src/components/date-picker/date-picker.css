@@ -5,6 +5,7 @@
     transition:
       border-color var(--ct-dur-fast) var(--ct-ease),
       box-shadow var(--ct-dur-fast) var(--ct-ease);
+    outline: none;
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     overflow: hidden;
@@ -33,7 +34,7 @@
     outline: none;
     background-color: var(--ct-field);
     padding-inline: var(--ct-control-px);
-    block-size: var(--ct-control-h);
+    block-size: calc(var(--ct-control-h) - 2 * var(--ct-outline-w));
   }
 
   .ct-field__date-segment {
@@ -43,7 +44,7 @@
     padding-inline: 2px;
     color: var(--ct-fg);
     caret-color: transparent;
-    font-size: var(--ct-text-md);
+    font-size: var(--ct-control-text);
     font-family: var(--ct-font-body);
     font-variant-numeric: tabular-nums;
   }
@@ -64,6 +65,7 @@
 
   .ct-field__date-btn {
     display: flex;
+    flex-shrink: 0;
     justify-content: center;
     align-items: center;
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
@@ -72,7 +74,7 @@
     border-inline-start: var(--ct-outline-w) solid var(--ct-outline);
     background-color: var(--ct-raised);
     padding-inline: var(--ct-space-2);
-    block-size: var(--ct-control-h);
+    block-size: calc(var(--ct-control-h) - 2 * var(--ct-outline-w));
     color: var(--ct-fg-muted);
   }
 
@@ -86,6 +88,7 @@
   }
 
   .ct-field__cal-icon {
+    flex-shrink: 0;
     inline-size: 16px;
     block-size: 16px;
   }

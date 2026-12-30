@@ -32,14 +32,9 @@
     border-color: var(--ct-primary);
   }
 
-  .ct-checkbox[data-selected] .ct-checkbox__box {
+  .ct-checkbox:is([data-selected], [data-indeterminate]) .ct-checkbox__box {
     border-color: var(--ct-success);
     background-color: var(--ct-success);
-  }
-
-  .ct-checkbox[data-indeterminate] .ct-checkbox__box {
-    border-color: var(--ct-primary);
-    background-color: var(--ct-primary);
   }
 
   .ct-checkbox__check {
@@ -56,7 +51,7 @@
   .ct-checkbox__dash {
     display: none;
     border-radius: 1px;
-    background-color: var(--ct-on-primary);
+    background-color: var(--ct-on-success);
     inline-size: var(--ct-check-inner);
     block-size: 2px;
   }

@@ -5,6 +5,7 @@
     transition:
       box-shadow var(--ct-dur-fast) var(--ct-ease),
       border-color var(--ct-dur-fast) var(--ct-ease);
+    outline: none;
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     overflow: hidden;
@@ -24,13 +25,14 @@
     flex: 1;
     outline: none;
     border: none;
+    border-radius: 0;
     border-inline: var(--ct-outline-w) solid var(--ct-outline);
     background-color: var(--ct-field);
     padding-inline: var(--ct-space-2);
     min-inline-size: 0;
     block-size: calc(var(--ct-control-h) - 2 * var(--ct-outline-w));
     color: var(--ct-fg);
-    font-size: var(--ct-text-md);
+    font-size: var(--ct-control-text);
 
     font-family: var(--ct-font-body);
     font-variant-numeric: tabular-nums;

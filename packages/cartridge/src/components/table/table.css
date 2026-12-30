@@ -75,10 +75,10 @@
   }
 
   .ct-table__row[data-selected] {
-    background-color: color-mix(in srgb, var(--ct-primary) 8%, transparent);
+    background-color: color-mix(in srgb, var(--ct-primary) 16%, transparent);
   }
 
-  .ct-table__row[data-focused] {
+  .ct-table__row[data-focus-visible] {
     outline: var(--ct-focus-w) solid var(--ct-focus);
     outline-offset: calc(-1 * var(--ct-focus-w));
   }

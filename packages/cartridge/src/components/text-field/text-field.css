@@ -12,7 +12,7 @@
     block-size: var(--ct-control-h);
     color: var(--ct-fg);
     font-weight: var(--ct-weight-regular);
-    font-size: var(--ct-text-md);
+    font-size: var(--ct-control-text);
 
     font-family: var(--ct-font-body);
   }
@@ -43,24 +43,19 @@
 
   .ct-field[data-size="sm"] {
     --ct-control-h: 28px;
+    --ct-control-text: var(--ct-text-sm);
     --ct-control-px: 10px;
     --ct-control-radius: var(--ct-radius-sm);
 
     & .ct-field__label {
       font-size: var(--ct-text-xs);
     }
-    & .ct-field__input {
-      font-size: var(--ct-text-sm);
-    }
   }
 
   .ct-field[data-size="lg"] {
     --ct-control-h: 44px;
+    --ct-control-text: var(--ct-text-lg);
     --ct-control-px: 18px;
     --ct-control-radius: var(--ct-radius-lg);
-
-    & .ct-field__input {
-      font-size: var(--ct-text-lg);
-    }
   }
 }

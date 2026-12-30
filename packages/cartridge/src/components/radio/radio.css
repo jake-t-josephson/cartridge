@@ -46,7 +46,7 @@
   .ct-radio__dot::after {
     display: none;
     border-radius: 50%;
-    background-color: var(--ct-on-primary);
+    background-color: var(--ct-on-success);
     inline-size: var(--ct-check-inner);
     block-size: var(--ct-check-inner);
     content: "";
@@ -57,8 +57,8 @@
   }
 
   .ct-radio[data-selected] .ct-radio__dot {
-    border-color: var(--ct-primary);
-    background-color: var(--ct-primary);
+    border-color: var(--ct-success);
+    background-color: var(--ct-success);
   }
 
   .ct-radio[data-selected] .ct-radio__dot::after {

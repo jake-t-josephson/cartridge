@@ -26,13 +26,13 @@
     margin: calc(-1 * var(--ct-space-5)) calc(-1 * var(--ct-space-5)) var(--ct-space-4);
   }
 
-  .ct-card > .ct-grid-list {
+  .ct-card > :is(.ct-grid-list, .ct-table-wrap, .ct-disclosure-group) {
     border: none;
     border-radius: 0;
     background: none;
   }
 
-  .ct-card > .ct-heading + .ct-grid-list {
+  .ct-card > .ct-heading + :is(.ct-grid-list, .ct-table-wrap, .ct-disclosure-group) {
     border-block-start: var(--ct-box-w) solid var(--ct-rule);
   }
 

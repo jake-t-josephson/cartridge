@@ -127,13 +127,13 @@
     box-sizing: border-box;
     inset-inline: 2px;
     border: 2px solid var(--ct-focus);
-    border-radius: 4px;
+    border-radius: var(--ct-radius-check);
     background-color: color-mix(in srgb, var(--ct-focus) 22%, var(--ct-surface));
     padding: 1px 4px;
     pointer-events: none;
     color: var(--ct-fg);
     font-weight: var(--ct-weight-strong);
-    font-size: 11px;
+    font-size: var(--ct-text-2xs);
     line-height: 1.2;
   }
 
@@ -151,7 +151,7 @@
     align-items: center;
     gap: 5px;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--ct-radius-sm);
     background-color: color-mix(in srgb, var(--ct-swatch) 62%, white);
     padding-inline: 5px;
     min-inline-size: 0;
@@ -193,7 +193,7 @@
     flex: 1;
     align-items: center;
     gap: 5px;
-    border-radius: 4px;
+    border-radius: var(--ct-radius-check);
     min-inline-size: 0;
     min-block-size: 22px;
     color: inherit;
@@ -324,7 +324,7 @@
 
   .ct-schedule-month__more {
     align-self: flex-start;
-    border-radius: 4px;
+    border-radius: var(--ct-radius-check);
     padding-inline: 5px;
     min-block-size: 24px;
     color: var(--ct-fg-muted);
@@ -528,7 +528,7 @@
 
     .ct-schedule-item {
       gap: 0;
-      border-radius: 4px;
+      border-radius: var(--ct-radius-check);
       padding-inline: 3px;
       font-size: 10.5px;
       line-height: 1.2;

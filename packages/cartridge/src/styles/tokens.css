@@ -93,6 +93,7 @@
   --ct-tooltip-arrow-h: 4px; /* tooltip arrow height */
   --ct-spinner-sm: 14px; /* small spinner override */
   --ct-spinner-lg: 24px; /* large spinner override */
+  --ct-tab-line-w: 4px;
   --ct-focus-w: 3px;
   --ct-focus-offset: 2px;
   --ct-shadow-offset: 4px;
@@ -110,6 +111,7 @@
   --ct-font-mono:
     ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
 
+  --ct-text-2xs: 11px;
   --ct-text-xs: 12px;
   --ct-text-sm: 13px;
   --ct-text-md: 14px;
@@ -202,6 +204,7 @@
   --ct-select-fg: var(--ct-on-accent);
   --ct-shadow: 0 var(--ct-shadow-offset) 0 var(--ct-outline);
   --ct-control-radius: var(--ct-radius-md);
+  --ct-control-text: var(--ct-text-md);
 
   /* What floats over the page: the phone's menu, lists and pop-ups */
   --ct-float-bar: var(--ct-raised);

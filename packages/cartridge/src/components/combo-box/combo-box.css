@@ -5,6 +5,7 @@
     transition:
       box-shadow var(--ct-dur-fast) var(--ct-ease),
       border-color var(--ct-dur-fast) var(--ct-ease);
+    outline: none;
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     overflow: hidden;
@@ -13,8 +14,8 @@
   .ct-field--combo[data-focused] .ct-field__group,
   .ct-field--combo[data-open] .ct-field__group {
     box-shadow: 0 0 0 var(--ct-focus-w)
-      color-mix(in srgb, var(--ct-primary) 25%, transparent);
-    border-color: var(--ct-primary);
+      color-mix(in srgb, var(--ct-focus) 25%, transparent);
+    border-color: var(--ct-focus);
   }
 
   .ct-field--combo[data-invalid] .ct-field__group {
@@ -30,11 +31,12 @@
     flex: 1;
     outline: none;
     border: none;
+    border-radius: 0;
     background-color: var(--ct-field);
     padding-inline: var(--ct-control-px);
-    block-size: var(--ct-control-h);
+    block-size: calc(var(--ct-control-h) - 2 * var(--ct-outline-w));
     color: var(--ct-fg);
-    font-size: var(--ct-text-md);
+    font-size: var(--ct-control-text);
 
     font-family: var(--ct-font-body);
   }
@@ -45,6 +47,7 @@
 
   .ct-field--combo .ct-field__combo-btn {
     display: flex;
+    flex-shrink: 0;
     justify-content: center;
     align-items: center;
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
@@ -53,7 +56,7 @@
     border-inline-start: var(--ct-outline-w) solid var(--ct-outline);
     background-color: var(--ct-raised);
     padding-inline: var(--ct-space-3);
-    block-size: var(--ct-control-h);
+    block-size: calc(var(--ct-control-h) - 2 * var(--ct-outline-w));
     color: var(--ct-fg);
   }
 

@@ -6,7 +6,7 @@
   }
 
   .ct-tag-group__label {
-    color: var(--ct-fg-muted);
+    color: var(--ct-fg);
     font-weight: var(--ct-weight-strong);
     font-size: var(--ct-text-sm);
   }
