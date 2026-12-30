@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { useLocale } from "react-aria-components";
 import { describe, expect, it } from "vitest";
@@ -96,7 +98,7 @@ it("says everything a control adds by itself in your words", () => {
         addPictureLabel: "Foto toevoegen",
       }}
     >
-      <Pagination total={2} />
+      <Pagination totalPages={2} />
       <Select label="Fruit" items={[]}>
         {[]}
       </Select>
