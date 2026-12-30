@@ -14,6 +14,11 @@
     border-block-start: var(--ct-box-w) solid var(--ct-rule);
   }
 
+  .ct-description-list :is(dt, dd) {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
   .ct-description-list dt {
     color: var(--ct-fg-muted);
   }

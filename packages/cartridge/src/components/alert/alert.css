@@ -19,6 +19,7 @@
   .ct-alert__body {
     flex: 1;
     min-width: 0;
+    overflow-wrap: break-word;
   }
 
   .ct-alert__title {

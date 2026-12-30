@@ -4,6 +4,7 @@ import { useContext } from "react";
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { StringsContext } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
+import { hasContent } from "../../utils/has-content";
 import type { Tone } from "../../vocabulary";
 
 export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
@@ -49,8 +50,8 @@ export function Alert({
     >
       <Icon size={18} className="ct-alert__icon" aria-hidden="true" />
       <div className="ct-alert__body">
-        {title && <div className="ct-alert__title">{title}</div>}
-        {children && <div className="ct-alert__content">{children}</div>}
+        {hasContent(title) && <div className="ct-alert__title">{title}</div>}
+        {hasContent(children) && <div className="ct-alert__content">{children}</div>}
       </div>
       {onDismiss && (
         <Button

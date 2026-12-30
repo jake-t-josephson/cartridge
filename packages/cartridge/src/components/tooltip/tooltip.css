@@ -13,6 +13,7 @@
     line-height: var(--ct-line-height-label);
 
     font-family: var(--ct-font-body);
+    overflow-wrap: break-word;
   }
 
   .ct-tooltip[data-entering] {

@@ -43,6 +43,15 @@
     background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
   }
 
+  .ct-disclosure__trigger[data-focus-visible] {
+    outline-offset: calc(-1 * var(--ct-focus-w));
+  }
+
+  .ct-disclosure__trigger[data-disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
   .ct-disclosure__chevron {
     flex-shrink: 0;
     transition: rotate var(--ct-dur-fast) var(--ct-ease);
@@ -57,13 +66,21 @@
 
   .ct-disclosure__title {
     flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: break-word;
   }
 
   .ct-disclosure__detail {
+    max-inline-size: 60%;
     color: var(--ct-fg-muted);
     font-weight: var(--ct-weight-regular);
     font-size: var(--ct-text-sm);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
+
+  .ct-disclosure__panel {
+    overflow-wrap: break-word;
   }
 
   .ct-disclosure-group > .ct-grid-list {

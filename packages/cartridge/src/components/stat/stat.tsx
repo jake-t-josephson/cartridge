@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { hasContent } from "../../utils/has-content";
 import type { Size, Tone } from "../../vocabulary";
 
 export interface StatProps extends ComponentProps<"div"> {
@@ -55,21 +56,23 @@ export function Stat({
 }: StatProps) {
   return (
     <div {...props} className={cx("ct-stat", className)} data-size={size}>
-      <p className="ct-stat__label">{label}</p>
-      <p
+      <div className="ct-stat__label">{label}</div>
+      <div
         className="ct-stat__value"
         data-sensitive={isSensitive || undefined}
-        data-tone={delta ? "neutral" : tone}
+        data-tone={hasContent(delta) ? "neutral" : tone}
       >
         {value}
-      </p>
-      {delta && (
-        <p className="ct-stat__delta" data-tone={tone}>
+      </div>
+      {hasContent(delta) && (
+        <div className="ct-stat__delta" data-tone={tone}>
           {direction && <span aria-hidden="true">{ARROWS[direction]} </span>}
           {delta}
-        </p>
+        </div>
       )}
-      {description && <div className="ct-stat__description">{description}</div>}
+      {hasContent(description) && (
+        <div className="ct-stat__description">{description}</div>
+      )}
       {children}
     </div>
   );

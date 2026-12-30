@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../../utils/cx";
+import { hasContent } from "../../utils/has-content";
 
 export interface HeadingProps {
   /** The heading. On a `Page` it is also the name of the page. */
@@ -18,7 +19,8 @@ export function HeadingRow({
   level,
   isTitleHidden,
 }: HeadingProps & { level: "page" | "section" | "card"; isTitleHidden?: boolean }) {
-  if (!title && !description && !actions) return null;
+  const [hasTitle, hasDescription] = [hasContent(title), hasContent(description)];
+  if (!hasTitle && !hasDescription && !actions) return null;
   const Heading = level === "page" ? "h1" : "h2";
   return (
     <header
@@ -27,8 +29,8 @@ export function HeadingRow({
       data-title-hidden={isTitleHidden || undefined}
     >
       <div className="ct-heading__text">
-        {title && <Heading className="ct-heading__title">{title}</Heading>}
-        {description && <div className="ct-heading__description">{description}</div>}
+        {hasTitle && <Heading className="ct-heading__title">{title}</Heading>}
+        {hasDescription && <div className="ct-heading__description">{description}</div>}
       </div>
       {actions && <div className="ct-heading__actions">{actions}</div>}
     </header>

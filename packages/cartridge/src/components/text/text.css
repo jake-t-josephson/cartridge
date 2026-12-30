@@ -49,6 +49,11 @@
     white-space: nowrap;
   }
 
+  span.ct-text[data-truncated] {
+    display: inline-block;
+    vertical-align: bottom;
+  }
+
   .ct-text[data-multiline] {
     white-space: pre-line;
   }
