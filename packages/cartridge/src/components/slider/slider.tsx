@@ -5,10 +5,9 @@ import {
   type SliderProps as RACSliderProps,
   SliderThumb,
   SliderTrack,
-  Text,
   composeRenderProps,
 } from "react-aria-components";
-import type { ReactNode, RefAttributes } from "react";
+import { useId, type CSSProperties, type ReactNode, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 
 export interface SliderProps<T extends number | number[]>
@@ -17,6 +16,8 @@ export interface SliderProps<T extends number | number[]>
   label?: ReactNode;
   /** Help text under the field */
   description?: ReactNode;
+  /** Its name in a form. A range sends two values. */
+  name?: string;
   /** Shows the value beside the label */
   showValue?: boolean;
 }
@@ -32,9 +33,11 @@ export function Slider<T extends number | number[]>({
   label,
   description,
   showValue = true,
+  name,
   className,
   ...props
 }: SliderProps<T>) {
+  const helpId = useId();
   return (
     <RACSlider
       {...props}
@@ -60,19 +63,31 @@ export function Slider<T extends number | number[]>({
             <>
               <div
                 className="ct-slider__fill"
-                style={{ insetInlineStart: `${first}%`, width: `${last - first}%` }}
+                style={
+                  {
+                    "--ct-slider-from": `${first}%`,
+                    "--ct-slider-size": `${last - first}%`,
+                  } as CSSProperties
+                }
               />
               {state.values.map((_, i) => (
-                <SliderThumb key={i} index={i} className="ct-slider__thumb" />
+                <SliderThumb
+                  key={i}
+                  index={i}
+                  name={name}
+                  aria-label={state.values.length > 1 ? String(i + 1) : undefined}
+                  aria-describedby={description ? helpId : undefined}
+                  className="ct-slider__thumb"
+                />
               ))}
             </>
           );
         }}
       </SliderTrack>
       {description && (
-        <Text slot="description" className="ct-field__description">
+        <span id={helpId} className="ct-field__description">
           {description}
-        </Text>
+        </span>
       )}
     </RACSlider>
   );

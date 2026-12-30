@@ -27,31 +27,30 @@ export function Avatar({
   className,
   ...props
 }: AvatarProps) {
-  const [imgError, setImgError] = useState(false);
+  const [failed, setFailed] = useState<string>();
 
   const initials =
     (fallback ?? alt)
       .split(" ")
-      .map((w) => w[0] ?? "")
-      .join("")
+      .flatMap((word) => [...word].slice(0, 1))
       .slice(0, 2)
+      .join("")
       .toUpperCase() || "?";
 
-  const showImg = src && !imgError;
+  const showImg = src && src !== failed;
 
   return (
     <div
+      {...(!showImg && alt && { role: "img", "aria-label": alt })}
       {...props}
       className={cx("ct-avatar", className)}
       data-size={size}
-      role={!showImg && alt ? "img" : undefined}
-      aria-label={!showImg && alt ? alt : undefined}
     >
       {showImg ? (
         <img
           src={src}
           alt={alt}
-          onError={() => setImgError(true)}
+          onError={() => setFailed(src)}
           className="ct-avatar__img"
         />
       ) : (

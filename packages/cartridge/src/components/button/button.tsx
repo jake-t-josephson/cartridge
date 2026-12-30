@@ -160,11 +160,12 @@ export function ToggleButton({
   variant = "outline",
   size,
   isIconOnly,
+  showTooltip,
   className,
   ...props
 }: ToggleButtonProps) {
   const group = useContext(ButtonLookContext);
-  return (
+  const button = (
     <RACToggleButton
       {...props}
       className={composeRenderProps(className, (cls) =>
@@ -176,4 +177,5 @@ export function ToggleButton({
       data-icon-only={isIconOnly || undefined}
     />
   );
+  return showTooltip ? withTooltip(button, props["aria-label"]) : button;
 }

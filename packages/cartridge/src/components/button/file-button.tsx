@@ -1,7 +1,7 @@
 import { FileTrigger } from "react-aria-components";
-import type { ReactNode, RefAttributes } from "react";
+import { useContext, type ReactNode, type RefAttributes } from "react";
 import type { Size, Variant } from "../../vocabulary";
-import { Button } from "./button";
+import { Button, ButtonLookContext } from "./button";
 
 export interface FileButtonProps extends RefAttributes<HTMLButtonElement> {
   children: ReactNode;
@@ -11,7 +11,10 @@ export interface FileButtonProps extends RefAttributes<HTMLButtonElement> {
   acceptedFileTypes?: string[];
   /** Lets people choose several files at once */
   allowsMultiple?: boolean;
-  /** How strong it looks */
+  /**
+   * How strong it looks
+   * @default "outline"
+   */
   variant?: Variant;
   /** How big it is */
   size?: Size;
@@ -35,16 +38,17 @@ export function FileButton({
   onChange,
   acceptedFileTypes,
   allowsMultiple,
-  variant = "outline",
+  variant,
   ...props
 }: FileButtonProps) {
+  const group = useContext(ButtonLookContext);
   return (
     <FileTrigger
       acceptedFileTypes={acceptedFileTypes}
       allowsMultiple={allowsMultiple}
       onSelect={(files) => files?.length && onChange([...files])}
     >
-      <Button {...props} variant={variant} />
+      <Button {...props} variant={variant ?? group.variant ?? "outline"} />
     </FileTrigger>
   );
 }

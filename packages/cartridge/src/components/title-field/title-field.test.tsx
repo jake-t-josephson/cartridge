@@ -16,3 +16,21 @@ it("stays one line of text, and Enter goes on", async () => {
   await userEvent.paste("Two\nlines");
   expect(onChange).toHaveBeenLastCalledWith("Two lines");
 });
+
+it("stays one line when lines are pasted, and says why it can't be saved", async () => {
+  const { container } = render(
+    <form>
+      <TitleField aria-label="Title" isRequired />
+      <button type="submit">Save</button>
+      <button type="reset">Undo</button>
+    </form>,
+  );
+  await userEvent.click(screen.getByText("Save"));
+  expect(container.querySelector(".ct-field__error")?.textContent).toBeTruthy();
+  const title = screen.getByRole<HTMLTextAreaElement>("textbox");
+  await userEvent.click(title);
+  await userEvent.paste("Weekend\nplans");
+  expect(title.value).toBe("Weekend plans");
+  await userEvent.click(screen.getByText("Undo"));
+  expect(title.value).toBe("");
+});

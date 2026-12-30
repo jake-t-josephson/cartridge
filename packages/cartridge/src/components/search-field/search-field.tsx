@@ -30,7 +30,15 @@ export interface SearchFieldProps
   tags?: ReactNode;
 }
 
-function Extras({ part, children }: { part: "tags" | "actions"; children: ReactNode }) {
+function Extras({
+  part,
+  isDisabled,
+  children,
+}: {
+  part: "tags" | "actions";
+  isDisabled?: boolean;
+  children: ReactNode;
+}) {
   return (
     <Provider
       values={[
@@ -40,7 +48,9 @@ function Extras({ part, children }: { part: "tags" | "actions"; children: ReactN
         [TextContext, null],
       ]}
     >
-      <div className={`ct-field__${part}`}>{children}</div>
+      <div className={`ct-field__${part}`} inert={isDisabled}>
+        {children}
+      </div>
     </Provider>
   );
 }
@@ -110,12 +120,20 @@ export function SearchField({
             strokeLinecap="round"
           />
         </svg>
-        {tags && <Extras part="tags">{tags}</Extras>}
+        {tags && (
+          <Extras part="tags" isDisabled={props.isDisabled}>
+            {tags}
+          </Extras>
+        )}
         <Input className="ct-field__input" />
         <Button aria-label={strings.clearLabel} className="ct-field__clear">
           <X size={14} aria-hidden="true" />
         </Button>
-        {actions && <Extras part="actions">{actions}</Extras>}
+        {actions && (
+          <Extras part="actions" isDisabled={props.isDisabled}>
+            {actions}
+          </Extras>
+        )}
       </div>
       <FieldHelp description={description} errorMessage={errorMessage} />
     </RACSearchField>

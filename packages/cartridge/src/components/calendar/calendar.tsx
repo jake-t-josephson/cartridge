@@ -1,19 +1,13 @@
 import {
   Calendar as RACCalendar,
   type CalendarProps as RACCalendarProps,
-  CalendarGrid,
-  CalendarCell,
-  CalendarGridHeader,
-  CalendarHeaderCell,
-  CalendarGridBody,
-  Heading,
-  Button,
   type DateValue,
+  Text,
   composeRenderProps,
 } from "react-aria-components";
 import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarHeader, CalendarMonth } from "./month";
 
 export interface CalendarProps<T extends DateValue>
   extends RACCalendarProps<T>, RefAttributes<HTMLDivElement> {
@@ -38,28 +32,21 @@ export function Calendar<T extends DateValue>({
       {...props}
       className={composeRenderProps(className, (cls) => cx("ct-calendar", cls))}
     >
-      <div className="ct-calendar__header">
-        <Button slot="previous" className="ct-calendar__nav" aria-label="Previous month">
-          <ChevronLeft size={16} aria-hidden="true" />
-        </Button>
-        <Heading className="ct-calendar__title" />
-        <Button slot="next" className="ct-calendar__nav" aria-label="Next month">
-          <ChevronRight size={16} aria-hidden="true" />
-        </Button>
-      </div>
-      <CalendarGrid className="ct-calendar__grid">
-        <CalendarGridHeader className="ct-calendar__grid-head">
-          {(day) => (
-            <CalendarHeaderCell className="ct-calendar__weekday">
-              {day}
-            </CalendarHeaderCell>
+      {({ state, isInvalid }) => (
+        <>
+          <CalendarHeader />
+          <div className="ct-calendar__months">
+            {Array.from({ length: state.visibleDuration.months ?? 1 }, (_, offset) => (
+              <CalendarMonth key={offset} offset={offset} />
+            ))}
+          </div>
+          {errorMessage && isInvalid && (
+            <Text slot="errorMessage" className="ct-field__error">
+              {errorMessage}
+            </Text>
           )}
-        </CalendarGridHeader>
-        <CalendarGridBody className="ct-calendar__grid-body">
-          {(date) => <CalendarCell date={date} className="ct-calendar__cell" />}
-        </CalendarGridBody>
-      </CalendarGrid>
-      {errorMessage && <p className="ct-field__error">{errorMessage}</p>}
+        </>
+      )}
     </RACCalendar>
   );
 }

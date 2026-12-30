@@ -5,12 +5,15 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { parseDate, parseTime } from "@internationalized/date";
 import {
+  Button,
+  ButtonGroup,
   Checkbox,
   CheckboxGroup,
   ColorSwatchPicker,
   ComboBox,
   DatePicker,
   DateRangePicker,
+  FileButton,
   InputAddon,
   InputGroup,
   ListBoxItem,
@@ -21,6 +24,8 @@ import {
   Select,
   Slider,
   Switch,
+  Tag,
+  TagGroup,
   TextArea,
   TextField,
   TimeField,
@@ -352,4 +357,37 @@ it("marks a sensitive number while the app is private", () => {
     </UIProvider>,
   );
   expect(container.querySelector("[data-sensitive]")).toBeTruthy();
+});
+
+it("turns off what is inside a search box that is disabled", () => {
+  render(
+    <SearchField
+      label="Search"
+      isDisabled
+      tags={
+        <TagGroup aria-label="Filters" onRemove={() => {}}>
+          <Tag id="a">Checking</Tag>
+        </TagGroup>
+      }
+      actions={<Button>Filters</Button>}
+    />,
+  );
+  expect(screen.getByRole("button", { name: "Filters" }).closest("[inert]")).toBeTruthy();
+  expect(screen.getByText("Checking").closest("[inert]")).toBeTruthy();
+});
+
+it("keeps the words of a button that is busy", () => {
+  render(<Button isPending>Save</Button>);
+  const words = screen.getByText("Save");
+  expect(words.className).toBe("ct-button__pending");
+  expect(screen.getByRole("button", { name: /Save/ })).toBeTruthy();
+});
+
+it("gives a file button the look of its group", () => {
+  render(
+    <ButtonGroup variant="solid">
+      <FileButton onChange={() => {}}>Import</FileButton>
+    </ButtonGroup>,
+  );
+  expect(screen.getByRole("button").dataset.variant).toBe("solid");
 });
