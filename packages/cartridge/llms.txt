@@ -13,7 +13,7 @@ import { ToastRegion, UIProvider } from "@longplay/cartridge";
 <UIProvider theme="system"><App /><ToastRegion /></UIProvider>
 ```
 
-Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packages. `Editor` comes from `@longplay/cartridge/editor` and needs the `@tiptap/*` packages. `Canvas` comes from `@longplay/cartridge/canvas` and needs `@xyflow/react`.
+Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packages. `Editor` comes from `@longplay/cartridge/editor` and needs the `@tiptap/*` packages. `Canvas` comes from `@longplay/cartridge/canvas` and needs `@xyflow/react` and `html-to-image`.
 
 ## Words that mean the same everywhere
 

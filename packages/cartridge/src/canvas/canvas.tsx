@@ -65,8 +65,10 @@ export interface CanvasProps extends RefAttributes<HTMLDivElement> {
 const NODE_TYPES = { shape: Shape };
 const EDGE_TYPES = { arrow: Arrow };
 const NO_LINKS: CanvasLink[] = [];
-const FIT = { padding: "8%" as const, maxZoom: 1, duration: 200 };
-const FIT_FIRST = { padding: "8%" as const, maxZoom: 1 };
+const ROOM = { top: "72px", bottom: "92px", x: "5%" } as const;
+const FIT_FIRST = { padding: ROOM, maxZoom: 1 };
+const FIT = { ...FIT_FIRST, duration: 200 };
+const STEP: [number, number] = [12, 12];
 const asIs = (src: string) => Promise.resolve(src);
 const newId = () => crypto.randomUUID();
 
@@ -398,6 +400,8 @@ function CanvasBody({
           selectionMode={SelectionMode.Partial}
           panOnDrag={hasTouch || isReadOnly ? true : [1, 2]}
           panOnScroll
+          snapToGrid
+          snapGrid={STEP}
           zoomOnDoubleClick={false}
           elevateNodesOnSelect={false}
           minZoom={0.1}

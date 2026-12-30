@@ -61,4 +61,13 @@
   .ct-tree__item:not([data-has-child-items]) .ct-tree__chevron {
     visibility: hidden;
   }
+
+  @media (max-width: 767px) {
+    .ct-card[data-padded]:has(> .ct-tree) {
+      border: none;
+      border-radius: 0;
+      background: none;
+      padding: 0;
+    }
+  }
 }

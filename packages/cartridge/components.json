@@ -8160,6 +8160,15 @@
     ]
   },
   {
+    "name": "canvasToPicture",
+    "group": "canvas",
+    "from": "@longplay/cartridge/canvas",
+    "description": "Turns what's on an open `Canvas` into a PNG, however far it stretches. Give it the canvas's\nelement, from its `ref`, and its newest value. Gives `null` when nothing is on it.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
     "name": "canvasToMarkdown",
     "group": "canvas",
     "from": "@longplay/cartridge/canvas",

@@ -81,6 +81,7 @@
     "@xyflow/react": "^13.1.0",
     "d3-format": ">=3.0.0",
     "d3-time-format": ">=4.0.0",
+    "html-to-image": "^1.11.13",
     "react": "^19.0.0",
     "react-aria-components": "^1.22.0",
     "react-dom": "^19.0.0"
@@ -142,6 +143,9 @@
     },
     "@xyflow/react": {
       "optional": true
+    },
+    "html-to-image": {
+      "optional": true
     }
   },
   "devDependencies": {
@@ -171,6 +175,7 @@
     "@xyflow/react": "^13.1.0",
     "d3-format": "^3.1.0",
     "d3-time-format": "^4.1.0",
+    "html-to-image": "^1.11.13",
     "jsdom": "^31.3.0",
     "lightningcss-cli": "*",
     "react": "^19.0.0",

@@ -58,15 +58,15 @@ export interface CanvasValue {
 }
 
 export const SIZES: Record<CanvasShapeName, { width: number; height: number }> = {
-  note: { width: 180, height: 140 },
-  box: { width: 180, height: 80 },
-  rounded: { width: 180, height: 80 },
-  oval: { width: 180, height: 90 },
-  diamond: { width: 200, height: 130 },
-  text: { width: 220, height: 40 },
-  section: { width: 480, height: 320 },
-  card: { width: 260, height: 72 },
-  image: { width: 320, height: 220 },
+  note: { width: 180, height: 144 },
+  box: { width: 180, height: 84 },
+  rounded: { width: 180, height: 84 },
+  oval: { width: 180, height: 96 },
+  diamond: { width: 204, height: 132 },
+  text: { width: 216, height: 36 },
+  section: { width: 480, height: 324 },
+  card: { width: 264, height: 72 },
+  image: { width: 324, height: 216 },
   drawing: { width: 100, height: 100 },
 };
 
@@ -205,6 +205,7 @@ export function canvasToMarkdown({ shapes, arrows }: CanvasValue): string {
 export const isCanvasEmpty = (value: CanvasValue) => value.shapes.length === 0;
 
 const GAP = 24;
+const snap = (value: number) => Math.round(value / 12) * 12;
 
 const overlaps = (a: Omit<CanvasShape, "id">, b: CanvasShape) =>
   a.x < b.x + b.width + GAP / 2 &&
@@ -222,13 +223,13 @@ export function freePlace(
   for (let ring = 0; ring < 12; ring++)
     for (const [across, down] of ring === 0 ? [[0, 0]] : around(ring)) {
       const place = {
-        x: Math.round(first.x + across! * (size.width + GAP)),
-        y: Math.round(first.y + down! * (size.height + GAP)),
+        x: snap(first.x + across! * (size.width + GAP)),
+        y: snap(first.y + down! * (size.height + GAP)),
       };
       const next = { ...size, ...place } as CanvasShape;
       if (!taken.some((shape) => overlaps(next, shape))) return place;
     }
-  return { x: Math.round(first.x), y: Math.round(first.y) };
+  return { x: snap(first.x), y: snap(first.y) };
 }
 
 function around(ring: number) {

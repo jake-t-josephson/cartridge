@@ -60,7 +60,7 @@ describe("readCanvas", () => {
       shapes: [{ id: "a", shape: "note", text: "Hi" }, { id: "b" }],
       arrows: [{ id: "c", from: "a", to: "b" }],
     });
-    expect(shapes[0]).toMatchObject({ width: 180, height: 140, color: "yellow" });
+    expect(shapes[0]).toMatchObject({ width: 180, height: 144, color: "yellow" });
     expect(shapes[1]).toMatchObject({ shape: "box", text: "", x: 0 });
     expect(arrows).toEqual([arrow("c", "a", "b")]);
   });
