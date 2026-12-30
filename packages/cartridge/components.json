@@ -4811,6 +4811,34 @@
     ]
   },
   {
+    "name": "Timeline",
+    "group": "timeline",
+    "from": "@longplay/cartridge",
+    "description": "What runs from one day to another, each on its own row, such as projects over a year.\nIt always fits its width. For events by hour use `Schedule`.",
+    "example": "<Timeline\n  aria-label=\"Projects\"\n  today=\"2027-02-10\"\n  items={[\n    {\n      id: \"race\",\n      name: \"Run a 5K\",\n      startDate: \"2027-01-04\",\n      endDate: \"2027-03-20\",\n      value: 40,\n      detail: \"4 of 10 done\",\n      href: \"#race\",\n      marks: [{ id: \"mile\", name: \"Run a mile\", date: \"2027-02-01\" }],\n    },\n    { id: \"garden\", name: \"Plant a garden\", startDate: \"2027-02-20\" },\n  ]}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "items",
+        "type": "TimelineItem[]",
+        "isRequired": true,
+        "description": ""
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "Names the timeline for screen readers"
+      },
+      {
+        "name": "today",
+        "type": "string",
+        "isRequired": false,
+        "description": "The day the line is on. Defaults to today."
+      }
+    ]
+  },
+  {
     "name": "Schedule",
     "group": "schedule",
     "from": "@longplay/cartridge",

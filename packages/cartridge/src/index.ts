@@ -182,6 +182,8 @@ export type { ScrollAreaProps } from "./components/scroll-area";
 
 export { SwipeView } from "./components/swipe-view";
 export type { SwipeViewProps } from "./components/swipe-view";
+export { Timeline } from "./components/timeline";
+export type { TimelineItem, TimelineMark, TimelineProps } from "./components/timeline";
 export { Schedule, ScheduleList, ScheduleMonth } from "./components/schedule";
 export type {
   ScheduleItem,
