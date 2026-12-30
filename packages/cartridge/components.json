@@ -4312,6 +4312,13 @@
         "description": "Search and filters that stay visible at the top while the page scrolls. Keep it to one line."
       },
       {
+        "name": "isTitleShown",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Shows the title in the page too when the `AppShell` header already names it. For one that says something else, such as \"Workout done\".",
+        "default": "false"
+      },
+      {
         "name": "isCentered",
         "type": "boolean",
         "isRequired": false,

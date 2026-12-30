@@ -10,6 +10,8 @@ export interface PageProps extends Omit<ComponentProps<"main">, "title">, Headin
   width?: "narrow" | "reading" | "standard" | "wide" | "full";
   /** Search and filters that stay visible at the top while the page scrolls. Keep it to one line. */
   toolbar?: ReactNode;
+  /** Shows the title in the page too when the `AppShell` header already names it. For one that says something else, such as "Workout done". */
+  isTitleShown?: boolean;
   /** In the middle of the screen, such as sign-in or an error */
   isCentered?: boolean;
 }
@@ -35,6 +37,7 @@ export function Page({
   actions,
   width = "wide",
   toolbar,
+  isTitleShown = false,
   isCentered,
   className,
   children,
@@ -55,7 +58,7 @@ export function Page({
         description={description}
         actions={bar ? undefined : actions}
         level="page"
-        isTitleHidden={bar !== null}
+        isTitleHidden={bar !== null && !isTitleShown}
       />
       {bar && actions && createPortal(actions, bar)}
       {toolbar && <div className="ct-page__toolbar">{toolbar}</div>}

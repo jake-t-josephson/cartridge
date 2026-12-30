@@ -155,7 +155,19 @@ it("names the page once in the bar on top, with the page's own buttons", () => {
   );
   const button = screen.getByRole("button", { name: "New task" });
   expect(button.closest(".ct-app-shell__bar")).toBeTruthy();
+  expect(document.querySelectorAll("[data-title-hidden]")).toHaveLength(1);
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+});
+
+it("keeps a title in the page that says something else", () => {
+  render(
+    <AppShell header={<nav aria-label="Breadcrumb">Push day</nav>}>
+      <Page title="Workout done" isTitleShown>
+        Words
+      </Page>
+    </AppShell>,
+  );
+  expect(document.querySelector("[data-title-hidden]")).toBeNull();
 });
 
 it("opens one thing beside the page, and closes with Escape", async () => {

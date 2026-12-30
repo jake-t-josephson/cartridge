@@ -1376,6 +1376,7 @@ content starts right under it.
 
 - `width?`: `"narrow" | "reading" | "standard" | "wide" | "full"`, default `wide` — `narrow` for one form, `reading` for long text, `standard` for settings, `wide` for most pages, `full` for dense ones
 - `toolbar?`: `ReactNode` — Search and filters that stay visible at the top while the page scrolls. Keep it to one line.
+- `isTitleShown?`: `boolean`, default `false` — Shows the title in the page too when the `AppShell` header already names it. For one that says something else, such as "Workout done".
 - `isCentered?`: `boolean` — In the middle of the screen, such as sign-in or an error
 - `title?`: `ReactNode`
 - `description?`: `ReactNode` — A line under the title
