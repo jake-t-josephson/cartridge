@@ -54,6 +54,13 @@
     vertical-align: bottom;
   }
 
+  .ct-text[data-clamped] {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--ct-max-lines);
+  }
+
   .ct-text[data-multiline] {
     white-space: pre-line;
   }

@@ -4752,10 +4752,11 @@
     "name": "Page",
     "group": "page",
     "from": "@longplay/cartridge",
-    "description": "The main content of a page, with its title. Use one per page. The bars around it belong\nto `AppShell`: when it has a `header`, that names the page and holds the `actions`, so the\ncontent starts right under it.",
+    "description": "The main content of a page, with its title. Use one per page. The bars around it belong\nto `AppShell`: when it has a `header`, that names the page and holds the `actions`, so the\ncontent starts right under it. With a `picture` the title and `actions` stay beside it.",
     "example": "<Page title=\"Rules\" description=\"Applied to new transactions on every sync.\" actions={<Button>New rule</Button>}>\n  <Card>Contains “trader joe”</Card>\n</Page>",
     "moreExamples": [
-      "<Page title=\"Bills\" toolbar={<><SearchField aria-label=\"Search bills\" /><Button variant=\"outline\">Filters</Button></>}>\n  <Card>Netflix</Card>\n</Page>"
+      "<Page title=\"Bills\" toolbar={<><SearchField aria-label=\"Search bills\" /><Button variant=\"outline\">Filters</Button></>}>\n  <Card>Netflix</Card>\n</Page>",
+      "<Page title=\"The Daily\" picture=\"/covers/daily.jpg\" description=\"News, every morning.\" actions={<Button>Play latest</Button>}>\n  <Card>Episodes</Card>\n</Page>"
     ],
     "props": [
       {
@@ -4777,6 +4778,12 @@
         "isRequired": false,
         "description": "Shows the title in the page too when the `AppShell` header already names it. For one that says something else, such as \"Workout done\".",
         "default": "false"
+      },
+      {
+        "name": "picture",
+        "type": "string | null",
+        "isRequired": false,
+        "description": "Address of a picture of what the page is about, such as a podcast's cover. On a phone it fills the top and fades into the page. `null` when there is none yet."
       },
       {
         "name": "isCentered",
@@ -7238,7 +7245,8 @@
     "description": "Words on a page. Use it instead of styling a `p` or `span`. Headings come from `Page`,\n`Section` and `Card`; a headline number is a `Stat`.",
     "example": "<Text isMuted size=\"sm\">Synced 3 days ago</Text>",
     "moreExamples": [
-      "<Text isStrong isNumeric tone=\"success\">+$2,400.00</Text>"
+      "<Text isStrong isNumeric tone=\"success\">+$2,400.00</Text>",
+      "<Text isMuted size=\"sm\" maxLines={2}>What this episode is about, in a few sentences.</Text>"
     ],
     "props": [
       {
@@ -7284,6 +7292,12 @@
         "type": "boolean",
         "isRequired": false,
         "description": "One line, with … when it doesn't fit"
+      },
+      {
+        "name": "maxLines",
+        "type": "number",
+        "isRequired": false,
+        "description": "The most lines, with … at the end when there is more, such as for a preview"
       },
       {
         "name": "isMultiline",

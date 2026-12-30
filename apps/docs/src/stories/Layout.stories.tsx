@@ -280,3 +280,25 @@ export const Small: Story = {
     </Stack>
   ),
 };
+
+const cover = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#2961ce"/><circle cx="5" cy="5" r="3" fill="#ffd21f"/></svg>')}`;
+
+export const PageWithPicture: Story = {
+  name: "Page / With a picture",
+  render: () => (
+    <Page
+      title="Morning Coffee"
+      width="standard"
+      picture={cover}
+      description={
+        <Text size="sm" isMuted maxLines={2}>
+          Two friends talk about the week over coffee, with a guest now and then. New
+          episodes come out every Tuesday, and the long ones are worth it.
+        </Text>
+      }
+      actions={<Button>Play latest</Button>}
+    >
+      <Card title="Episodes">The first one</Card>
+    </Page>
+  ),
+};

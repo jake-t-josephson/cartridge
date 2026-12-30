@@ -12,6 +12,8 @@ export interface PageProps extends Omit<ComponentProps<"main">, "title">, Headin
   toolbar?: ReactNode;
   /** Shows the title in the page too when the `AppShell` header already names it. For one that says something else, such as "Workout done". */
   isTitleShown?: boolean;
+  /** Address of a picture of what the page is about, such as a podcast's cover. On a phone it fills the top and fades into the page. `null` when there is none yet. */
+  picture?: string | null;
   /** In the middle of the screen, such as sign-in or an error */
   isCentered?: boolean;
 }
@@ -19,7 +21,7 @@ export interface PageProps extends Omit<ComponentProps<"main">, "title">, Headin
 /**
  * The main content of a page, with its title. Use one per page. The bars around it belong
  * to `AppShell`: when it has a `header`, that names the page and holds the `actions`, so the
- * content starts right under it.
+ * content starts right under it. With a `picture` the title and `actions` stay beside it.
  *
  * @example
  * <Page title="Rules" description="Applied to new transactions on every sync." actions={<Button>New rule</Button>}>
@@ -30,6 +32,11 @@ export interface PageProps extends Omit<ComponentProps<"main">, "title">, Headin
  * <Page title="Bills" toolbar={<><SearchField aria-label="Search bills" /><Button variant="outline">Filters</Button></>}>
  *   <Card>Netflix</Card>
  * </Page>
+ *
+ * @example
+ * <Page title="The Daily" picture="/covers/daily.jpg" description="News, every morning." actions={<Button>Play latest</Button>}>
+ *   <Card>Episodes</Card>
+ * </Page>
  */
 export function Page({
   title,
@@ -38,6 +45,7 @@ export function Page({
   width = "wide",
   toolbar,
   isTitleShown = false,
+  picture,
   isCentered,
   className,
   children,
@@ -45,21 +53,32 @@ export function Page({
 }: PageProps) {
   const slots = useContext(ShellSlots);
   const isPhone = useIsPhone();
-  const bar = isPhone || isCentered ? null : slots.actions;
+  const bar = isPhone || isCentered || picture ? null : slots.actions;
+  const heading = (
+    <HeadingRow
+      title={title}
+      description={description}
+      actions={bar ? undefined : actions}
+      level="page"
+      isTitleHidden={bar !== null && !isTitleShown}
+    />
+  );
   return (
     <main
       {...props}
       className={cx("ct-page", className)}
       data-width={width}
       data-centered={isCentered || undefined}
+      data-picture={picture ? "" : undefined}
     >
-      <HeadingRow
-        title={title}
-        description={description}
-        actions={bar ? undefined : actions}
-        level="page"
-        isTitleHidden={bar !== null && !isTitleShown}
-      />
+      {picture ? (
+        <div className="ct-page__intro">
+          <img className="ct-page__picture" src={picture} alt="" />
+          {heading}
+        </div>
+      ) : (
+        heading
+      )}
       {bar && actions && createPortal(actions, bar)}
       {toolbar && <div className="ct-page__toolbar">{toolbar}</div>}
       {children}

@@ -1633,11 +1633,12 @@ Also: `step: number`, `defaultValue: number`, `autoFocus`, `onChange: (value: nu
 
 The main content of a page, with its title. Use one per page. The bars around it belong
 to `AppShell`: when it has a `header`, that names the page and holds the `actions`, so the
-content starts right under it.
+content starts right under it. With a `picture` the title and `actions` stay beside it.
 
 - `width?`: `"narrow" | "reading" | "standard" | "wide" | "full"`, default `wide` — `narrow` for one form, `reading` for long text, `standard` for settings, `wide` for most pages, `full` for dense ones
 - `toolbar?`: `ReactNode` — Search and filters that stay visible at the top while the page scrolls. Keep it to one line.
 - `isTitleShown?`: `boolean`, default `false` — Shows the title in the page too when the `AppShell` header already names it. For one that says something else, such as "Workout done".
+- `picture?`: `string | null` — Address of a picture of what the page is about, such as a podcast's cover. On a phone it fills the top and fades into the page. `null` when there is none yet.
 - `isCentered?`: `boolean` — In the middle of the screen, such as sign-in or an error
 - `title?`: `ReactNode` — The heading. On a `Page` it is also the name of the page.
 - `description?`: `ReactNode` — A line under the title
@@ -1650,6 +1651,10 @@ content starts right under it.
 
 <Page title="Bills" toolbar={<><SearchField aria-label="Search bills" /><Button variant="outline">Filters</Button></>}>
   <Card>Netflix</Card>
+</Page>
+
+<Page title="The Daily" picture="/covers/daily.jpg" description="News, every morning." actions={<Button>Play latest</Button>}>
+  <Card>Episodes</Card>
 </Page>
 ```
 
@@ -2397,6 +2402,7 @@ Words on a page. Use it instead of styling a `p` or `span`. Headings come from `
 - `isNumeric?`: `boolean` — Digits of equal width, so amounts line up in a column
 - `isCode?`: `boolean` — Equal-width letters, for something to copy or type, such as an invite code
 - `isTruncated?`: `boolean` — One line, with … when it doesn't fit
+- `maxLines?`: `number` — The most lines, with … at the end when there is more, such as for a preview
 - `isMultiline?`: `boolean` — Keeps the line breaks people typed, such as in a comment
 - `isInline?`: `boolean` — Inside a sentence or beside other text, instead of a paragraph of its own
 - `isSensitive?`: `boolean` — Blurred while `UIProvider` has `isPrivate`, such as an amount
@@ -2405,6 +2411,8 @@ Words on a page. Use it instead of styling a `p` or `span`. Headings come from `
 <Text isMuted size="sm">Synced 3 days ago</Text>
 
 <Text isStrong isNumeric tone="success">+$2,400.00</Text>
+
+<Text isMuted size="sm" maxLines={2}>What this episode is about, in a few sentences.</Text>
 ```
 
 ### TextArea
