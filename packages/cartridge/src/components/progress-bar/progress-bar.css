@@ -57,6 +57,14 @@
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .ct-progress__track[data-indeterminate] .ct-progress__fill {
+      opacity: 0.5;
+      animation: none;
+      width: 100%;
+    }
+  }
+
   @media (forced-colors: active) {
     .ct-progress__fill {
       background-color: Highlight;
