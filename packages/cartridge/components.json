@@ -8100,5 +8100,90 @@
     "example": "",
     "moreExamples": [],
     "props": []
+  },
+  {
+    "name": "Canvas",
+    "group": "canvas",
+    "from": "@longplay/cartridge/canvas",
+    "description": "An endless board for notes, shapes, drawings, pictures and cards, joined by arrows that follow\nwhen you move things. Scroll to look around and pinch to zoom. It fills the height that's left,\nso give it a page of its own. For cards that move between columns use `Board`.",
+    "example": "<Canvas\n  aria-label=\"Kitchen plan\"\n  defaultValue={{\n    type: \"canvas\",\n    shapes: [\n      { id: \"a\", shape: \"note\", x: 0, y: 0, width: 180, height: 140, text: \"Measure the wall\", color: \"yellow\" },\n      { id: \"b\", shape: \"box\", x: 280, y: 30, width: 180, height: 80, text: \"Order cabinets\", color: \"blue\" },\n    ],\n    arrows: [{ id: \"c\", from: \"a\", to: \"b\", text: \"then\", line: \"solid\" }],\n  }}\n  onChange={(value) => console.log(value)}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "What it's for, such as \"Kitchen plan\". For screen readers."
+      },
+      {
+        "name": "defaultValue",
+        "type": "CanvasValue | null",
+        "isRequired": false,
+        "description": "What it starts with. Anything it can't read is left out. To open something else, change its `key`."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: CanvasValue) => void",
+        "isRequired": false,
+        "description": "Runs after every change, but not while something is being dragged. Wait for a pause before you save."
+      },
+      {
+        "name": "links",
+        "type": "CanvasLink[]",
+        "isRequired": false,
+        "description": "Your own things, offered as cards. A card shows the newest `label` and `detail` of the link with its `href`."
+      },
+      {
+        "name": "onLinkPress",
+        "type": "(href: string) => void",
+        "isRequired": false,
+        "description": "Runs when a card is opened, so your router can go there"
+      },
+      {
+        "name": "onAddImage",
+        "type": "(file: File) => Promise<string>",
+        "isRequired": false,
+        "description": "Saves an image someone adds, and returns the address to keep. Without it people can't add pictures. If it fails, tell them why."
+      },
+      {
+        "name": "onLoadImage",
+        "type": "(src: string) => Promise<string>",
+        "isRequired": false,
+        "description": "Turns an address from `onAddImage` into one the browser can open, for private images. Keep the same function."
+      },
+      {
+        "name": "isReadOnly",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "People can look around, but not change anything"
+      }
+    ]
+  },
+  {
+    "name": "canvasToMarkdown",
+    "group": "canvas",
+    "from": "@longplay/cartridge/canvas",
+    "description": "Puts a canvas into words, for search and for agents: what's in each section, then what each arrow joins.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "isCanvasEmpty",
+    "group": "canvas",
+    "from": "@longplay/cartridge/canvas",
+    "description": "Whether nothing is on it yet.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "readCanvas",
+    "group": "canvas",
+    "from": "@longplay/cartridge/canvas",
+    "description": "Makes a safe `CanvasValue` from anything, such as saved JSON. What it can't use is left out.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
   }
 ]

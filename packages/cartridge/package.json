@@ -18,6 +18,10 @@
       "types": "./dist/editor/index.d.mts",
       "import": "./dist/editor/index.mjs"
     },
+    "./canvas": {
+      "types": "./dist/canvas/index.d.mts",
+      "import": "./dist/canvas/index.mjs"
+    },
     "./llms.txt": "./llms.txt",
     "./components.json": "./components.json",
     "./styles.css": "./dist/styles.css",
@@ -74,6 +78,7 @@
     "@visx/scale": ">=3.0.0",
     "@visx/shape": ">=3.0.0",
     "@visx/tooltip": ">=3.0.0",
+    "@xyflow/react": "^13.1.0",
     "d3-format": ">=3.0.0",
     "d3-time-format": ">=4.0.0",
     "react": "^19.0.0",
@@ -134,6 +139,9 @@
     },
     "@tiptap/suggestion": {
       "optional": true
+    },
+    "@xyflow/react": {
+      "optional": true
     }
   },
   "devDependencies": {
@@ -160,6 +168,7 @@
     "@visx/scale": "^3.3.0",
     "@visx/shape": "^3.3.0",
     "@visx/tooltip": "^3.3.0",
+    "@xyflow/react": "^13.1.0",
     "d3-format": "^3.1.0",
     "d3-time-format": "^4.1.0",
     "jsdom": "^31.3.0",

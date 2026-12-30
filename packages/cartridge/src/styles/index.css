@@ -57,6 +57,7 @@
 @import "../components/title-field/title-field.css";
 @import "../components/command-menu/command-menu.css";
 
+@import "../canvas/canvas.css";
 @import "../charts/charts.css";
 @import "../editor/editor.css";
 
