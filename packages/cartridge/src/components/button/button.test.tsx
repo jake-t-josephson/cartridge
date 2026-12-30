@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
-import { Button } from ".";
+import { Button, FileButton } from ".";
 
 describe("Button", () => {
   it("is a button, or a link with href", () => {
@@ -26,5 +26,15 @@ describe("Button", () => {
         </Button>,
       ),
     ).toContain("data-icon-only");
+  });
+  it("picks files", () => {
+    const html = renderToString(
+      <FileButton acceptedFileTypes={[".csv"]} allowsMultiple onSelect={() => undefined}>
+        Pick files
+      </FileButton>,
+    );
+    expect(html).toContain('accept=".csv"');
+    expect(html).toContain("Pick files");
+    expect(html).toContain('data-variant="outline"');
   });
 });

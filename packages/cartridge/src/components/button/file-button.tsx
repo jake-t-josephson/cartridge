@@ -1,0 +1,46 @@
+import { FileTrigger } from "react-aria-components";
+import type { ReactNode, RefAttributes } from "react";
+import type { Size, Variant } from "../../vocabulary";
+import { Button } from "./button";
+
+export interface FileButtonProps extends RefAttributes<HTMLButtonElement> {
+  children: ReactNode;
+  /** The files someone picked. Runs only when there is at least one. */
+  onSelect: (files: File[]) => void;
+  /** Endings or types to offer, such as `[".csv"]` or `["image/*"]`. Check the files too: people can still pick others. */
+  acceptedFileTypes?: string[];
+  allowsMultiple?: boolean;
+  variant?: Variant;
+  size?: Size;
+  /** While you read or upload them */
+  isPending?: boolean;
+  isDisabled?: boolean;
+  className?: string;
+}
+
+/**
+ * Opens the device's file picker, such as for an import. For one picture that stays on show use
+ * `ImageField`.
+ *
+ * @example
+ * <FileButton acceptedFileTypes={[".csv"]} onSelect={([file]) => console.log(file?.name)}>
+ *   Pick a file
+ * </FileButton>
+ */
+export function FileButton({
+  onSelect,
+  acceptedFileTypes,
+  allowsMultiple,
+  variant = "outline",
+  ...props
+}: FileButtonProps) {
+  return (
+    <FileTrigger
+      acceptedFileTypes={acceptedFileTypes}
+      allowsMultiple={allowsMultiple}
+      onSelect={(files) => files?.length && onSelect([...files])}
+    >
+      <Button {...props} variant={variant} />
+    </FileTrigger>
+  );
+}

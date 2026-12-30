@@ -346,6 +346,25 @@ Also: `autoFocus`, `onPress: (e: PressEvent) => void`, `isDisabled`, `type: "but
 <Button isIconOnly aria-label="Close" variant="ghost">✕</Button>
 ```
 
+### FileButton
+
+Opens the device's file picker, such as for an import. For one picture that stays on show use
+`ImageField`.
+
+- `onSelect`: `(files: File[]) => void` — The files someone picked. Runs only when there is at least one.
+- `acceptedFileTypes?`: `string[]` — Endings or types to offer, such as `[".csv"]` or `["image/*"]`. Check the files too: people can still pick others.
+- `allowsMultiple?`: `boolean`
+- `variant?`: `"solid" | "outline" | "ghost" | "link"`, default `outline`
+- `size?`: `"sm" | "md" | "lg"`
+- `isPending?`: `boolean` — While you read or upload them
+- `isDisabled?`: `boolean`
+
+```tsx
+<FileButton acceptedFileTypes={[".csv"]} onSelect={([file]) => console.log(file?.name)}>
+  Pick a file
+</FileButton>
+```
+
 ### ToggleButton
 
 Stays pressed until pressed again. Put several in a `ToggleGroup`. For a setting that

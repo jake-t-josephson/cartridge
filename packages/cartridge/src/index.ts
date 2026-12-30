@@ -26,8 +26,12 @@ export type { BadgeProps } from "./components/badge";
 export { Breadcrumbs, BreadcrumbItem } from "./components/breadcrumb";
 export type { BreadcrumbsProps, BreadcrumbItemProps } from "./components/breadcrumb";
 
-export { Button, ToggleButton } from "./components/button";
-export type { ButtonProps, ToggleButtonProps } from "./components/button";
+export { Button, FileButton, ToggleButton } from "./components/button";
+export type {
+  ButtonProps,
+  FileButtonProps,
+  ToggleButtonProps,
+} from "./components/button";
 
 export { ButtonGroup } from "./components/button-group";
 export type { ButtonGroupProps } from "./components/button-group";

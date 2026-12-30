@@ -599,6 +599,59 @@
     ]
   },
   {
+    "name": "FileButton",
+    "group": "button",
+    "from": "@longplay/cartridge",
+    "description": "Opens the device's file picker, such as for an import. For one picture that stays on show use\n`ImageField`.",
+    "example": "<FileButton acceptedFileTypes={[\".csv\"]} onSelect={([file]) => console.log(file?.name)}>\n  Pick a file\n</FileButton>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "onSelect",
+        "type": "(files: File[]) => void",
+        "isRequired": true,
+        "description": "The files someone picked. Runs only when there is at least one."
+      },
+      {
+        "name": "acceptedFileTypes",
+        "type": "string[]",
+        "isRequired": false,
+        "description": "Endings or types to offer, such as `[\".csv\"]` or `[\"image/*\"]`. Check the files too: people can still pick others."
+      },
+      {
+        "name": "allowsMultiple",
+        "type": "boolean",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "variant",
+        "type": "\"solid\" | \"outline\" | \"ghost\" | \"link\"",
+        "isRequired": false,
+        "description": "",
+        "default": "outline"
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": ""
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "While you read or upload them"
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": ""
+      }
+    ]
+  },
+  {
     "name": "ToggleButton",
     "group": "button",
     "from": "@longplay/cartridge",
