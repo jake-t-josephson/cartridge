@@ -93,3 +93,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **`HtmlContent` turns heights like `100vh` into `auto`.** The frame is as tall as its content, so such content would grow for ever.
 - **`Editor` and `Canvas` are an empty shell on a server,** because both have to measure. `utils/use-is-browser.ts` keeps the first render the same on both sides.
 - **Dark canvas notes hold less colour than light ones,** so their words keep a contrast of 4.5 in every cartridge.
+
+## Slow tests
+
+React Aria draws every row of a virtualized list when it runs in tests, so the examples with 2,000 rows take seconds on GitHub. That is why `pnpm test` gives each test 30 seconds. In a browser only the rows in view are drawn.

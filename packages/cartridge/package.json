@@ -71,7 +71,7 @@
     "build:fonts": "node ../../tooling/scripts/copy-fonts.mjs",
     "typecheck": "tsc --noEmit && tsc -p examples",
     "lint": "eslint . && stylelint 'src/**/*.css'",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=30000",
     "validate:palette": "vitest run src/styles/colors.test.ts",
     "clean": "rm -rf dist"
   },
