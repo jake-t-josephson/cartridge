@@ -89,6 +89,24 @@ function holdCode(node: JSONContent): JSONContent {
   };
 }
 
+const LISTS = ["bulletList", "orderedList", "taskList"];
+
+/** A table cell is one line of Markdown, so each line of a list in it becomes a line of words. */
+function linesOf(list: JSONContent): JSONContent[] {
+  if (!LISTS.includes(list.type ?? "")) return [holdMeaning(list)];
+  const first = Number(list.attrs?.start ?? 1);
+  return (list.content ?? []).flatMap((item, i) => {
+    const tick = item.attrs?.checked ? "- [x] " : "- [ ] ";
+    const marks = { orderedList: `${first + i}. `, taskList: tick, bulletList: "- " };
+    const lines = (item.content ?? []).flatMap(linesOf);
+    const words = [
+      { type: "text", text: marks[list.type as keyof typeof marks] },
+      ...(lines[0]?.content ?? []),
+    ];
+    return [{ type: "paragraph", content: words }, ...lines.slice(1)];
+  });
+}
+
 /** Marks what would mean something else in Markdown. `release` finishes it afterwards. */
 export function holdMeaning(node: JSONContent): JSONContent {
   if (node.type === "codeBlock") return holdCode(node);
@@ -104,6 +122,8 @@ export function holdMeaning(node: JSONContent): JSONContent {
       last.text = last.text?.replace(/(#+)(\s*)$/, `${ESCAPE}$1$2`);
     return { ...node, content };
   }
+  if (node.type === "tableCell" || node.type === "tableHeader")
+    return { ...node, content: node.content.flatMap(linesOf) };
   const content = node.content.map(holdMeaning);
   const [first] = content;
   if (node.type === "listItem" && first?.type === "paragraph" && !first.content?.length)

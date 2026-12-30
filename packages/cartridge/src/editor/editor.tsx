@@ -87,6 +87,22 @@ const MARKDOWN = [
 ];
 const looksLikeMarkdown = (text: string) => MARKDOWN.some((mark) => mark.test(text));
 
+/** Google Docs marks the lines of a checklist in its own way. */
+function withChecklists(html: string) {
+  if (!html.includes("checkbox")) return html;
+  const page = new DOMParser().parseFromString(html, "text/html");
+  page.querySelectorAll('li[role="checkbox"]').forEach((line) => {
+    line.querySelector(":scope > img")?.remove();
+    line.setAttribute("data-type", "taskItem");
+    line.setAttribute(
+      "data-checked",
+      String(line.getAttribute("aria-checked") === "true"),
+    );
+    line.parentElement?.setAttribute("data-type", "taskList");
+  });
+  return page.body.innerHTML;
+}
+
 /**
  * Writing with headings, checklists, tables and links. Typing `/` adds a block, and Markdown
  * such as `# ` or `- ` works as you type. With `onAddImage`, images can be picked, pasted or
@@ -251,12 +267,15 @@ function Writing({
         "aria-multiline": "true",
         "aria-label": label,
       },
+      transformPastedHTML: withChecklists,
       handlePaste: (view, event) => {
         const text = event.clipboardData?.getData("text/plain") ?? "";
         const isRich = Boolean(event.clipboardData?.getData("text/html"));
         const isCode = view.state.selection.$from.parent.type.spec.code;
         if (!isRich && !isCode && looksLikeMarkdown(text)) {
-          editor.commands.insertContent(fromMarkdown(text).content ?? []);
+          const pasted = fromMarkdown(text).content ?? [];
+          const isInLine = pasted.length === 1 && pasted[0]!.type === "paragraph";
+          editor.commands.insertContent((isInLine && pasted[0]!.content) || pasted);
           return true;
         }
         const images = imagesIn(event.clipboardData?.files);
@@ -301,7 +320,9 @@ function Writing({
   }, [editor, isLinkDone, linkedLines]);
 
   useEffect(() => {
-    if (!editor.isDestroyed) editor.view.dispatch(editor.state.tr);
+    if (editor.isDestroyed) return;
+    const { tr, selection } = editor.state;
+    editor.view.dispatch(tr.setSelection(selection));
   }, [editor, placeholder]);
 
   useEffect(() => {
