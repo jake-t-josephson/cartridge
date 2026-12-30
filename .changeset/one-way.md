@@ -26,3 +26,5 @@ One way to hold a value, pick rows and open things, in every component. Tests en
 
 - The days of a `Schedule` can be scrolled with the keyboard.
 - Every prop has a description.
+
+New for code and agents: `CodeBlock`, `Diff`, `DiffList`, `Markdown`, `Chat`, `ChatMessage`, `ChatInput` and `ChatStep`, and `DocumentDiff` with `hasPageChanges` in `/editor`. Two more whole pages: `agent-chat` and `review`.
