@@ -65,8 +65,8 @@ export interface CanvasProps extends RefAttributes<HTMLDivElement> {
 const NODE_TYPES = { shape: Shape };
 const EDGE_TYPES = { arrow: Arrow };
 const NO_LINKS: CanvasLink[] = [];
-const FIT = { padding: 0.15, maxZoom: 1, duration: 200 };
-const FIT_FIRST = { padding: 0.15, maxZoom: 1 };
+const FIT = { padding: "8%" as const, maxZoom: 1, duration: 200 };
+const FIT_FIRST = { padding: "8%" as const, maxZoom: 1 };
 const asIs = (src: string) => Promise.resolve(src);
 const newId = () => crypto.randomUUID();
 
@@ -98,6 +98,7 @@ function CanvasBody({
     null,
   );
   const [state, act] = useReducer(reduce, defaultValue, startState);
+  const hasBeenUsed = useRef(false);
   const [isDrawing, setDrawing] = useState(false);
   const [hasTouch] = useState(isTouch);
   const { selected, editing, history } = state;
@@ -170,6 +171,24 @@ function CanvasBody({
     });
   };
 
+  const show = ({ x, y, width, height }: CanvasShape) => {
+    const area = box.current?.getBoundingClientRect();
+    if (!area) return;
+    const start = flow.flowToScreenPosition({ x, y });
+    const end = flow.flowToScreenPosition({ x: x + width, y: y + height });
+    const isInView =
+      start.x >= area.left &&
+      start.y >= area.top &&
+      end.x <= area.right &&
+      end.y <= area.bottom - 80;
+    if (isInView) return;
+    const room = Math.min(area.width / (width + 80), area.height / (height + 200));
+    void flow.setCenter(x + width / 2, y + height / 2, {
+      zoom: Math.min(flow.getZoom(), room),
+      duration: 200,
+    });
+  };
+
   const add = (
     name: CanvasShapeName,
     more: Partial<CanvasShape> = {},
@@ -188,6 +207,7 @@ function CanvasBody({
       ...more,
     };
     const next = { ...now, shapes: [...now.shapes, shape] };
+    show(shape);
     act({
       do: "set",
       value: joinedTo ? withArrow(next, joinedTo, shape.id) : next,
@@ -213,6 +233,12 @@ function CanvasBody({
   useEffect(() => {
     added.current = add;
   });
+
+  const isWriting = editing !== null;
+  useEffect(() => {
+    if (!isWriting && hasBeenUsed.current && document.activeElement === document.body)
+      box.current?.focus({ preventScroll: true });
+  }, [isWriting, selected]);
 
   const pickedShapes = value.shapes.filter(({ id }) => selected.has(id));
   const pickedArrows = value.arrows.filter(({ id }) => selected.has(id));
@@ -248,9 +274,11 @@ function CanvasBody({
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
-    if (isReadOnly || target.closest("input, textarea, [role=toolbar]")) return;
+    if (isReadOnly || !event.currentTarget.contains(target)) return;
+    if (target.closest("input, textarea")) return;
     const key = event.key.toLowerCase();
     const isCommand = event.metaKey || event.ctrlKey;
+    if (target.closest("[role=toolbar]") && !isCommand && key !== "escape") return;
     const run = (action: () => void) => {
       event.preventDefault();
       event.stopPropagation();
@@ -304,10 +332,14 @@ function CanvasBody({
           if (ref) ref.current = element;
         }}
         role="group"
+        tabIndex={-1}
         aria-label={label}
         className={cx("ct-canvas", className)}
         data-drawing={isDrawing || undefined}
         onKeyDown={onKeyDown}
+        onFocus={() => {
+          hasBeenUsed.current = true;
+        }}
         onDragOver={(event) => {
           if (onAddImage && !isReadOnly) event.preventDefault();
         }}

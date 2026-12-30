@@ -1,7 +1,7 @@
 /* Cartridge design tokens — source of truth. No hex colours anywhere else. */
 
 @layer cartridge {
-  @layer tokens, base, components;
+  @layer vendor, tokens, base, components;
 }
 
 :root {

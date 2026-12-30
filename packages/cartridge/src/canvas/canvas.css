@@ -1,6 +1,10 @@
-@import "../../node_modules/@xyflow/react/dist/base.css";
+@import "../../node_modules/@xyflow/react/dist/base.css" layer(cartridge.vendor);
 
 @layer cartridge.components {
+  .ct-canvas:focus {
+    outline: none;
+  }
+
   .ct-canvas {
     --ct-canvas-line: var(--ct-fg-muted);
     --ct-canvas-dots: var(--ct-rule);
@@ -28,6 +32,10 @@
     color-scheme: inherit;
   }
 
+  .ct-canvas .react-flow__edges svg {
+    max-inline-size: none;
+  }
+
   .ct-canvas .react-flow__attribution {
     background: none;
     color: var(--ct-fg-muted);
@@ -42,11 +50,12 @@
 
   :is(.ct-canvas__shape, .ct-canvas__swatch) {
     --ct-canvas-ink: var(--ct-outline);
+    --ct-canvas-paint: var(--ct-canvas-ink);
     --ct-canvas-fill: var(--ct-surface);
   }
 
   :is(.ct-canvas__shape, .ct-canvas__swatch):not([data-color="plain"]) {
-    --ct-canvas-fill: color-mix(in srgb, var(--ct-canvas-ink) 22%, var(--ct-surface));
+    --ct-canvas-fill: color-mix(in srgb, var(--ct-canvas-paint) 24%, var(--ct-surface));
   }
 
   :is(.ct-canvas__shape, .ct-canvas__swatch)[data-color="blue"] {
@@ -59,6 +68,7 @@
 
   :is(.ct-canvas__shape, .ct-canvas__swatch)[data-color="yellow"] {
     --ct-canvas-ink: var(--ct-chart-3);
+    --ct-canvas-paint: var(--ct-accent);
   }
 
   :is(.ct-canvas__shape, .ct-canvas__swatch)[data-color="red"] {
@@ -131,10 +141,10 @@
   .ct-canvas__shape[data-shape="note"] {
     justify-content: flex-start;
     align-items: flex-start;
-    box-shadow: 0 3px 0 color-mix(in srgb, var(--ct-canvas-ink) 65%, var(--ct-surface));
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--ct-canvas-ink) 70%, var(--ct-surface));
     border: none;
     border-radius: var(--ct-radius-sm);
-    background-color: color-mix(in srgb, var(--ct-canvas-ink) 38%, var(--ct-surface));
+    background-color: color-mix(in srgb, var(--ct-canvas-paint) 42%, var(--ct-surface));
     padding: var(--ct-space-3);
     font-weight: var(--ct-weight-regular);
     text-align: start;
@@ -160,7 +170,7 @@
     align-items: flex-start;
     border-width: var(--ct-box-w);
     border-radius: var(--ct-radius-card);
-    background-color: color-mix(in srgb, var(--ct-canvas-ink) 7%, transparent);
+    background-color: color-mix(in srgb, var(--ct-canvas-paint) 9%, transparent);
     font-weight: var(--ct-weight-heavy);
     font-size: var(--ct-text-lg);
     text-align: start;
