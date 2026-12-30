@@ -23,6 +23,7 @@ const INSTEAD = {
   h3: "Card title",
   ul: "GridList, or Stack isDivided",
   ol: "GridList, or Stack isDivided",
+  style: "a component, or --ct- tokens in one stylesheet",
 };
 const RENAMED = {
   label: "aria-label",
@@ -232,5 +233,31 @@ export function checkCode(code) {
       report(tag.at, `${name} with only an icon needs aria-label.`);
     }
   }
+  return problems.sort((a, b) => a.line - b.line);
+}
+
+const blank = (text) => text.replace(/[^\n]/g, " ");
+
+export function checkStyles(css) {
+  const code = css
+    .replace(/\/\*[\s\S]*?\*\//g, blank)
+    .replace(/"[^"\n]*"|'[^'\n]*'|url\([^)]*\)/g, (text) =>
+      text.includes("@longplay/cartridge") ? text : blank(text),
+    )
+    .replace(/@font-face\s*\{[^}]*\}/g, blank);
+  const problems = [];
+  const report = (at, message) => problems.push({ line: lineOf(code, at), message });
+
+  for (const { 0: rule, index } of code.matchAll(/@import\b[^;]*|@(?:tailwind|apply)\b/g))
+    if (!rule.includes("@longplay/cartridge"))
+      report(index, "Leave out other styles. Cartridge brings all it needs.");
+  for (const { 0: name, index } of code.matchAll(/\.ct-[\w-]+/g))
+    report(index, `Leave ${name} alone, it can change. Set a --ct- token instead.`);
+  for (const match of code.matchAll(/(?<=^|[;{}])(\s*)([\w-]+)\s*:[^;{}]*(?=[;}])/g))
+    if (!match[2].startsWith("--ct-"))
+      report(
+        match.index + match[1].length,
+        `Leave out ${match[2]}. An app only sets --ct- tokens; anything else belongs in Cartridge.`,
+      );
   return problems.sort((a, b) => a.line - b.line);
 }

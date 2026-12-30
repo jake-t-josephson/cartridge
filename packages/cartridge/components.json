@@ -233,7 +233,7 @@
         "name": "topBar",
         "type": "ReactNode",
         "isRequired": false,
-        "description": "The bar above the page, such as open pages. On a phone, a `TitleBar`."
+        "description": "The bar above the page, such as open pages. A `TitleBar` in here only shows on a phone."
       },
       {
         "name": "header",
@@ -305,7 +305,7 @@
     "name": "TitleBar",
     "group": "app-shell",
     "from": "@longplay/cartridge",
-    "description": "The top bar on a phone, in place of `Breadcrumbs`: the page's title, and a way back up.\nPass it to the `topBar` of an `AppShell`.",
+    "description": "The top bar on a phone, in place of `Breadcrumbs`: the page's title, and a way back up.\nPass it to the `topBar` of an `AppShell`, which hides it on a wider screen.",
     "example": "<TitleBar title=\"Push\" backHref=\"/vale/plans\" backLabel=\"Plans\" />",
     "moreExamples": [
       "<TitleBar title=\"Stamina\" logo={<img src=\"/logo.svg\" alt=\"\" />} />"
@@ -5002,8 +5002,38 @@
     "from": "@longplay/cartridge",
     "description": "Keeps an example of a page apart from the real page around it, such as in a component\ngallery or a picker of layouts. A `Page`, `SidePanel`, `ActionBar` or `AppShell` in here stays in here,\ninstead of filling the bars of the app it's shown in.",
     "example": "<Preview>\n  <Page title=\"Rules\" actions={<Button>New rule</Button>}>\n    <Card>Contains “trader joe”</Card>\n  </Page>\n</Preview>",
-    "moreExamples": [],
-    "props": []
+    "moreExamples": [
+      "<Preview variant=\"outline\" toolbar={<Switch>Disabled</Switch>} code=\"<Button>Save</Button>\">\n  <Button>Save</Button>\n</Preview>",
+      "<GridList aria-label=\"Components\" layout=\"cards\">\n  <GridListItem id=\"button\" textValue=\"Button\" href=\"/components/button\">\n    <Stack gap=\"sm\">\n      <Preview size=\"sm\"><Button>Save</Button></Preview>\n      <Text isStrong>Button</Text>\n    </Stack>\n  </GridListItem>\n</GridList>"
+    ],
+    "props": [
+      {
+        "name": "variant",
+        "type": "\"outline\" | \"ghost\"",
+        "isRequired": false,
+        "description": "`outline` puts it in the middle of a box, for a page about components. `ghost` adds nothing around it.",
+        "default": "ghost"
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "`sm` is a small picture of it that can't be pressed, such as in a list of layouts. `lg` is a tall window that scrolls, for a whole page.",
+        "default": "md"
+      },
+      {
+        "name": "toolbar",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What changes the example, under it, such as a `Switch` for each option"
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "isRequired": false,
+        "description": "The code of the example, under it, to copy"
+      }
+    ]
   },
   {
     "name": "ProgressBar",

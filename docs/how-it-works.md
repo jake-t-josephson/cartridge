@@ -19,6 +19,8 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Two guides for agents.** `llms.txt` names every component in one line and is short enough to read first. `llms-full.txt` has every prop, and the MCP server and `npx cartridge docs` read from it.
 - **The checker** (`agent/parse.mjs`) reads JSX by itself, so it needs no packages. It skips comments, strings and templates, and always ends, also on half a file.
 
+- **Apps have no CSS.** `cartridge check` reads stylesheets too and only lets them set `--ct-` tokens. Whatever a page is missing goes into a component here, so the next page has it as well. `guides/shells.md` names a shell for each kind of page, and each has a page in `examples`.
+
 ## Styles
 
 - **Cartridge resets the browser's own styles** (`base.css`), so apps need no reset and look the same with or without Tailwind. The last step, hiding `[hidden]`, is in the `touch` layer, because it has to win over a component's `display`.
@@ -46,6 +48,8 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Submenus on a phone** take the place of the menu they came from, because there is no room beside it.
 - **Menu search** (`searchLabel`): the menu keeps its size while you type, so it doesn't jump to the other side of its button. On touch the search box waits for a tap, because the keyboard would cover the list. React Aria marks the first match only half a second after typing, so `pressFirstMatch` takes Enter until then, and keeps it from picking twice. Escape never clears what was picked: React Aria's default would save an empty selection.
 - **Context menu:** a `MenuTrigger` around a button nobody sees, which stands where the pointer was.
+- **Title bar:** `AppShell` shows it on a phone only, and `Page` hides its own title under it there. Both are in the page, so the test for one heading leaves the bar's out.
+- **Preview:** without a frame it is the one element it always was. In a frame, a new wide component goes in the lists in `preview.css`, or it shows as narrow as its words.
 - **Scroll area:** can be focused, so the keyboard can scroll it.
 - **Arrows on popovers and tooltips** are drawn pointing down. Turn the svg, not its wrapper, which React Aria positions.
 - **Tree:** `--tree-item-level` starts at 1. `data-has-child-items` is only there when true.

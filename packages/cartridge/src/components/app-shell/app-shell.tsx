@@ -27,7 +27,7 @@ function measureBottomBar(bar: HTMLElement | null) {
 export interface AppShellProps extends ComponentProps<"div"> {
   /** A `Sidebar` */
   sidebar?: ReactNode;
-  /** The bar above the page, such as open pages. On a phone, a `TitleBar`. */
+  /** The bar above the page, such as open pages. A `TitleBar` in here only shows on a phone. */
   topBar?: ReactNode;
   /** The bar on top of the page, such as `Breadcrumbs`. It names the page and shows the `actions` of the `Page` inside, which leaves its own title out. */
   header?: ReactNode;
@@ -184,7 +184,7 @@ export interface TitleBarProps extends Omit<ComponentProps<"div">, "title"> {
 
 /**
  * The top bar on a phone, in place of `Breadcrumbs`: the page's title, and a way back up.
- * Pass it to the `topBar` of an `AppShell`.
+ * Pass it to the `topBar` of an `AppShell`, which hides it on a wider screen.
  *
  * @example
  * <TitleBar title="Push" backHref="/vale/plans" backLabel="Plans" />

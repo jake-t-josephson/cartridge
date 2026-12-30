@@ -365,14 +365,14 @@ ${TOKENS}
 
 ## Rules
 
-- No \`className\`, \`style\`, CSS files or hex colours in an app. The checker reports them. Tokens are for a drawing or a component that Cartridge doesn't have.
+- No \`className\`, \`style\`, CSS files or hex colours in an app. The checker reports them, also in a stylesheet. If a page needs CSS, add what's missing to Cartridge. Tokens are for a drawing or a component that Cartridge doesn't have.
 - Everything without visible text needs \`aria-label\`.
 - Never let colour alone carry the meaning: say it in words too.
 - Don't build a dialog, menu, tooltip or field by hand. If something is missing, say so.
 
 ## Whole pages
 
-Start from the one closest to what you need. They are in \`examples\`, and \`get_example\` or \`npx cartridge example <name>\` prints one.
+Start from the one closest to what you need; \`guides/shells.md\` helps to pick. They are in \`examples\`, and \`get_example\` or \`npx cartridge example <name>\` prints one.
 
 ${EXAMPLES}
 
@@ -382,6 +382,7 @@ Changing colours, letters or shape for a whole app is in \`guides/theming.md\`.
 
 | You want | Use |
 |---|---|
+| A live example of a component, with its code / a small picture of one | \`Preview variant="outline" code\` / \`Preview size="sm"\` |
 | The frame of an app / a page with its title and actions | \`AppShell\` with \`Sidebar\` / \`Page\` |
 | Things in a row or column / in equal columns | \`Stack\` / \`Grid\` |
 | A titled part of a page: in a box / without one | \`Card title\` / \`Section\` |

@@ -40,6 +40,38 @@ describe("check_code", () => {
       ),
     ).toEqual([]);
   });
+  it("only lets a stylesheet set tokens", () => {
+    const styles = (css: string) =>
+      (checker.checkStyles(css) as { line: number; message: string }[]).map(
+        (p) => `${p.line}: ${p.message.split(".")[0]}`,
+      );
+    expect(
+      styles(
+        `@import "@longplay/cartridge/styles.css";
+         /* .card { color: red; } */
+         @font-face { font-family: "Inter"; src: url(inter.woff2); }
+         [data-cartridge="modern"] { --ct-primary: light-dark(#0f766e, #14857c); }`,
+      ),
+    ).toEqual([]);
+    expect(
+      styles(
+        `@import "tailwindcss";
+.tile:hover { color: red; --ct-bg: white }
+@media (min-width: 40rem) {
+  .ct-button { --mine: 2px; padding: 0 }
+}`,
+      ),
+    ).toEqual([
+      "1: Leave out other styles",
+      "2: Leave out color",
+      "4: Leave ",
+      "4: Leave out --mine",
+      "4: Leave out padding",
+    ]);
+  });
+  it("points out a style tag", () => {
+    expect(check("<style>{css}</style>")).toHaveLength(1);
+  });
   it("accepts every example in the guide", () => {
     const examples = (
       library.components as { name: string; example: string; moreExamples: string[] }[]
