@@ -64,4 +64,11 @@
       inline-size: min(560px, 100%);
     }
   }
+
+  @media (max-width: 1600px) {
+    .ct-app-shell__page:has(+ .ct-app-shell__side:not(:empty))
+      .ct-grid:is([data-columns="main-side"], [data-columns="side-main"]) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 }
