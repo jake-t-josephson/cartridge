@@ -277,7 +277,7 @@
       :is(
         .ct-heading[data-level="page"] .ct-heading__title,
         .ct-page > .ct-heading:not(:has(.ct-heading__description, .ct-heading__actions))
-      ) {
+      ):not(.ct-preview *) {
       display: none;
     }
 

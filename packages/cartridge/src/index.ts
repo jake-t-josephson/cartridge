@@ -175,6 +175,9 @@ export type { PaginationProps } from "./components/pagination";
 export { Popover } from "./components/popover";
 export type { PopoverProps } from "./components/popover";
 
+export { Preview } from "./components/preview";
+export type { PreviewProps } from "./components/preview";
+
 export { ProgressBar } from "./components/progress-bar";
 export type { ProgressBarProps } from "./components/progress-bar";
 

@@ -1,0 +1,8 @@
+@layer cartridge.components {
+  .ct-preview {
+    position: relative;
+    contain: layout;
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+}

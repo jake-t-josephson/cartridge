@@ -1423,6 +1423,20 @@ Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKey
 </DialogTrigger>
 ```
 
+### Preview
+
+Keeps an example of a page apart from the real page around it, such as in a component
+gallery or a picker of layouts. A `Page`, `SidePanel` or `AppShell` in here stays in here,
+instead of filling the bars of the app it's shown in.
+
+```tsx
+<Preview>
+  <Page title="Rules" actions={<Button>New rule</Button>}>
+    <Card>Contains “trader joe”</Card>
+  </Page>
+</Preview>
+```
+
 ### ProgressBar
 
 How far along some work is. Leave `value` out and set `isIndeterminate` when unknown.

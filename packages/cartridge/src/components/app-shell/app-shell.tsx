@@ -68,9 +68,10 @@ export function AppShell({
   ...props
 }: AppShellProps) {
   const strings = useContext(StringsContext);
+  const { isPreview } = useContext(ShellSlots);
   const [actions, setActions] = useState<HTMLElement | null>(null);
   const [side, setSide] = useState<HTMLElement | null>(null);
-  const slots = useMemo(() => ({ actions, side }), [actions, side]);
+  const slots = useMemo(() => ({ actions, side, isPreview }), [actions, side, isPreview]);
   return (
     <div {...props} className={cx("ct-app-shell", className)}>
       {sidebar}
@@ -105,7 +106,11 @@ export function AppShell({
           </footer>
         )}
         {bottomBar && (
-          <div className="ct-app-shell__bar" data-bar="bottom" ref={measureBottomBar}>
+          <div
+            className="ct-app-shell__bar"
+            data-bar="bottom"
+            ref={isPreview ? undefined : measureBottomBar}
+          >
             {bottomBar}
           </div>
         )}

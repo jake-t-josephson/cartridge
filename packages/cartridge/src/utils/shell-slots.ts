@@ -6,4 +6,6 @@ export const ShellSlots = createContext<{
   actions: HTMLElement | null;
   /** Beside the page, for a `SidePanel` */
   side: HTMLElement | null;
+  /** An example inside a `Preview`, which must not change the app around it */
+  isPreview?: boolean;
 }>({ actions: null, side: null });

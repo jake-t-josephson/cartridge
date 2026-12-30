@@ -18,6 +18,7 @@ import {
   NavigationMenu,
   NavigationMenuItem,
   Page,
+  Preview,
   SidePanel,
   ProgressBar,
   ScrollArea,
@@ -189,6 +190,30 @@ it("opens one thing beside the page, and closes with Escape", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Inside" }));
   await userEvent.keyboard("{Escape}");
   expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+it("keeps an example apart from the app it's shown in", () => {
+  render(
+    <AppShell header={<nav aria-label="Breadcrumb">Page</nav>}>
+      <Page title="Page" actions={<button>Copy page</button>}>
+        <Preview data-testid="example">
+          <AppShell bottomBar={<nav aria-label="Example links">Links</nav>}>
+            <Page title="Rules" actions={<button>New rule</button>}>
+              <SidePanel title="One rule" onOpenChange={() => {}}>
+                Words
+              </SidePanel>
+            </Page>
+          </AppShell>
+        </Preview>
+      </Page>
+    </AppShell>,
+  );
+  const example = screen.getByTestId("example");
+  const bar = screen.getAllByRole("region", { name: "Page actions" })[0];
+  expect(bar.textContent).toBe("Copy page");
+  expect(example.contains(screen.getByRole("button", { name: "New rule" }))).toBe(true);
+  expect(example.contains(screen.getByRole("complementary"))).toBe(true);
+  expect(document.documentElement.style.getPropertyValue("--ct-bottom-bar")).toBe("");
 });
 
 it("names icons, and lets a button stand among links", async () => {

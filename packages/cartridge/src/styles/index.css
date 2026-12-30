@@ -73,5 +73,6 @@
 @import "../components/navigation-menu/navigation-menu.css";
 @import "../components/scroll-area/scroll-area.css";
 @import "../components/separator/separator.css";
+@import "../components/preview/preview.css";
 @import "../components/side-panel/side-panel.css";
 @import "../components/skeleton/skeleton.css";
