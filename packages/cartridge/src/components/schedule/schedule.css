@@ -1,4 +1,32 @@
 @layer cartridge.components {
+  :where(
+    .ct-schedule__slot,
+    .ct-schedule__fold,
+    .ct-schedule__day-name,
+    .ct-schedule-item__open,
+    .ct-schedule-month__open,
+    .ct-schedule-month__more,
+    .ct-schedule-list__date
+  ) {
+    outline: none;
+    border: none;
+    background: none;
+    padding: 0;
+    font-family: var(--ct-font-body);
+  }
+
+  :is(button, a):is(
+    .ct-schedule__slot,
+    .ct-schedule__fold,
+    .ct-schedule__day-name,
+    .ct-schedule-item__open,
+    .ct-schedule-month__open,
+    .ct-schedule-month__more,
+    .ct-schedule-list__date
+  ) {
+    cursor: pointer;
+  }
+
   .ct-schedule {
     --ct-schedule-hour: 48px;
     --ct-schedule-axis: 56px;
@@ -37,7 +65,8 @@
   }
 
   .ct-schedule__corner {
-    padding: 44px var(--ct-space-2) 0 0;
+    padding-inline-end: var(--ct-space-2);
+    padding-block-start: 44px;
     line-height: var(--ct-line-height-tight);
   }
 
@@ -574,6 +603,21 @@
             var(--ct-bottom-bar, 90px)
         )
       );
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ct-schedule-month__dots span {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    [data-today] > .ct-schedule__day-name,
+    [data-today] > .ct-schedule-month__day > .ct-schedule-month__open,
+    [data-today] > .ct-schedule-list__date > .ct-schedule-list__number {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
     }
   }
 }

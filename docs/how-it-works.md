@@ -39,6 +39,10 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Scroll area:** can be focused, so the keyboard can scroll it.
 - **Arrows on popovers and tooltips** are drawn pointing down. Turn the svg, not its wrapper, which React Aria positions.
 - **Tree:** `--tree-item-level` starts at 1. `data-has-child-items` is only there when true.
+- **Tree rows** have a `gridcell` from React Aria between the item and its content, so `>` never matches there. A nested `Collection` or fragment counts as rows, not as content.
+- **Hold to pick** finds the row by the text of its key, because an attribute turns the number 2 into "2".
+- **Schedules:** 00:00 as an end is the end of the day before. Weeks start and times are written as the language does. `onCreate` after a drag is ignored only for a pointer, so a screen reader can still press the hour.
+- **High contrast mode** drops backgrounds, so what is only a background (bars, swatches, marks, today) opts out of it there.
 - **Breadcrumbs:** the current page's link is disabled but isn't faded, because it isn't unavailable.
 - **Nested providers** keep what the outer one set.
 
@@ -46,8 +50,10 @@ The code has few comments. TSDoc on exported components and props stays, because
 
 - Targets are as tall as the plot, so a short bar is as easy to hit as a tall one.
 - What the arrow keys read out is always mounted, or the first value is missed. Escape with nothing open is left to the dialog around the chart.
-- The calendar heatmap uses a square root, so one rent payment doesn't wash out every other day. Colour is capped to keep the numbers readable.
+- The calendar heatmap uses a square root, so one rent payment doesn't wash out every other day. Colour is capped at 40%, the most that keeps the numbers readable in every cartridge.
 - The donut never folds a single slice into "Other", which would only hide its name.
+- What isn't a finite number is a gap, in every chart. It never counts as zero, or one missing day would undo `isZoomed`.
+- Charts are drawn from left to right in every language, like their axes.
 - Waterfall steps are told apart by position, because two may share a name.
 
 ## Code, diffs and chat

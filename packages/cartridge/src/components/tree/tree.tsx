@@ -1,20 +1,35 @@
 import {
+  Collection,
   Tree as RACTree,
   TreeItem as RACTreeItem,
   TreeItemContent as RACTreeItemContent,
+  TreeLoadMoreItem,
   type TreeProps as RACTreeProps,
   type TreeItemProps as RACTreeItemProps,
   Button,
   composeRenderProps,
 } from "react-aria-components";
-import { Children, isValidElement, type ReactNode, type RefAttributes } from "react";
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  type ReactNode,
+  type RefAttributes,
+} from "react";
 import { cx } from "../../utils/cx";
-import { LongList, type LongListProps } from "../../utils/long-list";
+import {
+  LongList,
+  MoreSpinner,
+  Rows,
+  type LoadMoreProps,
+  type LongListProps,
+} from "../../utils/long-list";
+import { useLoadMore } from "../../utils/use-load-more";
 import { Checkbox } from "../checkbox/checkbox";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, GripVertical } from "lucide-react";
 
 export interface TreeProps<T extends object>
-  extends RACTreeProps<T>, LongListProps, RefAttributes<HTMLDivElement> {}
+  extends RACTreeProps<T>, LongListProps, LoadMoreProps, RefAttributes<HTMLDivElement> {}
 
 /**
  * Nested items that open and close. For one level use `GridList`.
@@ -29,16 +44,33 @@ export interface TreeProps<T extends object>
  */
 export function Tree<T extends object>({
   isVirtualized,
+  onLoadMore,
+  isPending,
   className,
+  items,
+  dependencies,
+  children,
+  ref,
   ...props
 }: TreeProps<T>) {
+  const loadRef = useLoadMore(ref, { onLoadMore, isPending });
   return (
     <LongList isOn={isVirtualized} rowHeight={37} gap={1}>
       <RACTree
+        ref={loadRef}
         {...props}
         data-virtualized={isVirtualized || undefined}
         className={composeRenderProps(className, (cls) => cx("ct-tree", cls))}
-      />
+      >
+        <Rows items={items} dependencies={dependencies}>
+          {children}
+        </Rows>
+        {isPending && (
+          <TreeLoadMoreItem isLoading>
+            <MoreSpinner />
+          </TreeLoadMoreItem>
+        )}
+      </RACTree>
     </LongList>
   );
 }
@@ -49,8 +81,18 @@ export interface TreeItemProps extends RACTreeItemProps, RefAttributes<HTMLDivEl
   "aria-current"?: "page";
 }
 
+const flat = (children: ReactNode): ReactNode[] =>
+  Children.toArray(children).flatMap((child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+      ? flat(child.props.children)
+      : [child],
+  );
+const isNested = (child: ReactNode) =>
+  isValidElement(child) && (child.type === TreeItem || child.type === Collection);
+
 /**
- * One item in a `Tree`. Nest `TreeItem`s inside it. `textValue` is its plain name.
+ * One item in a `Tree`. Nest `TreeItem`s inside it, or a `Collection` of them from
+ * `react-aria-components`. `textValue` is its plain name.
  *
  * @example
  * <Tree aria-label="Categories">
@@ -63,13 +105,7 @@ export function TreeItem({
   "aria-current": current,
   ...props
 }: TreeItemProps) {
-  const childArray = Children.toArray(children);
-  const nestedItems = childArray.filter(
-    (child) => isValidElement(child) && child.type === TreeItem,
-  );
-  const content = childArray.filter(
-    (child) => !(isValidElement(child) && child.type === TreeItem),
-  );
+  const parts = flat(children);
 
   return (
     <RACTreeItem
@@ -77,14 +113,21 @@ export function TreeItem({
       className={composeRenderProps(className, (cls) => cx("ct-tree__item", cls))}
     >
       <RACTreeItemContent>
-        <div className="ct-tree__content" aria-current={current}>
-          <Button slot="chevron" className="ct-tree__chevron">
-            <ChevronRight size={12} aria-hidden="true" />
-          </Button>
-          {content}
-        </div>
+        {({ allowsDragging }) => (
+          <div className="ct-tree__content" aria-current={current}>
+            {allowsDragging && (
+              <Button slot="drag" className="ct-grid-list__drag">
+                <GripVertical size={16} aria-hidden="true" />
+              </Button>
+            )}
+            <Button slot="chevron" className="ct-tree__chevron">
+              <ChevronRight size={12} aria-hidden="true" />
+            </Button>
+            {parts.filter((part) => !isNested(part))}
+          </div>
+        )}
       </RACTreeItemContent>
-      {nestedItems}
+      {parts.filter(isNested)}
     </RACTreeItem>
   );
 }

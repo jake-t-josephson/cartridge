@@ -1,3 +1,5 @@
+import { known } from "./known";
+
 export interface WaterfallStep {
   label: string;
   /** The change this step makes. Ignored for totals. */
@@ -18,7 +20,8 @@ export interface WaterfallBar {
 /** Turns steps into floating bars. */
 export function waterfallBars(steps: WaterfallStep[]): WaterfallBar[] {
   let running = 0;
-  return steps.map(({ label, value = 0, isTotal }) => {
+  return steps.map(({ label, value: change, isTotal }) => {
+    const value = known(change) ?? 0;
     if (isTotal) return { label, kind: "total", amount: running, start: 0, end: running };
     const start = running;
     running += value;

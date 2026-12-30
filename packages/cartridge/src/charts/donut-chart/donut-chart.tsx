@@ -1,7 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
+import { cx } from "../../utils/cx";
+import type { ChartElementProps } from "../chart-shell/chart-shell";
 import { Arc } from "@visx/shape";
 import { Group } from "@visx/group";
 import { ChartFrame } from "../chart-frame/chart-frame";
+import { known } from "../_utils/known";
 import { chartColor, CHART_MUTED } from "../_utils/chart-colors";
 
 export interface DonutSlice {
@@ -10,7 +13,7 @@ export interface DonutSlice {
   color?: string;
 }
 
-export interface DonutChartProps {
+export interface DonutChartProps extends ChartElementProps {
   /** What to draw */
   data: DonutSlice[];
   /** Names the chart for screen readers */
@@ -37,13 +40,13 @@ const NO_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
 
 /** Biggest first, with the tail added up as "Other". Drops zero and negative values. */
 export function donutSlices(data: DonutSlice[], maxSlices: number): DonutSlice[] {
-  const sorted = data.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
+  const sorted = data
+    .filter((d) => (known(d.value) ?? 0) > 0)
+    .sort((a, b) => b.value - a.value);
   if (sorted.length <= maxSlices + 1 && sorted.length <= 8) return sorted;
-  const rest = sorted.slice(maxSlices).reduce((s, d) => s + d.value, 0);
-  return [
-    ...sorted.slice(0, maxSlices),
-    { label: "Other", value: rest, color: CHART_MUTED },
-  ];
+  const kept = sorted.length === maxSlices + 1 ? maxSlices - 1 : maxSlices;
+  const rest = sorted.slice(kept).reduce((s, d) => s + d.value, 0);
+  return [...sorted.slice(0, kept), { label: "Other", value: rest, color: CHART_MUTED }];
 }
 
 /**
@@ -79,6 +82,9 @@ export function DonutChart({
   height = 180,
   total: whole = 0,
   showList = true,
+  className,
+  style,
+  ...props
 }: DonutChartProps) {
   const slices = donutSlices(data, Math.min(8, maxSlices)).map((d, i) => ({
     ...d,
@@ -91,9 +97,10 @@ export function DonutChart({
 
   return (
     <div
-      className="ct-donut"
+      {...props}
+      className={cx("ct-donut", className)}
       data-sensitive={isSensitive || undefined}
-      style={{ "--ct-donut-size": `${height}px` } as CSSProperties}
+      style={{ ...style, "--ct-donut-size": `${height}px` } as CSSProperties}
     >
       <div className="ct-donut__ring">
         <ChartFrame height={height} aria-label={label} margin={NO_MARGIN}>
@@ -108,12 +115,12 @@ export function DonutChart({
                   className="ct-donut__track"
                 />
               )}
-              {slices.map((d) => {
+              {slices.map((d, i) => {
                 const startAngle = angle;
                 angle += (d.value / total) * Math.PI * 2;
                 return (
                   <Arc
-                    key={d.label}
+                    key={i}
                     startAngle={startAngle}
                     endAngle={angle}
                     innerRadius={radius * 0.64}
@@ -133,8 +140,8 @@ export function DonutChart({
       </div>
       {showList && (
         <ul className="ct-donut__list">
-          {slices.map((d) => (
-            <li key={d.label} className="ct-donut__item">
+          {slices.map((d, i) => (
+            <li key={i} className="ct-donut__item">
               <span
                 className="ct-donut__swatch"
                 style={{ "--ct-swatch": d.color } as CSSProperties}

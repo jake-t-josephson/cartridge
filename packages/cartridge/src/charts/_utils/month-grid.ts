@@ -1,7 +1,7 @@
-/** The weeks of a "YYYY-MM" month, Sunday first. Days outside the month are null. */
-export function monthGrid(month: string): (string | null)[][] {
+/** The weeks of a "YYYY-MM" month, from Sunday unless `start` says another day. Days outside the month are null. */
+export function monthGrid(month: string, start = 0): (string | null)[][] {
   const [year = 1970, m = 1] = month.split("-").map(Number);
-  const lead = new Date(year, m - 1, 1).getDay();
+  const lead = (new Date(year, m - 1, 1).getDay() - start + 7) % 7;
   const days = new Date(year, m, 0).getDate();
   const cells = Array.from({ length: Math.ceil((lead + days) / 7) * 7 }, (_, i) => {
     const day = i - lead + 1;

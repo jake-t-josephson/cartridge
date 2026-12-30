@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
+import { UIProvider } from "../../provider/ui-provider";
 import { Timeline } from "./timeline";
 
 afterEach(cleanup);
@@ -65,4 +66,14 @@ it("draws nothing broken when there's nothing, or an end before the start", () =
     />,
   );
   expect(screen.getByRole("listitem").textContent).toContain("Jan 10 to Jan 10");
+});
+
+it("writes days in the app's language, and says how much is done", () => {
+  render(
+    <UIProvider locale="de-DE">
+      <Timeline aria-label="Projekte" today="2027-01-10" items={items} />
+    </UIProvider>,
+  );
+  expect(screen.getAllByRole("listitem")[0]!.textContent).toContain("31. Jan");
+  expect(screen.getAllByRole("listitem")[0]!.textContent).toMatch(/50\s%/);
 });

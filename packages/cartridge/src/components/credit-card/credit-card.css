@@ -103,4 +103,10 @@
   .ct-credit-card[data-size="sm"] :is(.ct-credit-card__title, .ct-credit-card__digits) {
     font-size: var(--ct-text-xs);
   }
+
+  @media (forced-colors: active) {
+    .ct-credit-card {
+      forced-color-adjust: none;
+    }
+  }
 }

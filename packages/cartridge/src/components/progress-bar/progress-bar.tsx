@@ -9,7 +9,7 @@ import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 
 export interface ProgressBarProps
-  extends RACProgressBarProps, RefAttributes<HTMLDivElement> {
+  extends Omit<RACProgressBarProps, "children">, RefAttributes<HTMLDivElement> {
   /** Visible name. Without one, pass `aria-label`. */
   label?: ReactNode;
   /** Shows the value beside the label */
@@ -29,12 +29,14 @@ export function ProgressBar({
   label,
   showValue = true,
   size = "md",
+  value,
   className,
   ...props
 }: ProgressBarProps) {
   return (
     <RACProgressBar
       {...props}
+      value={Number.isNaN(value) ? undefined : value}
       className={composeRenderProps(className, (cls) => cx("ct-progress", cls))}
     >
       {({ percentage, valueText }) => (

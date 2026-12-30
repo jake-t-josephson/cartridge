@@ -160,6 +160,10 @@
     }
   }
 
+  .ct-grid-list__drag[data-focus-visible] {
+    border-radius: var(--ct-radius-sm);
+  }
+
   .ct-grid-list__drag {
     display: inline-flex;
     flex-shrink: 0;

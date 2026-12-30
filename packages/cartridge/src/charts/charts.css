@@ -4,6 +4,7 @@
     inline-size: 100%;
     overflow: hidden;
     touch-action: pan-y;
+    direction: ltr;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -344,6 +345,10 @@
     block-size: var(--ct-space-3);
   }
 
+  .ct-donut__label {
+    overflow-wrap: anywhere;
+  }
+
   .ct-donut__label,
   .ct-bar-list__label {
     display: flex;
@@ -589,5 +594,23 @@
     font-size: var(--ct-text-xs);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    :is(
+      .ct-chart-legend__swatch,
+      .ct-chart-tooltip__swatch,
+      .ct-donut__swatch,
+      .ct-bar-list__dot,
+      .ct-bar-list__fill,
+      .ct-bar-list__over
+    ) {
+      forced-color-adjust: none;
+    }
+
+    .ct-bar-list__target {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
   }
 }

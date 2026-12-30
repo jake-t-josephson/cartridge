@@ -1,5 +1,5 @@
 import type { CSSProperties, HTMLAttributes, RefAttributes } from "react";
-import { Link } from "react-aria-components";
+import { Link, useLocale } from "react-aria-components";
 import { cx } from "../../utils/cx";
 import { atNoon, isoDay } from "../schedule/layout";
 
@@ -44,8 +44,8 @@ const DAY = 86_400_000;
 const yearOf = (date: string) => date.slice(0, 4);
 const time = (date: string) => atNoon(date).getTime();
 
-const dayName = (date: string, today: string) =>
-  atNoon(date).toLocaleDateString("en-US", {
+const dayIn = (locale: string, today: string) => (date: string) =>
+  atNoon(date).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: yearOf(date) === yearOf(today) ? undefined : "numeric",
@@ -100,6 +100,8 @@ export function Timeline({
   className,
   ...props
 }: TimelineProps) {
+  const { locale } = useLocale();
+  const dayName = dayIn(locale, today);
   const months = monthsOver(items, today);
   const start = time(months[0]!);
   const span = Math.round((time(months.at(-1)!) - start) / DAY);
@@ -117,7 +119,7 @@ export function Timeline({
             className="ct-timeline__month"
             style={{ insetInlineStart: at(month) }}
           >
-            {atNoon(month).toLocaleDateString("en-US", {
+            {atNoon(month).toLocaleDateString(locale, {
               month: "short",
               year:
                 yearOf(month) === yearOf(labelled[i - 1] ?? today)
@@ -131,9 +133,10 @@ export function Timeline({
         {items.map(
           ({ id, title, startDate, endDate, value, detail, href, marks = [] }) => {
             const last = endDate && endDate > startDate ? endDate : startDate;
+            const done = Math.min(100, Math.max(0, value || 0));
             const days = endDate
-              ? `${dayName(startDate, today)} to ${dayName(last, today)}`
-              : `From ${dayName(startDate, today)}`;
+              ? `${dayName(startDate)} to ${dayName(last)}`
+              : `From ${dayName(startDate)}`;
             return (
               <li key={id} className="ct-timeline__row">
                 <span className="ct-timeline__about">
@@ -146,6 +149,12 @@ export function Timeline({
                   )}
                   <span className="ct-timeline__detail">
                     {[days, detail].filter(Boolean).join(" · ")}
+                    {value !== undefined && (
+                      <span className="ct-visually-hidden">
+                        {" "}
+                        {(done / 100).toLocaleString(locale, { style: "percent" })}
+                      </span>
+                    )}
                   </span>
                 </span>
                 <span className="ct-timeline__track">
@@ -167,7 +176,7 @@ export function Timeline({
                       {
                         insetInlineStart: at(startDate),
                         insetInlineEnd: endDate ? `calc(100% - ${at(last, 1)})` : 0,
-                        "--ct-fill": `${Math.min(100, Math.max(0, value ?? 0))}%`,
+                        "--ct-fill": `${done}%`,
                       } as CSSProperties
                     }
                   />
@@ -176,8 +185,8 @@ export function Timeline({
                       key={mark.id}
                       className="ct-timeline__mark"
                       role="img"
-                      aria-label={`${mark.title}, ${dayName(mark.date, today)}`}
-                      title={`${mark.title}, ${dayName(mark.date, today)}`}
+                      aria-label={`${mark.title}, ${dayName(mark.date)}`}
+                      title={`${mark.title}, ${dayName(mark.date)}`}
                       style={{ insetInlineStart: at(mark.date, 0.5) }}
                     />
                   ))}

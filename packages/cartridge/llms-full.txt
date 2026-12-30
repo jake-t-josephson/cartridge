@@ -823,7 +823,7 @@ box to put things in, use `Card`. To list many cards, use `GridList`.
 
 - `title`: `string` — The bank or the card's own name
 - `logo?`: `string` — Address of the bank's logo in white. It takes the place of the written title.
-- `lastDigits?`: `string | null` — The last digits only. There is no prop for a full number, so one is never shown.
+- `lastDigits?`: `string | null` — The last four digits. Anything before them is cut off, so a full number is never shown.
 - `holder?`: `string` — Whose name is on it
 - `expires?`: `string` — When it runs out, such as "06/28"
 - `network?`: `string` — Who runs the payments, such as "Visa". Written, not drawn as a logo.
@@ -1883,7 +1883,7 @@ the width. Seven days fit on a phone, with short names. To read a few days use `
 - `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
 - `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
 - `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
-- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM
+- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM. Defaults to what the language does.
 
 ```tsx
 <Schedule
@@ -1910,7 +1910,7 @@ how full the hours are use `Schedule`.
 - `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
 - `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
 - `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
-- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM
+- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM. Defaults to what the language does.
 
 ```tsx
 <ScheduleList
@@ -1938,10 +1938,11 @@ it. For amounts per day use `CalendarHeatmap`; to pick a date use `Calendar`.
 - `isCompact?`: `boolean`, default `false` — Turns items into dots, for a side column or one week above a list. `onDayAction` then opens the day.
 - `maxItems?`: `number`, default `3` — Items in a day before the rest become "2 more"
 - `today?`: `string` — "YYYY-MM-DD". Defaults to the clock.
+- `firstDayOfWeek?`: `"sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"` — The first day of the week. Defaults to the language's own, as in `Calendar`.
 - `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
 - `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
 - `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
-- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM
+- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM. Defaults to what the language does.
 
 ```tsx
 <ScheduleMonth
@@ -2527,6 +2528,8 @@ Also: `isDisabled`, `delay: number`, `closeDelay: number`, `trigger: "focus" | "
 Nested items that open and close. For one level use `GridList`.
 
 - `isVirtualized?`: `boolean` — Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The browser's own search doesn't find the rest, so offer a `SearchField`.
+- `onLoadMore?`: `() => void` — Gets the next rows as people near the end. Leave it out when there are no more.
+- `isPending?`: `boolean` — Shows a spinner after the last row while more are on their way
 
 Also: `selectionBehavior: "toggle" | "replace"`, `renderEmptyState: (props: TreeEmptyStateRenderProps) => ReactNode`, `disabledBehavior: "all" | "selection"`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key) => void`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `dependencies: readonly any[]`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`, `onExpandedChange: (keys: Set<Key>) => any`
 
@@ -2541,7 +2544,8 @@ Also: `selectionBehavior: "toggle" | "replace"`, `renderEmptyState: (props: Tree
 
 ### TreeItem
 
-One item in a `Tree`. Nest `TreeItem`s inside it. `textValue` is its plain name.
+One item in a `Tree`. Nest `TreeItem`s inside it, or a `Collection` of them from
+`react-aria-components`. `textValue` is its plain name.
 
 - `children`: `ReactNode` — The content of the tree item along with any nested children. Supports static nested tree items or use of a Collection to dynamically render nested tree items.
 - `aria-current?`: `"page"` — `page` marks the item for the page you're on
@@ -2786,7 +2790,7 @@ A tiny trend without axes, to sit beside a number. To let people read values, us
 
 - `data`: `D[]` — What to draw
 - `x`: `(d: D) => Date` — Reads the day of a point
-- `y`: `(d: D) => number` — Reads the value of a point
+- `y`: `(d: D) => number | null` — Reads the value of a point. Null leaves a gap.
 - `color?`: `string` — A chart colour, such as `var(--ct-chart-2)`
 - `showArea?`: `boolean`, default `true` — Tint under the line
 - `height?`: `number`, default `48` — In pixels. The width follows the space there is.
@@ -2925,6 +2929,7 @@ trend across months use `LineChart`; to pick a date use `Calendar`.
 - `formatValue?`: `(v: number) => string` — Turns a value into words, such as "$2,140"
 - `maxValue?`: `number` — The amount that gets the strongest shade. Defaults to the month's biggest.
 - `today?`: `string` — "YYYY-MM-DD" to outline
+- `firstDayOfWeek?`: `"sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"` — The first day of the week. Defaults to the language's own, as in `Calendar`.
 - `showValue?`: `boolean`, default `true` — Prints each amount under its day. Turn off when the shade says enough.
 - `onAction?`: `(date: string) => void` — Makes days with an amount pressable, to open what is behind it. Gets "YYYY-MM-DD".
 - `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`

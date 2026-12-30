@@ -35,6 +35,10 @@ export function useHold(onHold: ((key: string) => void) | undefined) {
       const timer = setTimeout(() => {
         stop();
         target.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
+        window.addEventListener("pointercancel", () => press.abort(), {
+          capture: true,
+          signal: press.signal,
+        });
         document.addEventListener("click", stopClick, {
           capture: true,
           signal: press.signal,

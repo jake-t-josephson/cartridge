@@ -4,14 +4,16 @@ import { scaleBand, scaleLinear } from "@visx/scale";
 import { AxisBottom, AxisLeft } from "@visx/axis";
 import { GridRows } from "@visx/grid";
 import { Group } from "@visx/group";
-import type { ChartFrameRenderProps } from "../chart-frame/chart-frame";
-import { ChartShell } from "../chart-shell/chart-shell";
+import type { ChartSpace } from "../chart-frame/chart-frame";
+import { ChartShell, type ChartElementProps } from "../chart-shell/chart-shell";
 import { CHART_AXIS, CHART_GRID } from "../_utils/chart-colors";
-import { domainWithZero, thinLabels } from "../_utils/scales";
+import { known } from "../_utils/known";
+import { axisMargin } from "../_utils/margin";
+import { domainWithZero, shorten, thinLabels } from "../_utils/scales";
 import { resolveSeries, type ChartSeries } from "../_utils/series";
 import { stackValues } from "../_utils/stack";
 
-export interface BarChartProps<D> {
+export interface BarChartProps<D> extends ChartElementProps {
   /** What to draw */
   data: D[];
   /** Names the chart for screen readers */
@@ -126,6 +128,7 @@ export function BarChart<D>({
   formatValue = formatY,
   formatTitle = formatX,
   numTicksY = 4,
+  ...props
 }: BarChartProps<D>) {
   const [ownKey, setOwnKey] = useState(defaultSelectedKey);
   const selectedKey = heldKey ?? ownKey;
@@ -135,7 +138,11 @@ export function BarChart<D>({
     onSelectionChange?.(key);
   };
   const bars = resolveSeries(series, y);
-  const overlay = line && { ...line, color: line.color ?? "var(--ct-fg)" };
+  const overlay = line && {
+    ...line,
+    y: (d: D) => known(line.y(d)),
+    color: line.color ?? "var(--ct-fg)",
+  };
   const all = overlay ? [...bars, overlay] : bars;
   const keys = data.map(x);
   const isStacked = layout === "stacked";
@@ -150,7 +157,7 @@ export function BarChart<D>({
       : values.map((v) => (v === null ? null : { start: 0, end: v }));
   });
 
-  const scales = ({ innerWidth, innerHeight }: ChartFrameRenderProps) => {
+  const scales = ({ innerWidth, innerHeight }: ChartSpace) => {
     const values = [
       ...spans.flat().map((s) => s?.end ?? 0),
       ...(overlay ? data.map((d) => overlay.y(d) ?? 0) : []),
@@ -173,12 +180,19 @@ export function BarChart<D>({
 
   return (
     <ChartShell
+      {...props}
       isSensitive={isSensitive}
       aria-label={label}
       height={height}
       margin={
         showAxes
-          ? undefined
+          ? {
+              left: axisMargin(
+                scales({ innerWidth: 1, innerHeight: 1 })
+                  .yScale.ticks(numTicksY)
+                  .map(formatY),
+              ),
+            }
           : { top: 14, right: overlay ? Math.max(tagWidth, 58) : 4, bottom: 24, left: 4 }
       }
       count={data.length}
@@ -213,6 +227,11 @@ export function BarChart<D>({
         const { innerWidth, innerHeight, margin } = frame;
         const { band, group, yScale } = scales(frame);
         const zero = yScale(0);
+        const longest = Math.max(0, ...keys.map((key) => formatX(key).length));
+        const labelled = showAxes
+          ? thinLabels(keys, innerWidth, Math.min(96, Math.max(48, longest * 7 + 8)))
+          : keys;
+        const room = Math.floor(innerWidth / labelled.length / 7);
 
         return (
           <Group left={margin.left} top={margin.top}>
@@ -243,14 +262,16 @@ export function BarChart<D>({
               tickStroke={CHART_AXIS}
               hideTicks={!showAxes}
               tickLength={showAxes ? undefined : 4}
-              tickValues={showAxes ? thinLabels(keys, innerWidth) : keys}
+              tickValues={labelled}
               tickLabelProps={(v) => ({
+                dy: "0.25em",
+                textAnchor: "middle",
                 className:
                   !showAxes && String(v) === selectedKey
                     ? "ct-chart-selected-label"
                     : undefined,
               })}
-              tickFormat={(v) => formatX(String(v))}
+              tickFormat={(v) => shorten(formatX(String(v)), room)}
             />
             {data.map((_, i) => {
               const left = band(keys[i]!) ?? 0;
@@ -276,7 +297,7 @@ export function BarChart<D>({
                         x={left + (group(isStacked ? "" : bars[si]!.key) ?? 0)}
                         y={isEmpty ? top - 4 : top}
                         width={group.bandwidth()}
-                        height={isEmpty ? 4 : isStacked ? Math.max(0, size - 2) : size}
+                        height={isEmpty ? 4 : isStacked && size > 3 ? size - 2 : size}
                         rx={isStacked ? 2 : Math.min(4, group.bandwidth() / 2)}
                         fill={bars[si]!.colorAt?.(data[i]!) ?? bars[si]!.color}
                         className="ct-bar"

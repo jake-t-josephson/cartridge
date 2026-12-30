@@ -17,9 +17,11 @@ export function useLoadMore<E extends HTMLElement>(
     const el = list.current;
     if (!el?.isConnected || endOf(el) > window.innerHeight * 2) return;
     if (!isScrolling && askedAt.current === el.scrollHeight) return;
-    if (!load.current) return;
+    const ask = load.current;
+    if (!ask) return;
     askedAt.current = el.scrollHeight;
-    load.current();
+    load.current = undefined;
+    ask();
   }, []);
 
   useEffect(() => {

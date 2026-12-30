@@ -12,6 +12,11 @@
     gap: var(--ct-space-2);
   }
 
+  .ct-meter:not([data-shape="ring"]) :is(.ct-meter__label, .ct-meter__value) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
   .ct-meter__label {
     color: var(--ct-fg);
     font-weight: var(--ct-weight-strong);
@@ -119,5 +124,12 @@
 
   .ct-meter:not([data-tone="neutral"]) .ct-meter__ring-fill {
     stroke: var(--ct-tone-fill);
+  }
+
+  @media (forced-colors: active) {
+    .ct-meter .ct-meter__fill {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
   }
 }

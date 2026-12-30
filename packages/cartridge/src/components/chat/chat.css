@@ -63,6 +63,12 @@
     animation-delay: 0.3s;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .ct-chat__pending > span {
+      animation: none;
+    }
+  }
+
   @keyframes ct-chat-dot {
     0%,
     60%,

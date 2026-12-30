@@ -4,6 +4,10 @@ export function thinLabels<T>(labels: T[], width: number, minGap = 48): T[] {
   return labels.filter((_, i) => (labels.length - 1 - i) % step === 0);
 }
 
+/** The start of a name that has room for only so many letters. */
+export const shorten = (name: string, room: number) =>
+  name.length <= room ? name : `${name.slice(0, Math.max(1, room - 1)).trimEnd()}…`;
+
 /** A y domain that always includes zero, with a little headroom. */
 export function domainWithZero(values: number[]): [number, number] {
   const finite = values.filter(Number.isFinite);

@@ -220,6 +220,8 @@ it("writes days in the app's language", () => {
       <ScheduleMonth aria-label="Mes" month="2027-01" items={[]} onDayAction={() => {}} />
     </UIProvider>,
   );
-  expect(screen.getAllByRole("columnheader")[0]!.getAttribute("abbr")).toBe("domingo");
+  expect(
+    screen.getAllByRole("columnheader").map((day) => day.getAttribute("abbr")),
+  ).toEqual(["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]);
   expect(screen.getByRole("button", { name: /^viernes, 1 de enero/ })).toBeTruthy();
 });

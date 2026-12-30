@@ -1,4 +1,5 @@
-import { ChartShell } from "../chart-shell/chart-shell";
+import { ChartShell, type ChartElementProps } from "../chart-shell/chart-shell";
+import { known } from "../_utils/known";
 import { squarify } from "../_utils/squarify";
 
 export interface TreemapItem {
@@ -9,7 +10,7 @@ export interface TreemapItem {
   change?: number | null;
 }
 
-export interface TreemapProps {
+export interface TreemapProps extends ChartElementProps {
   /** What to draw */
   data: TreemapItem[];
   /** Names the chart for screen readers */
@@ -33,7 +34,9 @@ const formatChange = (c: number) =>
 /** Tints stay light enough for text in the normal foreground colour. */
 function tint(change: number | null | undefined, limit: number): string {
   if (change == null) return "var(--ct-chart-muted)";
-  const strength = Math.round(12 + Math.min(1, Math.abs(change) / limit) * 33);
+  const strength = Math.round(
+    12 + (limit > 0 ? Math.min(1, Math.abs(change) / limit) : 1) * 33,
+  );
   return `color-mix(in oklab, var(${change < 0 ? "--ct-delta-bad" : "--ct-delta-good"}) ${strength}%, var(--ct-surface))`;
 }
 
@@ -55,8 +58,12 @@ export function Treemap({
   isSensitive,
   formatValue = String,
   changeLimit = 0.25,
+  ...props
 }: TreemapProps) {
-  const items = data.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
+  const items = data
+    .map((d) => ({ ...d, value: known(d.value) ?? 0, change: known(d.change) }))
+    .filter((d) => d.value > 0)
+    .sort((a, b) => b.value - a.value);
   const total = items.reduce((s, d) => s + d.value, 0);
   const layout = (width: number) =>
     squarify(
@@ -67,6 +74,7 @@ export function Treemap({
 
   return (
     <ChartShell
+      {...props}
       isSensitive={isSensitive}
       aria-label={label}
       height={height}
