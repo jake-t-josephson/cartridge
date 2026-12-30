@@ -222,6 +222,7 @@ it("keeps an example apart from the app it's shown in", () => {
   expect(example.contains(screen.getByRole("complementary"))).toBe(true);
   expect(example.contains(screen.getByRole("button", { name: "Review" }))).toBe(true);
   expect(document.documentElement.style.getPropertyValue("--ct-bottom-bar")).toBe("");
+  expect(screen.getAllByRole("main")).toHaveLength(1);
 });
 
 it("frames an example with its controls and code, and makes a small one a picture", () => {

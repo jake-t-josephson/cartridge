@@ -49,7 +49,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Menu search** (`searchLabel`): the menu keeps its size while you type, so it doesn't jump to the other side of its button. On touch the search box waits for a tap, because the keyboard would cover the list. React Aria marks the first match only half a second after typing, so `pressFirstMatch` takes Enter until then, and keeps it from picking twice. Escape never clears what was picked: React Aria's default would save an empty selection.
 - **Context menu:** a `MenuTrigger` around a button nobody sees, which stands where the pointer was.
 - **Title bar:** `AppShell` shows it on a phone only, and `Page` hides its own title under it there. Both are in the page, so the test for one heading leaves the bar's out.
-- **Preview:** without a frame it is the one element it always was. In a frame, a new wide component goes in the lists in `preview.css`, or it shows as narrow as its words.
+- **Preview:** a `Page` in it is a `div`, because a screen reader expects one `main`. Without a frame it is the one element it always was. In a frame, a new wide component goes in the lists in `preview.css`, or it shows as narrow as its words.
 - **Scroll area:** can be focused, so the keyboard can scroll it.
 - **Arrows on popovers and tooltips** are drawn pointing down. Turn the svg, not its wrapper, which React Aria positions.
 - **Tree:** `--tree-item-level` starts at 1. `data-has-child-items` is only there when true.

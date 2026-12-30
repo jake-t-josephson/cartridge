@@ -53,6 +53,7 @@ export function Page({
 }: PageProps) {
   const slots = useContext(ShellSlots);
   const isPhone = useIsPhone();
+  const Root = slots.isPreview ? ("div" as "main") : "main";
   const bar = isPhone || isCentered || picture ? null : slots.actions;
   const heading = (
     <HeadingRow
@@ -64,7 +65,7 @@ export function Page({
     />
   );
   return (
-    <main
+    <Root
       {...props}
       className={cx("ct-page", className)}
       data-width={width}
@@ -82,6 +83,6 @@ export function Page({
       {bar && actions && createPortal(actions, bar)}
       {toolbar && <div className="ct-page__toolbar">{toolbar}</div>}
       {children}
-    </main>
+    </Root>
   );
 }
