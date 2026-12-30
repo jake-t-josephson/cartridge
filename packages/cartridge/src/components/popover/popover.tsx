@@ -9,6 +9,7 @@ import {
 import type { RefAttributes } from "react";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
+import { useOpenChange } from "../../utils/use-open-change";
 import type { Placement } from "../../vocabulary";
 import { ButtonLookContext } from "../button/button";
 
@@ -41,9 +42,11 @@ export function Popover({
   ...props
 }: PopoverProps) {
   const scopeAttrs = useScopeAttrs();
+  const onOpenChange = useOpenChange(props);
   return (
     <RACPopover
       {...props}
+      onOpenChange={onOpenChange}
       {...scopeAttrs}
       className={composeRenderProps(className, (cls) => cx("ct-popover", cls))}
     >

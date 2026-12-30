@@ -6,7 +6,9 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { parseDate } from "@internationalized/date";
 import {
   ActionBar,
+  Alert,
   Button,
+  Disclosure,
   AppShell,
   Avatar,
   Calendar,
@@ -326,4 +328,60 @@ it("lays things in a row or a column", () => {
   const stack = container.querySelector("[data-orientation=horizontal]")!;
   expect(stack.getAttribute("data-gap")).toBe("sm");
   expect(stack.getAttribute("data-justify")).toBe("end");
+});
+
+it("takes blocks of text in any part, without broken HTML", () => {
+  const onError = vi.spyOn(console, "error").mockImplementation(() => {});
+  const words = <Text>Words</Text>;
+  render(
+    <>
+      <EmptyState title={words} description={words} />
+      <Stat label={words} value={words} delta={words} description={words} />
+    </>,
+  );
+  expect(onError).not.toHaveBeenCalled();
+  onError.mockRestore();
+});
+
+it("shows a 0 like any other value", () => {
+  const { container } = render(
+    <>
+      <Stat label="New" value={5} delta={0} direction="flat" tone="success" />
+      <Disclosure title="Bills" detail={0}>
+        Words
+      </Disclosure>
+      <Card title={0} />
+      <Alert title={0} />
+      <EmptyState title="None" description={0} />
+      <ActionBar selectedCount={1} detail={0} onClear={() => {}}>
+        <Button>Review</Button>
+      </ActionBar>
+    </>,
+  );
+  expect(container.querySelector(".ct-stat__delta")?.textContent).toBe("● 0");
+  expect(container.querySelector(".ct-stat__value")?.getAttribute("data-tone")).toBe(
+    "neutral",
+  );
+  for (const part of [
+    ".ct-disclosure__detail",
+    ".ct-heading__title",
+    ".ct-alert__title",
+    ".ct-empty > :last-child",
+    ".ct-action-bar__detail",
+  ])
+    expect(document.querySelector(part)?.textContent).toBe("0");
+});
+
+it("gives a scroll area a role when it has a name", () => {
+  render(<ScrollArea aria-label="Activity">Words</ScrollArea>);
+  expect(screen.getByRole("region", { name: "Activity" })).toBeTruthy();
+});
+
+it("says Back in the app's words", () => {
+  render(
+    <UIProvider strings={{ backLabel: "Zurück" }}>
+      <TitleBar title="Push" backHref="/plans" />
+    </UIProvider>,
+  );
+  expect(screen.getByRole("link", { name: "Zurück" })).toBeTruthy();
 });

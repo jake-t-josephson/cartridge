@@ -284,7 +284,7 @@ Import from `@longplay/cartridge`.
 - `Text`: Words on a page.
 - `TextArea`: Several lines of text.
 - `TextField`: One line of text.
-- `ToastRegion`: Where toasts appear.
+- `ToastRegion`: Where toasts appear, also over an open `Dialog`.
 - `toastQueue`: Shows a short message that goes away by itself, from anywhere in the app.
 - `ToggleGroup`: A row of `ToggleButton`s where one stays chosen.
 - `Tooltip`: A short hint on hover or focus.

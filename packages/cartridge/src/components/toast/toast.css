@@ -5,7 +5,8 @@
     flex-direction: column;
     gap: var(--ct-space-2);
     z-index: var(--ct-z-toast);
-    padding: var(--ct-space-4);
+    padding: max(var(--ct-space-4), env(safe-area-inset-top)) var(--ct-space-4)
+      max(var(--ct-space-4), env(safe-area-inset-bottom));
     max-inline-size: min(400px, 100vw - 2 * var(--ct-space-4));
     pointer-events: none;
   }
@@ -18,9 +19,10 @@
 
   .ct-toast-region[data-placement="bottom"] {
     align-items: center;
-    translate: -50% 0;
+    margin-inline: auto;
     inset-block-end: 0;
-    inset-inline-start: 50%;
+    inset-inline: 0;
+    inline-size: fit-content;
   }
 
   .ct-toast-region[data-placement="top end"] {
@@ -31,9 +33,10 @@
 
   .ct-toast-region[data-placement="top"] {
     align-items: center;
-    translate: -50% 0;
+    margin-inline: auto;
     inset-block-start: 0;
-    inset-inline-start: 50%;
+    inset-inline: 0;
+    inline-size: fit-content;
   }
 
   .ct-toast-list {
@@ -63,6 +66,7 @@
     background-color: var(--ct-surface);
     padding-inline: var(--ct-space-4);
     padding-block: var(--ct-space-3);
+    max-inline-size: 100%;
     pointer-events: all;
     color: var(--ct-fg);
     font-size: var(--ct-text-md);
@@ -86,6 +90,8 @@
 
   .ct-toast__message {
     flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   .ct-toast__close {

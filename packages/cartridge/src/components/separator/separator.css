@@ -17,4 +17,10 @@
     width: var(--ct-outline-w);
     height: auto;
   }
+
+  @media (forced-colors: active) {
+    .ct-separator {
+      background: CanvasText;
+    }
+  }
 }

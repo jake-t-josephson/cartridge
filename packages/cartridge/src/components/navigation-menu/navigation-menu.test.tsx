@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -39,4 +39,26 @@ describe("NavigationMenuTrigger", () => {
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(screen.queryByRole("link", { name: "Rules" })).toBeNull();
   });
+});
+
+it("passes the rest of the props to a button among the links", () => {
+  const ref = vi.fn();
+  render(
+    <NavigationMenu>
+      <NavigationMenuItem
+        id="new"
+        className="mine"
+        aria-expanded
+        ref={ref}
+        onPress={() => {}}
+      >
+        New
+      </NavigationMenuItem>
+    </NavigationMenu>,
+  );
+  const button = screen.getByRole("button", { name: "New" });
+  expect(ref).toHaveBeenCalledWith(button);
+  expect(button.id).toBe("new");
+  expect(button.className).toContain("mine");
+  expect(button.getAttribute("aria-expanded")).toBe("true");
 });

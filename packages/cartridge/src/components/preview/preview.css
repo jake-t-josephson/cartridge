@@ -6,7 +6,7 @@
     max-inline-size: 100%;
   }
 
-  .ct-preview .ct-action-bar {
+  :is(.ct-preview, .ct-dialog) .ct-action-bar {
     position: sticky;
   }
 }

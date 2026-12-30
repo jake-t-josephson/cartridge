@@ -34,6 +34,7 @@ export function ScrollArea({
   return (
     <div
       tabIndex={0}
+      role={props["aria-label"] || props["aria-labelledby"] ? "region" : undefined}
       {...props}
       className={cx("ct-scroll-area", className)}
       data-orientation={orientation}

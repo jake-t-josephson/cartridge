@@ -12,6 +12,7 @@ import {
   MenuTrigger as RACMenuTrigger,
   type MenuTriggerProps as RACMenuTriggerProps,
   Popover,
+  PopoverContext,
   SearchField,
   SubmenuTrigger as RACSubmenuTrigger,
   type SubmenuTriggerProps,
@@ -19,10 +20,15 @@ import {
   useFilter,
 } from "react-aria-components";
 import {
+  Children,
+  Fragment,
+  cloneElement,
+  isValidElement,
   useContext,
   useRef,
   useState,
   type CSSProperties,
+  type Key,
   type ReactNode,
   type RefAttributes,
 } from "react";
@@ -159,7 +165,12 @@ export function Menu<T extends object>({
 }: MenuProps<T>) {
   const scopeAttrs = useScopeAttrs();
   const isInDialog = useContext(InDialogContext);
-  const isDrawer = useIsPhone() && !!searchLabel && !isInDialog;
+  const isPhone = useIsPhone();
+  const isDrawer = isPhone && !!searchLabel && !isInDialog;
+  const around = useContext(PopoverContext);
+  const isSubmenu =
+    !!around && "trigger" in around && around.trigger === "SubmenuTrigger";
+  const opens = isPhone && isSubmenu ? "bottom start" : placement;
   const list = {
     ...props,
     escapeKeyBehavior: props.escapeKeyBehavior ?? "none",
@@ -175,7 +186,7 @@ export function Menu<T extends object>({
       </Dialog>
     );
   return (
-    <Popover {...scopeAttrs} {...(placement && { placement })} className="ct-menu">
+    <Popover {...scopeAttrs} {...(opens && { placement: opens })} className="ct-menu">
       {searchLabel ? (
         <SearchableMenu {...list} searchLabel={searchLabel} onCreate={onCreate} />
       ) : (
@@ -184,6 +195,8 @@ export function Menu<T extends object>({
     </Popover>
   );
 }
+
+const CREATE = "ct-create";
 
 function MenuList<T extends object>({ className, ...props }: RACMenuProps<T>) {
   return (
@@ -199,6 +212,7 @@ function SearchableMenu<T extends object>({
   onCreate,
   items,
   children,
+  onAction,
   ...props
 }: RACMenuProps<T> & { searchLabel: string; onCreate?: (name: string) => void }) {
   const strings = useContext(StringsContext);
@@ -206,11 +220,14 @@ function SearchableMenu<T extends object>({
   const name = text.trim();
   return (
     <MenuSearch label={searchLabel} text={text} onTextChange={setText}>
-      <MenuList
+      <MenuList<T>
         renderEmptyState={() => (
           <span className="ct-menu__empty">{strings.noMatches}</span>
         )}
         {...props}
+        onAction={(...args) => {
+          if (args[0] !== CREATE) onAction?.(...args);
+        }}
       >
         <Collection items={items}>{children}</Collection>
         {onCreate && name && (
@@ -219,7 +236,7 @@ function SearchableMenu<T extends object>({
             selectionMode="none"
             className="ct-menu__section"
           >
-            <MenuItem id="ct-create" textValue={text} onAction={() => onCreate(name)}>
+            <MenuItem id={CREATE} textValue={text} onAction={() => onCreate(name)}>
               <span className="ct-menu__create">
                 <Plus size={14} aria-hidden="true" />
                 {`${strings.createLabel} “${name}”`}
@@ -230,6 +247,18 @@ function SearchableMenu<T extends object>({
       </MenuList>
     </MenuSearch>
   );
+}
+
+/** React Aria can't give an item another id, so the next step's items may not take over the last one's. */
+function keyedById(children: ReactNode): ReactNode {
+  return Children.map(children, (child) => {
+    if (!isValidElement<{ id?: Key; children?: ReactNode }>(child)) return child;
+    const { id, children: inside } = child.props;
+    if (child.type === Fragment) return <Fragment>{keyedById(inside)}</Fragment>;
+    return child.key === null && id !== undefined
+      ? cloneElement(child, { key: id })
+      : child;
+  });
 }
 
 export interface MenuDrawerProps<T extends object>
@@ -255,9 +284,14 @@ export function MenuDrawer<T extends object>({
   onBack,
   searchLabel,
   onCreate,
+  children,
   ...props
 }: MenuDrawerProps<T>) {
-  const list = { "aria-label": typeof title === "string" ? title : undefined, ...props };
+  const list = {
+    "aria-label": typeof title === "string" ? title : undefined,
+    ...props,
+    children: typeof children === "function" ? children : keyedById(children),
+  };
   return (
     <Dialog
       title={title}
@@ -290,6 +324,13 @@ export interface MenuItemProps extends RACMenuItemProps, RefAttributes<HTMLDivEl
   shortcut?: string;
 }
 
+const isWord = (part: unknown) => typeof part === "string" || typeof part === "number";
+
+function wordsOf(children: MenuItemProps["children"]) {
+  const parts = Array.isArray(children) ? (children as unknown[]) : [children];
+  return parts.every(isWord) ? parts.join("") : undefined;
+}
+
 /**
  * One action in a `Menu`. Shows a tick when the menu has a selection, and an arrow
  * when it opens a submenu.
@@ -314,7 +355,7 @@ export function MenuItem({
   return (
     <RACMenuItem
       {...props}
-      textValue={textValue ?? (typeof children === "string" ? children : undefined)}
+      textValue={textValue ?? wordsOf(children)}
       className={composeRenderProps(className, (cls) => cx("ct-menu__item", cls))}
       data-tone={tone}
     >

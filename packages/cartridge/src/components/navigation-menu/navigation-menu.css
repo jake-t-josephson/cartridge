@@ -88,6 +88,8 @@
     background-color: var(--ct-float-panel);
     padding: var(--ct-space-3);
     min-width: 200px;
+    max-inline-size: calc(100vw - 2 * var(--ct-space-3));
+    overflow: auto;
   }
 
   .ct-nav-menu__panel[data-entering] {
@@ -161,15 +163,17 @@
     gap: 2px;
   }
 
-  .ct-nav-menu[data-icon-only] .ct-nav-menu__link {
+  .ct-nav-menu[data-icon-only] :is(.ct-nav-menu__link, .ct-nav-menu__trigger) {
     justify-content: center;
+    box-sizing: border-box;
     border-radius: var(--ct-radius-item);
     padding: 0;
     inline-size: 33px;
     block-size: 34px;
   }
 
-  .ct-nav-menu[data-icon-only] .ct-nav-menu__link[aria-current] {
+  .ct-nav-menu[data-icon-only]
+    :is(.ct-nav-menu__link, .ct-nav-menu__trigger)[aria-current] {
     background: color-mix(in srgb, var(--ct-fg) 12%, transparent);
   }
 

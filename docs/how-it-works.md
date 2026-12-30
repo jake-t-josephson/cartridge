@@ -39,9 +39,13 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Long lists** (`utils/long-list.tsx`): only `isVirtualized` turns it on, because rows then stand by themselves: the browser can't search the ones out of view, and dividers go by row number instead of neighbours. React Aria ignores presses for 0.3 seconds after scrolling.
 - **Loading more** (`utils/use-load-more.ts`) is our own. React Aria measures against the nearest box that could scroll, even one that is as tall as its content, so a list on a scrolling page would load everything at once. A load that brought nothing is only tried again when people scroll.
 - **Alert dialog in a trigger** leaves `isOpen` to the trigger. Passing both makes React Aria warn.
-- **Toast:** both live regions stay mounted. One that arrives with its message is often not read out.
-- **Menu search** (`searchLabel`): the menu keeps its size while you type, so it doesn't jump to the other side of its button. On touch the search box waits for a tap, because the keyboard would cover the list. Escape never clears what was picked: React Aria's default would save an empty selection.
-- **Context menu:** gives the menu the same contexts as `MenuTrigger`, anchored to the pointer.
+- **Toast:** both live regions stay mounted. One that arrives with its message is often not read out. The region has React Aria's top-layer mark, so a dialog neither hides it nor closes when you press Undo. The keyboard can't Tab out of a dialog, so F6 goes to the toasts and back.
+- **`onOpenChange` in a trigger** (`utils/use-open-change.ts`): React Aria only tells the trigger, so overlays watch it and run their own too.
+- **While a form or question saves** its dialog can't be closed in any way, or nobody would see that it failed.
+- **Focus goes back** (`utils/use-return-focus.ts`) to the row it came from when a side panel or action bar goes away. A dialog that changes in steps takes the focus itself when what had it is gone, or Escape would stop working.
+- **Submenus on a phone** take the place of the menu they came from, because there is no room beside it.
+- **Menu search** (`searchLabel`): the menu keeps its size while you type, so it doesn't jump to the other side of its button. On touch the search box waits for a tap, because the keyboard would cover the list. React Aria marks the first match only half a second after typing, so `pressFirstMatch` takes Enter until then, and keeps it from picking twice. Escape never clears what was picked: React Aria's default would save an empty selection.
+- **Context menu:** a `MenuTrigger` around a button nobody sees, which stands where the pointer was.
 - **Scroll area:** can be focused, so the keyboard can scroll it.
 - **Arrows on popovers and tooltips** are drawn pointing down. Turn the svg, not its wrapper, which React Aria positions.
 - **Tree:** `--tree-item-level` starts at 1. `data-has-child-items` is only there when true.

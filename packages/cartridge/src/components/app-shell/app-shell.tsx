@@ -196,11 +196,12 @@ export function TitleBar({
   title,
   logo,
   backHref,
-  backLabel = "Back",
+  backLabel,
   actions,
   className,
   ...props
 }: TitleBarProps) {
+  const strings = useContext(StringsContext);
   return (
     <div
       {...props}
@@ -211,7 +212,7 @@ export function TitleBar({
         <>
           <Link href={backHref} isQuiet className="ct-title-bar__back">
             <ChevronLeft aria-hidden="true" />
-            <span className="ct-title-bar__text">{backLabel}</span>
+            <span className="ct-title-bar__text">{backLabel ?? strings.backLabel}</span>
           </Link>
           <h1 className="ct-title-bar__title ct-title-bar__text">{title}</h1>
         </>

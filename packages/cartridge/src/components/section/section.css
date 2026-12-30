@@ -8,6 +8,7 @@
 
   .ct-heading__text {
     min-inline-size: 0;
+    overflow-wrap: break-word;
   }
 
   .ct-heading__title {
@@ -168,6 +169,11 @@
     color: var(--ct-fg-muted);
     font-size: var(--ct-text-sm);
     text-align: center;
+    overflow-wrap: break-word;
+  }
+
+  .ct-empty > * {
+    max-inline-size: 100%;
   }
 
   .ct-empty__title {

@@ -9,6 +9,7 @@ import {
 } from "react-aria-components";
 import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import { hasContent } from "../../utils/has-content";
 import { ChevronDown } from "lucide-react";
 
 export interface DisclosureProps
@@ -44,7 +45,7 @@ export function Disclosure({
       <Button slot="trigger" className="ct-disclosure__trigger">
         <ChevronDown className="ct-disclosure__chevron" aria-hidden="true" />
         <span className="ct-disclosure__title">{title}</span>
-        {detail && <span className="ct-disclosure__detail">{detail}</span>}
+        {hasContent(detail) && <span className="ct-disclosure__detail">{detail}</span>}
       </Button>
       <DisclosurePanel
         className="ct-disclosure__panel"

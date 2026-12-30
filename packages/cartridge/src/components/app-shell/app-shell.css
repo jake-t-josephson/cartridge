@@ -40,6 +40,11 @@
     overflow: auto;
   }
 
+  .ct-app-shell__page:focus-visible {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: calc(-1 * var(--ct-focus-w));
+  }
+
   .ct-app-shell__bar {
     display: flex;
     flex-shrink: 0;
@@ -162,6 +167,10 @@
     flex-shrink: 0;
     inline-size: 22px;
     block-size: 22px;
+  }
+
+  .ct-title-bar__back svg:dir(rtl) {
+    scale: -1 1;
   }
 
   .ct-title-bar__text {

@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type FocusEvent,
   type ReactNode,
 } from "react";
 import { Button } from "react-aria-components";
@@ -94,7 +95,8 @@ export interface ToastRegionProps {
 }
 
 /**
- * Where toasts appear. Render it once, near the root of the app.
+ * Where toasts appear, also over an open `Dialog`. Render it once, near the root of the app.
+ * F6 moves the keyboard to them and back.
  *
  * @example
  * <UIProvider>
@@ -108,11 +110,45 @@ export function ToastRegion({ placement = "bottom end" }: ToastRegionProps) {
     () => toasts,
     () => toasts,
   );
+  const region = useRef<HTMLDivElement>(null);
+  const before = useRef<HTMLElement>(null);
+  const isEmpty = all.length === 0;
+
+  useEffect(() => {
+    if (document.activeElement === document.body) before.current?.focus();
+  }, [all]);
+
+  useEffect(() => {
+    if (isEmpty) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "F6" || event.defaultPrevented) return;
+      event.preventDefault();
+      if (region.current?.contains(document.activeElement)) before.current?.focus();
+      else region.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isEmpty]);
+
+  function noteFocus({ type, currentTarget, relatedTarget }: FocusEvent<HTMLElement>) {
+    if (currentTarget.contains(relatedTarget)) return;
+    before.current =
+      type === "focus" && relatedTarget instanceof HTMLElement ? relatedTarget : null;
+  }
+
   const urgent = all.filter((t) => t.tone === "danger");
   const polite = all.filter((t) => t.tone !== "danger");
 
   return (
-    <div {...scopeAttrs} className="ct-toast-region" data-placement={placement}>
+    <div
+      {...scopeAttrs}
+      ref={region}
+      className="ct-toast-region"
+      data-placement={placement}
+      data-react-aria-top-layer="true"
+      onFocus={noteFocus}
+      onBlur={noteFocus}
+    >
       <div role="status" className="ct-toast-list">
         {polite.map((t) => (
           <ToastItem key={t.id} toast={t} />
@@ -130,10 +166,15 @@ export function ToastRegion({ placement = "bottom end" }: ToastRegionProps) {
 function ToastItem({ toast }: { toast: Toast }) {
   const strings = useContext(StringsContext);
   const ref = useRef<HTMLDivElement>(null);
-  const [isPaused, setPaused] = useState(false);
+  const [isHovered, setHovered] = useState(false);
+  const [isFocused, setFocused] = useState(false);
+  const isPaused = isHovered || isFocused;
+  const isLeaving = useRef(false);
   const { id, duration } = toast;
 
   const dismiss = useCallback(() => {
+    if (isLeaving.current) return;
+    isLeaving.current = true;
     const el = ref.current;
     if (el) el.dataset.exiting = "";
     const ms = el
@@ -167,16 +208,16 @@ function ToastItem({ toast }: { toast: Toast }) {
       className="ct-toast"
       data-tone={toast.tone}
       onMouseEnter={() => {
-        setPaused(true);
+        setHovered(true);
       }}
       onMouseLeave={() => {
-        setPaused(false);
+        setHovered(false);
       }}
       onFocus={() => {
-        setPaused(true);
+        setFocused(true);
       }}
       onBlur={() => {
-        setPaused(false);
+        setFocused(false);
       }}
     >
       <span className="ct-toast__message">{toast.message}</span>
@@ -185,8 +226,9 @@ function ToastItem({ toast }: { toast: Toast }) {
           variant="outline"
           size="sm"
           onPress={() => {
-            toast.onAction?.();
+            if (isLeaving.current) return;
             dismiss();
+            toast.onAction?.();
           }}
         >
           {toast.actionLabel}

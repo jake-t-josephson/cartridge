@@ -1,4 +1,4 @@
-import { useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cx } from "../../utils/cx";
 import { Button } from "../button";
@@ -57,8 +57,17 @@ export function Pagination({
 }: PaginationProps) {
   const strings = useStrings();
   const [ownPage, setOwnPage] = useState(defaultValue);
-  const page = value ?? ownPage;
+  const page = Math.max(1, Math.min(value ?? ownPage, totalPages));
+  const current = useRef<HTMLButtonElement>(null);
+  const isAtEnd = useRef(false);
+  useEffect(() => {
+    const active = document.activeElement;
+    const isLost = active === document.body || active?.matches(":disabled");
+    if (isAtEnd.current && isLost) current.current?.focus();
+    isAtEnd.current = false;
+  }, [page]);
   const goTo = (next: number) => {
+    isAtEnd.current = next === 1 || next === totalPages;
     setOwnPage(next);
     onChange?.(next);
   };
@@ -86,6 +95,7 @@ export function Pagination({
             isIconOnly
             variant={p === page ? "solid" : "outline"}
             aria-label={`${strings.pageLabel} ${p}`}
+            ref={p === page ? current : undefined}
             aria-current={p === page ? "page" : undefined}
             onPress={() => {
               goTo(p);

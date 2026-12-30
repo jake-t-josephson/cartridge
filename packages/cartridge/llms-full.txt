@@ -304,7 +304,7 @@ Pass it to the `topBar` of an `AppShell`.
 - `title`: `ReactNode` — The page people are on, or the app's name on its home page. It is the page's heading: on a phone `Page` hides its own `title` under it.
 - `logo?`: `ReactNode` — An `img` beside the title, or a `Button` holding one, such as to switch apps. For main pages.
 - `backHref?`: `string` — The page one level up. Leave out on a main page.
-- `backLabel?`: `ReactNode`, default `Back` — The name of that page
+- `backLabel?`: `ReactNode` — The name of that page
 - `actions?`: `ReactNode` — One or two icon buttons, on the right
 
 ```tsx
@@ -946,7 +946,7 @@ Give each field a `name`, or keep their values yourself. To ask about one action
 
 - `children`: `ReactNode` — The fields. They are spaced for you.
 - `submitLabel`: `string` — Name the action, such as "Add account"
-- `cancelLabel?`: `string`, default `Cancel` — Names the button that closes it without doing anything
+- `cancelLabel?`: `string` — Names the button that closes it without doing anything
 - `extraAction?`: `ReactNode` — Another button, on the left, such as one that deletes what is being edited
 - `isDisabled?`: `boolean` — While something needed is missing. Prefer `isRequired` on the fields, which says what.
 - `onSubmit`: `(form: FormData) => unknown` — Gets what was filled in, by each field's `name`. Return a promise to show progress. It closes when that works, and stays open and says so when it doesn't.
@@ -2442,7 +2442,8 @@ Also: `isInvalid`, `pattern: string`, `defaultValue: string`, `autoFocus`, `ente
 
 ### ToastRegion
 
-Where toasts appear. Render it once, near the root of the app.
+Where toasts appear, also over an open `Dialog`. Render it once, near the root of the app.
+F6 moves the keyboard to them and back.
 
 - `placement?`: `"top" | "bottom" | "top end" | "bottom end"`, default `bottom end` — Where on the screen they appear
 

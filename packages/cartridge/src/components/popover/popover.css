@@ -1,11 +1,14 @@
 @layer cartridge.components {
   .ct-popover {
+    display: flex;
+    flex-direction: column;
     backdrop-filter: var(--ct-float-blur);
     outline: none;
     box-shadow: var(--ct-float-shadow);
     border: var(--ct-float-border);
     border-radius: var(--ct-radius-menu);
     background-color: var(--ct-float-panel);
+    max-inline-size: calc(100vw - 2 * var(--ct-space-3));
   }
 
   .ct-popover[data-entering] {
@@ -30,6 +33,9 @@
   .ct-popover__content {
     outline: none;
     padding: var(--ct-space-4);
+    min-block-size: 0;
+    overflow: auto;
+    overflow-wrap: break-word;
   }
 
   .ct-popover__arrow {
