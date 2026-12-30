@@ -603,11 +603,11 @@
     "group": "button",
     "from": "@longplay/cartridge",
     "description": "Opens the device's file picker, such as for an import. For one picture that stays on show use\n`ImageField`.",
-    "example": "<FileButton acceptedFileTypes={[\".csv\"]} onSelect={([file]) => console.log(file?.name)}>\n  Pick a file\n</FileButton>",
+    "example": "<FileButton acceptedFileTypes={[\".csv\"]} onChange={([file]) => console.log(file?.name)}>\n  Pick a file\n</FileButton>",
     "moreExamples": [],
     "props": [
       {
-        "name": "onSelect",
+        "name": "onChange",
         "type": "(files: File[]) => void",
         "isRequired": true,
         "description": "The files someone picked. Runs only when there is at least one."

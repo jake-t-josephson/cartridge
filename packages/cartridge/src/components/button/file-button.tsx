@@ -6,7 +6,7 @@ import { Button } from "./button";
 export interface FileButtonProps extends RefAttributes<HTMLButtonElement> {
   children: ReactNode;
   /** The files someone picked. Runs only when there is at least one. */
-  onSelect: (files: File[]) => void;
+  onChange: (files: File[]) => void;
   /** Endings or types to offer, such as `[".csv"]` or `["image/*"]`. Check the files too: people can still pick others. */
   acceptedFileTypes?: string[];
   allowsMultiple?: boolean;
@@ -23,12 +23,12 @@ export interface FileButtonProps extends RefAttributes<HTMLButtonElement> {
  * `ImageField`.
  *
  * @example
- * <FileButton acceptedFileTypes={[".csv"]} onSelect={([file]) => console.log(file?.name)}>
+ * <FileButton acceptedFileTypes={[".csv"]} onChange={([file]) => console.log(file?.name)}>
  *   Pick a file
  * </FileButton>
  */
 export function FileButton({
-  onSelect,
+  onChange,
   acceptedFileTypes,
   allowsMultiple,
   variant = "outline",
@@ -38,7 +38,7 @@ export function FileButton({
     <FileTrigger
       acceptedFileTypes={acceptedFileTypes}
       allowsMultiple={allowsMultiple}
-      onSelect={(files) => files?.length && onSelect([...files])}
+      onSelect={(files) => files?.length && onChange([...files])}
     >
       <Button {...props} variant={variant} />
     </FileTrigger>

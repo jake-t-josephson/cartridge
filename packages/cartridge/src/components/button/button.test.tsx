@@ -29,7 +29,7 @@ describe("Button", () => {
   });
   it("picks files", () => {
     const html = renderToString(
-      <FileButton acceptedFileTypes={[".csv"]} allowsMultiple onSelect={() => undefined}>
+      <FileButton acceptedFileTypes={[".csv"]} allowsMultiple onChange={() => undefined}>
         Pick files
       </FileButton>,
     );
