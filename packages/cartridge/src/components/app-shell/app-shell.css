@@ -429,4 +429,10 @@
       margin-inline-start: 0;
     }
   }
+
+  @media (min-width: 768px) {
+    .ct-app-shell__bar[data-bar="top"]:has(> .ct-title-bar) {
+      display: none;
+    }
+  }
 }

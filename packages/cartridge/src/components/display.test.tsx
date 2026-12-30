@@ -222,6 +222,30 @@ it("keeps an example apart from the app it's shown in", () => {
   expect(example.contains(screen.getByRole("complementary"))).toBe(true);
   expect(example.contains(screen.getByRole("button", { name: "Review" }))).toBe(true);
   expect(document.documentElement.style.getPropertyValue("--ct-bottom-bar")).toBe("");
+  expect(screen.getAllByRole("main")).toHaveLength(1);
+});
+
+it("frames an example with its controls and code, and makes a small one a picture", () => {
+  const { container } = render(
+    <>
+      <Preview
+        variant="outline"
+        toolbar={<Button>Reset</Button>}
+        code="<Button>Save</Button>"
+      >
+        <Button>Save</Button>
+      </Preview>
+      <Preview size="sm">
+        <Button>Small</Button>
+      </Preview>
+    </>,
+  );
+  const [big, small] = container.querySelectorAll(".ct-preview-frame");
+  expect(big.querySelector(".ct-preview")!.textContent).toBe("Save");
+  expect(big.contains(screen.getByRole("button", { name: "Reset" }))).toBe(true);
+  expect(big.querySelector("pre")!.textContent).toContain("<Button>Save</Button>");
+  expect(small.querySelector("[inert]")!.textContent).toBe("Small");
+  expect(big.querySelector("[inert]")).toBeNull();
 });
 
 it("names icons, and lets a button stand among links", async () => {

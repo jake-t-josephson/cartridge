@@ -19,10 +19,12 @@ import {
   NavigationMenu,
   NavigationMenuItem,
   Page,
+  Preview,
   Section,
   Sidebar,
   Stack,
   Stat,
+  Switch,
   Tag,
   TagGroup,
   Text,
@@ -300,5 +302,45 @@ export const PageWithPicture: Story = {
     >
       <Card title="Episodes">The first one</Card>
     </Page>
+  ),
+};
+
+export const PreviewFramed: StoryObj = {
+  name: "Preview / With controls and code",
+  render: () => (
+    <Page title="Button" width="standard">
+      <Preview
+        variant="outline"
+        toolbar={<Switch>Disabled</Switch>}
+        code="<Button>Save</Button>"
+      >
+        <Button>Save</Button>
+      </Preview>
+      <Preview variant="outline" size="lg">
+        <AppShell sidebar={<Sidebar title="Loot">Links</Sidebar>}>
+          <Page title="Rules">
+            <Card>Contains “trader joe”</Card>
+          </Page>
+        </AppShell>
+      </Preview>
+    </Page>
+  ),
+};
+
+export const PreviewSmall: StoryObj = {
+  name: "Preview / As tiles",
+  render: () => (
+    <GridList aria-label="Components" layout="cards">
+      {["Save", "Cancel", "Delete"].map((name) => (
+        <GridListItem key={name} id={name} textValue={name} onAction={() => {}}>
+          <Stack gap="sm">
+            <Preview size="sm">
+              <Button>{name}</Button>
+            </Preview>
+            <Text isStrong>{name}</Text>
+          </Stack>
+        </GridListItem>
+      ))}
+    </GridList>
   ),
 };

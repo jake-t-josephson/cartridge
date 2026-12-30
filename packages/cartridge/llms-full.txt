@@ -99,22 +99,26 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 
 ## Rules
 
-- No `className`, `style`, CSS files or hex colours in an app. The checker reports them. Tokens are for a drawing or a component that Cartridge doesn't have.
+- No `className`, `style`, CSS files or hex colours in an app. The checker reports them, also in a stylesheet. If a page needs CSS, add what's missing to Cartridge. Tokens are for a drawing or a component that Cartridge doesn't have.
 - Everything without visible text needs `aria-label`.
 - Never let colour alone carry the meaning: say it in words too.
 - Don't build a dialog, menu, tooltip or field by hand. If something is missing, say so.
 
 ## Whole pages
 
-Start from the one closest to what you need. They are in `examples`, and `get_example` or `npx cartridge example <name>` prints one.
+Start from the one closest to what you need; `guides/shells.md` helps to pick. They are in `examples`, and `get_example` or `npx cartridge example <name>` prints one.
 
 - `agent-chat`: A conversation with an agent: its answer appears as it's written, and it asks before it changes a page.
+- `app-shell`: The frame of an app: links at the side, bars around the page, and a title bar and bottom bar on a phone.
 - `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
 - `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
+- `gallery`: Things to look through as small live pictures, with one opened to try and its code to copy.
 - `long-list`: A long list by day: search it, load more while scrolling, pick several and undo.
+- `picture-page`: One thing with a big picture, such as a podcast, an album or a place, and the list that belongs to it.
 - `review`: A change waiting for a yes: what's different in a page, and in the files that go with it.
 - `settings`: A form that is saved with a button, beside a setting that applies at once.
 - `side-panel`: Tasks to filter and add, with the picked one open beside the list.
+- `sign-in`: One small card in the middle, for signing in, an invite or a first step.
 - `table`: A table to sort and page through, with a menu on each row and a question before removing.
 
 Changing colours, letters or shape for a whole app is in `guides/theming.md`.
@@ -123,6 +127,7 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 
 | You want | Use |
 |---|---|
+| A live example of a component, with its code / a small picture of one | `Preview variant="outline" code` / `Preview size="sm"` |
 | The frame of an app / a page with its title and actions | `AppShell` with `Sidebar` / `Page` |
 | Things in a row or column / in equal columns | `Stack` / `Grid` |
 | A titled part of a page: in a box / without one | `Card title` / `Section` |
@@ -256,7 +261,7 @@ The frame around every page of an app: a sidebar, bars, and a panel that scrolls
 it once, around your router. On a phone only the page, `topBar` and `bottomBar` show.
 
 - `sidebar?`: `ReactNode` — A `Sidebar`
-- `topBar?`: `ReactNode` — The bar above the page, such as open pages. On a phone, a `TitleBar`.
+- `topBar?`: `ReactNode` — The bar above the page, such as open pages. A `TitleBar` in here only shows on a phone.
 - `header?`: `ReactNode` — The bar on top of the page, such as `Breadcrumbs`. It names the page and shows the `actions` of the `Page` inside, which leaves its own title out.
 - `footer?`: `ReactNode` — The bar below the page
 - `bottomBar?`: `ReactNode` — Links in a bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then one with `onPress` that opens the rest in a `Dialog` from the bottom. Put the page in a `SwipeView` to swipe between those in the bar. Anything else in here, such as a player, floats above the links.
@@ -299,7 +304,7 @@ The side of an `AppShell`: a logo, the links, and a footer. The links scroll.
 ### TitleBar
 
 The top bar on a phone, in place of `Breadcrumbs`: the page's title, and a way back up.
-Pass it to the `topBar` of an `AppShell`.
+Pass it to the `topBar` of an `AppShell`, which hides it on a wider screen.
 
 - `title`: `ReactNode` — The page people are on, or the app's name on its home page. It is the page's heading: on a phone `Page` hides its own `title` under it.
 - `logo?`: `ReactNode` — An `img` beside the title, or a `Button` holding one, such as to switch apps. For main pages.
@@ -1712,12 +1717,30 @@ Keeps an example of a page apart from the real page around it, such as in a comp
 gallery or a picker of layouts. A `Page`, `SidePanel`, `ActionBar` or `AppShell` in here stays in here,
 instead of filling the bars of the app it's shown in.
 
+- `variant?`: `"outline" | "ghost"`, default `ghost` — `outline` puts it in the middle of a box, for a page about components. `ghost` adds nothing around it.
+- `size?`: `"sm" | "md" | "lg"`, default `md` — `sm` is a small picture of it that can't be pressed, such as in a list of layouts. `lg` is a tall window that scrolls, for a whole page.
+- `toolbar?`: `ReactNode` — What changes the example, under it, such as a `Switch` for each option
+- `code?`: `string` — The code of the example, under it, to copy
+
 ```tsx
 <Preview>
   <Page title="Rules" actions={<Button>New rule</Button>}>
     <Card>Contains “trader joe”</Card>
   </Page>
 </Preview>
+
+<Preview variant="outline" toolbar={<Switch>Disabled</Switch>} code="<Button>Save</Button>">
+  <Button>Save</Button>
+</Preview>
+
+<GridList aria-label="Components" layout="cards">
+  <GridListItem id="button" textValue="Button" href="/components/button">
+    <Stack gap="sm">
+      <Preview size="sm"><Button>Save</Button></Preview>
+      <Text isStrong>Button</Text>
+    </Stack>
+  </GridListItem>
+</GridList>
 ```
 
 ### ProgressBar

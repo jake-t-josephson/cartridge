@@ -60,7 +60,10 @@ describe("every page example", () => {
     render(<Page />);
     expect(error.mock.calls.map((c) => c.join(" "))).toEqual([]);
     expect(nameless()).toEqual([]);
-    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    const titles = screen
+      .getAllByRole("heading", { level: 1 })
+      .filter((title) => !title.closest(".ct-title-bar"));
+    expect(titles).toHaveLength(1);
   });
   it("says what each one shows", () => {
     expect(pages.filter(({ description }) => !description.endsWith("."))).toEqual([]);
