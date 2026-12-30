@@ -1,4 +1,5 @@
 import { type Editor as TiptapEditor, Extension, Node } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
 import type { Node as Block } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
@@ -151,19 +152,20 @@ export async function addImages(
     editor.view.dispatch(
       editor.state.tr.setMeta(waiting, change).setMeta("addToHistory", false),
     );
+  const upload = async (file: File) => save(file);
   tell({ add: id, pos: placeFor(editor, pos) });
   for (const file of files) {
-    const src = await save(file).catch(() => undefined);
+    const src = await upload(file).catch(() => undefined);
     if (editor.isDestroyed) return;
     const [mark] =
       waiting.getState(editor.state)?.find(undefined, undefined, isFor(id)) ?? [];
-    if (!mark) return;
-    if (src)
-      editor.commands.insertContentAt(
-        mark.from,
-        { type: "image", attrs: { src } },
-        { updateSelection: false },
-      );
+    if (!src) continue;
+    editor.view.dispatch(closeHistory(editor.state.tr));
+    editor.commands.insertContentAt(
+      mark?.from ?? placeFor(editor, editor.state.selection.from),
+      { type: "image", attrs: { src } },
+      { updateSelection: false },
+    );
   }
   tell({ remove: id });
 }

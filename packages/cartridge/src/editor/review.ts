@@ -1,13 +1,6 @@
 import type { EditorValue } from "./document";
-import {
-  blocksOf,
-  canHold,
-  columnsOf,
-  holdsText,
-  keyOf,
-  matchUp,
-  type Node,
-} from "./merge";
+import { blocksOf, columnsOf, holdsText, keyOf, matchUp, type Node } from "./merge";
+import { canHold } from "./schema";
 
 /** One change to a page that can be used or left out. */
 export interface SuggestedChange {

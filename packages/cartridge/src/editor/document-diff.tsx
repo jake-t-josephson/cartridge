@@ -13,6 +13,7 @@ import {
 } from "react";
 import { StringsContext } from "../provider/ui-provider";
 import { cx } from "../utils/cx";
+import { useIsBrowser } from "../utils/use-is-browser";
 import { contentExtensions, type EditorValue } from "./document";
 import { ImageBlock } from "./images";
 import { mergePages, type PageChange, type PagePart } from "./merge";
@@ -103,7 +104,7 @@ function Part({
         },
       },
     },
-    [value],
+    [value, allowsWebImages],
   );
   return <EditorContent editor={editor} />;
 }
@@ -132,8 +133,12 @@ export function DocumentDiff({
   ...props
 }: DocumentDiffProps) {
   const strings = useContext(StringsContext);
-  const [opened, setOpened] = useState<number[]>([]);
+  const isBrowser = useIsBrowser();
   const parts = useMemo(() => mergePages(before, after), [before, after]);
+  const [opened, setOpened] = useState({ parts, at: [] as number[] });
+  const isOpen = (i: number) => opened.parts === parts && opened.at.includes(i);
+  const open = (i: number) =>
+    setOpened({ parts, at: opened.parts === parts ? [...opened.at, i] : [i] });
   if (!parts.some(({ isChanged }) => isChanged))
     return (
       <div role="group" {...props} className={cx("ct-document-diff", className)}>
@@ -148,26 +153,20 @@ export function DocumentDiff({
       data-readonly
     >
       {parts.map((part, i) =>
-        isFolded &&
-        !part.isChanged &&
-        part.count >= WORTH_FOLDING &&
-        !opened.includes(i) ? (
-          <button
-            key={i}
-            type="button"
-            className="ct-unfold"
-            onClick={() => setOpened([...opened, i])}
-          >
+        isFolded && !part.isChanged && part.count >= WORTH_FOLDING && !isOpen(i) ? (
+          <button key={i} type="button" className="ct-unfold" onClick={() => open(i)}>
             <UnfoldVertical size={14} aria-hidden="true" />
             {part.count} {strings.unchangedLabel}
           </button>
         ) : (
-          <Part
-            key={i}
-            part={part}
-            onLoadImage={onLoadImage}
-            allowsWebImages={allowsWebImages}
-          />
+          isBrowser && (
+            <Part
+              key={i}
+              part={part}
+              onLoadImage={onLoadImage}
+              allowsWebImages={allowsWebImages}
+            />
+          )
         ),
       )}
     </div>

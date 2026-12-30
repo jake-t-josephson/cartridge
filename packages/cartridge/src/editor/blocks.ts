@@ -175,7 +175,8 @@ const own = ({ id, label, words = "", Icon, onInsert }: EditorBlock): Block => (
   Icon,
   insert: (editor, range) => {
     start(editor, range).run();
-    void Promise.resolve(onInsert()).then(
+    const make = async () => onInsert();
+    void make().then(
       (content) => {
         if (content && !editor.isDestroyed)
           editor.chain().focus().insertContent(content).run();

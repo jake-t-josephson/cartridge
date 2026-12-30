@@ -1,3 +1,5 @@
+import { addressFor } from "../editor/markdown-text";
+
 export const CANVAS_COLORS = [
   "plain",
   "yellow",
@@ -143,7 +145,11 @@ const inReadingOrder = (a: CanvasShape, b: CanvasShape) =>
   Math.round(a.y / 60) - Math.round(b.y / 60) || a.x - b.x;
 
 const oneLine = (text: string) => text.trim().replace(/\s+/g, " ");
-const label = (text: string) => oneLine(text).replace(/[[\]\\]/g, "\\$&");
+const label = (text: string) =>
+  oneLine(text)
+    .replace(/[[\]\\*`<~]|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/gu, "\\$&")
+    .replace(/^(?:#{1,6}|[-+>])(?=\s|$)|^>/, "\\$&")
+    .replace(/^(\d{1,9})(?=[.)](?:\s|$))/, "$1\\");
 
 const NAMES: Partial<Record<CanvasShapeName, string>> = {
   image: "Image",
@@ -152,9 +158,10 @@ const NAMES: Partial<Record<CanvasShapeName, string>> = {
 
 function lineFor({ shape, text, href }: CanvasShape) {
   const words = label(text);
-  if (shape === "image") return href ? `![${words}](${href})` : "";
+  if (shape === "image") return href ? `![${words}](${addressFor(href)})` : "";
   if (shape === "drawing") return words || "Drawing";
-  if (shape === "card") return href ? `[${words || href}](${href})` : words;
+  if (shape === "card")
+    return href ? `[${words || label(href)}](${addressFor(href)})` : words;
   return words;
 }
 

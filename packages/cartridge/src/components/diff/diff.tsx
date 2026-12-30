@@ -10,6 +10,7 @@ import { type Key } from "react-aria-components";
 import { StringsContext } from "../../provider/ui-provider";
 import { type DiffLine, diffLines, readPatch } from "../../utils/diff-lines";
 import { highlight, languageOf, type Token } from "../../utils/highlight";
+import { cx } from "../../utils/cx";
 import { useIsPhone } from "../../utils/use-is-phone";
 import { CodeFrame } from "../code-block/code-frame";
 import { CodeText } from "../code-block/code-text";
@@ -193,11 +194,12 @@ function Changes({
   const strings = useContext(StringsContext);
   const isPhone = useIsPhone();
   const isSplit = layout === "split" && !isPhone;
-  const [opened, setOpened] = useState<string[]>([]);
   const parts = useMemo(
     () => partsOf({ before, after, patch }, contextLines, language),
     [before, after, patch, contextLines, language],
   );
+  const [opened, setOpened] = useState({ parts, ids: [] as string[] });
+  const ids = opened.parts === parts ? opened.ids : [];
   const hasChanges = parts.some(
     (part) => "lines" in part && part.lines.some(({ kind }) => kind !== "same"),
   );
@@ -223,13 +225,13 @@ function Changes({
                 …
               </td>
             </tr>
-          ) : part.isFolded && !opened.includes(part.id) ? (
+          ) : part.isFolded && !ids.includes(part.id) ? (
             <tr>
               <td className="ct-diff__fold" colSpan={columns}>
                 <button
                   type="button"
                   className="ct-unfold"
-                  onClick={() => setOpened([...opened, part.id])}
+                  onClick={() => setOpened({ parts, ids: [...ids, part.id] })}
                 >
                   <UnfoldVertical size={14} aria-hidden="true" />
                   {part.lines.length} {strings.unchangedLabel}
@@ -336,10 +338,11 @@ export function DiffList({
   expandedKeys,
   defaultExpandedKeys = files.map(({ title }) => title),
   onExpandedChange,
+  className,
   ...props
 }: DiffListProps) {
   return (
-    <div {...props}>
+    <div {...props} className={cx("ct-diff-list", className)}>
       <DisclosureGroup
         allowsMultipleExpanded
         expandedKeys={expandedKeys}

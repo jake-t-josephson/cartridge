@@ -8,8 +8,9 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import {
+  type ComponentProps,
+  type ClipboardEvent,
   type KeyboardEvent,
-  type RefAttributes,
   useCallback,
   useEffect,
   useMemo,
@@ -18,6 +19,7 @@ import {
   useState,
 } from "react";
 import { cx } from "../utils/cx";
+import { useIsBrowser } from "../utils/use-is-browser";
 import { useIsPhone } from "../utils/use-is-phone";
 import { AddBar, PickedBar, ViewBar } from "./bars";
 import { CanvasContext, type CanvasLink } from "./context";
@@ -29,13 +31,17 @@ import {
   type CanvasShape,
   type CanvasShapeName,
   type CanvasValue,
+  canvasToMarkdown,
   SIZES,
   drawingFrom,
   freePlace,
   isCanvasEmpty,
 } from "./value";
 
-export interface CanvasProps extends RefAttributes<HTMLDivElement> {
+export interface CanvasProps extends Omit<
+  ComponentProps<"div">,
+  "children" | "defaultValue" | "onChange"
+> {
   /** What it's for, such as "Kitchen plan". For screen readers. */
   "aria-label": string;
   /** What it starts with. Anything it can't read is left out. To open something else, change its `key`. */
@@ -52,7 +58,6 @@ export interface CanvasProps extends RefAttributes<HTMLDivElement> {
   onLoadImage?: (src: string) => Promise<string>;
   /** People can look around, but not change anything */
   isReadOnly?: boolean;
-  className?: string;
 }
 
 const NODE_TYPES = { shape: Shape };
@@ -70,6 +75,9 @@ const describe = ({ shape, text }: CanvasShape) =>
 
 const isTouch = () => window.matchMedia?.("(pointer: coarse)").matches ?? false;
 
+const isInField = (target: EventTarget) =>
+  (target as HTMLElement).closest("input, textarea") !== null;
+
 const imagesIn = (files?: FileList | null) =>
   [...(files ?? [])].filter(({ type }) => type.startsWith("image/"));
 
@@ -84,6 +92,13 @@ function CanvasBody({
   isReadOnly = false,
   className,
   ref,
+  onKeyDown: onOwnKeyDown,
+  onFocus,
+  onDragOver,
+  onDrop,
+  onCopy,
+  onPaste,
+  ...props
 }: CanvasProps) {
   const isPhone = useIsPhone();
   const flow = useReactFlow<ShapeNode, ArrowEdge>();
@@ -191,22 +206,24 @@ function CanvasBody({
     center = middle(),
     joinedTo?: string,
   ) => {
-    const { now } = history;
     const size = { ...SIZES[name] };
     const shape: CanvasShape = {
       id: newId(),
       shape: name,
       ...size,
-      ...freePlace(now.shapes, size, center),
+      ...freePlace(history.now.shapes, size, center),
       text: "",
       color: name === "note" ? "yellow" : "plain",
       ...more,
     };
-    const next = { ...now, shapes: [...now.shapes, shape] };
-    show(shape);
+    if (name !== "image" || !editing) show(shape);
     act({
       do: "set",
-      value: joinedTo ? withArrow(next, joinedTo, shape.id) : next,
+      value: (now) => {
+        const next = { ...now, shapes: [...now.shapes, shape] };
+        return joinedTo ? withArrow(next, joinedTo, shape.id) : next;
+      },
+      isQuiet: name === "image",
       selected: [shape.id],
       editing: name === "card" || name === "image" ? null : shape.id,
     });
@@ -214,9 +231,10 @@ function CanvasBody({
 
   const addImages = async (files: File[], center = middle()) => {
     if (!onAddImage) return;
+    const upload = async (file: File) => onAddImage(file);
     for (const file of files) {
       const [href, ratio] = await Promise.all([
-        onAddImage(file).catch(() => null),
+        upload(file).catch(() => null),
         createImageBitmap(file).then(
           (image) => image.height / image.width,
           () => 0.7,
@@ -270,9 +288,14 @@ function CanvasBody({
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
-    if (isReadOnly || !event.currentTarget.contains(target)) return;
+    if (event.defaultPrevented || !event.currentTarget.contains(target)) return;
     if (target.closest("input, textarea")) return;
     const key = event.key.toLowerCase();
+    if (isReadOnly) {
+      const isCard = card?.shape === "card" && !target.closest("[role=toolbar]");
+      if (key === "enter" && isCard) open(card);
+      return;
+    }
     const isCommand = event.metaKey || event.ctrlKey;
     if (target.closest("[role=toolbar]") && !isCommand && key !== "escape") return;
     const run = (action: () => void) => {
@@ -285,21 +308,41 @@ function CanvasBody({
     else if (isCommand && key === "a")
       run(() => act({ do: "select", ids: value.shapes.map(({ id }) => id) }));
     else if (isCommand && key === "d" && hasPicked) run(copy);
-    else if (isCommand && key === "c" && hasPicked)
-      copied.current = { value: history.now, ids: selected, times: 0 };
-    else if (isCommand && key === "v" && copied.current) {
-      const { value: source, ids } = copied.current;
-      const times = ++copied.current.times;
-      run(() => put(source, ids, 28 * times));
-    } else if (isCommand) return;
+    else if (isCommand) return;
     else if ((key === "backspace" || key === "delete") && hasPicked) run(remove);
     else if (key === "escape" && (hasPicked || isDrawing))
       run(() => {
         setDrawing(false);
         act({ do: "select", ids: [] });
       });
-    else if (key === "enter" && card)
+    else if (key === "enter" && card && card.shape !== "drawing")
       run(() => (card.shape === "card" ? open(card) : act({ do: "edit", id: card.id })));
+  };
+
+  const copyPicked = (event: ClipboardEvent<HTMLDivElement>) => {
+    if (isReadOnly || !hasPicked || isInField(event.target)) return;
+    event.preventDefault();
+    copied.current = { value: history.now, ids: selected, times: 0 };
+    event.clipboardData.setData("text/plain", canvasToMarkdown(pickedValue()));
+  };
+  const pickedValue = (): CanvasValue => ({
+    ...history.now,
+    shapes: pickedShapes,
+    arrows: history.now.arrows.filter(
+      ({ from, to }) => selected.has(from) && selected.has(to),
+    ),
+  });
+  const pasteCopied = (event: ClipboardEvent<HTMLDivElement>) => {
+    if (isReadOnly || isInField(event.target)) return;
+    const images = imagesIn(event.clipboardData.files);
+    if (onAddImage && images.length > 0) {
+      event.preventDefault();
+      void addImages(images);
+    } else if (copied.current) {
+      event.preventDefault();
+      const { value: source, ids } = copied.current;
+      put(source, ids, 28 * ++copied.current.times);
+    }
   };
 
   const write = useCallback(
@@ -322,34 +365,43 @@ function CanvasBody({
   return (
     <CanvasContext value={tools}>
       <div
+        role="group"
+        tabIndex={-1}
+        {...props}
         ref={(element) => {
           box.current = element;
           if (typeof ref === "function") return ref(element);
           if (ref) ref.current = element;
         }}
-        role="group"
-        tabIndex={-1}
         aria-label={label}
         className={cx("ct-canvas", className)}
         data-drawing={isDrawing || undefined}
-        onKeyDown={onKeyDown}
-        onFocus={() => {
+        onKeyDown={(event) => {
+          onOwnKeyDown?.(event);
+          onKeyDown(event);
+        }}
+        onFocus={(event) => {
           hasBeenUsed.current = true;
+          onFocus?.(event);
         }}
         onDragOver={(event) => {
+          onDragOver?.(event);
           if (onAddImage && !isReadOnly) event.preventDefault();
         }}
         onDrop={(event) => {
+          onDrop?.(event);
           if (!onAddImage || isReadOnly) return;
           event.preventDefault();
           const at = flow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
           void addImages(imagesIn(event.dataTransfer.files), at);
         }}
+        onCopy={(event) => {
+          onCopy?.(event);
+          copyPicked(event);
+        }}
         onPaste={(event) => {
-          const images = imagesIn(event.clipboardData.files);
-          if (isReadOnly || !onAddImage || images.length === 0) return;
-          event.preventDefault();
-          void addImages(images);
+          onPaste?.(event);
+          pasteCopied(event);
         }}
       >
         <ReactFlow
@@ -510,6 +562,23 @@ const sizeFor = (ratio: number) => {
   return { width, height: Math.max(40, Math.round(width * ratio)) };
 };
 
+/** What a server sends, until the browser can measure. */
+function ClosedCanvas({
+  defaultValue: _value,
+  onChange: _onChange,
+  links: _links,
+  onLinkPress: _onLinkPress,
+  onAddImage: _onAddImage,
+  onLoadImage: _onLoadImage,
+  isReadOnly: _isReadOnly,
+  className,
+  ...props
+}: CanvasProps) {
+  return (
+    <div role="group" tabIndex={-1} {...props} className={cx("ct-canvas", className)} />
+  );
+}
+
 /**
  * An endless board for notes, shapes, drawings, pictures and cards, joined by arrows that follow
  * when you move things. Scroll to look around and pinch to zoom. It fills the height that's left,
@@ -530,6 +599,7 @@ const sizeFor = (ratio: number) => {
  * />
  */
 export function Canvas(props: CanvasProps) {
+  if (!useIsBrowser()) return <ClosedCanvas {...props} />;
   return (
     <ReactFlowProvider>
       <CanvasBody {...props} />

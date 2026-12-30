@@ -18,7 +18,15 @@ export interface CanvasState {
 export type CanvasAction =
   | { do: "move"; changes: NodeChange[] }
   | { do: "pickArrows"; changes: EdgeChange[] }
-  | { do: "set"; value: CanvasValue; selected?: string[]; editing?: string | null }
+  | {
+      do: "set";
+      /** From the newest value, when it isn't known yet, such as after an upload */
+      value: CanvasValue | ((now: CanvasValue) => CanvasValue);
+      selected?: string[];
+      editing?: string | null;
+      /** Leaves someone who is writing alone */
+      isQuiet?: boolean;
+    }
   | { do: "write"; id: string; text: string; height?: number }
   | { do: "select"; ids: string[] }
   | { do: "edit"; id: string | null }
@@ -116,15 +124,20 @@ export function reduce(state: CanvasState, action: CanvasAction): CanvasState {
       const selected = pick(state.selected, action.changes);
       return selected === state.selected ? state : { ...state, selected };
     }
-    case "set":
+    case "set": {
+      const { now } = state.history;
+      const value = typeof action.value === "function" ? action.value(now) : action.value;
+      const history = isSame(value, now)
+        ? state.history
+        : remember(state.history, value, null);
+      if (action.isQuiet && state.editing) return { ...state, history, live: null };
       return {
-        history: isSame(action.value, state.history.now)
-          ? state.history
-          : remember(state.history, action.value, null),
+        history,
         live: null,
         selected: action.selected ? new Set(action.selected) : state.selected,
         editing: action.editing === undefined ? state.editing : action.editing,
       };
+    }
     case "write": {
       const { id, text, height } = action;
       const { now } = state.history;

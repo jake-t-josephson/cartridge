@@ -59,6 +59,12 @@
     overflow-wrap: anywhere;
   }
 
+  .ct-editor:not([data-plain], [data-readonly]) .ct-editor__text:focus-visible {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: var(--ct-space-2);
+    border-radius: var(--ct-radius-sm);
+  }
+
   .ct-editor[data-readonly] .ct-editor__text {
     min-block-size: 0;
   }
