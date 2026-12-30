@@ -5,10 +5,12 @@ import {
   useId,
   useRef,
   useState,
+  type ComponentProps,
   type ComponentType,
-  type RefAttributes,
+  type RefObject,
 } from "react";
 import { cx } from "../utils/cx";
+import { useIsBrowser } from "../utils/use-is-browser";
 import { useIsInside } from "../utils/use-is-inside";
 import { useIsPhone } from "../utils/use-is-phone";
 import { BlockKeys } from "./block-actions";
@@ -19,6 +21,7 @@ import { contentExtensions, type EditorValue, fromMarkdown } from "./document";
 import { FloatingBar } from "./floating-bar";
 import { ImageBlock, ImagesWaiting, addImages, hasWords, imagesIn } from "./images";
 import { type IsLinkDone, LinkedLines } from "./linked-lines";
+import { readable } from "./schema";
 import { EditorToolbar, SelectionToolbar } from "./toolbar";
 
 /** Something people can link to by typing `/` and part of its name. */
@@ -38,7 +41,10 @@ export interface EditorBlock {
   onInsert: () => EditorValue | void | Promise<EditorValue | void>;
 }
 
-export interface EditorProps extends RefAttributes<HTMLDivElement> {
+export interface EditorProps extends Omit<
+  ComponentProps<"div">,
+  "children" | "defaultValue" | "onChange" | "placeholder"
+> {
   /** What it's for, such as "Page". For screen readers. */
   "aria-label": string;
   /** What it starts with. To open something else, change its `key`. */
@@ -67,7 +73,6 @@ export interface EditorProps extends RefAttributes<HTMLDivElement> {
   isReadOnly?: boolean;
   /** Puts the cursor in it as soon as it appears */
   shouldFocusOnOpen?: boolean;
-  className?: string;
 }
 
 const MARKDOWN = [
@@ -110,6 +115,63 @@ export function Editor({
   defaultValue,
   onChange,
   placeholder,
+  links,
+  blocks,
+  isPlain = false,
+  onLinkPress,
+  isLinkDone,
+  onLinkDoneChange,
+  onAddImage,
+  onLoadImage,
+  isReadOnly = false,
+  shouldFocusOnOpen,
+  className,
+  ref,
+  ...props
+}: EditorProps) {
+  const isBrowser = useIsBrowser();
+  const box = useRef<HTMLDivElement>(null);
+  return (
+    <div
+      {...props}
+      ref={(node) => {
+        box.current = node;
+        if (typeof ref === "function") return ref(node);
+        if (ref) ref.current = node;
+      }}
+      className={cx("ct-editor", className)}
+      data-readonly={isReadOnly || undefined}
+      data-plain={isPlain || undefined}
+    >
+      {isBrowser && (
+        <Writing
+          box={box}
+          aria-label={label}
+          defaultValue={defaultValue}
+          onChange={onChange}
+          placeholder={placeholder}
+          links={links}
+          blocks={blocks}
+          isPlain={isPlain}
+          onLinkPress={onLinkPress}
+          isLinkDone={isLinkDone}
+          onLinkDoneChange={onLinkDoneChange}
+          onAddImage={onAddImage}
+          onLoadImage={onLoadImage}
+          isReadOnly={isReadOnly}
+          shouldFocusOnOpen={shouldFocusOnOpen}
+        />
+      )}
+    </div>
+  );
+}
+
+function Writing({
+  box,
+  "aria-label": label,
+  defaultValue,
+  onChange,
+  placeholder,
   links = [],
   blocks = [],
   isPlain = false,
@@ -120,13 +182,10 @@ export function Editor({
   onLoadImage,
   isReadOnly = false,
   shouldFocusOnOpen = false,
-  className,
-  ref,
-}: EditorProps) {
+}: EditorProps & { box: RefObject<HTMLDivElement | null> }) {
   const menuId = useId();
   const isPhone = useIsPhone();
   const isBare = isPlain && !isPhone;
-  const box = useRef<HTMLDivElement>(null);
   const isWriting = useIsInside(box, isPlain && isPhone && !isReadOnly);
   const [menu, setMenu] = useState<BlockMenuState | null>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -134,6 +193,7 @@ export function Editor({
   const pickImages = () => picker.current?.click();
   const [linkedLines] = useState(() => new LinkedLines());
   const now = {
+    placeholder,
     onChange,
     links,
     blocks,
@@ -160,7 +220,7 @@ export function Editor({
         placeholder: ({ node, editor: { isEmpty } }) => {
           if (node.type.name === "heading") return `Heading ${node.attrs.level}`;
           if (node.type.name === "toggleTitle") return "Toggle";
-          return isEmpty ? (placeholder ?? "") : "";
+          return isEmpty ? (latest.current.placeholder ?? "") : "";
         },
       }),
       BlockKeys,
@@ -181,7 +241,7 @@ export function Editor({
         show: setMenu,
       }),
     ],
-    content: defaultValue ?? undefined,
+    content: readable(defaultValue) ?? undefined,
     editable: !isReadOnly,
     autofocus: shouldFocusOnOpen,
     editorProps: {
@@ -241,6 +301,10 @@ export function Editor({
   }, [editor, isLinkDone, linkedLines]);
 
   useEffect(() => {
+    if (!editor.isDestroyed) editor.view.dispatch(editor.state.tr);
+  }, [editor, placeholder]);
+
+  useEffect(() => {
     if (!editor.isDestroyed) editor.setEditable(!isReadOnly, false);
   }, [editor, isReadOnly]);
 
@@ -259,16 +323,7 @@ export function Editor({
   }, [editor, isReadOnly, menu, menuId]);
 
   return (
-    <div
-      ref={(node) => {
-        box.current = node;
-        if (typeof ref === "function") return ref(node);
-        if (ref) ref.current = node;
-      }}
-      className={cx("ct-editor", className)}
-      data-readonly={isReadOnly || undefined}
-      data-plain={isPlain || undefined}
-    >
+    <>
       {!isReadOnly && isBare && (
         <>
           <FloatingBar editor={editor}>
@@ -302,6 +357,6 @@ export function Editor({
       )}
       <EditorContent editor={editor} />
       {menu && <BlockMenu id={menuId} {...menu} />}
-    </div>
+    </>
   );
 }

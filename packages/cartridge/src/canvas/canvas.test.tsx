@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Canvas } from "./canvas";
 import { redo, remember, startHistory, undo } from "./history";
 import { routeBetween } from "./route";
@@ -21,6 +28,8 @@ import {
   freePlace,
   readCanvas,
 } from "./value";
+
+afterEach(cleanup);
 
 const shape = (id: string, more: Partial<CanvasShape> = {}): CanvasShape => ({
   id,
@@ -265,4 +274,151 @@ it("shows its shapes, and says nothing until something changes", () => {
   expect(screen.getByRole("group", { name: "Plan" })).toBeDefined();
   expect(screen.getByText("Sink")).toBeDefined();
   expect(onChange).not.toHaveBeenCalled();
+});
+
+describe("Canvas, with people's things on it", () => {
+  const board = () => screen.getByRole("group", { name: "Plan" });
+  const node = (name: string) => screen.getByRole("group", { name });
+  const pick = (name: string) => fireEvent.keyDown(node(name), { key: "Enter" });
+  const clipboard = (type: "copy" | "paste", files: File[] = []) => {
+    const event = createEvent[type](board());
+    Object.defineProperty(event, "clipboardData", { value: { files, setData: vi.fn() } });
+    fireEvent(board(), event);
+  };
+  const photo = (name: string) => new File(["x"], name, { type: "image/png" });
+
+  it("gives the rest of its props to its element, and keeps their keys", () => {
+    const onKeyDown = vi.fn();
+    const { container } = render(
+      <Canvas
+        aria-label="Plan"
+        id="plan"
+        data-x="1"
+        title="Mine"
+        onKeyDown={onKeyDown}
+      />,
+    );
+    expect(container.querySelector("#plan.ct-canvas[data-x='1'][title]")).toBeTruthy();
+    fireEvent.keyDown(board(), { key: "x" });
+    expect(onKeyDown).toHaveBeenCalledOnce();
+  });
+  it("doesn't get stuck writing in a drawing", () => {
+    const drawing = shape("d", {
+      shape: "drawing",
+      text: "",
+      points: [
+        [0, 0],
+        [9, 9],
+      ],
+    });
+    render(<Canvas aria-label="Plan" defaultValue={value([drawing])} />);
+    pick("Empty, drawing");
+    fireEvent.keyDown(node("Empty, drawing"), { key: "Enter" });
+    expect(screen.getByRole("button", { name: "Duplicate" })).toBeTruthy();
+  });
+  it("opens a card with the keyboard when it is read only", () => {
+    const onLinkPress = vi.fn();
+    const card = shape("Trip", { shape: "card", href: "/trip" });
+    render(
+      <Canvas
+        aria-label="Plan"
+        isReadOnly
+        defaultValue={value([card])}
+        onLinkPress={onLinkPress}
+      />,
+    );
+    pick("Trip, card");
+    fireEvent.keyDown(node("Trip, card"), { key: "Enter" });
+    expect(onLinkPress).toHaveBeenCalledWith("/trip");
+  });
+  it("keeps every picture that arrives together, and pastes one after a shape was copied", async () => {
+    vi.stubGlobal("createImageBitmap", () => Promise.reject(new Error("no")));
+    const onChange = vi.fn();
+    render(
+      <Canvas
+        aria-label="Plan"
+        defaultValue={value([shape("a")])}
+        onChange={onChange}
+        onAddImage={(file) => Promise.resolve(`app:${file.name}`)}
+      />,
+    );
+    const newest = () => onChange.mock.lastCall![0] as CanvasValue;
+    pick("a, box");
+    clipboard("copy");
+    clipboard("paste");
+    expect(newest().shapes.map(({ text }) => text)).toEqual(["a", "a"]);
+    await act(async () => clipboard("paste", [photo("1"), photo("2"), photo("3")]));
+    await vi.waitFor(() =>
+      expect(newest().shapes.flatMap(({ href }) => href ?? [])).toEqual([
+        "app:1",
+        "app:2",
+        "app:3",
+      ]),
+    );
+  });
+  it("leaves someone who is writing alone when a picture arrives", () => {
+    let state = startState(value([shape("a")]));
+    state = reduce(state, { do: "edit", id: "a" });
+    const add = (now: CanvasValue) =>
+      value([...now.shapes, shape("p", { shape: "image" })]);
+    state = reduce(state, {
+      do: "set",
+      value: add,
+      selected: ["p"],
+      editing: null,
+      isQuiet: true,
+    });
+    expect(state.editing).toBe("a");
+    expect([...state.selected]).toEqual(["a"]);
+    expect(state.history.now.shapes).toHaveLength(2);
+  });
+  it("goes back and forth without losing anything, and saves what it reads", () => {
+    let seed = 7;
+    const random = (most: number) => (seed = (seed * 48271) % 2147483647) % most;
+    for (let round = 0; round < 40; round++) {
+      let state = startState(value([]));
+      const seen = [state.history.now];
+      for (let step = 0; step < 30; step++) {
+        const { now } = state.history;
+        const id = now.shapes[random(Math.max(1, now.shapes.length))]?.id ?? "";
+        const picked = new Set([id]);
+        const next = [
+          () => value([...now.shapes, shape(`${step}`, { x: random(900) })], now.arrows),
+          () => without(now, picked),
+          () => withArrow(now, id, now.shapes.at(-1)?.id ?? id),
+          () =>
+            withCopies(
+              now,
+              now.shapes.filter((one) => one.id === id),
+              now.arrows,
+            ).value,
+        ][random(4)]!();
+        state = reduce(state, { do: "set", value: next });
+        if (state.history.now !== seen.at(-1)) seen.push(state.history.now);
+        expect(readCanvas(JSON.parse(JSON.stringify(state.history.now)))).toEqual(
+          state.history.now,
+        );
+      }
+      for (const before of seen.slice(0, -1).reverse()) {
+        state = reduce(state, { do: "undo" });
+        expect(state.history.now).toEqual(before);
+      }
+      for (const after of seen.slice(1)) {
+        state = reduce(state, { do: "redo" });
+        expect(state.history.now).toEqual(after);
+      }
+    }
+  });
+  it("writes words and addresses that Markdown would read as something else", () => {
+    const text = canvasToMarkdown(
+      value([
+        shape("a", { text: "# 1 *thing*" }),
+        shape("b", { text: "2026. was snake_case", y: 100 }),
+        shape("c", { shape: "card", text: "Roof", href: "app:a (1).png", y: 200 }),
+      ]),
+    );
+    expect(text).toBe(
+      "- \\# 1 \\*thing\\*\n- 2026\\. was snake_case\n- [Roof](<app:a (1).png>)",
+    );
+  });
 });

@@ -87,6 +87,26 @@ describe("Diff", () => {
   });
 });
 
+describe("DiffList, on its outer element", () => {
+  it("has its own class beside yours", () => {
+    const { container } = render(
+      <DiffList className="own" data-x="1" files={[{ title: "a.ts", after: "a" }]} />,
+    );
+    expect(container.querySelector(".ct-diff-list.own[data-x='1']")).toBeTruthy();
+  });
+});
+
+describe("Diff, with other text later", () => {
+  it("folds again", async () => {
+    const lines = Array.from({ length: 20 }, (_, i) => `line ${i}`).join("\n");
+    const view = render(<Diff before={lines} after={`${lines}\nnew`} />);
+    await userEvent.click(screen.getByRole("button", { name: /unchanged/ }));
+    expect(screen.queryByRole("button", { name: /unchanged/ })).toBeNull();
+    view.rerender(<Diff before={lines} after={`${lines}\nnewer`} />);
+    expect(screen.getByRole("button", { name: /unchanged/ })).toBeTruthy();
+  });
+});
+
 describe("DocumentDiff", () => {
   it("shows new and old words on the page, and folds the rest", async () => {
     const page = (day: string) => `# Trip\n\nOne.\n\nTwo.\n\nLeave on ${day} at noon.`;

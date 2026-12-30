@@ -28,6 +28,7 @@ import { TextField } from "../components/text-field";
 import { TURN_INTO, canTurn, currentBlock, turnInto } from "./block-actions";
 import { BlockActions } from "./block-handle";
 import { findBlocks } from "./blocks";
+import { SAFE_LINK } from "./document";
 import type { EditorBlock } from "./editor";
 
 interface Mark {
@@ -77,74 +78,82 @@ const TOGGLES: Mark[][] = [
   ],
 ];
 
-const withProtocol = (url: string) =>
-  /^([a-z]+:|\/)/i.test(url) ? url : `https://${url}`;
+const HAS_PROTOCOL = /^[a-z][a-z0-9+.-]*:(?!\d)/i;
 
-function LinkDialog({ editor }: { editor: TiptapEditor }) {
-  const current = String(editor.getAttributes("link").href ?? "");
+/** The address someone meant, or nothing when it can't be a link. */
+function addressOf(typed: string): string | undefined {
+  const isMail = /^[^\s@/:]+@[^\s@/]+\.[^\s@/]+$/.test(typed);
+  if (isMail) return `mailto:${typed}`;
+  const isWhole = typed.startsWith("/") || HAS_PROTOCOL.test(typed);
+  const href = isWhole ? typed : `https://${typed}`;
+  return SAFE_LINK.test(href) ? href : undefined;
+}
+
+function LinkForm({ editor, close }: { editor: TiptapEditor; close: () => void }) {
+  const [current] = useState(() => String(editor.getAttributes("link").href ?? ""));
   const [url, setUrl] = useState(current);
+  const [isWrong, setWrong] = useState(false);
   return (
-    <Dialog title="Link">
-      {({ close }) => (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            close();
-            const href = withProtocol(url.trim());
-            const chain = editor.chain().focus().extendMarkRange("link");
-            if (!url.trim()) chain.unsetLink().run();
-            else if (editor.state.selection.empty && !current)
-              chain
-                .insertContent({
-                  type: "text",
-                  text: url.trim(),
-                  marks: [{ type: "link", attrs: { href } }],
-                })
-                .run();
-            else chain.setLink({ href }).run();
-          }}
-        >
-          <TextField
-            label="Address"
-            description={current ? "Leave it empty to remove the link." : undefined}
-            value={url}
-            onChange={setUrl}
-            autoFocus
-          />
-          <div className="ct-editor__dialog-actions">
-            <Button type="submit">Save</Button>
-          </div>
-        </form>
-      )}
-    </Dialog>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const typed = url.trim();
+        const href = typed === current ? current : addressOf(typed);
+        if (typed && !href) return setWrong(true);
+        close();
+        const chain = editor.chain().focus().extendMarkRange("link");
+        if (!typed || !href) chain.unsetLink().run();
+        else if (editor.state.selection.empty && !current)
+          chain
+            .insertContent({
+              type: "text",
+              text: typed,
+              marks: [{ type: "link", attrs: { href } }],
+            })
+            .run();
+        else chain.setLink({ href }).run();
+      }}
+    >
+      <TextField
+        label="Address"
+        description={current ? "Leave it empty to remove the link." : undefined}
+        isInvalid={isWrong}
+        errorMessage="This can't be a link. Try a web address, such as example.com."
+        value={url}
+        onChange={(next) => {
+          setUrl(next);
+          setWrong(false);
+        }}
+        autoFocus
+      />
+      <div className="ct-editor__dialog-actions">
+        <Button type="submit">Save</Button>
+      </div>
+    </form>
   );
 }
 
-function DescribeDialog({ editor }: { editor: TiptapEditor }) {
-  const [alt, setAlt] = useState(String(editor.getAttributes("image").alt ?? ""));
+function DescribeForm({ editor, close }: { editor: TiptapEditor; close: () => void }) {
+  const [alt, setAlt] = useState(() => String(editor.getAttributes("image").alt ?? ""));
   return (
-    <Dialog title="Describe the image">
-      {({ close }) => (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            close();
-            editor.commands.updateAttributes("image", { alt: alt.trim() });
-          }}
-        >
-          <TextField
-            label="What it shows"
-            description="For people who can't see it, and for search."
-            value={alt}
-            onChange={setAlt}
-            autoFocus
-          />
-          <div className="ct-editor__dialog-actions">
-            <Button type="submit">Save</Button>
-          </div>
-        </form>
-      )}
-    </Dialog>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        close();
+        editor.commands.updateAttributes("image", { alt: alt.trim() });
+      }}
+    >
+      <TextField
+        label="What it shows"
+        description="For people who can't see it, and for search."
+        value={alt}
+        onChange={setAlt}
+        autoFocus
+      />
+      <div className="ct-editor__dialog-actions">
+        <Button type="submit">Save</Button>
+      </div>
+    </form>
   );
 }
 
@@ -255,7 +264,9 @@ function LinkButton({ editor, isLink }: { editor: TiptapEditor; isLink: boolean 
       >
         <Link2 size={16} aria-hidden="true" />
       </Button>
-      <LinkDialog editor={editor} />
+      <Dialog title="Link">
+        {({ close }) => <LinkForm editor={editor} close={close} />}
+      </Dialog>
     </DialogTrigger>
   );
 }
@@ -267,7 +278,9 @@ function ImageButtons({ editor }: { editor: TiptapEditor }) {
         <Button variant="ghost" size="sm">
           Describe
         </Button>
-        <DescribeDialog editor={editor} />
+        <Dialog title="Describe the image">
+          {({ close }) => <DescribeForm editor={editor} close={close} />}
+        </Dialog>
       </DialogTrigger>
       <Button
         variant="ghost"

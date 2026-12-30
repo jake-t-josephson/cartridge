@@ -4,9 +4,9 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
-  useSyncExternalStore,
 } from "react";
 import { cx } from "../../utils/cx";
+import { useIsBrowser } from "../../utils/use-is-browser";
 import { pageOf } from "./clean-html";
 
 export interface HtmlContentProps extends Omit<
@@ -23,8 +23,6 @@ export interface HtmlContentProps extends Omit<
    */
   allowsWebImages?: boolean;
 }
-
-const never = () => () => undefined;
 
 /**
  * HTML from someone you don't know, such as an email, in a frame of its own. Nothing in it runs,
@@ -45,11 +43,7 @@ export function HtmlContent({
 }: HtmlContentProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   useImperativeHandle(ref, () => frame.current!);
-  const canRead = useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
+  const canRead = useIsBrowser();
   const page = useMemo(
     () => (canRead ? pageOf(html, label, allowsWebImages) : undefined),
     [canRead, html, label, allowsWebImages],

@@ -1,6 +1,6 @@
-import { getSchema } from "@tiptap/core";
 import { type ChangeKind, diffLists, likeness, wordsIn } from "../utils/diff";
-import { contentExtensions, type EditorValue } from "./document";
+import type { EditorValue } from "./document";
+import { pageSchema, readable } from "./schema";
 
 /** Where something changed in the page made from both versions. */
 export interface PageChange {
@@ -269,21 +269,6 @@ const clean = ({ change: _, ...node }: Node): EditorValue => ({
   ...(node.content && { content: node.content.map(clean) }),
 });
 
-let schema: ReturnType<typeof getSchema> | undefined;
-const pageSchema = () => (schema ??= getSchema(contentExtensions));
-
-/** Whether a block may hold the blocks it has. One the editor doesn't know may hold anything. */
-export function canHold({ type, content = [] }: Node): boolean {
-  const { nodes } = pageSchema();
-  let match = nodes[type ?? ""]?.contentMatch;
-  if (!match || content.some((child) => !nodes[child.type ?? ""])) return true;
-  for (const child of content) {
-    const next = match.matchType(nodes[child.type!]!);
-    if (!next) return false;
-    match = next;
-  }
-  return match.validEnd;
-}
 const isEmptyLine = (node: Node | undefined) =>
   node?.type === "paragraph" && !node.content?.length;
 
@@ -316,7 +301,7 @@ export function mergePages(
   after: EditorValue | null | undefined,
 ): PagePart[] {
   const parts: Node[][] = [];
-  const blocks = align(blocksOf(before), blocksOf(after));
+  const blocks = align(blocksOf(readable(before)), blocksOf(readable(after)));
   blocks.forEach((block, i) => {
     if (i > 0 && hasChange(blocks[i - 1]!) === hasChange(block))
       parts.at(-1)!.push(block);
