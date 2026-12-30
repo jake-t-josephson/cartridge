@@ -120,7 +120,7 @@ Sets theme, density, cartridge and language for everything inside it. Render it 
 at the root. To change something later, such as `isPrivate`, keep it in state there. One
 inside another is fine and only changes what you set. Pass `navigate` and `useHref` together to use your router for links.
 
-- `locale?`: `string`, default `en-US` — For dates and numbers, such as "en-US"
+- `locale?`: `string` — For dates and numbers, such as "en-US"
 - `navigate?`: `(path: string, options?: unknown) => void` — Your router's navigate function
 - `useHref?`: `(href: string) => string`
 - `theme?`: `"light" | "dark" | "system"`, default `system`

@@ -256,13 +256,13 @@
 
   .ct-editor__text mark {
     border-radius: var(--ct-radius-check);
-    background-color: color-mix(in srgb, var(--ct-warning) 35%, transparent);
+    background-color: color-mix(in srgb, var(--ct-status-warning-bg) 35%, transparent);
     padding-inline: 2px;
     color: inherit;
   }
 
   .ct-editor__callout {
-    --ct-callout: var(--ct-info);
+    --ct-callout: var(--ct-primary);
     border-radius: var(--ct-radius-md);
 
     border-inline-start: var(--ct-space-1) solid var(--ct-callout);
@@ -275,7 +275,7 @@
   }
 
   .ct-editor__callout[data-tone="warning"] {
-    --ct-callout: var(--ct-warning);
+    --ct-callout: var(--ct-status-warning-bg);
   }
 
   .ct-editor__callout[data-tone="danger"] {

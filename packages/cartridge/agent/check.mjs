@@ -38,6 +38,8 @@ const RENAMED = {
   side: "placement",
   position: "placement",
   color: "tone",
+  direction: "orientation",
+  spacing: "gap",
   intent: "tone",
   subtitle: "description",
   onOpen: "onOpenChange",
@@ -45,6 +47,24 @@ const RENAMED = {
   onValueChange: "onChange",
   defaultChecked: "defaultSelected",
 };
+
+const FIELDS = [
+  "TextField",
+  "TextArea",
+  "NumberField",
+  "SearchField",
+  "Select",
+  "ComboBox",
+  "DatePicker",
+  "DateRangePicker",
+];
+
+const choicesIn = (code) =>
+  /[({`]|=>/.test(code)
+    ? []
+    : [...code.matchAll(/(?:\?\??|:|\|\|)\s*(?:"([^"]*)"|'([^']*)')/g)].map(
+        (m) => m[1] ?? m[2],
+      );
 
 const lineOf = (code, at) => code.slice(0, at).split("\n").length;
 
@@ -84,12 +104,14 @@ function readTag(code, at) {
     const start = i;
     i += name.length;
     let value;
+    let choices = [];
     if (code[i] === "=") {
       i++;
       if (code[i] === "{") {
         const end = skipBalanced(code, i);
         const inside = code.slice(i + 1, end - 1).trim();
         value = /^"[^"]*"$|^'[^']*'$/.test(inside) ? inside.slice(1, -1) : undefined;
+        if (value === undefined) choices = choicesIn(inside);
         i = end;
       } else {
         const end = code.indexOf(code[i], i + 1);
@@ -98,7 +120,7 @@ function readTag(code, at) {
         i = end + 1;
       }
     }
-    props.push({ name, value, start });
+    props.push({ name, values: value === undefined ? choices : [value], value, start });
   }
   return null;
 }
@@ -114,7 +136,7 @@ function readImports(code) {
         .replace(/^type\s+/, "")
         .split(/\s+as\s+/);
       if (!name) continue;
-      if (/^@longplay\/cartridge(\/charts)?$/.test(from)) ours.set(local, name);
+      if (/^@longplay\/cartridge(\/(charts|editor|canvas))?$/.test(from)) ours.set(local, name);
     }
   }
   return ours;
@@ -188,12 +210,12 @@ export function checkCode(code) {
         about && /^("[^"]*"( \| )?)+$/.test(about.type)
           ? [...about.type.matchAll(/"([^"]*)"/g)].map((m) => m[1])
           : null;
-      if (allowed && prop.value !== undefined && !allowed.includes(prop.value)) {
+      const wrong = allowed && prop.values.find((value) => !allowed.includes(value));
+      if (wrong !== undefined && wrong !== null)
         report(
           prop.start,
-          `${name} ${prop.name} can't be "${prop.value}". Use ${allowed.join(", ")}.`,
+          `${name} ${prop.name} can't be "${wrong}". Use ${allowed.join(", ")}.`,
         );
-      }
     }
 
     if (!tag.hasSpread) {
@@ -206,6 +228,11 @@ export function checkCode(code) {
         )
         .map((p) => p.name);
       if (missing.length) report(match.index, `${name} needs ${missing.join(", ")}.`);
+      if (
+        FIELDS.includes(name) &&
+        !tag.props.some((p) => p.name === "label" || /^aria-label/.test(p.name))
+      )
+        report(match.index, `${name} needs a label, or an aria-label if it can't show one.`);
       if (
         tag.props.some((p) => p.name === "isIconOnly") &&
         !tag.props.some((p) => /^aria-label/.test(p.name))

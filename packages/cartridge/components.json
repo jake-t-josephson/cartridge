@@ -11,8 +11,7 @@
         "name": "locale",
         "type": "string",
         "isRequired": false,
-        "description": "For dates and numbers, such as \"en-US\"",
-        "default": "en-US"
+        "description": "For dates and numbers, such as \"en-US\""
       },
       {
         "name": "navigate",

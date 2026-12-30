@@ -66,6 +66,7 @@ const defaultStrings: CartridgeStrings = {
   selectedLabel: "selected",
 };
 
+const LocaleContext = createContext("en-US");
 export const StringsContext = createContext<CartridgeStrings>(defaultStrings);
 
 /**
@@ -80,7 +81,7 @@ export const StringsContext = createContext<CartridgeStrings>(defaultStrings);
  */
 export function UIProvider({
   children,
-  locale = "en-US",
+  locale: ownLocale,
   navigate,
   useHref,
   theme = "system",
@@ -93,6 +94,9 @@ export function UIProvider({
   const resolvedTheme = theme === "system" ? undefined : theme;
   const resolvedDensity = density === "default" ? undefined : density;
   const outer = useScopeAttrs();
+  const outerStrings = useContext(StringsContext);
+  const outerLocale = useContext(LocaleContext);
+  const locale = ownLocale ?? outerLocale;
 
   const scopeAttrs: ScopeAttrs = {
     ...outer,
@@ -105,13 +109,15 @@ export function UIProvider({
     ...(isPrivate !== undefined && { "data-private": isPrivate ? "" : undefined }),
   };
 
-  const mergedStrings = { ...defaultStrings, ...strings };
+  const mergedStrings = { ...outerStrings, ...strings };
 
   const inner = (
     <StringsContext value={mergedStrings}>
       <ScopeContext value={scopeAttrs}>
         <div {...scopeAttrs} style={{ display: "contents" }}>
-          <I18nProvider locale={locale}>{children}</I18nProvider>
+          <LocaleContext value={locale}>
+            <I18nProvider locale={locale}>{children}</I18nProvider>
+          </LocaleContext>
         </div>
       </ScopeContext>
     </StringsContext>

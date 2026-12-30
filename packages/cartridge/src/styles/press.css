@@ -1,7 +1,6 @@
 @layer cartridge.components {
   :where(
     .ct-button,
-    .ct-pagination__btn,
     .ct-calendar__nav,
     .ct-field__trigger,
     button.ct-calendar-heatmap__cell
@@ -22,7 +21,6 @@
 
   :where(
     .ct-button,
-    .ct-pagination__btn,
     .ct-calendar__nav,
     .ct-field__trigger,
     button.ct-calendar-heatmap__cell
@@ -32,7 +30,6 @@
 
   :where(
     .ct-button,
-    .ct-pagination__btn,
     .ct-calendar__nav,
     .ct-field__trigger,
     button.ct-calendar-heatmap__cell
@@ -44,7 +41,6 @@
 
   :where(
       .ct-button,
-      .ct-pagination__btn,
       .ct-calendar__nav,
       .ct-field__trigger,
       button.ct-calendar-heatmap__cell

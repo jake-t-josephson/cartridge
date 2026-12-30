@@ -218,11 +218,30 @@ export function getGuide(topic) {
   );
 }
 
+const EVERYWHERE = [
+  "id",
+  "className",
+  "style",
+  "title",
+  "role",
+  "slot",
+  "dir",
+  "lang",
+  "hidden",
+  "inert",
+  "tabIndex",
+  "autoFocus",
+  "draggable",
+  "translate",
+];
+
 export const accepts = (name, prop) =>
   /^(aria|data)-/.test(prop) ||
   ["key", "ref", "children"].includes(prop) ||
   (accepted.components[name] ?? []).includes(prop) ||
-  (accepted.takesHtml.includes(name) && accepted.html.includes(prop));
+  (accepted.takesHtml.includes(name) &&
+    (EVERYWHERE.includes(prop) ||
+      (/^on[A-Z]/.test(prop) && accepted.html.includes(prop))));
 
 export const propsOf = (name) => byName.get(name)?.props ?? [];
 export const isComponent = (name) => byName.has(name);

@@ -87,7 +87,7 @@
     background-color: color-mix(in srgb, var(--ct-raised), var(--ct-fg) 18%);
   }
 
-  .ct-field__cal-icon {
+  .ct-field__date-btn > svg {
     flex-shrink: 0;
     inline-size: 16px;
     max-inline-size: none;

@@ -50,6 +50,27 @@ describe("check_code", () => {
     ]);
     expect(check("<Dialog>Hi</Dialog>")).toEqual(["1: Dialog needs title."]);
   });
+  it("finds SVG and CSS words, both sides of a choice, and fields without a name", () => {
+    expect(check('<Stack direction="row" spacing="sm">Hi</Stack>')).toEqual([
+      "1: Stack has no direction. Use orientation.",
+      "1: Stack has no spacing. Use gap.",
+    ]);
+    expect(check('<Text color="red">Hi</Text>')).toEqual([
+      "1: Text has no color. Use tone.",
+    ]);
+    expect(
+      check('<Button variant={isMain ? "primary" : "solid"}>Save</Button>'),
+    ).toHaveLength(1);
+    expect(check('<Button variant={isMain ? "outline" : "solid"}>Save</Button>')).toEqual(
+      [],
+    );
+    expect(check("<TextField />")).toHaveLength(1);
+    expect(
+      check(
+        'import { Editor } from "@longplay/cartridge/editor";\n<Editor colour="red" />',
+      ),
+    ).toContainEqual(expect.stringContaining("Editor has no colour"));
+  });
   it("keeps CSS out of apps", () => {
     expect(check('<div className="row">Hi</div>')).toHaveLength(2);
     expect(check("<Card style={{ margin: 4 }}>Hi</Card>")).toHaveLength(1);
