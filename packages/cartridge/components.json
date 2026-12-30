@@ -337,8 +337,7 @@
         "name": "backLabel",
         "type": "ReactNode",
         "isRequired": false,
-        "description": "The name of that page",
-        "default": "Back"
+        "description": "The name of that page"
       },
       {
         "name": "actions",
@@ -2738,8 +2737,7 @@
         "name": "cancelLabel",
         "type": "string",
         "isRequired": false,
-        "description": "Names the button that closes it without doing anything",
-        "default": "Cancel"
+        "description": "Names the button that closes it without doing anything"
       },
       {
         "name": "extraAction",
@@ -4867,6 +4865,26 @@
         "type": "(value: number) => void",
         "isRequired": false,
         "description": "Gets the page to show"
+      },
+      {
+        "name": "previousLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "Names the button that goes back one page",
+        "default": "Previous page"
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "Names the button that goes on one page",
+        "default": "Next page"
+      },
+      {
+        "name": "formatPage",
+        "type": "(page: number) => string",
+        "isRequired": false,
+        "description": "Names the button of a page for screen readers, such as \"Page 3\""
       },
       {
         "name": "totalPages",
@@ -7612,7 +7630,7 @@
     "name": "ToastRegion",
     "group": "toast",
     "from": "@longplay/cartridge",
-    "description": "Where toasts appear. Render it once, near the root of the app.",
+    "description": "Where toasts appear, also over an open `Dialog`. Render it once, near the root of the app.\nF6 moves the keyboard to them and back.",
     "example": "<UIProvider>\n  <ToastRegion placement=\"bottom end\" />\n</UIProvider>",
     "moreExamples": [],
     "props": [
