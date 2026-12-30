@@ -410,6 +410,7 @@ Changing colours, letters or shape for a whole app is in \`guides/theming.md\`.
 | Code to read or copy / what changed in code or plain text / in several files | \`CodeBlock\` / \`Diff\` / \`DiffList\` |
 | What changed in a page made with \`Editor\` | \`DocumentDiff\` |
 | Text someone or an agent wrote in Markdown / letting people write it | \`Markdown\` / \`Editor\` |
+| An email, or other HTML from someone you don't know | \`HtmlContent\`, with \`hasWebImages\` to offer its pictures |
 | A conversation with an agent or a person | \`Chat\` with \`ChatMessage\` and \`ChatInput\` |
 | What an agent did / asking before it does something | \`ChatStep\` / \`ChatStep onApprove onDeny\`, with a \`Diff\` inside |
 | Swipe between weeks, months or pages on a phone | \`SwipeView\` |

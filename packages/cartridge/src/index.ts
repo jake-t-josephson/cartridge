@@ -186,6 +186,9 @@ export type { NumberFieldProps } from "./components/number-field";
 export { Page } from "./components/page";
 export type { PageProps } from "./components/page";
 
+export { HtmlContent, hasWebImages } from "./components/html-content";
+export type { HtmlContentProps } from "./components/html-content";
+
 export { Pagination } from "./components/pagination";
 export type { PaginationProps } from "./components/pagination";
 

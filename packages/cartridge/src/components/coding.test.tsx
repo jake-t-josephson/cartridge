@@ -10,7 +10,9 @@ import {
   CodeBlock,
   Diff,
   DiffList,
+  HtmlContent,
   Markdown,
+  hasWebImages,
 } from "../index";
 import { DocumentDiff, fromMarkdown } from "../editor";
 import { giveSizes } from "../utils/test-sizes";
@@ -175,7 +177,61 @@ describe("Markdown", () => {
   });
 });
 
+describe("HtmlContent", () => {
+  const show = (html: string, allowsWebImages?: boolean) => {
+    render(
+      <HtmlContent aria-label="Message" html={html} allowsWebImages={allowsWebImages} />,
+    );
+    const frame = screen.getByTitle<HTMLIFrameElement>("Message");
+    const inside = new DOMParser().parseFromString(frame.srcdoc, "text/html");
+    return { frame, inside };
+  };
+
+  it("keeps scripts, forms and other pages out", () => {
+    const { frame, inside } = show(
+      `<meta http-equiv="refresh" content="0;url=https://a.test"><base href="https://a.test"><style>p{color:red}</style>
+       <p onclick="x()">Hi</p><script>x()</script><iframe src="https://a.test"></iframe><svg><script>x()</script></svg>
+       <form action="https://a.test"><button formaction="https://a.test">Go</button></form>
+       <a href="javascript:x()">Bad</a><a href="https://a.test" target="_top" ping="https://a.test">Good</a>`,
+    );
+    expect(frame.getAttribute("sandbox")).not.toMatch(/scripts|forms|top-navigation/);
+    expect(inside.querySelectorAll("script, iframe")).toHaveLength(0);
+    expect(inside.querySelectorAll("meta[http-equiv]")).toHaveLength(1);
+    expect(inside.querySelector("base")?.getAttribute("href")).toBeNull();
+    expect(
+      inside.querySelector("[onclick], [action], [formaction], [ping], body [target]"),
+    ).toBeNull();
+    const [bad, good] = inside.querySelectorAll("a");
+    expect(bad!.hasAttribute("href")).toBe(false);
+    expect(good!.getAttribute("href")).toBe("https://a.test");
+    expect(inside.head.innerHTML).toContain("p{color:red}");
+  });
+  it("loads pictures from the web only when it may", () => {
+    const html = `<img src="https://a.test/1.png" alt="One"><img src="data:image/png;base64,AA"><img src="cid:x">`;
+    expect(hasWebImages(html)).toBe(true);
+    expect(hasWebImages(`<td background='//a.test/1.png'>`)).toBe(true);
+    expect(hasWebImages(`<p style="background: url(&quot;https://a.test&quot;)">`)).toBe(
+      true,
+    );
+    expect(hasWebImages(`<a href="https://a.test">https://a.test</a>`)).toBe(false);
+    const sources = (page: Document) =>
+      [...page.images].map((image) => image.getAttribute("src"));
+    const blocked = show(html);
+    expect(sources(blocked.inside)).toEqual([null, "data:image/png;base64,AA", null]);
+    expect(blocked.frame.srcdoc).toContain("img-src data:;");
+    cleanup();
+    const allowed = show(html, true);
+    expect(sources(allowed.inside)[0]).toBe("https://a.test/1.png");
+    expect(allowed.frame.srcdoc).toContain("img-src data: https: http:;");
+  });
+});
+
 describe("Chat", () => {
+  it("shows pictures in a message", () => {
+    render(<ChatMessage title="Sam" images={[{ src: "/a.png", alt: "Picture" }]} />);
+    const picture = screen.getByRole("img", { name: "Picture" });
+    expect(picture.closest("a")?.getAttribute("href")).toBe("/a.png");
+  });
   it("sends with Enter, starts a line with Shift+Enter and empties", async () => {
     const onSubmit = vi.fn();
     render(

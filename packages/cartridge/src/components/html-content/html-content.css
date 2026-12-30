@@ -1,0 +1,11 @@
+@layer cartridge.components {
+  .ct-html-content {
+    display: block;
+    border: var(--ct-box-w) solid var(--ct-rule);
+    border-radius: var(--ct-radius-md);
+    background-color: #fff;
+    inline-size: 100%;
+    min-block-size: 48px;
+    color-scheme: light;
+  }
+}

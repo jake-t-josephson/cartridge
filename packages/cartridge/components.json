@@ -1473,13 +1473,14 @@
     "description": "One message in a `Chat`. Your own is a bubble on the right; the others use the whole width, so\nlong answers stay easy to read.",
     "example": "<ChatMessage title=\"Claude\" detail=\"9:41\">\n  <Markdown>{\"You have **three bills** this week.\"}</Markdown>\n</ChatMessage>",
     "moreExamples": [
-      "<ChatMessage isOwn>What's due this week?</ChatMessage>"
+      "<ChatMessage isOwn>What's due this week?</ChatMessage>",
+      "<ChatMessage title=\"Sam\" images={[{ src: \"/avatars/sam.png\", alt: \"Picture from Sam\" }]} />"
     ],
     "props": [
       {
         "name": "children",
         "type": "ReactNode",
-        "isRequired": true,
+        "isRequired": false,
         "description": "What it says. For an agent's reply, a `Markdown`."
       },
       {
@@ -1506,6 +1507,12 @@
         "type": "ReactNode",
         "isRequired": false,
         "description": "Beside the title, such as an `Avatar`"
+      },
+      {
+        "name": "images",
+        "type": "readonly { src: string; alt: string }[]",
+        "isRequired": false,
+        "description": "Pictures sent with it. Pressing one opens it in a new tab."
       },
       {
         "name": "actions",
@@ -4795,6 +4802,44 @@
         "description": "Buttons or a link, on the right"
       }
     ]
+  },
+  {
+    "name": "HtmlContent",
+    "group": "html-content",
+    "from": "@longplay/cartridge",
+    "description": "HTML from someone you don't know, such as an email, in a frame of its own. Nothing in it runs,\nits styles stay inside, links open in a new tab and pictures from the web stay out until\n`allowsWebImages`. It is always on white, as emails are made for that, and it grows with its\ncontent. For Markdown use `Markdown`.",
+    "example": "<HtmlContent aria-label=\"Message from Sam\" html=\"<p>See you at <b>7</b>.</p>\" />",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "What it is, such as \"Message from Sam\". For screen readers."
+      },
+      {
+        "name": "html",
+        "type": "string",
+        "isRequired": true,
+        "description": "The HTML to show"
+      },
+      {
+        "name": "allowsWebImages",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Loads pictures from the web. Whoever sent the HTML can then see that it was opened, so ask\nfirst. `hasWebImages` says if there are any.",
+        "default": "false"
+      }
+    ]
+  },
+  {
+    "name": "hasWebImages",
+    "group": "html-content",
+    "from": "@longplay/cartridge",
+    "description": "Says if some HTML would load pictures from the web, so a button can offer to show them.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
   },
   {
     "name": "Pagination",

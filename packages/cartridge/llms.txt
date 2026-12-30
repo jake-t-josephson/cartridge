@@ -151,6 +151,7 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | Code to read or copy / what changed in code or plain text / in several files | `CodeBlock` / `Diff` / `DiffList` |
 | What changed in a page made with `Editor` | `DocumentDiff` |
 | Text someone or an agent wrote in Markdown / letting people write it | `Markdown` / `Editor` |
+| An email, or other HTML from someone you don't know | `HtmlContent`, with `hasWebImages` to offer its pictures |
 | A conversation with an agent or a person | `Chat` with `ChatMessage` and `ChatInput` |
 | What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
 | Swipe between weeks, months or pages on a phone | `SwipeView` |
@@ -652,11 +653,12 @@ line; on a phone Enter starts a new line and the button sends.
 One message in a `Chat`. Your own is a bubble on the right; the others use the whole width, so
 long answers stay easy to read.
 
-- `children`: `ReactNode` — What it says. For an agent's reply, a `Markdown`.
+- `children?`: `ReactNode` — What it says. For an agent's reply, a `Markdown`.
 - `isOwn?`: `boolean`, default `false` — Written by the person looking at it: on the right, in a bubble
 - `title?`: `string` — Who wrote it
 - `detail?`: `ReactNode` — On the right of the title, such as the time
 - `picture?`: `ReactNode` — Beside the title, such as an `Avatar`
+- `images?`: `readonly { src: string; alt: string }[]` — Pictures sent with it. Pressing one opens it in a new tab.
 - `actions?`: `ReactNode` — Buttons under it, such as one that copies it
 
 ```tsx
@@ -665,6 +667,8 @@ long answers stay easy to read.
 </ChatMessage>
 
 <ChatMessage isOwn>What's due this week?</ChatMessage>
+
+<ChatMessage title="Sam" images={[{ src: "/avatars/sam.png", alt: "Picture from Sam" }]} />
 ```
 
 ### ChatStep
@@ -1644,6 +1648,21 @@ content starts right under it.
 </Page>
 ```
 
+### HtmlContent
+
+HTML from someone you don't know, such as an email, in a frame of its own. Nothing in it runs,
+its styles stay inside, links open in a new tab and pictures from the web stay out until
+`allowsWebImages`. It is always on white, as emails are made for that, and it grows with its
+content. For Markdown use `Markdown`.
+
+- `aria-label`: `string` — What it is, such as "Message from Sam". For screen readers.
+- `html`: `string` — The HTML to show
+- `allowsWebImages?`: `boolean`, default `false` — Loads pictures from the web. Whoever sent the HTML can then see that it was opened, so ask first. `hasWebImages` says if there are any.
+
+```tsx
+<HtmlContent aria-label="Message from Sam" html="<p>See you at <b>7</b>.</p>" />
+```
+
 ### Pagination
 
 Moves through numbered pages of results. For a list that grows as people scroll, give
@@ -2609,6 +2628,7 @@ One thing in a `Schedule` or `ScheduleMonth`.
 
 - `useScopeAttrs`: The current theme, density, cartridge and colours as attributes. Spread them on anything you render outside the page tree, so it looks the same. Cartridge does this for its own.
 - `cx`: Joins class names, filtering falsy values.
+- `hasWebImages`: Says if some HTML would load pictures from the web, so a button can offer to show them.
 
 ## Charts
 
