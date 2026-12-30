@@ -1,5 +1,6 @@
+import { getSchema } from "@tiptap/core";
 import { type ChangeKind, diffLists, likeness, wordsIn } from "../utils/diff";
-import type { EditorValue } from "./document";
+import { contentExtensions, type EditorValue } from "./document";
 
 /** Where something changed in the page made from both versions. */
 export interface PageChange {
@@ -246,6 +247,25 @@ const clean = ({ change: _, ...node }: Node): EditorValue => ({
   ...(node.content && { content: node.content.map(clean) }),
 });
 
+let schema: ReturnType<typeof getSchema> | undefined;
+const isEmptyLine = (node: Node | undefined) =>
+  node?.type === "paragraph" && !node.content?.length;
+
+/** The blocks of a page, with every setting filled in and without empty lines at the end. */
+function blocksOf(value: EditorValue | null | undefined): Node[] {
+  if (!value?.content) return [];
+  schema ??= getSchema(contentExtensions);
+  let blocks = value.content;
+  try {
+    blocks = (schema.nodeFromJSON(value).toJSON() as EditorValue).content ?? [];
+  } catch {
+    blocks = value.content;
+  }
+  let end = blocks.length;
+  while (isEmptyLine(blocks[end - 1])) end--;
+  return blocks.slice(0, end);
+}
+
 /** Part of a page that is the same in both versions, or that isn't. */
 export interface PagePart {
   isChanged: boolean;
@@ -261,7 +281,7 @@ export function mergePages(
   after: EditorValue | null | undefined,
 ): PagePart[] {
   const parts: Node[][] = [];
-  const blocks = align(before?.content ?? [], after?.content ?? []);
+  const blocks = align(blocksOf(before), blocksOf(after));
   blocks.forEach((block, i) => {
     if (i > 0 && hasChange(blocks[i - 1]!) === hasChange(block))
       parts.at(-1)!.push(block);

@@ -487,6 +487,15 @@
     text-decoration: line-through var(--ct-danger-text);
   }
 
+  .ct-document-diff .ct-editor__text > * [data-change="added"]:not(li) {
+    text-decoration: underline 2px var(--ct-delta-good);
+    text-underline-offset: 3px;
+  }
+
+  .ct-document-diff .ct-editor__text > * [data-change="changed"]:not(li) {
+    outline: 1px dashed var(--ct-link);
+  }
+
   .ct-document-diff [data-change="removed"] img {
     opacity: 0.5;
   }
@@ -517,17 +526,17 @@
     inset-inline-start: calc(-2 * var(--ct-space-5));
   }
 
-  .ct-document-diff [data-change="added"]::after {
+  .ct-document-diff :is(.ct-editor__text > *, li)[data-change="added"]::after {
     content: "+" / attr(data-says);
     color: var(--ct-delta-good);
   }
 
-  .ct-document-diff [data-change="removed"]::after {
+  .ct-document-diff :is(.ct-editor__text > *, li)[data-change="removed"]::after {
     content: "−" / attr(data-says);
     color: var(--ct-danger-text);
   }
 
-  .ct-document-diff [data-change="changed"]::after {
+  .ct-document-diff :is(.ct-editor__text > *, li)[data-change="changed"]::after {
     content: "~"/ attr(data-says);
     color: var(--ct-link);
   }

@@ -99,6 +99,36 @@ describe("mergePages", () => {
     const [part] = mergePages(toggle("one day", false), toggle("two day", false));
     expect(part!.value.content![0]!.attrs).toEqual({ isOpen: true });
   });
+  it("ignores settings left out because they are the usual ones, and empty last lines", () => {
+    const table = (attrs?: Record<string, unknown>): EditorValue => ({
+      type: "doc",
+      content: [
+        {
+          type: "table",
+          content: [
+            {
+              type: "tableRow",
+              content: [{ type: "tableCell", attrs, content: [{ type: "paragraph" }] }],
+            },
+          ],
+        },
+        ...(attrs ? [{ type: "paragraph" }] : []),
+      ],
+    });
+    const full = table({ colspan: 1, rowspan: 1, colwidth: null });
+    expect(hasPageChanges(table(), full)).toBe(false);
+  });
+  it("still compares a page with a block it doesn't know", () => {
+    const page = (text: string): EditorValue => ({
+      type: "doc",
+      content: [
+        { type: "poll" },
+        { type: "paragraph", content: [{ type: "text", text }] },
+      ],
+    });
+    expect(hasPageChanges(page("a"), page("a"))).toBe(false);
+    expect(hasPageChanges(page("a"), page("b"))).toBe(true);
+  });
   it("handles empty pages", () => {
     expect(mergePages(null, undefined)).toEqual([]);
     expect(hasPageChanges(null, fromMarkdown("Hi"))).toBe(true);
