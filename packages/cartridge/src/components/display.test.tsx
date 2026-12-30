@@ -5,6 +5,7 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import { parseDate } from "@internationalized/date";
 import {
+  ActionBar,
   Button,
   AppShell,
   Avatar,
