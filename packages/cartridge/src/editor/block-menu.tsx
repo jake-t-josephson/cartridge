@@ -30,9 +30,10 @@ export function blockMenu({ char, find, show }: BlockMenuHandlers) {
           editor: this.editor,
           pluginKey: new PluginKey(name),
           char,
+          allowSpaces: true,
           allow: ({ state, range }) =>
             !state.doc.resolve(range.from).parent.type.spec.code,
-          items: ({ query }) => find(query),
+          items: ({ query }) => (/^\s|\s\s/.test(query) ? [] : find(query)),
           command: ({ editor, range, props }) => props.insert(editor, range),
           render: () => {
             let current: BlockMenuState | null = null;
