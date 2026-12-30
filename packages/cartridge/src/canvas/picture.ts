@@ -8,10 +8,21 @@ const MOST = 8000;
 const LINES = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap"];
 
 function keepLines(board: HTMLElement) {
-  for (const path of board.querySelectorAll("path, polyline")) {
-    const look = getComputedStyle(path);
-    for (const name of LINES) path.setAttribute(name, look.getPropertyValue(name));
-  }
+  const lines = [...board.querySelectorAll<SVGElement>("path, polyline")];
+  const before = lines.map((line) => line.getAttribute("style"));
+  const looks = lines.map((line) => {
+    const look = getComputedStyle(line);
+    return LINES.map((name) => [name, look.getPropertyValue(name)] as const);
+  });
+  lines.forEach((line, index) => {
+    for (const [name, value] of looks[index]!) line.style.setProperty(name, value);
+  });
+  return () =>
+    lines.forEach((line, index) => {
+      const style = before[index];
+      if (style == null) line.removeAttribute("style");
+      else line.setAttribute("style", style);
+    });
 }
 
 /**
@@ -24,7 +35,6 @@ export async function canvasToPicture(
 ): Promise<Blob | null> {
   const board = element.querySelector<HTMLElement>(".react-flow__viewport");
   if (!board || shapes.length === 0) return null;
-  keepLines(board);
   const { x, y, width, height } = getNodesBounds(
     shapes.map((shape) => ({
       ...shape,
@@ -40,6 +50,7 @@ export async function canvasToPicture(
   const isPart = (node: HTMLElement) =>
     !node.classList?.contains("react-flow__handle") &&
     !node.classList?.contains("react-flow__resize-control");
+  const putBack = keepLines(board);
   return toBlob(board, {
     ...size,
     pixelRatio: Math.min(2, MOST / Math.max(size.width, size.height)),
@@ -50,5 +61,5 @@ export async function canvasToPicture(
       height: `${size.height}px`,
       transform: `translate(${(EDGE - x) * scale}px, ${(EDGE - y) * scale}px) scale(${scale})`,
     },
-  });
+  }).finally(putBack);
 }

@@ -14,7 +14,10 @@ export function DrawLayer({ onDraw }: DrawLayerProps) {
 
   const add = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    const { x, y } = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+    const { x, y } = screenToFlowPosition(
+      { x: event.clientX, y: event.clientY },
+      { snapToGrid: false },
+    );
     line.current.push([x, y]);
     const next: [number, number] = [event.clientX - box.left, event.clientY - box.top];
     setShown((points) => [...points, next]);
