@@ -98,6 +98,14 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **`Editor` and `Canvas` are an empty shell on a server,** because both have to measure. `utils/use-is-browser.ts` keeps the first render the same on both sides.
 - **Dark canvas notes hold less colour than light ones,** so their words keep a contrast of 4.5 in every cartridge.
 
+## Reader
+
+- **The number is the button, the words only help.** Pressing the words picks a part, but a screen reader finds a toggle button with the number and reads the text as text. A chapter that is one big list of buttons can't be read.
+- **One Tab stop for the whole text.** The arrow keys go from number to number. It starts again where someone left it.
+- **The number and the first word share a box that never breaks,** or a number ends up alone at the end of a line.
+- **Copying still works:** a press that ends with text marked picks nothing.
+- **A highlight is a `mark`** mixed with the page's colour at 28%, so words keep their contrast in every cartridge. A picked part has a dotted line under it as well as a filled number.
+
 ## Slow tests
 
 React Aria draws every row of a virtualized list when it runs in tests, so the examples with 2,000 rows take seconds on GitHub. That is why `pnpm test` gives each test 30 seconds. In a browser only the rows in view are drawn.

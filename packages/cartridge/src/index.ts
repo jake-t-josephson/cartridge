@@ -206,6 +206,9 @@ export type { ColorSwatchPickerProps } from "./components/color-swatch-picker";
 export { Radio, RadioGroup } from "./components/radio";
 export type { RadioProps, RadioGroupProps } from "./components/radio";
 
+export { Reader, ReaderBlock, ReaderPart } from "./components/reader";
+export type { ReaderProps, ReaderBlockProps, ReaderPartProps } from "./components/reader";
+
 export { ScrollArea } from "./components/scroll-area";
 export type { ScrollAreaProps } from "./components/scroll-area";
 

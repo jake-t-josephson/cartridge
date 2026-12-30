@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Key } from "react-aria-components";
 import type { Meta, StoryObj } from "@storybook/react";
 import {
   AppShell,
@@ -20,6 +22,9 @@ import {
   NavigationMenuItem,
   Page,
   Preview,
+  Reader,
+  ReaderBlock,
+  ReaderPart,
   Section,
   Sidebar,
   Stack,
@@ -342,5 +347,48 @@ export const PreviewSmall: StoryObj = {
         </GridListItem>
       ))}
     </GridList>
+  ),
+};
+
+function PickedVerses({ size }: { size: "sm" | "md" | "lg" }) {
+  const [keys, setKeys] = useState<Iterable<Key>>(["2"]);
+  return (
+    <Reader
+      aria-label="Chapter 1"
+      size={size}
+      selectionMode="multiple"
+      selectedKeys={keys}
+      onSelectionChange={setKeys}
+    >
+      <ReaderBlock title="The harbor" description="Early spring">
+        <ReaderPart id="1" label="1">
+          The boats left before the sun was up, one after the other, past the light.
+        </ReaderPart>
+        <ReaderPart id="2" label="2" color="var(--ct-chart-3)">
+          Nobody waved, because nobody was awake to see them go.
+        </ReaderPart>
+        <ReaderPart id="3" label="3" color="var(--ct-chart-1)">
+          By noon the wind had turned.
+        </ReaderPart>
+      </ReaderBlock>
+      <ReaderBlock indent={1}>
+        <ReaderPart id="4" label="4">
+          Bring them home, said the water,
+        </ReaderPart>
+      </ReaderBlock>
+      <ReaderBlock indent={2}>
+        <ReaderPart id="4">bring them home.</ReaderPart>
+      </ReaderBlock>
+    </Reader>
+  );
+}
+
+export const ReaderSizes: Story = {
+  render: () => (
+    <Stack gap="xl">
+      <PickedVerses size="sm" />
+      <PickedVerses size="md" />
+      <PickedVerses size="lg" />
+    </Stack>
   ),
 };

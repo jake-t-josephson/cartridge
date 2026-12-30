@@ -5293,6 +5293,135 @@
     ]
   },
   {
+    "name": "Reader",
+    "group": "reader",
+    "from": "@longplay/cartridge",
+    "description": "Long text to read in small parts that can be picked, such as the verses of a chapter or the\nsentences of a transcript. Pressing the words picks a part, and so does its `label` with the\nkeyboard, where the arrow keys go from one to the next. Show what can be done with the picked\nparts in an `ActionBar`. For text without parts use `Markdown`.",
+    "example": "<Reader aria-label=\"Chapter 1\" selectionMode=\"multiple\" defaultSelectedKeys={[\"1\"]}>\n  <ReaderBlock title=\"The harbor\">\n    <ReaderPart id=\"1\" label=\"1\">The boats left before the sun was up.</ReaderPart>\n    <ReaderPart id=\"2\" label=\"2\" color=\"var(--ct-chart-3)\">Nobody waved.</ReaderPart>\n  </ReaderBlock>\n</Reader>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "How big the words are. Let people choose it.",
+        "default": "md"
+      },
+      {
+        "name": "selectionMode",
+        "type": "\"none\" | \"single\" | \"multiple\"",
+        "isRequired": false,
+        "description": "How many parts can be picked at once",
+        "default": "none"
+      },
+      {
+        "name": "selectedKeys",
+        "type": "Iterable<Key>",
+        "isRequired": false,
+        "description": "The picked parts. Update them in `onSelectionChange`."
+      },
+      {
+        "name": "defaultSelectedKeys",
+        "type": "Iterable<Key>",
+        "isRequired": false,
+        "description": "The parts picked at first, when you don't hold `selectedKeys` yourself"
+      },
+      {
+        "name": "onSelectionChange",
+        "type": "(keys: Set<Key>) => void",
+        "isRequired": false,
+        "description": "Runs with the `id`s of every picked part"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "`ReaderBlock`s"
+      }
+    ]
+  },
+  {
+    "name": "ReaderBlock",
+    "group": "reader",
+    "from": "@longplay/cartridge",
+    "description": "A paragraph in a `Reader`, or one line of a poem with `indent`.",
+    "example": "<Reader aria-label=\"A poem\">\n  <ReaderBlock title=\"Evening\" indent={1}>\n    <ReaderPart id=\"1\" label=\"1\">The lamps come on,</ReaderPart>\n  </ReaderBlock>\n  <ReaderBlock indent={2}><ReaderPart id=\"1\">one by one.</ReaderPart></ReaderBlock>\n</Reader>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A heading above the text"
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A line under the title, or above the text without one"
+      },
+      {
+        "name": "indent",
+        "type": "0 | 1 | 2 | 3",
+        "isRequired": false,
+        "description": "How far the text is moved in, such as for a line of a poem. Lines that are moved in sit close together.",
+        "default": "0"
+      },
+      {
+        "name": "isSpaced",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Keeps space above a line that is moved in, such as where a new part of a poem starts"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "`ReaderPart`s, or plain words"
+      }
+    ]
+  },
+  {
+    "name": "ReaderPart",
+    "group": "reader",
+    "from": "@longplay/cartridge",
+    "description": "A part of a `ReaderBlock` that can be picked and highlighted, such as a verse.",
+    "example": "<Reader aria-label=\"Interview\" selectionMode=\"single\">\n  <ReaderBlock>\n    <ReaderPart id=\"0:12\" label=\"0:12\" color=\"var(--ct-chart-8)\">We started in a garage.</ReaderPart>\n  </ReaderBlock>\n</Reader>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "id",
+        "type": "Key",
+        "isRequired": true,
+        "description": "What `selectedKeys` calls it. A part that goes on in the next block has the same one there."
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Its number or time, in front of the words. Leave it out where a part goes on in the next block."
+      },
+      {
+        "name": "detail",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A small button or word after the text, such as one that opens a note"
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "isRequired": false,
+        "description": "Marks the words, like a highlighter. A chart colour, such as `var(--ct-chart-3)`."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "The words"
+      }
+    ]
+  },
+  {
     "name": "ScrollArea",
     "group": "scroll-area",
     "from": "@longplay/cartridge",

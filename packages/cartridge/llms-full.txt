@@ -160,6 +160,7 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | Code to read or copy / what changed in code or plain text / in several files | `CodeBlock` / `Diff` / `DiffList` |
 | What changed in a page made with `Editor` | `DocumentDiff` |
 | Text someone or an agent wrote in Markdown / letting people write it | `Markdown` / `Editor` |
+| Long text to read, with parts to pick or highlight, such as verses or a transcript | `Reader` with `ActionBar` |
 | An email, or other HTML from someone you don't know | `HtmlContent`, with `hasWebImages` to offer its pictures |
 | A conversation with an agent or a person | `Chat` with `ChatMessage` and `ChatInput` |
 | What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
@@ -1809,6 +1810,66 @@ Also: `defaultValue: string`, `onChange: (value: string) => void`, `isDisabled`,
   <Radio value="weekly">Weekly</Radio>
   <Radio value="monthly">Monthly</Radio>
 </RadioGroup>
+```
+
+### Reader
+
+Long text to read in small parts that can be picked, such as the verses of a chapter or the
+sentences of a transcript. Pressing the words picks a part, and so does its `label` with the
+keyboard, where the arrow keys go from one to the next. Show what can be done with the picked
+parts in an `ActionBar`. For text without parts use `Markdown`.
+
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big the words are. Let people choose it.
+- `selectionMode?`: `"none" | "single" | "multiple"`, default `none` — How many parts can be picked at once
+- `selectedKeys?`: `Iterable<Key>` — The picked parts. Update them in `onSelectionChange`.
+- `defaultSelectedKeys?`: `Iterable<Key>` — The parts picked at first, when you don't hold `selectedKeys` yourself
+- `onSelectionChange?`: `(keys: Set<Key>) => void` — Runs with the `id`s of every picked part
+- `children`: `ReactNode` — `ReaderBlock`s
+
+```tsx
+<Reader aria-label="Chapter 1" selectionMode="multiple" defaultSelectedKeys={["1"]}>
+  <ReaderBlock title="The harbor">
+    <ReaderPart id="1" label="1">The boats left before the sun was up.</ReaderPart>
+    <ReaderPart id="2" label="2" color="var(--ct-chart-3)">Nobody waved.</ReaderPart>
+  </ReaderBlock>
+</Reader>
+```
+
+### ReaderBlock
+
+A paragraph in a `Reader`, or one line of a poem with `indent`.
+
+- `title?`: `ReactNode` — A heading above the text
+- `description?`: `ReactNode` — A line under the title, or above the text without one
+- `indent?`: `0 | 1 | 2 | 3`, default `0` — How far the text is moved in, such as for a line of a poem. Lines that are moved in sit close together.
+- `isSpaced?`: `boolean` — Keeps space above a line that is moved in, such as where a new part of a poem starts
+- `children?`: `ReactNode` — `ReaderPart`s, or plain words
+
+```tsx
+<Reader aria-label="A poem">
+  <ReaderBlock title="Evening" indent={1}>
+    <ReaderPart id="1" label="1">The lamps come on,</ReaderPart>
+  </ReaderBlock>
+  <ReaderBlock indent={2}><ReaderPart id="1">one by one.</ReaderPart></ReaderBlock>
+</Reader>
+```
+
+### ReaderPart
+
+A part of a `ReaderBlock` that can be picked and highlighted, such as a verse.
+
+- `id`: `Key` — What `selectedKeys` calls it. A part that goes on in the next block has the same one there.
+- `label?`: `ReactNode` — Its number or time, in front of the words. Leave it out where a part goes on in the next block.
+- `detail?`: `ReactNode` — A small button or word after the text, such as one that opens a note
+- `color?`: `string` — Marks the words, like a highlighter. A chart colour, such as `var(--ct-chart-3)`.
+- `children`: `ReactNode` — The words
+
+```tsx
+<Reader aria-label="Interview" selectionMode="single">
+  <ReaderBlock>
+    <ReaderPart id="0:12" label="0:12" color="var(--ct-chart-8)">We started in a garage.</ReaderPart>
+  </ReaderBlock>
+</Reader>
 ```
 
 ### ScrollArea
