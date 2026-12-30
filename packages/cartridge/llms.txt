@@ -1730,6 +1730,8 @@ Also: `value: number`, `minValue: number`, `maxValue: number`, `isIndeterminate`
 Pick one colour from a set you choose, such as a tag's colour.
 
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `name?`: `string` — Its name in a form, which gets the hex you passed in
 - `colors`: `string[]` — The choices, as hex. Each is read out by name, such as "dark blue".
 - `disabledColors?`: `string[]` — Choices already taken, as hex
 - `value?`: `string` — What is picked. Update it in `onChange`.
@@ -2080,6 +2082,7 @@ number matters, use `NumberField`.
 
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
+- `name?`: `string` — Its name in a form. A range sends two values.
 - `showValue?`: `boolean`, default `true` — Shows the value beside the label
 
 Also: `formatOptions: Intl.NumberFormatOptions`, `step: number`, `defaultValue: number | number[]`, `onChange: (value: T) => void`, `isDisabled`, `value: number | number[]`, `minValue: number`, `maxValue: number`, `orientation: "horizontal" | "vertical"`, `onChangeEnd: (value: T) => void`

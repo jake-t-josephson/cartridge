@@ -54,12 +54,19 @@
   }
 
   .ct-switch__label {
+    min-inline-size: 0;
     color: var(--ct-fg);
     font-size: var(--ct-text-md);
     line-height: var(--ct-line-height-label);
+    overflow-wrap: break-word;
   }
 
   @media (forced-colors: active) {
+    .ct-switch__thumb {
+      background-color: ButtonText;
+      forced-color-adjust: none;
+    }
+
     .ct-switch[data-selected] .ct-switch__track {
       border-color: Highlight;
       background-color: Highlight;

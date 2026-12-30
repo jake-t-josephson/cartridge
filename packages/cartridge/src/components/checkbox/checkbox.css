@@ -37,6 +37,10 @@
     background-color: var(--ct-success);
   }
 
+  .ct-checkbox[data-invalid] .ct-checkbox__box {
+    border-color: var(--ct-danger);
+  }
+
   .ct-checkbox__check {
     display: none;
     inline-size: 12px;
@@ -61,9 +65,11 @@
   }
 
   .ct-checkbox__label {
+    min-inline-size: 0;
     color: var(--ct-fg);
     font-size: var(--ct-text-md);
     line-height: var(--ct-line-height-label);
+    overflow-wrap: break-word;
   }
 
   .ct-checkbox-group {

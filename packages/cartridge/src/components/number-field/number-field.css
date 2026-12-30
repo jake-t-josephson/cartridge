@@ -8,16 +8,16 @@
     outline: none;
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
+    min-block-size: var(--ct-control-h);
     overflow: hidden;
   }
 
-  .ct-field--number[data-focused] .ct-field__group {
-    box-shadow: 0 0 0 var(--ct-focus-w)
-      color-mix(in srgb, var(--ct-focus) 25%, transparent);
+  .ct-field--number .ct-field__group[data-focus-within] {
+    box-shadow: 0 0 0 var(--ct-outline-w) var(--ct-focus);
     border-color: var(--ct-focus);
   }
 
-  .ct-field--number[data-invalid] .ct-field__group {
+  .ct-field--number[data-invalid] .ct-field__group:not(:focus-within) {
     border-color: var(--ct-danger);
   }
 
@@ -30,7 +30,7 @@
     background-color: var(--ct-field);
     padding-inline: var(--ct-space-2);
     min-inline-size: 0;
-    block-size: calc(var(--ct-control-h) - 2 * var(--ct-outline-w));
+    block-size: auto;
     color: var(--ct-fg);
     font-size: var(--ct-control-text);
 

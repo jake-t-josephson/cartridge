@@ -1052,7 +1052,8 @@
         "name": "defaultValue",
         "type": "string",
         "isRequired": false,
-        "description": "The default value (uncontrolled)."
+        "description": "The default value (uncontrolled).",
+        "default": ""
       },
       {
         "name": "autoFocus",
@@ -5081,6 +5082,18 @@
         "description": "Visible name. Without one, pass `aria-label`."
       },
       {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Help text under the field"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "isRequired": false,
+        "description": "Its name in a form, which gets the hex you passed in"
+      },
+      {
         "name": "colors",
         "type": "string[]",
         "isRequired": true,
@@ -6180,6 +6193,12 @@
         "type": "ReactNode",
         "isRequired": false,
         "description": "Help text under the field"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "isRequired": false,
+        "description": "Its name in a form. A range sends two values."
       },
       {
         "name": "showValue",

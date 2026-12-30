@@ -1,6 +1,7 @@
 @layer cartridge.components {
   .ct-field--date-range .ct-field__date-group {
-    gap: var(--ct-space-1);
+    column-gap: var(--ct-space-1);
+    flex-wrap: wrap;
   }
 
   .ct-field--date-range .ct-field__date-input {

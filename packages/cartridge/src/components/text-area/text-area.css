@@ -22,13 +22,12 @@
     color: var(--ct-fg-muted);
   }
 
-  .ct-field--area[data-focused] .ct-field__textarea {
-    box-shadow: 0 0 0 var(--ct-focus-w)
-      color-mix(in srgb, var(--ct-focus) 25%, transparent);
+  .ct-field--area .ct-field__textarea[data-focused] {
+    box-shadow: 0 0 0 var(--ct-outline-w) var(--ct-focus);
     border-color: var(--ct-focus);
   }
 
-  .ct-field--area[data-invalid] .ct-field__textarea {
+  .ct-field--area[data-invalid] .ct-field__textarea:not([data-focused]) {
     border-color: var(--ct-danger);
   }
 

@@ -97,4 +97,16 @@
     cursor: not-allowed;
     pointer-events: none;
   }
+
+  .ct-tag-group:not([data-wrapped]) .ct-tag[data-focus-visible] {
+    outline-offset: calc(-1 * var(--ct-focus-w));
+  }
+
+  @media (forced-colors: active) {
+    .ct-tag-group[data-variant] .ct-tag[data-selected] {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
 }
