@@ -39,7 +39,7 @@ export interface NavigationMenuProps extends ComponentProps<"nav"> {
  *
  * @example
  * <NavigationMenu aria-label="Main">
- *   <NavigationMenuItem href="/" aria-current="page">Home</NavigationMenuItem>
+ *   <NavigationMenuItem href="/" isCurrent>Home</NavigationMenuItem>
  *   <NavigationMenuTrigger label="More">
  *     <NavigationMenuContent>
  *       <NavigationMenuItem href="/rules">Rules</NavigationMenuItem>
@@ -49,7 +49,7 @@ export interface NavigationMenuProps extends ComponentProps<"nav"> {
  *
  * @example
  * <NavigationMenu aria-label="Apps" isIconOnly>
- *   <NavigationMenuItem href="/loot" aria-label="Loot" aria-current="page">💎</NavigationMenuItem>
+ *   <NavigationMenuItem href="/loot" aria-label="Loot" isCurrent>💎</NavigationMenuItem>
  *   <NavigationMenuItem href="/quest" aria-label="Quest">🚩</NavigationMenuItem>
  * </NavigationMenu>
  */
@@ -83,22 +83,26 @@ export function NavigationMenu({
 export interface NavigationMenuItemProps extends Omit<LinkProps, "href"> {
   /** Where it goes. Leave it out, with `onPress`, for a button among the links, such as New page, or with `isDisabled` for a page that isn't ready. */
   href?: string;
+  /** The page people are on */
+  isCurrent?: boolean;
 }
 
 /**
- * One link. Set `aria-current="page"` on the page people are on.
+ * One link. Set `isCurrent` on the page people are on.
  *
  * @example
  * <NavigationMenu>
- *   <NavigationMenuItem href="/" aria-current="page">Home</NavigationMenuItem>
+ *   <NavigationMenuItem href="/" isCurrent>Home</NavigationMenuItem>
  * </NavigationMenu>
  */
 export function NavigationMenuItem({
   children,
   className,
+  isCurrent,
   onPress,
-  ...props
+  ...rest
 }: NavigationMenuItemProps) {
+  const props = isCurrent ? { ...rest, "aria-current": "page" as const } : rest;
   const close = useContext(CloseContext);
   const isIconOnly = useContext(IconOnlyContext);
   const goAndClose = (event: PressEvent) => {

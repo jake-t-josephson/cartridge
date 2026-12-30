@@ -133,7 +133,7 @@ it("frames an app: links, the page, and a way back", () => {
       sidebar={
         <Sidebar title="Loot">
           <NavigationMenu orientation="vertical">
-            <NavigationMenuItem href="/a" aria-current="page">
+            <NavigationMenuItem href="/a" isCurrent>
               Home
             </NavigationMenuItem>
           </NavigationMenu>
@@ -231,7 +231,7 @@ it("names icons, and lets a button stand among links", async () => {
       <NavigationMenuItem href="/loot" aria-label="Loot">
         L
       </NavigationMenuItem>
-      <NavigationMenuItem aria-label="New page" aria-current="page" onPress={onPress}>
+      <NavigationMenuItem aria-label="New page" isCurrent onPress={onPress}>
         +
       </NavigationMenuItem>
     </NavigationMenu>,
