@@ -67,8 +67,8 @@ export function Board({ onMove, className, ...props }: BoardProps) {
 
 export interface BoardColumnProps<T extends object>
   extends
-    Pick<GridListProps<T>, "items" | "children" | "dependencies">,
-    RefAttributes<HTMLElement> {
+    Omit<ComponentProps<"section">, "title" | "children" | "id">,
+    Pick<GridListProps<T>, "items" | "children" | "dependencies"> {
   /** What `onMove` gives you as `column` */
   id: string;
   /** Heading of the column */
@@ -77,7 +77,6 @@ export interface BoardColumnProps<T extends object>
   detail?: ReactNode;
   /** At the end of the title, such as a button that adds a card here */
   actions?: ReactNode;
-  className?: string;
 }
 
 /**
@@ -99,7 +98,7 @@ export function BoardColumn<T extends object>({
   items,
   children,
   dependencies,
-  ref,
+  ...props
 }: BoardColumnProps<T>) {
   const titleId = useId();
   const list = useRef<HTMLDivElement>(null);
@@ -107,6 +106,7 @@ export function BoardColumn<T extends object>({
 
   const move = (cards: Iterable<Key>, target?: { key: Key; isAfter: boolean }) => {
     const moved = [...cards].map(String);
+    if (!moved.length) return;
     const shown = list.current?.querySelectorAll<HTMLElement>(".ct-board__card") ?? [];
     const others = [...shown]
       .map(({ dataset }) => String(dataset.key))
@@ -143,8 +143,8 @@ export function BoardColumn<T extends object>({
   });
   return (
     <section
-      ref={ref}
       aria-labelledby={titleId}
+      {...props}
       className={cx("ct-board__column", className)}
     >
       <header className="ct-board__header">
@@ -159,10 +159,11 @@ export function BoardColumn<T extends object>({
         className="ct-board__cards"
         ref={list}
         dragAndDropHooks={dragAndDropHooks}
-        dependencies={dependencies}
         renderEmptyState={() => null}
       >
-        <Collection items={items}>{children as ReactNode}</Collection>
+        <Collection items={items} dependencies={dependencies as unknown[]}>
+          {children as ReactNode}
+        </Collection>
       </GridList>
     </section>
   );

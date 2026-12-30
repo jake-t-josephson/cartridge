@@ -49,6 +49,7 @@ export function Meter({
   showValue = true,
   tone = "neutral",
   isSensitive,
+  value,
   className,
   children,
   ...props
@@ -56,6 +57,7 @@ export function Meter({
   return (
     <RACMeter
       {...props}
+      value={Number.isNaN(value) ? undefined : value}
       className={composeRenderProps(className, (cls) => cx("ct-meter", cls))}
       data-tone={tone}
       data-shape={shape}

@@ -1,6 +1,7 @@
 import {
   GridList as RACGridList,
   type GridListProps as RACGridListProps,
+  type GridListRenderProps,
   type Selection,
   Collection,
   GridListHeader,
@@ -12,7 +13,13 @@ import {
   Button,
   composeRenderProps,
 } from "react-aria-components";
-import { useState, type ComponentProps, type ReactNode, type RefAttributes } from "react";
+import {
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type RefAttributes,
+} from "react";
 import { cx } from "../../utils/cx";
 import {
   LongList,
@@ -120,8 +127,11 @@ export function GridList<T extends object>({
   const loadRef = useLoadMore(ref, { onLoadMore, isPending });
   const isLong = isVirtualized && layout === "stack";
   const [ownKeys, setOwnKeys] = useState<Selection>(
-    () => new Set(props.defaultSelectedKeys),
+    props.defaultSelectedKeys === "all"
+      ? "all"
+      : () => new Set(props.defaultSelectedKeys),
   );
+  const state = useRef<GridListRenderProps["state"]>(null);
   const keys = props.selectedKeys ?? ownKeys;
   const select = (next: Selection) => {
     setOwnKeys(next);
@@ -129,7 +139,10 @@ export function GridList<T extends object>({
   };
   const hold = useHold(
     allowsHoldToSelect
-      ? (key) => {
+      ? (name) => {
+          const { collection, selectionManager } = state.current!;
+          const key = [...collection.getKeys()].find((own) => String(own) === name);
+          if (key === undefined || !selectionManager.canSelectItem(key)) return;
           if (keys !== "all") select(new Set([...keys, key]));
         }
       : undefined,
@@ -151,7 +164,10 @@ export function GridList<T extends object>({
         onSelectionChange: select,
         "data-hold": isPicking ? "picking" : "ready",
       })}
-      className={composeRenderProps(className, (cls) => cx("ct-grid-list", cls))}
+      className={composeRenderProps(className, (cls, list) => {
+        state.current = list.state;
+        return cx("ct-grid-list", cls);
+      })}
     >
       <Rows items={items} dependencies={dependencies}>
         {children}
@@ -235,7 +251,7 @@ export function GridListItem({
               </span>
             )}
             {allowsDragging && (
-              <Button slot="drag" className="ct-grid-list__drag" aria-label="Drag">
+              <Button slot="drag" className="ct-grid-list__drag">
                 <GripVertical size={16} aria-hidden="true" />
               </Button>
             )}

@@ -7,7 +7,7 @@ export interface CreditCardProps extends Omit<ComponentProps<"div">, "title"> {
   title: string;
   /** Address of the bank's logo in white. It takes the place of the written title. */
   logo?: string;
-  /** The last digits only. There is no prop for a full number, so one is never shown. */
+  /** The last four digits. Anything before them is cut off, so a full number is never shown. */
   lastDigits?: string | null;
   /** Whose name is on it */
   holder?: string;
@@ -48,6 +48,7 @@ export function CreditCard({
   ...props
 }: CreditCardProps) {
   const isSmall = size === "sm";
+  const digits = lastDigits?.slice(-4);
   return (
     <div
       {...props}
@@ -83,13 +84,13 @@ export function CreditCard({
               {expires && <span>{expires}</span>}
             </p>
           )}
-          {lastDigits && (
+          {digits && (
             <p
               className="ct-credit-card__digits"
               role="img"
-              aria-label={`Ends in ${lastDigits}`}
+              aria-label={`Ends in ${digits}`}
             >
-              •••• {lastDigits}
+              •••• {digits}
             </p>
           )}
         </div>

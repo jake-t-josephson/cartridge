@@ -38,7 +38,11 @@ export function Barcode({
     x += width;
   });
   return (
-    <figure {...props} className={cx("ct-barcode", className)}>
+    <figure
+      aria-label={widths ? undefined : label}
+      {...props}
+      className={cx("ct-barcode", className)}
+    >
       {widths && (
         <svg
           className="ct-barcode__bars"
