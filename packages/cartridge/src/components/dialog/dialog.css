@@ -128,6 +128,7 @@
 
   .ct-dialog {
     outline: none;
+    overflow-wrap: break-word;
   }
 
   .ct-dialog__header {
@@ -148,6 +149,7 @@
     font-size: var(--ct-text-xl);
     line-height: var(--ct-line-height-tight);
     font-family: var(--ct-font-display);
+    overflow-wrap: break-word;
   }
 
   .ct-dialog__header[data-title-hidden] {
@@ -189,6 +191,15 @@
     block-size: var(--ct-icon-btn);
     color: var(--ct-fg-muted);
     font-size: var(--ct-text-md);
+  }
+
+  .ct-dialog__back svg:dir(rtl) {
+    scale: -1 1;
+  }
+
+  .ct-dialog__close[data-disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 
   .ct-dialog__back[data-hovered],
@@ -288,9 +299,9 @@
       .ct-dialog__handle {
       display: block;
       position: absolute;
-      translate: -50% 0;
+      margin-inline: auto;
       inset-block-start: var(--ct-space-2);
-      inset-inline-start: 50%;
+      inset-inline: 0;
       border-radius: var(--ct-radius-pill);
       background-color: var(--ct-fg-muted);
       inline-size: 36px;

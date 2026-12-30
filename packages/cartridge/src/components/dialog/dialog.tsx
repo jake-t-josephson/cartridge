@@ -13,6 +13,7 @@ import {
 import {
   createContext,
   useContext,
+  useEffect,
   useRef,
   type PointerEvent,
   type ReactNode,
@@ -21,11 +22,17 @@ import {
 import { ChevronLeft, X } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
+import { ShellSlots } from "../../utils/shell-slots";
+import { useOpenChange } from "../../utils/use-open-change";
 import { ButtonLookContext } from "../button/button";
 
 export const InDialogContext = createContext(false);
 
+/** Keeps the `Dialog` right inside it open while it saves. */
+export const BusyContext = createContext(false);
+
 const DRAG_TO_CLOSE = 80;
+const NO_SLOTS = { actions: null, side: null };
 
 function useSheetDrag(isOn: boolean, close: () => void) {
   const start = useRef<number | null>(null);
@@ -72,6 +79,7 @@ function DialogHeader({
   showClose,
   isTitleHidden,
   isDraggable,
+  isBusy,
   onBack,
   close,
 }: {
@@ -79,13 +87,25 @@ function DialogHeader({
   showClose: boolean;
   isTitleHidden: boolean;
   isDraggable: boolean;
+  isBusy: boolean;
   onBack?: () => void;
   close: () => void;
 }) {
   const strings = useContext(StringsContext);
   const drag = useSheetDrag(isDraggable, close);
+  const header = useRef<HTMLDivElement>(null);
+  const step = useRef({ title, isDeeper: !!onBack });
+  useEffect(() => {
+    const isDeeper = !!onBack;
+    if (step.current.title === title && step.current.isDeeper === isDeeper) return;
+    step.current = { title, isDeeper };
+    if (document.activeElement !== document.body) return;
+    const dialog = header.current?.closest<HTMLElement>(".ct-dialog");
+    (dialog?.querySelector<HTMLElement>('[role="menu"]') ?? dialog)?.focus();
+  });
   return (
     <div
+      ref={header}
       className="ct-dialog__header"
       data-title-hidden={isTitleHidden || undefined}
       {...drag}
@@ -104,7 +124,12 @@ function DialogHeader({
         {title}
       </Heading>
       {showClose && (
-        <Button slot="close" aria-label={strings.closeLabel} className="ct-dialog__close">
+        <Button
+          slot="close"
+          aria-label={strings.closeLabel}
+          className="ct-dialog__close"
+          isDisabled={isBusy}
+        >
           <X size={16} aria-hidden="true" />
         </Button>
       )}
@@ -207,6 +232,9 @@ export function Dialog({
   ...props
 }: DialogProps) {
   const scopeAttrs = useScopeAttrs();
+  const isBusy = useContext(BusyContext);
+  const canDismiss = isDismissable && !isBusy;
+  const ownOpenChange = useOpenChange({ isOpen, defaultOpen, onOpenChange });
   const showClose = props.role !== "alertdialog" && !isTitleHidden;
 
   return (
@@ -214,9 +242,9 @@ export function Dialog({
       {...scopeAttrs}
       isOpen={isOpen}
       defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange}
-      isDismissable={isDismissable}
-      isKeyboardDismissDisabled={isKeyboardDismissDisabled}
+      onOpenChange={ownOpenChange}
+      isDismissable={canDismiss}
+      isKeyboardDismissDisabled={isBusy || isKeyboardDismissDisabled}
       className="ct-dialog-overlay"
       data-placement={placement}
     >
@@ -226,35 +254,40 @@ export function Dialog({
         data-full-screen={isFullScreen || undefined}
       >
         <InDialogContext value>
-          <ButtonLookContext value={{}}>
-            <RACDialog {...props} className={cx("ct-dialog", className)}>
-              {composeRenderProps(children, (content, values) => (
-                <>
-                  {showStripe && (
-                    <div className="ct-stripe" data-stripe aria-hidden="true" />
-                  )}
-                  <DialogHeader
-                    title={title}
-                    onBack={onBack}
-                    showClose={showClose}
-                    isTitleHidden={isTitleHidden}
-                    isDraggable={
-                      isDismissable && placement !== "center" && placement !== "top"
-                    }
-                    close={values.close}
-                  />
-                  <div className="ct-dialog__body">
-                    {content}
-                    {actions && (
-                      <div className="ct-dialog__actions">
-                        {typeof actions === "function" ? actions(values) : actions}
+          <ShellSlots value={NO_SLOTS}>
+            <BusyContext value={false}>
+              <ButtonLookContext value={{}}>
+                <RACDialog {...props} className={cx("ct-dialog", className)}>
+                  {composeRenderProps(children, (content, values) => (
+                    <>
+                      {showStripe && (
+                        <div className="ct-stripe" data-stripe aria-hidden="true" />
+                      )}
+                      <DialogHeader
+                        title={title}
+                        onBack={onBack}
+                        showClose={showClose}
+                        isTitleHidden={isTitleHidden}
+                        isBusy={isBusy}
+                        isDraggable={
+                          canDismiss && placement !== "center" && placement !== "top"
+                        }
+                        close={values.close}
+                      />
+                      <div className="ct-dialog__body">
+                        {content}
+                        {actions && (
+                          <div className="ct-dialog__actions">
+                            {typeof actions === "function" ? actions(values) : actions}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                </>
-              ))}
-            </RACDialog>
-          </ButtonLookContext>
+                    </>
+                  ))}
+                </RACDialog>
+              </ButtonLookContext>
+            </BusyContext>
+          </ShellSlots>
         </InDialogContext>
       </Modal>
     </ModalOverlay>

@@ -1,13 +1,11 @@
-import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  OverlayTriggerStateContext,
-  type DialogTriggerProps,
-} from "react-aria-components";
+import { useContext, useRef, useState, type ReactNode } from "react";
+import type { DialogTriggerProps } from "react-aria-components";
 import { StringsContext } from "../../provider/ui-provider";
+import { hasContent } from "../../utils/has-content";
 import type { ActionTone } from "../../vocabulary";
 import { Alert } from "../alert";
 import { Button } from "../button";
-import { Dialog } from "../dialog";
+import { BusyContext, Dialog } from "../dialog/dialog";
 
 export interface AlertDialogProps extends Pick<
   DialogTriggerProps,
@@ -58,45 +56,73 @@ export function AlertDialog({
   defaultOpen,
   onOpenChange,
 }: AlertDialogProps) {
-  const strings = useContext(StringsContext);
   const [isPending, setPending] = useState(false);
-  const [hasFailed, setFailed] = useState(false);
-  const running = useRef(false);
   const confirmed = useRef(false);
-  const around = useContext(OverlayTriggerStateContext);
-  const isTriggered =
-    isOpen === undefined && defaultOpen === undefined && around !== null;
-  const isShown = isTriggered && around.isOpen;
-  const wasShown = useRef(false);
 
   function noteOpen(open: boolean) {
-    if (open) {
-      confirmed.current = false;
-      setFailed(false);
-    } else if (!confirmed.current) {
-      onCancel?.();
-    }
+    if (!open && !confirmed.current) onCancel?.();
+    confirmed.current = false;
+    onOpenChange?.(open);
   }
 
-  const note = useRef(noteOpen);
-  useEffect(() => {
-    note.current = noteOpen;
-  });
-  useEffect(() => {
-    if (wasShown.current === isShown) return;
-    wasShown.current = isShown;
-    note.current(isShown);
-  }, [isShown]);
+  return (
+    <BusyContext value={isPending}>
+      <Dialog
+        isOpen={isOpen}
+        defaultOpen={defaultOpen}
+        onOpenChange={noteOpen}
+        role="alertdialog"
+        title={title}
+        isDismissable={false}
+      >
+        {({ close }) => (
+          <Question
+            {...{ description, confirmLabel, cancelLabel, tone, onConfirm }}
+            {...{ isPending, setPending, close }}
+            onConfirmed={() => {
+              confirmed.current = true;
+              close();
+            }}
+          />
+        )}
+      </Dialog>
+    </BusyContext>
+  );
+}
 
-  async function confirm(close: () => void) {
+interface QuestionProps extends Pick<
+  AlertDialogProps,
+  "description" | "confirmLabel" | "cancelLabel" | "tone" | "onConfirm"
+> {
+  isPending: boolean;
+  setPending: (isPending: boolean) => void;
+  close: () => void;
+  onConfirmed: () => void;
+}
+
+function Question({
+  description,
+  confirmLabel,
+  cancelLabel,
+  tone,
+  onConfirm,
+  isPending,
+  setPending,
+  close,
+  onConfirmed,
+}: QuestionProps) {
+  const strings = useContext(StringsContext);
+  const [hasFailed, setFailed] = useState(false);
+  const running = useRef(false);
+
+  async function confirm() {
     if (running.current) return;
     running.current = true;
     setPending(true);
     setFailed(false);
     try {
       await onConfirm?.();
-      confirmed.current = true;
-      close();
+      onConfirmed();
     } catch (error) {
       setFailed(true);
       reportError(error);
@@ -107,38 +133,19 @@ export function AlertDialog({
   }
 
   return (
-    <Dialog
-      isOpen={isOpen}
-      defaultOpen={defaultOpen}
-      onOpenChange={
-        isTriggered
-          ? undefined
-          : (open) => {
-              noteOpen(open);
-              onOpenChange?.(open);
-            }
-      }
-      role="alertdialog"
-      title={title}
-      isDismissable={false}
-      isKeyboardDismissDisabled={isPending}
-    >
-      {({ close }) => (
-        <div className="ct-alert-dialog">
-          {description && (
-            <div className="ct-alert-dialog__description">{description}</div>
-          )}
-          {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
-          <div className="ct-dialog__actions">
-            <Button variant="outline" isDisabled={isPending} onPress={close}>
-              {cancelLabel}
-            </Button>
-            <Button tone={tone} isPending={isPending} onPress={() => void confirm(close)}>
-              {confirmLabel}
-            </Button>
-          </div>
-        </div>
+    <div className="ct-alert-dialog">
+      {hasContent(description) && (
+        <div className="ct-alert-dialog__description">{description}</div>
       )}
-    </Dialog>
+      {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
+      <div className="ct-dialog__actions">
+        <Button variant="outline" isDisabled={isPending} onPress={close}>
+          {cancelLabel}
+        </Button>
+        <Button tone={tone} isPending={isPending} onPress={() => void confirm()}>
+          {confirmLabel}
+        </Button>
+      </div>
+    </div>
   );
 }

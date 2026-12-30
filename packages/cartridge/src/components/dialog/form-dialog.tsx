@@ -3,7 +3,7 @@ import { StringsContext } from "../../provider/ui-provider";
 import { Alert } from "../alert/alert";
 import { Button } from "../button/button";
 import { Stack } from "../stack";
-import { Dialog, type DialogProps } from "./dialog";
+import { BusyContext, Dialog, type DialogProps } from "./dialog";
 
 export interface FormDialogProps extends Omit<
   DialogProps,
@@ -43,19 +43,56 @@ export interface FormDialogProps extends Omit<
 export function FormDialog({
   children,
   submitLabel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   extraAction,
   isDisabled,
   onSubmit,
   ...props
 }: FormDialogProps) {
-  const strings = useContext(StringsContext);
   const [isPending, setPending] = useState(false);
+  return (
+    <BusyContext value={isPending}>
+      <Dialog {...props}>
+        {({ close }) => (
+          <DialogForm
+            {...{ submitLabel, cancelLabel, extraAction, isDisabled, onSubmit }}
+            {...{ close, isPending, setPending }}
+          >
+            {children}
+          </DialogForm>
+        )}
+      </Dialog>
+    </BusyContext>
+  );
+}
+
+interface DialogFormProps extends Pick<
+  FormDialogProps,
+  "children" | "submitLabel" | "cancelLabel" | "extraAction" | "isDisabled" | "onSubmit"
+> {
+  close: () => void;
+  isPending: boolean;
+  setPending: (isPending: boolean) => void;
+}
+
+function DialogForm({
+  children,
+  submitLabel,
+  cancelLabel = "Cancel",
+  extraAction,
+  isDisabled,
+  onSubmit,
+  close,
+  isPending,
+  setPending,
+}: DialogFormProps) {
+  const strings = useContext(StringsContext);
   const [hasFailed, setFailed] = useState(false);
   const running = useRef(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>, close: () => void) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    event.stopPropagation();
     if (running.current) return;
     running.current = true;
     setPending(true);
@@ -73,31 +110,20 @@ export function FormDialog({
   }
 
   return (
-    <Dialog
-      {...props}
-      isKeyboardDismissDisabled={isPending || props.isKeyboardDismissDisabled}
-      onOpenChange={(isOpen) => {
-        setFailed(false);
-        props.onOpenChange?.(isOpen);
-      }}
-    >
-      {({ close }) => (
-        <form onSubmit={(event) => void submit(event, close)}>
-          <Stack>
-            {children}
-            {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
-          </Stack>
-          <div className="ct-dialog__actions">
-            {extraAction && <div className="ct-dialog__extra">{extraAction}</div>}
-            <Button variant="outline" isDisabled={isPending} onPress={close}>
-              {cancelLabel}
-            </Button>
-            <Button type="submit" isDisabled={isDisabled} isPending={isPending}>
-              {submitLabel}
-            </Button>
-          </div>
-        </form>
-      )}
-    </Dialog>
+    <form onSubmit={(event) => void submit(event)}>
+      <Stack>
+        {children}
+        {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
+      </Stack>
+      <div className="ct-dialog__actions">
+        {extraAction && <div className="ct-dialog__extra">{extraAction}</div>}
+        <Button variant="outline" isDisabled={isPending} onPress={close}>
+          {cancelLabel}
+        </Button>
+        <Button type="submit" isDisabled={isDisabled} isPending={isPending}>
+          {submitLabel}
+        </Button>
+      </div>
+    </form>
   );
 }
