@@ -90,6 +90,7 @@
   .ct-field__cal-icon {
     flex-shrink: 0;
     inline-size: 16px;
+    max-inline-size: none;
     block-size: 16px;
   }
 
