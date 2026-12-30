@@ -29,10 +29,10 @@ export interface DocumentDiffProps extends Omit<ComponentProps<"div">, "children
   /** Turns an address from `onAddImage` into one the browser can open, for private images */
   onLoadImage?: (src: string) => Promise<string>;
   /**
-   * Shows the address of an image from the web instead of loading it. Use it for text from an
-   * agent: loading an image tells its owner that someone looked.
+   * Loads images from the web. Without it their address shows instead. Turn it off for text from
+   * an agent: loading an image tells its owner that someone looked.
    */
-  hidesWebImages?: boolean;
+  allowsWebImages?: boolean;
 }
 
 const Changes = Extension.create<{ changes: PageChange[]; says: Record<string, string> }>(
@@ -68,8 +68,8 @@ const Changes = Extension.create<{ changes: PageChange[]; says: Record<string, s
 function Part({
   part: { value, changes },
   onLoadImage,
-  hidesWebImages,
-}: Pick<DocumentDiffProps, "onLoadImage" | "hidesWebImages"> & { part: PagePart }) {
+  allowsWebImages,
+}: Pick<DocumentDiffProps, "onLoadImage" | "allowsWebImages"> & { part: PagePart }) {
   const strings = useContext(StringsContext);
   const load = useRef(onLoadImage);
   useEffect(() => {
@@ -86,7 +86,7 @@ function Part({
         ...contentExtensions.filter(({ name }) => name !== "image"),
         ImageBlock.configure({
           load: (src) => load.current?.(src) ?? Promise.resolve(src),
-          hidesWeb: hidesWebImages,
+          hidesWeb: !allowsWebImages,
         }),
         Changes.configure({ changes, says }),
       ],
@@ -127,7 +127,7 @@ export function DocumentDiff({
   after,
   isFolded = true,
   onLoadImage,
-  hidesWebImages,
+  allowsWebImages = true,
   className,
   ...props
 }: DocumentDiffProps) {
@@ -166,7 +166,7 @@ export function DocumentDiff({
             key={i}
             part={part}
             onLoadImage={onLoadImage}
-            hidesWebImages={hidesWebImages}
+            allowsWebImages={allowsWebImages}
           />
         ),
       )}

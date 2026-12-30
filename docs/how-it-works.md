@@ -59,3 +59,4 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Blocks that are alike are compared word by word,** the others count as replaced. A table with other columns is replaced as a whole.
 - **`Chat` follows new messages only when you're at the end.** Sending goes to the end again.
 - **`ChatStep` covers what an agent thinks, does and asks.** With `onApprove` it waits, and is open so people see what they say yes to.
+- **`reviewChanges` compares three pages:** the one a suggestion started from, the suggestion, and the page as it is now. Lists, tables, callouts and toggles are compared inside, so ticking one task doesn't get in the way of another. A paragraph changed on both sides is marked, never mixed.

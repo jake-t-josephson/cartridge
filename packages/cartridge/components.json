@@ -8905,10 +8905,11 @@
         "description": "Turns an address from `onAddImage` into one the browser can open, for private images"
       },
       {
-        "name": "hidesWebImages",
+        "name": "allowsWebImages",
         "type": "boolean",
         "isRequired": false,
-        "description": "Shows the address of an image from the web instead of loading it. Use it for text from an\nagent: loading an image tells its owner that someone looked."
+        "description": "Loads images from the web. Without it their address shows instead. Turn it off for text from\nan agent: loading an image tells its owner that someone looked.",
+        "default": "true"
       }
     ]
   },

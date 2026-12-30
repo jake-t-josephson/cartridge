@@ -9,7 +9,7 @@ export interface SuggestedChange {
   /** That part with the change in it. Without blocks when something is removed. */
   after: EditorValue;
   /** The heading it falls under */
-  heading?: string;
+  section?: string;
   /** Whether the page itself changed there too, so using it undoes that */
   isConflict: boolean;
 }
@@ -122,8 +122,8 @@ export function reviewChanges(
   before: EditorValue | null | undefined,
   after: EditorValue | null | undefined,
 ): PageReview {
-  const groups: (Part & { id?: number; heading?: string })[] = [];
-  let heading: string | undefined;
+  const groups: (Part & { id?: number; section?: string })[] = [];
+  let section: string | undefined;
   let count = 0;
   for (const part of partsOf(blocksOf(before), blocksOf(after), blocksOf(now))) {
     const last = groups.at(-1);
@@ -138,16 +138,16 @@ export function reviewChanges(
         ours: [...part.ours],
         theirs: [...part.theirs],
         id: count++,
-        heading,
+        section,
       });
     const title = part.ours.filter(({ type }) => type === "heading").at(-1);
-    if (title) heading = textIn(title) || undefined;
+    if (title) section = textIn(title) || undefined;
   }
   return {
-    changes: groups.flatMap(({ id, ours, theirs, heading, isConflict }) =>
+    changes: groups.flatMap(({ id, ours, theirs, section, isConflict }) =>
       id === undefined
         ? []
-        : [{ id, before: page(ours), after: page(theirs), heading, isConflict }],
+        : [{ id, before: page(ours), after: page(theirs), section, isConflict }],
     ),
     apply: (ids) => {
       const used = ids && new Set(ids);

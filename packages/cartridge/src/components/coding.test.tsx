@@ -102,6 +102,19 @@ describe("DocumentDiff", () => {
     await userEvent.click(screen.getByRole("button", { name: "3 unchanged" }));
     expect(container.textContent).toContain("Trip");
   });
+  it("shows the address of an image from the web when it can't load it", () => {
+    const image = fromMarkdown("![Map](https://example.com/map.png)");
+    const { container } = render(
+      <DocumentDiff
+        aria-label="What changed"
+        before={null}
+        after={image}
+        allowsWebImages={false}
+      />,
+    );
+    expect(container.querySelector("img")?.getAttribute("src")).toBeNull();
+    expect(screen.getByText("https://example.com/map.png")).toBeTruthy();
+  });
 });
 
 describe("Markdown", () => {

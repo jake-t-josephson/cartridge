@@ -20,7 +20,7 @@ describe("reviewChanges", () => {
       PAGE,
       PAGE.replace("Friday", "Saturday").replace("a map.", "a paper map.\n\n> Water!"),
     );
-    expect(changes.map(({ heading, after }) => [heading, words(after)])).toEqual([
+    expect(changes.map(({ section, after }) => [section, words(after)])).toEqual([
       ["Trip", "Leave on Saturday."],
       ["Packing", "Bring a paper map."],
       ["Packing", "> Water!"],
