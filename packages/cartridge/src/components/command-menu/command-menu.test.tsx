@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -27,4 +28,29 @@ it("picks with the arrows while typing, then closes", async () => {
   await userEvent.keyboard("{ArrowDown}{Enter}");
   expect(onAction.mock.calls[0]![0]).toBe("inbox");
   expect(onOpenChange).toHaveBeenCalledWith(false);
+});
+
+it("picks the first match with Enter, also when typing leaves the list as it was", async () => {
+  const onAction = vi.fn();
+  function Tags() {
+    const [search, setSearch] = useState("");
+    return (
+      <CommandMenu
+        aria-label="Tags"
+        isOpen
+        onOpenChange={() => {}}
+        search={search}
+        onSearchChange={setSearch}
+        onAction={onAction}
+      >
+        <MenuItem id="gear">Gear</MenuItem>
+      </CommandMenu>
+    );
+  }
+  render(<Tags />);
+  await userEvent.keyboard("{Enter}");
+  expect(onAction).not.toHaveBeenCalled();
+  await userEvent.keyboard("gear{Enter}");
+  expect(onAction).toHaveBeenCalledOnce();
+  expect(onAction.mock.calls[0]![0]).toBe("gear");
 });

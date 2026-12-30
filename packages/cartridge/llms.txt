@@ -902,7 +902,7 @@ Something at the end of a row that lines up with the rows above and below, such 
 Keep it in rows without a value too: an empty `Badge` in it shows when people point at the
 row or reach it with the keyboard. Rows on a phone are too narrow for more than one.
 
-- `width?`: `"sm" | "md" | "lg"`, default `md` — The same for this place in every row: `sm` fits a short word, `md` a date, `lg` a name
+- `width?`: `"sm" | "md" | "lg" | "fit"`, default `md` — The same for this place in every row: `sm` fits a short word, `md` a date, `lg` a name. `fit` is as wide as what's in it, for the first of them.
 
 ```tsx
 <GridList aria-label="Tasks" isDivided size="sm">

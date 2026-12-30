@@ -2843,9 +2843,9 @@
     "props": [
       {
         "name": "width",
-        "type": "\"sm\" | \"md\" | \"lg\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"fit\"",
         "isRequired": false,
-        "description": "The same for this place in every row: `sm` fits a short word, `md` a date, `lg` a name",
+        "description": "The same for this place in every row: `sm` fits a short word, `md` a date, `lg` a name. `fit` is as wide as what's in it, for the first of them.",
         "default": "md"
       }
     ]

@@ -93,6 +93,10 @@
     inline-size: 84px;
   }
 
+  .ct-grid-list__cell[data-width="fit"] {
+    inline-size: auto;
+  }
+
   .ct-grid-list__cell[data-width="lg"] {
     inline-size: 148px;
   }

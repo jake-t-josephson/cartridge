@@ -11,6 +11,7 @@ import { useContext, type Ref } from "react";
 import { Search } from "lucide-react";
 import { StringsContext } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
+import { pressFirstMatch } from "../../utils/press-first-match";
 import { Dialog } from "../dialog/dialog";
 
 export interface CommandMenuProps<T extends object> extends Pick<
@@ -70,7 +71,11 @@ export function CommandMenu<T extends object>({
       <Autocomplete inputValue={search} onInputChange={onSearchChange}>
         <SearchField aria-label={label} autoFocus className="ct-command-menu__search">
           <Search size={18} aria-hidden="true" />
-          <Input className="ct-command-menu__input" placeholder={placeholder} />
+          <Input
+            className="ct-command-menu__input"
+            placeholder={placeholder}
+            onKeyDownCapture={pressFirstMatch}
+          />
         </SearchField>
         <Menu
           aria-label={label}

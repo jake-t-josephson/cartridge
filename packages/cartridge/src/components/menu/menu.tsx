@@ -29,6 +29,7 @@ import {
 import { Check, ChevronRight, Plus } from "lucide-react";
 import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
+import { pressFirstMatch } from "../../utils/press-first-match";
 import { useIsPhone } from "../../utils/use-is-phone";
 import type { ActionTone, Placement } from "../../vocabulary";
 import { Dialog, type DialogProps, InDialogContext } from "../dialog/dialog";
@@ -94,7 +95,11 @@ function MenuSearch({
         }}
       >
         <SearchField aria-label={label} autoFocus={!isTouch} className="ct-menu__search">
-          <Input className="ct-menu__search-input" placeholder={`${label}…`} />
+          <Input
+            className="ct-menu__search-input"
+            placeholder={`${label}…`}
+            onKeyDownCapture={pressFirstMatch}
+          />
         </SearchField>
         {children}
       </Autocomplete>

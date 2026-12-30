@@ -201,8 +201,8 @@ export function GridListItem({
 }
 
 export interface GridListCellProps extends ComponentProps<"div"> {
-  /** The same for this place in every row: `sm` fits a short word, `md` a date, `lg` a name */
-  width?: Size;
+  /** The same for this place in every row: `sm` fits a short word, `md` a date, `lg` a name. `fit` is as wide as what's in it, for the first of them. */
+  width?: Size | "fit";
 }
 
 /**
