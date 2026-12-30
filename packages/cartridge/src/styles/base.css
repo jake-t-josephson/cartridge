@@ -23,23 +23,23 @@
     }
   }
 
-  :where([data-cartridge], [data-theme]) {
+  :where([data-cartridge]) {
     color: var(--ct-fg);
     font-weight: var(--ct-weight-regular);
     font-family: var(--ct-font-body);
   }
 
-  :where([data-focus-visible]) {
+  :where([data-focus-visible], :focus-visible:not([data-rac])) {
     outline: var(--ct-focus-w) solid var(--ct-focus);
     outline-offset: var(--ct-focus-offset);
   }
 
-  :where(:focus:not([data-focus-visible])) {
+  :where(:focus:not(:focus-visible), [data-rac]:focus:not([data-focus-visible])) {
     outline: none;
   }
 
   @media (forced-colors: active) {
-    :where([data-focus-visible]) {
+    :where([data-focus-visible], :focus-visible:not([data-rac])) {
       outline-color: Highlight;
     }
   }

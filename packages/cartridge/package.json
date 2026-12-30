@@ -23,6 +23,7 @@
       "import": "./dist/canvas/index.mjs"
     },
     "./llms.txt": "./llms.txt",
+    "./llms-full.txt": "./llms-full.txt",
     "./components.json": "./components.json",
     "./examples/*": "./examples/*",
     "./guides/*": "./guides/*",
@@ -39,6 +40,7 @@
     "examples/*.tsx",
     "guides",
     "llms.txt",
+    "llms-full.txt",
     "components.json",
     "props.json"
   ],

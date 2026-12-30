@@ -285,6 +285,10 @@ import { ToastRegion, UIProvider } from "@longplay/cartridge";
 
 Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` packages. \`Editor\` comes from \`@longplay/cartridge/editor\` and needs the \`@tiptap/*\` packages. \`Canvas\` comes from \`@longplay/cartridge/canvas\` and needs \`@xyflow/react\` and \`html-to-image\`.
 
+## Before you use a component
+
+This file lists every component in one line. Read its props and examples first: \`npx cartridge docs Button Dialog\`, \`get_component\` on the MCP server, or its part of \`llms-full.txt\`. Never guess a prop. Afterwards run \`npx cartridge check <paths>\`.
+
 ## Words that mean the same everywhere
 
 - \`tone\` is what it means: neutral, info, success, warning, danger. Buttons only take neutral and danger.
@@ -313,7 +317,7 @@ Every component uses one of these, by what it does. Leave the first prop out and
 | Rows you pick, such as \`GridList\`, \`Table\`, \`Menu\`, \`TagGroup\` | \`selectedKeys\` | \`defaultSelectedKeys\` | \`onSelectionChange\` |
 | Open or shut, such as \`Dialog\`, \`Popover\`, \`MenuTrigger\` | \`isOpen\` | \`defaultOpen\` | \`onOpenChange\` |
 
-- One of a kind: \`Tabs\`, \`BarChart\` and \`DonutChart\` have one \`selectedKey\`. \`Checkbox\`, \`Radio\`, \`Switch\` and \`ToggleButton\` have \`isSelected\`. \`Disclosure\` has \`isExpanded\`.
+- One of a kind: \`Tabs\` and \`BarChart\` have one \`selectedKey\`. \`Checkbox\`, \`Radio\`, \`Switch\` and \`ToggleButton\` have \`isSelected\`. \`Disclosure\` has \`isExpanded\`.
 - \`selectionMode="multiple"\` picks several. \`value\` is then an array.
 - To open something from a button, put both in its trigger: \`DialogTrigger\` for \`Dialog\`, \`FormDialog\`, \`AlertDialog\` and \`Popover\`, \`MenuTrigger\` for \`Menu\`. To open it from anywhere else, use \`isOpen\`.
 
@@ -423,7 +427,22 @@ export const isListed = (p) =>
       (p.description && p.name === "children")
     : !p.isHtml && !NOISE.test(p.name);
 
+const TITLES = {
+  "@longplay/cartridge": "Components",
+  "@longplay/cartridge/charts": "Charts",
+  "@longplay/cartridge/editor": "Editor",
+  "@longplay/cartridge/canvas": "Canvas",
+};
+
 export function buildGuide(components) {
+  const index = ([from, title]) =>
+    `## ${title}\n\nImport from \`${from}\`.\n\n${components
+      .filter((c) => c.from === from)
+      .map(
+        (c) =>
+          `- \`${c.name}\`: ${c.description.replace(/\s+/g, " ").split(/(?<=\.)\s/)[0]}`,
+      )
+      .join("\n")}\n`;
   const section = (from, title) => {
     const list = components.filter((c) => c.from === from);
     const parts = list
@@ -459,7 +478,7 @@ export function buildGuide(components) {
       .filter((t) => t.from === from)
       .map((t) => t.text);
     if (shapes.length) parts.push(...shapes);
-    return `## ${title}\n\nImport from \`${from}\`.\n\n${parts.join("\n\n")}\n\n### Helpers\n\n${helpers.join("\n")}\n`;
+    return `## ${title}\n\nImport from \`${from}\`.\n\n${parts.join("\n\n")}\n\n${helpers.length ? `### Helpers\n\n${helpers.join("\n")}\n` : ""}`;
   };
   const json = components.map(({ isComponent, props, ...c }) => ({
     ...c,
@@ -486,7 +505,10 @@ export function buildGuide(components) {
   };
   return {
     "props.json": `${JSON.stringify(accepted)}\n`,
-    "llms.txt": `${RULES}\n${section("@longplay/cartridge", "Components")}\n${section("@longplay/cartridge/charts", "Charts")}`,
+    "llms.txt": `${RULES}\n${Object.entries(TITLES).map(index).join("\n")}`,
+    "llms-full.txt": `${RULES}\n${Object.entries(TITLES)
+      .map(([from, title]) => section(from, title))
+      .join("\n")}`,
     "components.json": `${JSON.stringify(json, null, 2)}\n`,
   };
 }

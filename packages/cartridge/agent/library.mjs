@@ -3,7 +3,7 @@ import { readExamples, readGuides } from "./examples.mjs";
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
 
-export const guide = read("llms.txt");
+export const guide = read("llms-full.txt");
 export const components = JSON.parse(read("components.json"));
 const accepted = JSON.parse(read("props.json"));
 
@@ -14,7 +14,9 @@ const sections = new Map(
     .slice(1)
     .map((s) => [s.slice(0, s.indexOf("\n")), `## ${s.trim()}`]),
 );
-const rules = [...sections.keys()].filter((t) => t !== "Components" && t !== "Charts");
+const rules = [...sections.keys()].filter(
+  (t) => !["Components", "Charts", "Editor", "Canvas"].includes(t),
+);
 const guides = new Map(readGuides().map(({ title, text }) => [title, text.trim()]));
 const examples = readExamples();
 export const topics = [...new Set([...rules, ...guides.keys()])];
@@ -98,7 +100,7 @@ export function closest(word, options) {
 }
 
 export function listComponents() {
-  return ["@longplay/cartridge", "@longplay/cartridge/charts"]
+  return [...new Set(components.map((c) => c.from))]
     .map((from) => {
       const rows = components
         .filter((c) => c.from === from)

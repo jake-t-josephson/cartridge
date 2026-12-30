@@ -269,17 +269,23 @@
 
 /* ── Theme forcing ────────────────────────────────────────────────────────── */
 
-[data-theme="light"] {
+[data-theme="system"] {
+  color-scheme: light dark;
+}
+[data-theme="light"],
+:root:has([data-ct-root][data-theme="light"]) {
   color-scheme: light;
 }
-[data-theme="dark"] {
+[data-theme="dark"],
+:root:has([data-ct-root][data-theme="dark"]) {
   color-scheme: dark;
 }
 
 /* ── Reduced motion ───────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  [data-cartridge] {
     --ct-dur-fast: 0ms;
     --ct-dur-base: 0ms;
   }

@@ -101,6 +101,53 @@ describe("check_code", () => {
       check('import { Drawer } from "@longplay/cartridge";\nconst a = <Drawer />;'),
     ).toEqual([expect.stringContaining("Cartridge has no Drawer")]);
   });
+  it("reads code, not comments, strings or words that look like code", () => {
+    const clean = [
+      "// <button>old</button>\nconst a = <Text>Hi</Text>;",
+      "/* <Button disabled /> */ const a = <Stack>{/* don't <div> */}<Text>Don't</Text></Stack>;",
+      'const a = "<button>"; const b = `<div>${"<p>"}</div>`;',
+      "const r = /<div>['\"]/; const a = <Text>It's <Text isInline>4</Text></Text>;",
+      "const wrap = <T,>(x: T) => x; const b = <T extends object>(x: T) => x;",
+      'const a = <Text>{list.map((x) => `${x} "`)}</Text>;',
+    ];
+    expect(clean.flatMap(check)).toEqual([]);
+  });
+  it("reads tags inside props, templates, generics and after words with an apostrophe", () => {
+    expect(
+      check(
+        "<Card title={<b>Don't</b>} actions={<Button disabled>Go</Button>}>Hi</Card>",
+      ),
+    ).toEqual([expect.stringContaining("isDisabled")]);
+    expect(
+      check("<Stack><Text>Don't</Text><Button disabled>Go</Button></Stack>"),
+    ).toEqual([expect.stringContaining("isDisabled")]);
+    expect(check("const a = `${<Button disabled>Go</Button>}`;")).toHaveLength(1);
+    expect(
+      check('<Select<Fruit> label="Fruit" disabled items={rows}>{row}</Select>'),
+    ).toEqual([expect.stringContaining("isDisabled")]);
+    expect(check("<Button // main\n  disabled>Go</Button>")).toEqual([
+      "2: Button has no disabled. Use isDisabled.",
+    ]);
+  });
+  it("says to put the words inside", () => {
+    expect(check('<Switch label="Dark" />')).toEqual([
+      "1: Switch has no label. Put the words inside it.",
+    ]);
+  });
+  it("follows import * as", () => {
+    expect(
+      check(
+        'import * as C from "@longplay/cartridge";\nconst a = <C.Button disabled>Go</C.Button>;\nconst b = <C.Drawer />;',
+      ),
+    ).toEqual([
+      "2: Button has no disabled. Use isDisabled.",
+      "3: Cartridge has no Drawer.",
+    ]);
+  });
+  it("always ends, also on half a file", () => {
+    const code = `import { Card } from "@longplay/cartridge"; const a = <Card title={\`a\`}>It's {b ? <Text size="sm">x</Text> : "y"}</Card>;`;
+    for (let end = 0; end < code.length; end++) check(code.slice(0, end));
+  });
   it("leaves other libraries, generics and comparisons alone", () => {
     expect(
       check(
@@ -109,6 +156,56 @@ describe("check_code", () => {
     ).toEqual([]);
     expect(
       check("const [a] = useState<Button | null>(null); if (a <b && c > d) go();"),
+    ).toEqual([]);
+  });
+});
+
+describe("the guide", () => {
+  const rules = (guide.readGuide("llms.txt") as string).split("\n## Components")[0]!;
+  it("only names props that exist", () => {
+    const named = [...rules.matchAll(/`([A-Z]\w+) ([^`<]+)`/g)].flatMap((m) =>
+      m[2]!
+        .replace(/"[^"]*"|\{[^}]*\}/g, "")
+        .split(/[\s=]+/)
+        .filter((word) => /^[a-z]\w*$/.test(word))
+        .map((prop) => [m[1]!, prop] as const),
+    );
+    expect(named.length).toBeGreaterThan(10);
+    expect(named.filter(([name, prop]) => !library.accepts(name, prop))).toEqual([]);
+  });
+  it("only names components that exist, with the props its tables promise", () => {
+    const names = [...rules.matchAll(/`([A-Z][a-z]\w+)`/g)].map((m) => m[1]!);
+    const types = ["Key", "Selection", "SortDescriptor", "DateValue", "Set", "NaN"];
+    expect(names.filter((n) => !library.isComponent(n) && !types.includes(n))).toEqual(
+      [],
+    );
+    for (const line of rules.split("\n").filter((l) => /^\| .*such as/.test(l))) {
+      const [what, ...props] = line.slice(2, -2).split(" | ");
+      for (const [, name] of what!.matchAll(/`(\w+)`/g))
+        for (const prop of props)
+          expect(library.accepts(name, prop.replaceAll("`", "")), `${name} ${prop}`).toBe(
+            true,
+          );
+    }
+    const [, one] = /One of a kind: ([^.]*) have one `selectedKey`/.exec(rules)!;
+    for (const [, name] of one!.matchAll(/`(\w+)`/g))
+      expect(library.accepts(name, "selectedKey"), name).toBe(true);
+  });
+  it("lists every component in a file short enough to read first", () => {
+    const text = guide.readGuide("llms.txt") as string;
+    const all = library.components as { name: string }[];
+    expect(all.filter((c) => !text.includes(`- \`${c.name}\`:`))).toEqual([]);
+    expect(text.length).toBeLessThan(30_000);
+    const list = library.listComponents() as string;
+    expect(all.filter((c) => !list.includes(`- ${c.name}:`))).toEqual([]);
+  });
+  it("has the props of every component, also the editor and the canvas", () => {
+    const all = library.components as { name: string; props: object[] }[];
+    expect(
+      all
+        .filter((c) => c.props.length > 0)
+        .filter((c) => !(library.getComponent(c.name) as string).includes("```tsx"))
+        .map((c) => c.name),
     ).toEqual([]);
   });
 });

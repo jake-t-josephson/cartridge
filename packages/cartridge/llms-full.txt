@@ -1,0 +1,3192 @@
+# Cartridge
+
+> React components for Longplay apps, built on React Aria Components with plain CSS. Keyboard, focus and screen reader support is included.
+
+## Set up
+
+```tsx
+import "@longplay/cartridge/fonts.css";
+import "@longplay/cartridge/tokens.css";
+import "@longplay/cartridge/styles.css";
+import { ToastRegion, UIProvider } from "@longplay/cartridge";
+
+<UIProvider theme="system"><App /><ToastRegion /></UIProvider>
+```
+
+Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packages. `Editor` comes from `@longplay/cartridge/editor` and needs the `@tiptap/*` packages. `Canvas` comes from `@longplay/cartridge/canvas` and needs `@xyflow/react` and `html-to-image`.
+
+## Before you use a component
+
+This file lists every component in one line. Read its props and examples first: `npx cartridge docs Button Dialog`, `get_component` on the MCP server, or its part of `llms-full.txt`. Never guess a prop. Afterwards run `npx cartridge check <paths>`.
+
+## Words that mean the same everywhere
+
+- `tone` is what it means: neutral, info, success, warning, danger. Buttons only take neutral and danger.
+- `variant` is how strong it looks: solid, outline, ghost, link. Buttons default to solid. Never use it for meaning.
+- `size` is sm, md or lg. Defaults to md. `Badge` has no lg; `Text` and `Avatar` also have xs and xl.
+- `gap` is the space between things: none, xs, sm, md, lg or xl.
+- `title`, `description` and `actions` are the heading of a `Page`, `Section`, `Card` or `EmptyState`. `detail` is a short value on the right of a title.
+- `placement` is where it appears: top, bottom, left or right. Things that open beside a button also take `start` or `end`, as in `bottom end`.
+- On/off options start with `is`, `show` or `allows`: `isDisabled`, `showArrow`.
+- Pressing is `onPress`, not onClick. `onChange` gives you the value, not an event.
+- `label` is always visible. A name only for screen readers is `aria-label`, on charts and calendars too.
+- Fields take `label`, `description`, `errorMessage` and `isInvalid`.
+- Things in a list have the same parts everywhere: `title` or `label`, `detail`, `description` and `picture`. Never name, text or icon.
+- A button inside a component is named by `…Label` and runs `on…`: `confirmLabel` with `onConfirm`, `actionLabel` with `onAction`. `onCreate` makes something new. `format…` turns a value into words.
+- Lists take children, or `items` with a function: `<Select items={rows}>{(row) => <ListBoxItem>{row.name}</ListBoxItem>}</Select>`. Each item needs an `id`.
+- A thick bottom edge means you can press it. Fields look sunk, and boxes such as `Card` have a thin border. Don't add an edge to anything else.
+- Icons are children. There is no icon prop and no `as` prop.
+
+## Three ways to hold something
+
+Every component uses one of these, by what it does. Leave the first prop out and use the `default…` one when nothing else needs to know.
+
+| It is | Hold it with | Start it with | Hear about it with |
+|---|---|---|---|
+| Filled in or chosen, such as `TextField`, `Select`, `ToggleGroup`, `Pagination` | `value` | `defaultValue` | `onChange` |
+| Rows you pick, such as `GridList`, `Table`, `Menu`, `TagGroup` | `selectedKeys` | `defaultSelectedKeys` | `onSelectionChange` |
+| Open or shut, such as `Dialog`, `Popover`, `MenuTrigger` | `isOpen` | `defaultOpen` | `onOpenChange` |
+
+- One of a kind: `Tabs` and `BarChart` have one `selectedKey`. `Checkbox`, `Radio`, `Switch` and `ToggleButton` have `isSelected`. `Disclosure` has `isExpanded`.
+- `selectionMode="multiple"` picks several. `value` is then an array.
+- To open something from a button, put both in its trigger: `DialogTrigger` for `Dialog`, `FormDialog`, `AlertDialog` and `Popover`, `MenuTrigger` for `Menu`. To open it from anywhere else, use `isOpen`.
+
+## Long lists
+
+- `isVirtualized` on `GridList`, `ListBox`, `Table` and `Tree` draws only the rows in view. Use it above a few hundred rows.
+- `onLoadMore` gets the next rows as people near the end. Set `isPending` while they load, and leave `onLoadMore` out when there are no more. They go where `items` goes: on the list, or on `TableBody`.
+- When rows show something besides their own item, name it in `dependencies`, or they keep the old one.
+
+## Values you get back
+
+Import these types from `react-aria-components`: `Key`, `Selection`, `SortDescriptor`, `DateValue`.
+
+- `onSelectionChange` gives a `Selection`: the word `"all"` or a `Set` of ids. Handle both. Charts and `Tabs` give one key.
+- `Select`, `ComboBox` and `ToggleGroup` give the chosen `id` or null, and an array of them with `selectionMode="multiple"`. `DatePicker` gives a `DateValue` or null, and `TimeField` a time or null. An empty `NumberField` gives `NaN`.
+- With `items`, each item's own `id` is used, so you don't repeat it on the row.
+
+## Forms
+
+Use a plain `<form onSubmit>` with a `Button type="submit"`. Give fields a `name` and `isRequired`, and the browser checks them and shows the message. To check yourself, set `isInvalid` and `errorMessage`. A `Dialog` forgets what was typed when it closes, unless you keep the state outside it. More in `guides/forms.md`.
+
+## Layout
+
+You shouldn't need CSS or utility classes to build a page. Nest these:
+
+```tsx
+<AppShell sidebar={<Sidebar title="Loot">…</Sidebar>}>
+  <Page title="Investments" actions={<Button>Add</Button>}>
+    <Card><Grid columns={3}><Stat label="Total" value="$8,210" />…</Grid></Card>
+    <Grid columns="main-side">
+      <Card title="Mix"><Stack gap="sm">…</Stack></Card>
+      <Card title="Accounts" isPadded={false}><GridList isDivided aria-label="Accounts">…</GridList></Card>
+    </Grid>
+  </Page>
+</AppShell>
+```
+
+- `Page` spaces its children. `Stack` spaces things in a row or column, `Grid` in columns.
+- Put a `GridList` straight inside `Card isPadded={false}` or `Disclosure isPadded={false}`, and its rows reach the edges.
+- Mark amounts `isSensitive` on `Text`, `Stat`, `Meter`, `NumberField` and the charts, and `UIProvider isPrivate` blurs them all.
+
+## Tokens
+
+- Colour: `--ct-bg`, `--ct-surface`, `--ct-raised`, `--ct-field`, `--ct-fg`, `--ct-fg-muted`, `--ct-outline`, `--ct-rule`, `--ct-box`, `--ct-primary`, `--ct-on-primary`, `--ct-danger`, `--ct-danger-text`, `--ct-accent`, `--ct-success`, `--ct-link`, `--ct-delta-good`, `--ct-delta-bad`, `--ct-outline-w`
+- Space: `--ct-space-1`, `--ct-space-2`, `--ct-space-3`, `--ct-space-4`, `--ct-space-5`, `--ct-space-6`, `--ct-space-7`, `--ct-space-8`
+- Text: `--ct-font-body`, `--ct-font-display`, `--ct-font-mono`, `--ct-text-2xs`, `--ct-text-xs`, `--ct-text-sm`, `--ct-text-md`, `--ct-text-lg`, `--ct-text-xl`, `--ct-text-2xl`, `--ct-text-3xl`, `--ct-weight-regular`, `--ct-weight-strong`, `--ct-weight-heavy`, `--ct-weight-display`, `--ct-label-tracking`
+- Shape: `--ct-radius-sm`, `--ct-radius-md`, `--ct-radius-lg`, `--ct-radius-item`, `--ct-radius-menu`, `--ct-radius-card`, `--ct-radius-dialog`, `--ct-radius-check`, `--ct-radius-pill`, `--ct-shadow`
+- Charts: `--ct-chart-1`, `--ct-chart-2`, `--ct-chart-3`, `--ct-chart-4`, `--ct-chart-5`, `--ct-chart-6`, `--ct-chart-7`, `--ct-chart-8`
+
+## Rules
+
+- No `className`, `style`, CSS files or hex colours in an app. The checker reports them. Tokens are for a drawing or a component that Cartridge doesn't have.
+- Everything without visible text needs `aria-label`.
+- Never let colour alone carry the meaning: say it in words too.
+- Don't build a dialog, menu, tooltip or field by hand. If something is missing, say so.
+
+## Whole pages
+
+Start from the one closest to what you need. They are in `examples`, and `get_example` or `npx cartridge example <name>` prints one.
+
+- `agent-chat`: A conversation with an agent: its answer appears as it's written, and it asks before it changes a page.
+- `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
+- `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
+- `long-list`: A long list by day: search it, load more while scrolling, pick several and undo.
+- `review`: A change waiting for a yes: what's different in a page, and in the files that go with it.
+- `settings`: A form that is saved with a button, beside a setting that applies at once.
+- `side-panel`: Tasks to filter and add, with the picked one open beside the list.
+- `table`: A table to sort and page through, with a menu on each row and a question before removing.
+
+Changing colours, letters or shape for a whole app is in `guides/theming.md`.
+
+## Which one
+
+| You want | Use |
+|---|---|
+| The frame of an app / a page with its title and actions | `AppShell` with `Sidebar` / `Page` |
+| Things in a row or column / in equal columns | `Stack` / `Grid` |
+| A titled part of a page: in a box / without one | `Card title` / `Section` |
+| Words / one headline number / facts about one thing | `Text` / `Stat` / `DescriptionList` |
+| Many things: with columns / as rows / as plain choices | `Table` / `GridList` / `ListBox` |
+| A list beside what you pick from it | `Grid columns="side-main"` with `GridList selectionMode="single" selectionBehavior="replace"` |
+| Pick several rows, then act on them | `GridList allowsHoldToSelect` with `ActionBar` |
+| Nothing to show yet, or no search results | `EmptyState` |
+| Search and filters that stay visible (sticky) while scrolling | `Page toolbar` |
+| An edit form / money or another number / a date / a time of day | `FormDialog` / `NumberField` / `DatePicker` / `TimeField` |
+| Several from a long list, in a form / with search | `Select selectionMode="multiple"` / `ComboBox selectionMode="multiple"` |
+| Hundreds of rows / rows that arrive in parts | `isVirtualized` / `onLoadMore` on the list |
+| Hide amounts, for privacy | `UIProvider isPrivate`, with `isSensitive` on the amounts |
+| Do something / go somewhere | `Button` / `Button href`, or `Link` in a sentence |
+| The links of an app: along the top / down the side | `NavigationMenu` / `NavigationMenu orientation="vertical"` |
+| A panel from the side | `Dialog placement="right"` |
+| Ask before something destructive / let people take it back instead | `AlertDialog tone="danger"` in a `DialogTrigger` / `toastQueue.add` with `actionLabel="Undo"` |
+| A small panel by a button | `DialogTrigger` with `Popover` |
+| A list of actions / the same on right-click / from the bottom of a phone | `MenuTrigger` with `Menu` / `ContextMenu` / `MenuDrawer` |
+| Buttons that each act / buttons where one stays on | `ButtonGroup` / `ToggleGroup`. Set `size` on the group |
+| Several of a few, in a form / as a filter | `CheckboxGroup` / `TagGroup selectionMode="multiple"` |
+| One of a few / one of many / search many | `RadioGroup` / `Select` / `ComboBox` |
+| Applies at once / applies on save | `Switch` / `Checkbox` |
+| Pick a colour from a set / show the one picked | `ColorSwatchPicker` / `ColorSwatch` |
+| A status / a message on the page / a passing message | `Badge` / `Alert` / `toastQueue` |
+| A level / work in progress | `Meter` / `ProgressBar` |
+| A calendar of events by hour / of whole weeks / as a list by day | `Schedule` / `ScheduleMonth` / `ScheduleList` |
+| One item opened beside its list | `SidePanel` |
+| Projects from one day to another, side by side | `Timeline` |
+| Code to read or copy / what changed in code or plain text / in several files | `CodeBlock` / `Diff` / `DiffList` |
+| What changed in a page made with `Editor` | `DocumentDiff` |
+| Text someone or an agent wrote in Markdown / letting people write it | `Markdown` / `Editor` |
+| An email, or other HTML from someone you don't know | `HtmlContent`, with `hasWebImages` to offer its pictures |
+| A conversation with an agent or a person | `Chat` with `ChatMessage` and `ChatInput` |
+| What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
+| Swipe between weeks, months or pages on a phone | `SwipeView` |
+| Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
+
+## Components
+
+Import from `@longplay/cartridge`.
+
+### UIProvider
+
+Sets theme, density, cartridge and language for everything inside it. Render it once,
+at the root. To change something later, such as `isPrivate`, keep it in state there. One
+inside another is fine and only changes what you set. Pass `navigate` and `useHref` together to use your router for links.
+
+- `locale?`: `string` — For dates and numbers, such as "en-US"
+- `navigate?`: `(path: string, options?: unknown) => void` — Your router's navigate function
+- `useHref?`: `(href: string) => string` — Your router's function that turns an address into a link
+- `theme?`: `"light" | "dark" | "system"` — `system` follows the device. Without it, the one around it, or the device
+- `density?`: `"compact" | "default" | "touch"` — `touch` makes controls bigger, `compact` smaller, and `default` bigger only for fingers
+- `cartridge?`: `"classic" | "modern" | "handheld"` — The style, `classic` to start with: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen
+- `isColorBlindSafe?`: `boolean` — Swaps green and red for blue-green and orange, which are easier to tell apart
+- `isPrivate?`: `boolean` — Privacy mode: hides amounts by blurring everything marked `isSensitive`
+- `strings?`: `Partial<CartridgeStrings>` — The words Cartridge adds by itself, such as `spinnerLabel` and `closeLabel`, in your own
+
+```tsx
+<UIProvider theme="dark" density="compact" cartridge="modern">
+  <Button>Save</Button>
+</UIProvider>
+```
+
+### ActionBar
+
+Floats at the bottom with what you can do to the picked rows of a `GridList` or `Table`.
+On a phone it takes the place of the `AppShell`'s bottom bar while something is picked.
+Render one at a time.
+
+- `selectedCount`: `number` — How many are picked. The bar is gone at 0.
+- `detail?`: `ReactNode` — Under the count, such as their total
+- `onClear`: `() => void` — The ✕ and Escape
+- `children`: `ReactNode` — Up to three `Button`s. Put the rest in a `Menu`.
+
+```tsx
+<ActionBar selectedCount={3} detail="$77.64" onClear={() => {}}>
+  <Button>Review</Button>
+  <MenuTrigger>
+    <Button>More</Button>
+    <Menu><MenuItem id="all">Select all</MenuItem></Menu>
+  </MenuTrigger>
+</ActionBar>
+```
+
+### Alert
+
+A message that stays on the page, next to what it is about. For a confirmation that
+goes away by itself, use `toastQueue`; to ask a question, use `AlertDialog`.
+
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `info` — `warning` and `danger` interrupt screen readers; the others wait their turn
+- `title?`: `ReactNode` — The message in a few words. The children say more.
+- `onDismiss?`: `() => void` — Shows a close button. You remove the alert.
+
+```tsx
+<Alert tone="danger" title="Sync failed">Your bank needs you to sign in again.</Alert>
+```
+
+### AlertDialog
+
+Asks before doing one thing that matters. It runs `onConfirm` once, waits for it,
+and closes only if it worked. Open it like a `Dialog`: in a `DialogTrigger`, or with
+`isOpen`. For forms or anything longer, use `Dialog`.
+
+- `title`: `ReactNode` — The question, such as "Delete this account?"
+- `description?`: `ReactNode` — What will happen, and whether it can be undone
+- `confirmLabel?`: `string`, default `Confirm` — Name the action, such as "Delete"
+- `cancelLabel?`: `string`, default `Cancel` — Names the button that closes it without doing anything
+- `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` when the action destroys something
+- `onConfirm?`: `() => void | Promise<void>` — Return a promise to show progress. If it rejects, the dialog stays open and says so.
+- `onCancel?`: `() => void` — Runs when it closes without the action: Cancel or Escape
+
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
+
+```tsx
+<DialogTrigger>
+  <Button variant="outline" tone="danger">Delete</Button>
+  <AlertDialog
+    title="Delete this budget?"
+    description="This can't be undone."
+    confirmLabel="Delete"
+    tone="danger"
+    onConfirm={async () => { await Promise.resolve(); }}
+  />
+</DialogTrigger>
+```
+
+### AppShell
+
+The frame around every page of an app: a sidebar, bars, and a panel that scrolls. Render
+it once, around your router. On a phone only the page, `topBar` and `bottomBar` show.
+
+- `sidebar?`: `ReactNode` — A `Sidebar`
+- `topBar?`: `ReactNode` — The bar above the page, such as open pages. On a phone, a `TitleBar`.
+- `header?`: `ReactNode` — The bar on top of the page, such as `Breadcrumbs`. It names the page and shows the `actions` of the `Page` inside, which leaves its own title out.
+- `footer?`: `ReactNode` — The bar below the page
+- `bottomBar?`: `ReactNode` — Links in a bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then one with `onPress` that opens the rest in a `Dialog` from the bottom. Put the page in a `SwipeView` to swipe between those in the bar. Anything else in here, such as a player, floats above the links.
+- `children`: `ReactNode` — The page. Only this part scrolls.
+
+```tsx
+<AppShell
+  sidebar={<Sidebar title="Loot"><Text>Links</Text></Sidebar>}
+  header={<Text>Dashboard</Text>}
+  bottomBar={
+    <NavigationMenu aria-label="Main pages">
+      <NavigationMenuItem href="/henge" aria-current="page">Dashboard</NavigationMenuItem>
+      <NavigationMenuItem href="/henge/transactions">Transactions</NavigationMenuItem>
+    </NavigationMenu>
+  }
+>
+  <Page title="Dashboard">Content</Page>
+</AppShell>
+```
+
+### Sidebar
+
+The side of an `AppShell`: a logo, the links, and a footer. The links scroll.
+
+- `title?`: `ReactNode` — The app's name. Hidden when collapsed.
+- `logo?`: `ReactNode` — An `img`, beside the title
+- `footer?`: `ReactNode` — At the bottom, such as who is signed in
+- `isCollapsed?`: `boolean` — Icons only. Give each link an `aria-label` and a `Tooltip`.
+- `children`: `ReactNode` — `NavigationMenu orientation="vertical"`
+
+```tsx
+<Sidebar title="Loot">
+  <NavigationMenu orientation="vertical">
+    <NavigationMenuItem href="/henge" aria-current="page">Dashboard</NavigationMenuItem>
+    <NavigationMenuItem href="/henge/transactions">Transactions</NavigationMenuItem>
+  </NavigationMenu>
+</Sidebar>
+```
+
+### TitleBar
+
+The top bar on a phone, in place of `Breadcrumbs`: the page's title, and a way back up.
+Pass it to the `topBar` of an `AppShell`.
+
+- `title`: `ReactNode` — The page people are on, or the app's name on its home page. It is the page's heading: on a phone `Page` hides its own `title` under it.
+- `logo?`: `ReactNode` — An `img` beside the title, or a `Button` holding one, such as to switch apps. For main pages.
+- `backHref?`: `string` — The page one level up. Leave out on a main page.
+- `backLabel?`: `ReactNode`, default `Back` — The name of that page
+- `actions?`: `ReactNode` — One or two icon buttons, on the right
+
+```tsx
+<TitleBar title="Push" backHref="/vale/plans" backLabel="Plans" />
+
+<TitleBar title="Stamina" logo={<img src="/logo.svg" alt="" />} />
+```
+
+### Avatar
+
+A person or household as a picture, or initials when there is none.
+
+- `src?`: `string` — Address of the picture. Without one it shows `fallback`.
+- `alt?`: `string` — Who it is. Leave empty when the name is written beside it.
+- `fallback?`: `string` — Name to take initials from when there is no picture. Defaults to `alt`.
+- `size?`: `"xs" | "sm" | "md" | "lg" | "xl"`, default `md` — Also `xs` and `xl`, which only Avatar has
+
+```tsx
+<Avatar alt="Sam Lee" src="/avatars/sam.png" size="lg" />
+```
+
+### Badge
+
+A short status, such as "Overdue" or "3 new". With `isPressable` it opens a `Menu` to
+change the value it shows. For labels people pick or remove, use `Tag`; for a
+sentence, use `Alert`; for an action, use `Button`.
+
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — What the status means. Keep `success` for good news.
+- `size?`: `"sm" | "md"`, default `md` — `sm` fits in a line of small text
+- `isPressable?`: `boolean` — Makes it a button, for a value people change in place. Put it in a `MenuTrigger`.
+- `isEmpty?`: `boolean` — With `isPressable`, when nothing is filled in yet: quiet until you point at it, for tables and lists of facts. Say "None" or "–" in it.
+- `onPress?`: `ButtonProps["onPress"]` — With `isPressable`, when it does something other than open a menu
+
+```tsx
+<Badge tone="warning">Due soon</Badge>
+
+<MenuTrigger>
+  <Badge isPressable aria-label="Category: Food">Food</Badge>
+  <Menu searchLabel="Change category">
+    <MenuItem id="food">Food</MenuItem>
+    <MenuItem id="travel">Travel</MenuItem>
+  </Menu>
+</MenuTrigger>
+```
+
+### Breadcrumbs
+
+Where this page sits, from the top down. The last item is the current page.
+
+Also: `isDisabled`, `onAction: (key: Key) => void`, `items: Iterable<T>`, `dependencies: readonly any[]`
+
+```tsx
+<Breadcrumbs>
+  <BreadcrumbItem><Link href="/settings">Settings</Link></BreadcrumbItem>
+  <BreadcrumbItem>Categories</BreadcrumbItem>
+</Breadcrumbs>
+```
+
+### BreadcrumbItem
+
+One step in `Breadcrumbs`. Put a `Link` in all but the last.
+
+```tsx
+<Breadcrumbs>
+  <BreadcrumbItem><Link href="/settings">Settings</Link></BreadcrumbItem>
+  <BreadcrumbItem>Tags</BreadcrumbItem>
+</Breadcrumbs>
+```
+
+### Button
+
+Does something with `onPress`, or goes to a page with `href`. Icons go in the children;
+for an icon alone add `isIconOnly`. `isPending` shows a spinner and blocks presses.
+Inside a sentence use `Link`.
+
+- `variant?`: `"solid" | "outline" | "ghost" | "link"`, default `solid` — `solid` for the one main action, which stands up from the page, `outline` for the rest, which lie flat, `ghost` for quiet ones, `link` inside text
+- `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` when it destroys something. Works with every variant.
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `isGrowing?`: `boolean` — Fills the row it's in, as tall as its content, which starts at the left and can be a `Stack`. For a summary that opens the whole thing, such as what's playing.
+- `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
+- `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
+- `showTooltip?`: `boolean` — With `isIconOnly`, shows the `aria-label` to people who point at it. Turn it on unless everyone knows the icon.
+- `href?`: `string` — Where it goes. Makes it a real link, which can't be `isPending`.
+
+Also: `autoFocus`, `onPress: (e: PressEvent) => void`, `isDisabled`, `type: "button" | "submit" | "reset"`, `name: string`, `value: string`, `isPending`, `rel: string`, `target: HTMLAttributeAnchorTarget`, `hrefLang: string`, `download: string | boolean`
+
+```tsx
+<Button variant="outline" onPress={() => console.log("saved")}>Save</Button>
+
+<Button variant="outline" tone="danger" onPress={() => console.log("removed")}>Remove</Button>
+
+<Button href="/henge/budgeting">Open budget</Button>
+
+<Button isIconOnly showTooltip aria-label="Close" variant="ghost">✕</Button>
+```
+
+### FileButton
+
+Opens the device's file picker, such as for an import. For one picture that stays on show use
+`ImageField`.
+
+- `onChange`: `(files: File[]) => void` — The files someone picked. Runs only when there is at least one.
+- `acceptedFileTypes?`: `string[]` — Endings or types to offer, such as `[".csv"]` or `["image/*"]`. Check the files too: people can still pick others.
+- `allowsMultiple?`: `boolean` — Lets people choose several files at once
+- `variant?`: `"solid" | "outline" | "ghost" | "link"`, default `outline` — How strong it looks
+- `size?`: `"sm" | "md" | "lg"` — How big it is
+- `isPending?`: `boolean` — While you read or upload them
+- `isDisabled?`: `boolean` — Can't be pressed
+
+```tsx
+<FileButton acceptedFileTypes={[".csv"]} onChange={([file]) => console.log(file?.name)}>
+  Pick a file
+</FileButton>
+```
+
+### ToggleButton
+
+Stays pressed until pressed again. Put several in a `ToggleGroup`. For a setting that
+takes effect at once, use `Switch`.
+
+- `variant?`: `"outline" | "ghost"`, default `outline` — `ghost` in a toolbar
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
+- `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
+- `showTooltip?`: `boolean` — With `isIconOnly`, shows the `aria-label` to people who point at it. Turn it on unless everyone knows the icon.
+
+Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `isSelected`, `defaultSelected`
+
+```tsx
+<ToggleButton onChange={(isSelected) => console.log(isSelected)}>Show hidden</ToggleButton>
+```
+
+### ButtonGroup
+
+Joins buttons for separate actions that belong together, such as back and forward.
+Each press does something. If a choice should stay on, use `ToggleGroup`.
+
+- `orientation?`: `"horizontal" | "vertical"`, default `horizontal` — Side by side, or one under the other
+- `variant?`: `"solid" | "outline"`, default `outline` — For every button inside
+- `size?`: `"sm" | "md" | "lg"`, default `md` — For every button inside
+
+```tsx
+<ButtonGroup aria-label="Month">
+  <Button>Previous</Button>
+  <Button>Next</Button>
+</ButtonGroup>
+```
+
+### Barcode
+
+A barcode to hold up to a scanner, such as a gym pass or a loyalty card. Always black on
+white, in dark mode too, because scanners need that. Give it the whole width.
+
+- `value`: `string` — What a scanner reads: letters without accents, digits and signs. Drawn as Code 128, and written below.
+- `valueLabel?`: `string` — What the value is called, written before it, such as "Client ID"
+- `aria-label`: `string` — What it is for, for screen readers, such as "Gym pass"
+
+```tsx
+<Barcode aria-label="Gym pass" value="123456789" />
+
+<Barcode aria-label="Gym pass" value="123456789" valueLabel="Client ID" />
+```
+
+### Board
+
+Cards in columns, to drag from one step to the next. On a phone the columns slide sideways,
+one at a time; hold a card to drag it. Give each card another way to change its column too,
+such as a `Menu`. For one long list use `GridList`.
+
+- `aria-label`: `string` — What the board shows, for screen readers
+- `onMove?`: `(move: BoardMove) => void` — Runs when cards are dropped. Without it cards can't be dragged.
+
+```tsx
+<Board aria-label="Tasks" onMove={({ cards, column, before }) => console.log(cards, column, before)}>
+  <BoardColumn id="todo" title="To do" detail="2">
+    <BoardCard id="1" href="/tasks/1">Buy shoes</BoardCard>
+    <BoardCard id="2" href="/tasks/2">Sign up</BoardCard>
+  </BoardColumn>
+  <BoardColumn id="done" title="Done" detail="0" />
+</Board>
+```
+
+### BoardCard
+
+One card in a `BoardColumn`. `href` or `onAction` makes all of it pressable, and buttons
+inside still work. Pass `textValue` when the content is not plain text.
+
+- `id`: `string` — The unique id of the item.
+- `isCurrent?`: `boolean` — Marks the one that is open beside the list, for example in a `SidePanel`
+
+Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `focusMode: "row" | "child"`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+
+```tsx
+<Board aria-label="Tasks">
+  <BoardColumn id="todo" title="To do">
+    <BoardCard id="1" textValue="Buy shoes" href="/tasks/1">
+      <Stack gap="xs">
+        <Text isStrong>Buy shoes</Text>
+        <Badge>Friday</Badge>
+      </Stack>
+    </BoardCard>
+  </BoardColumn>
+</Board>
+```
+
+### BoardColumn
+
+One step in a `Board`, with its `BoardCard`s.
+
+- `id`: `string` — What `onMove` gives you as `column`
+- `title`: `ReactNode` — Heading of the column
+- `detail?`: `ReactNode` — Beside the title, such as how many there are
+- `actions?`: `ReactNode` — At the end of the title, such as a button that adds a card here
+
+Also: `items: Iterable<T>`, `dependencies: readonly any[]`
+
+```tsx
+<Board aria-label="Books">
+  <BoardColumn id="reading" title="Reading" detail="1" actions={<Button size="sm" variant="ghost">Add</Button>}>
+    <BoardCard id="dune">Dune</BoardCard>
+  </BoardColumn>
+</Board>
+```
+
+### CommandMenu
+
+Finds anything and goes there, from the keyboard: a search box over a list of places and
+actions. Open it with ⌘K. Fill it with `MenuItem`s in `MenuSection`s, with an `href` or an
+`onAction`; it closes after one is picked. For a few actions beside a button use `Menu`.
+
+- `onAction?`: `(key: Key) => void` — Gets the `id` of the item that was picked
+- `aria-label`: `string` — What it's for, such as "Search Longplay"
+- `isOpen`: `boolean` — Whether it is open. Update it in `onOpenChange`.
+- `onOpenChange`: `(isOpen: boolean) => void` — Tells you when it opens or closes
+- `inputValue`: `string` — What is typed
+- `onInputChange`: `(inputValue: string) => void` — Change the items to what matches: the menu doesn't filter by itself, so results from a server can be in it
+- `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
+
+Also: `items: Iterable<T>`, `dependencies: readonly any[]`
+
+```tsx
+<CommandMenu aria-label="Search" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} inputValue="" onInputChange={(text) => console.log(text)}>
+  <MenuSection title="Go to">
+    <MenuItem id="inbox" href="/inbox">Inbox</MenuItem>
+  </MenuSection>
+</CommandMenu>
+```
+
+### TitleField
+
+A page's own title, changed in place: it looks like a heading, without a box, and long ones
+continue on the next line. For any other text use `TextField`. Don't give the `Page` a
+`title` too.
+
+- `aria-label`: `string` — What it names, such as "Title". For screen readers.
+- `size?`: `"sm" | "md" | "lg"`, default `lg` — `lg` for a page that is mostly writing, `md` for one thing with its details, `sm` in a dialog
+- `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
+- `onSubmit?`: `() => void` — Runs on Enter, such as to go on to the text under it. A title is always one line of text.
+
+Also: `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `isDisabled`, `name: string`, `value: string`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`
+
+```tsx
+<TitleField aria-label="Title" placeholder="Untitled" defaultValue="Weekend plans" onChange={(text) => console.log(text)} />
+```
+
+### Calendar
+
+A month that is always visible, for picking one day. In a form, use `DatePicker`.
+Dates come from `@internationalized/date`.
+
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while it is invalid, so set `isInvalid` too.
+
+Also: `visibleDuration: DateDuration`, `createCalendar: (identifier: CalendarIdentifier) => Calendar`, `defaultValue: DateValue`, `autoFocus`, `onChange: (value: MappedDateValue<T>) => void`, `isDisabled`, `value: DateValue`, `selectionMode: "single"`, `isReadOnly`, `isInvalid`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `focusedValue: DateValue`, `defaultFocusedValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `selectionAlignment: "center" | "start" | "end"`, `weeksInMonth: number`
+
+```tsx
+<Calendar aria-label="Payment date" onChange={(date) => console.log(date.toString())} />
+```
+
+### Card
+
+A box around related content, with a small title. It is not pressable. Without a box, use
+`Section`.
+
+- `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
+- `isPadded?`: `boolean`, default `true` — Turn off when the content should reach the edges, such as a table
+- `title?`: `ReactNode` — The heading. On a `Page` it is also the name of the page.
+- `description?`: `ReactNode` — A line under the title
+- `actions?`: `ReactNode` — Buttons or a link, on the right
+
+```tsx
+<Card title="Top categories" actions={<Link href="/budgets" isQuiet>See budgets</Link>}>
+  <Meter label="Groceries" value={40} valueLabel="$200 of $500" tone="success" />
+</Card>
+```
+
+### Stripe
+
+The four-colour bar, decoration only. For the top of a card use `showStripe` on `Card`.
+
+```tsx
+<Stripe />
+```
+
+### Chat
+
+A conversation with a person or an agent. It follows new messages, unless someone scrolled up
+to read; then a button goes back to the newest.
+
+- `aria-label`: `string` — Who or what it is with, such as "Claude". For screen readers.
+- `children?`: `ReactNode` — The messages, oldest first: `ChatMessage` and `ChatStep`
+- `footer?`: `ReactNode` — Stays under the messages, usually a `ChatInput`
+- `isPending?`: `boolean`, default `false` — Shows that an answer is on its way
+- `maxHeight?`: `string | number`, default `70dvh` — The messages scroll when they are taller than this
+
+```tsx
+<Chat aria-label="Claude" footer={<ChatInput aria-label="Message" onSubmit={(text) => console.log(text)} />}>
+  <ChatMessage isOwn>What's due this week?</ChatMessage>
+  <ChatStep title="Looked at your bills" detail="3 found" />
+  <ChatMessage title="Claude">Rent, City Water and Netflix.</ChatMessage>
+</Chat>
+```
+
+### ChatInput
+
+Where people type in a `Chat`. It grows with the text. Enter sends and Shift+Enter starts a new
+line; on a phone Enter starts a new line and the button sends.
+
+- `aria-label`: `string` — What it's for, such as "Message Claude". For screen readers.
+- `value?`: `string` — What is typed
+- `defaultValue?`: `string` — What is typed at first
+- `onChange?`: `(value: string) => void` — Runs on every key, with the text
+- `onSubmit`: `(value: string) => void | Promise<unknown>` — Sends the text, without spaces around it. The field empties, and gets the text back if this fails.
+- `isPending?`: `boolean`, default `false` — While an answer is being written. People can type on, but not send.
+- `onStop?`: `() => void` — Stops the answer. Shows a stop button while `isPending`.
+- `actions?`: `ReactNode` — Buttons at the start, such as a `FileButton` or a `Select` for the model
+- `tags?`: `ReactNode` — Above the text, such as the files someone added in a `TagGroup`
+- `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
+- `isDisabled?`: `boolean`, default `false` — Can't be used
+
+```tsx
+<ChatInput
+  aria-label="Message Claude"
+  placeholder="Ask about your money"
+  onSubmit={(text) => console.log(text)}
+/>
+```
+
+### ChatMessage
+
+One message in a `Chat`. Your own is a bubble on the right; the others use the whole width, so
+long answers stay easy to read.
+
+- `children?`: `ReactNode` — What it says. For an agent's reply, a `Markdown`.
+- `isOwn?`: `boolean`, default `false` — Written by the person looking at it: on the right, in a bubble
+- `title?`: `string` — Who wrote it
+- `detail?`: `ReactNode` — On the right of the title, such as the time
+- `picture?`: `ReactNode` — Beside the title, such as an `Avatar`
+- `images?`: `readonly { src: string; alt: string }[]` — Pictures sent with it. Pressing one opens it in a new tab.
+- `actions?`: `ReactNode` — Buttons under it, such as one that copies it
+
+```tsx
+<ChatMessage title="Claude" detail="9:41">
+  <Markdown>{"You have **three bills** this week."}</Markdown>
+</ChatMessage>
+
+<ChatMessage isOwn>What's due this week?</ChatMessage>
+
+<ChatMessage title="Sam" images={[{ src: "/avatars/sam.png", alt: "Picture from Sam" }]} />
+```
+
+### ChatStep
+
+One thing an agent thought, looked up or changed, in a `Chat`. With `onApprove` it waits for a
+yes first: put what would change in its children, such as a `Diff`.
+
+- `title`: `ReactNode` — What the agent does or did, such as "Looked at your bills"
+- `detail?`: `ReactNode` — On the right of the title, such as how much it found
+- `children?`: `ReactNode` — What came out, or what it wants to do. Opens with a press.
+- `tone?`: `"neutral" | "warning" | "danger"`, default `neutral` — `danger` when it failed, `warning` when something was off. Say it in words too.
+- `isPending?`: `boolean`, default `false` — While the agent is busy with it
+- `isExpanded?`: `boolean` — Whether what's inside shows
+- `defaultExpanded?`: `boolean` — Whether what's inside shows at first. On when it waits for an answer.
+- `onExpandedChange?`: `(isExpanded: boolean) => void` — Runs when someone opens or closes it
+- `onApprove?`: `() => void | Promise<void>` — Lets the agent go ahead. With it, the step waits for an answer. Leave it out once there is one.
+- `approveLabel?`: `string` — The words on the button that says yes
+- `onDeny?`: `() => void | Promise<void>` — Tells the agent not to
+- `denyLabel?`: `string` — The words on the button that says no
+
+```tsx
+<ChatStep title="Read the page Trip" detail="2 seconds">Found the list of things to pack.</ChatStep>
+
+<ChatStep
+  title="Change greet.ts?"
+  onApprove={() => console.log("yes")}
+  onDeny={() => console.log("no")}
+>
+  <Diff title="greet.ts" before={'const hi = "Hello";'} after={'const hi = "Hi";'} />
+</ChatStep>
+```
+
+### Checkbox
+
+Yes or no, applied when the form is saved. For a setting that applies at once, use `Switch`.
+
+Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: boolean) => ValidationError | true | null | undefined`, `isIndeterminate`, `validationBehavior: "native" | "aria"`
+
+```tsx
+<Checkbox onChange={(isSelected) => console.log(isSelected)}>Split this transaction</Checkbox>
+```
+
+### CheckboxGroup
+
+Pick any number from a short list. For one choice use `RadioGroup`.
+
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `defaultValue: string[]`, `onChange: (value: string[]) => void`, `isDisabled`, `name: string`, `value: string[]`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string[]) => ValidationError | true | null | undefined`, `validationBehavior: "native" | "aria"`
+
+```tsx
+<CheckboxGroup label="Accounts" defaultValue={["checking"]}>
+  <Checkbox value="checking">Checking</Checkbox>
+  <Checkbox value="savings">Savings</Checkbox>
+</CheckboxGroup>
+```
+
+### CodeBlock
+
+Code to read or copy, in colour. For what changed in it use `Diff`; for a word of code in a
+sentence use `Text isCode`.
+
+- `code`: `string` — The code to show
+- `language?`: `string` — What it is written in, such as `tsx`, `sql` or `bash`, for its colours. Read from the end of `title` when left out.
+- `title?`: `string` — Above the code, such as the name of the file
+- `actions?`: `ReactNode` — Buttons on the right, before the one that copies
+- `showLineNumbers?`: `boolean`, default `false` — Numbers every line
+- `firstLine?`: `number`, default `1` — The number of the first line
+- `markedLines?`: `number[]` — The numbers of the lines to point out
+- `isWrapped?`: `boolean`, default `false` — Breaks long lines instead of scrolling sideways
+
+```tsx
+<CodeBlock title="greet.ts" code={'export const greet = (name: string) => `Hi ${name}`;'} />
+
+<CodeBlock language="bash" showLineNumbers markedLines={[2]} code={"npm install\nnpm run dev"} />
+```
+
+### ColorSwatch
+
+Shows a colour someone picked, beside its name. To pick one use `ColorSwatchPicker`; for
+a status use `Badge`.
+
+- `value`: `string` — The colour someone picked, as hex
+
+```tsx
+<Stack orientation="horizontal" gap="sm" align="center">
+  <ColorSwatch value="#059669" />
+  <Text>Groceries</Text>
+</Stack>
+```
+
+### ComboBox
+
+Pick from a long list by typing to filter it. Pass `defaultItems` to have it filter for
+you, or `items` to filter yourself. `selectionMode="multiple"` picks several, shown as tags,
+and gives an array. For a handful of options use `Select`.
+
+- `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `selectionMode?`: `"single" | "multiple"`, default `single` — `multiple` picks several, and `value` is then an array
+- `value?`: `M extends "multiple" ? readonly Key[] : Key | null` — The `id` of what is picked, or null. With `multiple`, an array of them.
+- `defaultValue?`: `M extends "multiple" ? readonly Key[] : Key | null` — What is picked at first, when you don't hold `value` yourself
+- `onChange?`: `(value: M extends "multiple" ? Key[] : Key | null) => void` — Gets the `id` that was picked, or null. With `multiple`, an array of all of them.
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `autoFocus`, `onOpenChange: (isOpen: boolean, menuTrigger?: MenuTriggerAction) => void`, `isDisabled`, `name: string`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `shouldFocusWrap`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: ComboBoxValidationValue<M>) => ValidationError | true | null | undefined`, `defaultItems: Iterable<T>`, `inputValue: string`, `defaultInputValue: string`, `onInputChange: (value: string) => void`, `allowsCustomValue`, `menuTrigger: "input" | "manual" | "focus"`, `defaultFilter: (textValue: string, inputValue: string) => boolean`, `formValue: "text" | "key"`, `allowsEmptyCollection`, `dependencies: readonly any[]`
+
+```tsx
+<ComboBox label="Merchant" defaultItems={[{ id: "1", name: "Coffee Bar" }]}>
+  {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}
+</ComboBox>
+
+<ComboBox
+  label="Merchants"
+  selectionMode="multiple"
+  defaultValue={["1"]}
+  defaultItems={[{ id: "1", name: "Coffee Bar" }, { id: "2", name: "Book Store" }]}
+  onChange={(ids) => console.log(ids)}
+>
+  {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}
+</ComboBox>
+```
+
+### ContextMenu
+
+A `Menu` that opens on right-click or the keyboard's menu key. It is easy to miss,
+so offer the same actions somewhere visible too.
+
+- `children`: `ReactNode` — What can be right-clicked. Include something focusable so the keyboard can reach it.
+- `menu`: `ReactNode` — A `Menu`
+
+```tsx
+<ContextMenu
+  menu={<Menu aria-label="Row actions"><MenuItem id="hide">Hide</MenuItem></Menu>}
+>
+  <Button variant="ghost">Coffee, $4.50</Button>
+</ContextMenu>
+```
+
+### CreditCard
+
+A picture of a bank card, so people know at a glance which one they are looking at. For a
+box to put things in, use `Card`. To list many cards, use `GridList`.
+
+- `title`: `string` — The bank or the card's own name
+- `logo?`: `string` — Address of the bank's logo in white. It takes the place of the written title.
+- `lastDigits?`: `string | null` — The last digits only. There is no prop for a full number, so one is never shown.
+- `holder?`: `string` — Whose name is on it
+- `expires?`: `string` — When it runs out, such as "06/28"
+- `network?`: `string` — Who runs the payments, such as "Visa". Written, not drawn as a logo.
+- `color?`: `string`, default `var(--ct-chart-1)` — A chart colour, to tell cards apart. It is darkened so the white words stay readable.
+- `size?`: `"sm" | "md"`, default `md` — `sm` is a small one for a row in a list, with only the name and the last digits
+
+```tsx
+<CreditCard title="Everyday Rewards" lastDigits="4242" network="Visa" />
+
+<CreditCard title="Travel" lastDigits="1881" holder="Sam Lee" expires="06/28" color="var(--ct-chart-7)" />
+
+<CreditCard size="sm" title="Everyday Rewards" lastDigits="4242" />
+```
+
+### DatePicker
+
+Type or pick one date. For a start and end, use `DateRangePicker`.
+Dates come from `@internationalized/date`.
+
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `defaultValue: DateValue`, `autoFocus`, `onChange: (value: MappedDateValue<T> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `value: DateValue`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: MappedDateValue<T>) => ValidationError | true | null | undefined`, `autoComplete: string`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `placeholderValue: DateValue`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `shouldCloseOnSelect: boolean | (() => boolean)`, `validationBehavior: "native" | "aria"`
+
+```tsx
+<DatePicker label="Due date" onChange={(date) => console.log(date?.toString())} />
+```
+
+### DateRangePicker
+
+Type or pick a start and end date.
+
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `defaultValue: RangeValue<T>`, `autoFocus`, `onChange: (value: RangeValue<MappedDateValue<T>> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `value: RangeValue<T>`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: RangeValue<MappedDateValue<T>>) => ValidationError | true | null | undefined`, `isDateUnavailable: (date: DateValue, anchorDate: CalendarDate | null) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `placeholderValue: DateValue`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `allowsNonContiguousRanges`, `startName: string`, `endName: string`, `shouldCloseOnSelect: boolean | (() => boolean)`, `validationBehavior: "native" | "aria"`
+
+```tsx
+<DateRangePicker label="Period" onChange={(range) => console.log(range?.start, range?.end)} />
+```
+
+### DescriptionList
+
+Facts about one thing: a name on the left, its value on the right. For many things with
+the same facts use `Table`.
+
+- `items`: `{ label: ReactNode; value: ReactNode }[]` — Each fact: its `label`, and its `value`
+- `isEditable?`: `boolean` — Puts each value right beside its label, without lines, for values people change in place, such as a `Badge isPressable`
+
+```tsx
+<DescriptionList items={[{ label: "Transactions", value: "128" }, { label: "Budget", value: "$600.00" }]} />
+
+<DescriptionList isEditable items={[{ label: "Status", value: <Badge isPressable>To do</Badge> }]} />
+```
+
+### DialogTrigger
+
+Opens a `Dialog` or `Popover` when its button is pressed.
+Not needed when you control `Dialog` yourself with `isOpen`.
+
+- `children`: `ReactNode` — The button first, then the `Dialog` or `Popover` it opens
+
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
+
+```tsx
+<DialogTrigger>
+  <Button>Edit</Button>
+  <Dialog title="Edit account">Form goes here</Dialog>
+</DialogTrigger>
+```
+
+### Dialog
+
+A task or detail that needs the whole attention, over the page. Set `placement`
+to an edge for a drawer. To confirm one action, use `AlertDialog`; for something
+small beside its button, use `Popover`. It has its own close button, and Escape or a
+press outside closes it too, and so does dragging a bottom drawer down on a phone. To fill
+something in and save it, use `FormDialog`. When a row opens it, keep `isOpen` apart
+from the row that was picked, so the content doesn't vanish while it closes.
+
+- `title`: `ReactNode` — Heading, and the name screen readers announce
+- `children?`: `RACDialogProps["children"]` — The content, or a function that gets `close`
+- `isDismissable?`: `boolean`, default `true` — Closes on a press outside. On unless you turn it off.
+- `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.
+- `isFullScreen?`: `boolean`, default `false` — Fills the screen on a phone, for something to stay on, such as a player. Its content can grow to fill it. A swipe down still closes it.
+- `isTitleHidden?`: `boolean`, default `false` — Leaves the title to screen readers and takes the X away, for a picture or a pass. Put a button that closes it in the content.
+- `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
+- `actions?`: `ReactNode | ((values: { close: () => void }) => ReactNode)` — The buttons at the end, or a function that gets `close`: the quiet one first, the main one last. For a form use `FormDialog`, which has them.
+- `showStripe?`: `boolean`, default `false` — Colour stripe along the top.
+
+Also: `role: "dialog" | "alertdialog"`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`
+
+```tsx
+<DialogTrigger>
+  <Button variant="outline">Filters</Button>
+  <Dialog title="Filters" placement="right">
+    {({ close }) => <Button onPress={close}>Done</Button>}
+  </Dialog>
+</DialogTrigger>
+
+<Dialog
+  title="Import finished"
+  isOpen={false}
+  onOpenChange={(isOpen) => console.log(isOpen)}
+  actions={({ close }) => <Button onPress={close}>Done</Button>}
+>
+  240 rows were added.
+</Dialog>
+```
+
+### FormDialog
+
+Fill something in and save it: a `Dialog` around a form, with its Cancel and main button.
+Give each field a `name`, or keep their values yourself. To ask about one action, use
+`AlertDialog`.
+
+- `children`: `ReactNode` — The fields. They are spaced for you.
+- `submitLabel`: `string` — Name the action, such as "Add account"
+- `cancelLabel?`: `string`, default `Cancel` — Names the button that closes it without doing anything
+- `extraAction?`: `ReactNode` — Another button, on the left, such as one that deletes what is being edited
+- `isDisabled?`: `boolean` — While something needed is missing. Prefer `isRequired` on the fields, which says what.
+- `onSubmit`: `(form: FormData) => unknown` — Gets what was filled in, by each field's `name`. Return a promise to show progress. It closes when that works, and stays open and says so when it doesn't.
+- `title`: `ReactNode` — Heading, and the name screen readers announce
+- `isDismissable?`: `boolean`, default `false` — Closes on a press outside. On unless you turn it off.
+- `placement?`: `"center" | "left" | "right" | "top" | "bottom"` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.
+- `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
+- `showStripe?`: `boolean` — Colour stripe along the top.
+
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`
+
+```tsx
+<FormDialog
+  title="Add account"
+  submitLabel="Add"
+  isOpen={false}
+  onOpenChange={(isOpen) => console.log(isOpen)}
+  onSubmit={async (form) => { console.log(form.get("name")); }}
+>
+  <TextField label="Name" name="name" isRequired />
+  <NumberField label="Balance" name="balance" />
+</FormDialog>
+```
+
+### Diff
+
+What changed in a file or any other plain text, line by line, with the changed words marked.
+For several files use `DiffList`; for pages made with `Editor` use `DocumentDiff`.
+
+- `title?`: `string` — Above the changes, such as the name of the file
+- `actions?`: `ReactNode` — Buttons on the right of the title
+- `before?`: `string` — The old text. Empty for a new file.
+- `after?`: `string` — The new text. Empty for a file that is gone.
+- `patch?`: `string` — One file's patch from Git or GitHub, instead of `before` and `after`
+- `language?`: `string` — What it is written in, such as `tsx`, for its colours. Read from the end of `title` when left out.
+- `layout?`: `"unified" | "split"` — `unified` is one column, `split` puts old and new side by side. A phone always shows one.
+- `contextLines?`: `number` — How many unchanged lines stay around each change. The rest open with a press.
+
+```tsx
+<Diff title="greet.ts" before={'const hi = "Hello";'} after={'const hi = "Hello there";'} />
+
+<Diff
+  title="budget.sql"
+  layout="split"
+  before={"select category\nfrom spending"}
+  after={"select category\nfrom monthly_spending"}
+/>
+```
+
+### DiffList
+
+Every file in a change, each with its `Diff`. Pressing a name closes the ones you have read.
+
+- `files`: `DiffFile[]` — The files that changed. Each `title` can appear once.
+- `expandedKeys?`: `Iterable<Key>` — The `title`s of the files that are open
+- `defaultExpandedKeys?`: `Iterable<Key>` — The files that are open at first. All of them when left out.
+- `onExpandedChange?`: `(keys: Set<Key>) => void` — Runs when someone opens or closes a file
+- `layout?`: `"unified" | "split"` — `unified` is one column, `split` puts old and new side by side. A phone always shows one.
+- `contextLines?`: `number` — How many unchanged lines stay around each change. The rest open with a press.
+
+```tsx
+<DiffList
+  files={[
+    { title: "greet.ts", before: 'const hi = "Hello";', after: 'const hi = "Hi";' },
+    { title: "notes.md", before: "", after: "Say hi." },
+  ]}
+/>
+```
+
+### Disclosure
+
+A heading that opens to show more. To switch between equal views, use `Tabs`.
+
+- `title`: `ReactNode` — Always visible. Pressing it opens the rest.
+- `detail?`: `ReactNode` — On the right of the title, such as a total
+- `isPadded?`: `boolean`, default `true` — Turn off when the content should reach the edges, such as a `GridList`
+
+Also: `isDisabled`, `onExpandedChange: (isExpanded: boolean) => void`, `isExpanded`, `defaultExpanded`
+
+```tsx
+<Disclosure title="Housing" detail="$1,150">Rent and repairs</Disclosure>
+```
+
+### DisclosureGroup
+
+Several `Disclosure`s where opening one closes the others.
+
+Also: `allowsMultipleExpanded`, `isDisabled`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`, `onExpandedChange: (keys: Set<Key>) => any`
+
+```tsx
+<DisclosureGroup allowsMultipleExpanded>
+  <Disclosure id="a" title="Income">Pay</Disclosure>
+  <Disclosure id="b" title="Spending">Bills</Disclosure>
+</DisclosureGroup>
+```
+
+### EmptyState
+
+Shown where a list or chart has nothing in it yet. When something failed, use `Alert`.
+
+- `title`: `ReactNode` — What is missing, such as "No rules yet"
+- `description?`: `ReactNode` — How to get some
+- `actions?`: `ReactNode` — The button that gets some
+
+```tsx
+<EmptyState title="No tags yet" description="Tags group transactions across categories." actions={<Button size="sm">New tag</Button>} />
+```
+
+### Grid
+
+Columns that turn into fewer columns, then one, on a narrow screen. For a single row or
+column use `Stack`. `side-main` keeps the side in view, for a list beside what you pick from it.
+
+- `columns?`: `2 | 3 | 4 | 5 | 6 | "main-side" | "side-main"`, default `2` — How many equal columns, or a wide and a narrow one. Fewer when there is no room.
+- `gap?`: `"none" | "xs" | "sm" | "md" | "lg" | "xl"`, default `md` — Space between the children
+- `isStretched?`: `boolean` — Makes everything in a row as tall as the tallest
+
+```tsx
+<Grid columns={3}>
+  <Card>Spent</Card>
+  <Card>Left</Card>
+  <Card>Saved</Card>
+</Grid>
+
+<Grid columns="main-side">
+  <Card>Chart</Card>
+  <Card>Accounts</Card>
+</Grid>
+```
+
+### GridList
+
+A list whose rows can hold buttons and be selected. For plain choices use `ListBox`;
+for columns use `Table`. When picking a row shows it beside the list, set
+`selectionMode="single" selectionBehavior="replace"`: the row is tinted, without a tick.
+For hundreds of rows set `isVirtualized`, and for rows that arrive in parts `onLoadMore`.
+
+- `layout?`: `"stack" | "cards" | "covers" | "icons"`, default `stack` — `stack` is rows. The rest sit side by side, and each item takes an `image`: `cards` for books and posters, `covers` for square art that says its own name, and `icons` for logos, four across with the name under each.
+- `isDivided?`: `boolean` — A line between rows instead of space. For long lists.
+- `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows of one line, to see many at once. With `layout="cards"` it makes small tiles, three across on a phone.
+- `allowsHoldToSelect?`: `boolean` — Pressing a row still opens it. Holding one with a finger, or ticking the box a mouse sees, picks it, and then a press picks more. Show an `ActionBar` with it.
+- `isVirtualized?`: `boolean` — Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The browser's own search doesn't find the rest, so offer a `SearchField`.
+- `onLoadMore?`: `() => void` — Gets the next rows as people near the end. Leave it out when there are no more.
+- `isPending?`: `boolean` — Shows a spinner after the last row while more are on their way
+
+Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `keyboardNavigationBehavior: "tab" | "arrow"`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key) => void`, `disabledBehavior: "all" | "selection"`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `disallowTypeAhead`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: GridListRenderProps) => ReactNode`
+
+```tsx
+<GridList aria-label="Rules" selectionMode="multiple" items={[{ id: "1", name: "Coffee" }, { id: "2", name: "Rent" }]}>
+  {(rule) => <GridListItem textValue={rule.name}>{rule.name}</GridListItem>}
+</GridList>
+
+<GridList aria-label="Transactions" isDivided size="sm">
+  <GridListSection title="Yesterday" detail="−$82.45">
+    <GridListItem textValue="Trader Joe's" onAction={() => {}}>Trader Joe's</GridListItem>
+  </GridListSection>
+</GridList>
+
+<GridList aria-label="Transactions" isDivided size="sm" allowsHoldToSelect onSelectionChange={(keys) => console.log(keys)}>
+  <GridListItem id="1" onAction={() => {}}>Coffee Shop</GridListItem>
+  <GridListItem id="2" onAction={() => {}}>Book Store</GridListItem>
+</GridList>
+
+<GridList aria-label="Books" layout="cards">
+  <GridListItem id="dune" image={null} href="/books/dune">Dune</GridListItem>
+  <GridListItem id="emma" image={null} href="/books/emma">Emma</GridListItem>
+</GridList>
+
+<GridList aria-label="Bills" layout="cards" size="sm">
+  <GridListItem id="rent" onAction={() => {}}>Rent</GridListItem>
+  <GridListItem id="water" onAction={() => {}}>Water</GridListItem>
+  <GridListItem id="phone" onAction={() => {}}>Phone</GridListItem>
+</GridList>
+
+<GridList aria-label="Podcasts" layout="covers">
+  <GridListItem id="daily" textValue="The Daily" image="/covers/daily.jpg" href="/podcasts/daily" />
+  <GridListItem id="local" image={null} href="/podcasts/local">Local News</GridListItem>
+</GridList>
+
+<GridList
+  aria-label="All transactions"
+  isDivided
+  size="sm"
+  isVirtualized
+  items={Array.from({ length: 2000 }, (_, i) => ({ id: i, name: `Transaction ${i + 1}` }))}
+  onLoadMore={() => console.log("Get the next ones")}
+>
+  {(row) => <GridListItem textValue={row.name}>{row.name}</GridListItem>}
+</GridList>
+```
+
+### GridListCell
+
+Something at the end of a row that lines up with the rows above and below, such as a date.
+Keep it in rows without a value too: an empty `Badge` in it shows when people point at the
+row or reach it with the keyboard. Rows on a phone are too narrow for more than one.
+
+- `width?`: `"sm" | "md" | "lg" | "fit"`, default `md` — The same for this place in every row: `sm` fits a short word, `md` a date, `lg` a name. `fit` is as wide as what's in it, for the first of them.
+
+```tsx
+<GridList aria-label="Tasks" isDivided size="sm">
+  <GridListItem id="1" textValue="Buy shoes">
+    <Stack orientation="horizontal" align="center">
+      <Stack isGrowing><Text>Buy shoes</Text></Stack>
+      <GridListCell width="md"><Badge>Saturday</Badge></GridListCell>
+    </Stack>
+  </GridListItem>
+  <GridListItem id="2" textValue="Stretch">
+    <Stack orientation="horizontal" align="center">
+      <Stack isGrowing><Text>Stretch</Text></Stack>
+      <GridListCell width="md"><Badge isPressable isEmpty>Add a date</Badge></GridListCell>
+    </Stack>
+  </GridListItem>
+</GridList>
+```
+
+### GridListItem
+
+One row in a `GridList`. `onAction` or `href` makes the whole row pressable, and buttons
+inside still work. Pass `textValue` when the content is not plain text.
+
+- `image?`: `string | null` — Address of the picture on top of a card, for `layout="cards"`. `null` keeps its place when there is no picture. It is hidden from screen readers, so write the name as well.
+- `isCurrent?`: `boolean` — Marks the one that is open beside the list, for example in a `SidePanel`
+
+Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `focusMode: "row" | "child"`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+
+```tsx
+<GridList aria-label="Rules">
+  <GridListItem id="coffee">Coffee</GridListItem>
+</GridList>
+
+<GridList aria-label="Bills" isDivided>
+  <GridListItem id="netflix" textValue="Netflix">
+    <Stack orientation="horizontal" align="center">
+      <Stack gap="none" isGrowing>
+        <Text isStrong>Netflix</Text>
+        <Text size="sm" isMuted>Every month, day 28</Text>
+      </Stack>
+      <Badge tone="success">Paid</Badge>
+      <Text isStrong isNumeric isSensitive>$22.99</Text>
+    </Stack>
+  </GridListItem>
+</GridList>
+```
+
+### GridListSection
+
+A titled group of rows in a `GridList`, such as one day.
+
+- `title?`: `ReactNode` — Heading of the group
+- `detail?`: `ReactNode` — On the right of the title, such as a total
+
+Also: `value: object`, `dependencies: readonly any[]`, `items: Iterable<T>`
+
+```tsx
+<GridList aria-label="Accounts">
+  <GridListSection title="Cash" detail="$8,210.44">
+    <GridListItem id="checking">Checking</GridListItem>
+  </GridListSection>
+</GridList>
+```
+
+### ImageField
+
+Pick one picture, such as a book's cover. On a phone it offers the camera too. To put
+pictures between words, use `Editor`.
+
+- `src?`: `string | null` — Address of the picture now. Leave out when there is none.
+- `onChange?`: `(file: File | null) => void` — The picture someone chose, or `null` when they remove it. You upload it and set `src`.
+- `isPending?`: `boolean` — While you upload it
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+
+Also: `role: "group" | "presentation" | "region"`, `isDisabled`, `isReadOnly`, `isInvalid`
+
+```tsx
+<ImageField label="Cover" onChange={(file) => console.log(file?.name)} />
+```
+
+### InputGroup
+
+Joins a field with text or a button on either side. Put help text and errors below the group.
+
+```tsx
+<InputGroup>
+  <InputAddon>$</InputAddon>
+  <TextField aria-label="Amount" />
+</InputGroup>
+```
+
+### InputAddon
+
+The text beside a field in an `InputGroup`. Say the unit in the field's label too.
+
+```tsx
+<InputGroup>
+  <TextField aria-label="Rate, percent" />
+  <InputAddon>%</InputAddon>
+</InputGroup>
+```
+
+### Kbd
+
+A key on the keyboard. In a menu use `shortcut` on `MenuItem`.
+
+```tsx
+<Kbd>⌘K</Kbd>
+```
+
+### Link
+
+Goes to another page, as text. To look like a button use `Button href`; to do something
+use `Button onPress`, with `variant="link"` if it should look like this.
+
+- `href`: `string` — Where it goes
+- `isQuiet?`: `boolean` — Muted, and underlined only when pointed at
+
+Also: `autoFocus`, `rel: string`, `onPress: (e: PressEvent) => void`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `hrefLang: string`, `download: string | boolean`
+
+```tsx
+<Link href="/henge/transactions">All transactions</Link>
+
+<Link href="/henge/transactions" isQuiet>See all</Link>
+```
+
+### ListBox
+
+Options that stay visible, to pick one or several. When space is tight use `Select`;
+for rows with buttons inside use `GridList`.
+
+- `isVirtualized?`: `boolean` — Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The browser's own search doesn't find the rest, so offer a `SearchField`.
+- `onLoadMore?`: `() => void` — Gets the next rows as people near the end. Leave it out when there are no more.
+- `isPending?`: `boolean` — Shows a spinner after the last row while more are on their way
+
+Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key) => void`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `shouldFocusWrap`, `selectionBehavior: "toggle" | "replace"`, `shouldFocusOnHover`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `renderEmptyState: (props: ListBoxRenderProps) => ReactNode`
+
+```tsx
+<ListBox aria-label="Accounts" selectionMode="single" defaultSelectedKeys={["checking"]}>
+  <ListBoxItem id="checking">Checking</ListBoxItem>
+  <ListBoxItem id="savings">Savings</ListBoxItem>
+</ListBox>
+```
+
+### ListBoxItem
+
+One option in a `ListBox`, `Select` or `ComboBox`. `id` is the value you get back.
+Set `textValue` when the children are not plain text.
+
+Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+
+```tsx
+<Select label="Month">
+  <ListBoxItem id="2026-12">December</ListBoxItem>
+</Select>
+```
+
+### ListBoxSection
+
+A titled group of `ListBoxItem`s, in a `ListBox`, `Select` or `ComboBox`.
+
+- `title?`: `ReactNode` — Heading of the group
+
+Also: `value: object`, `dependencies: readonly any[]`, `items: Iterable<T>`
+
+```tsx
+<ListBox aria-label="Accounts">
+  <ListBoxSection title="Cash">
+    <ListBoxItem id="checking">Checking</ListBoxItem>
+  </ListBoxSection>
+</ListBox>
+```
+
+### MenuTrigger
+
+Opens a `Menu` when its button is pressed. For right-click use `ContextMenu`.
+
+- `children`: `ReactNode` — The button first, then its `Menu`
+
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
+
+```tsx
+<MenuTrigger>
+  <Button variant="outline">Actions</Button>
+  <Menu onAction={(id) => console.log(id)}>
+    <MenuItem id="rename" shortcut="⌘R">Rename</MenuItem>
+    <MenuItem id="copy">Copy</MenuItem>
+    <Separator />
+    <MenuItem id="delete" tone="danger">Delete</MenuItem>
+  </Menu>
+</MenuTrigger>
+```
+
+### Menu
+
+A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` and
+`ContextMenu`. To choose a value in a form, use `Select`.
+
+- `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
+- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`.
+- `onCreate?`: `(name: string) => void` — With `searchLabel`, offers to create what was typed. Gives you the words, trimmed.
+
+Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key, value: T) => void`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `shouldFocusWrap`, `dependencies: readonly any[]`
+
+```tsx
+<MenuTrigger>
+  <Button variant="outline">Actions</Button>
+  <Menu onAction={(id) => console.log(id)}>
+    <MenuSection title="Budget">
+      <MenuItem id="copy" shortcut="⌘C">Copy last month</MenuItem>
+      <MenuItem id="plan" href="/henge/budgeting">Plan the year</MenuItem>
+    </MenuSection>
+    <MenuItem id="delete" tone="danger">Delete</MenuItem>
+  </Menu>
+</MenuTrigger>
+
+<MenuTrigger>
+  <Button variant="outline">Sort by</Button>
+  <Menu selectionMode="single" defaultSelectedKeys={["date"]}>
+    <MenuItem id="date">Date</MenuItem>
+    <MenuItem id="amount">Amount</MenuItem>
+  </Menu>
+</MenuTrigger>
+
+<MenuTrigger>
+  <Button variant="outline">Food</Button>
+  <Menu searchLabel="Change category" selectionMode="single" defaultSelectedKeys={["food"]}>
+    <MenuItem id="food" textValue="Food"><ColorSwatch value="#319751" /> Food</MenuItem>
+    <MenuItem id="travel" textValue="Travel"><ColorSwatch value="#2961ce" /> Travel</MenuItem>
+  </Menu>
+</MenuTrigger>
+```
+
+### MenuDrawer
+
+A `Menu` in a drawer from the bottom, for a phone. To go a step deeper, change its
+`title`, `onBack` and items instead of opening another one: the drawer stays, so menus
+never stack. It doesn't close by itself after a choice.
+
+- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`.
+- `onCreate?`: `(name: string) => void` — With `searchLabel`, offers to create what was typed. Gives you the words, trimmed.
+- `title`: `ReactNode` — Heading, and the name screen readers announce
+- `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
+
+Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key, value: T) => void`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `shouldFocusWrap`, `shouldCloseOnSelect`, `renderEmptyState: () => ReactNode`, `isOpen`, `onOpenChange: (isOpen: boolean) => void`
+
+```tsx
+<MenuDrawer title="3 selected" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} onAction={(id) => console.log(id)}>
+  <MenuItem id="tags" showArrow>Edit tags</MenuItem>
+  <MenuItem id="all">Select all</MenuItem>
+</MenuDrawer>
+```
+
+### MenuItem
+
+One action in a `Menu`. Shows a tick when the menu has a selection, and an arrow
+when it opens a submenu.
+
+- `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` for an action that destroys something
+- `showArrow?`: `boolean`, default `false` — Shows an arrow, for an item that changes a `MenuDrawer` to its next step. A submenu has one already.
+- `shortcut?`: `string` — Keys to show beside it. Display only: you still handle the keys.
+
+Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `shouldCloseOnSelect`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+
+```tsx
+<MenuTrigger>
+  <Button variant="outline">File</Button>
+  <Menu>
+    <MenuItem id="save" shortcut="⌘S">Save</MenuItem>
+  </Menu>
+</MenuTrigger>
+```
+
+### MenuSection
+
+A titled group inside a `Menu`. To split without a title, use `Separator`.
+
+- `title?`: `ReactNode` — Heading of the group
+
+Also: `shouldCloseOnSelect`, `value: object`, `dependencies: readonly any[]`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`
+
+```tsx
+<MenuTrigger>
+  <Button variant="outline">Edit</Button>
+  <Menu>
+    <MenuSection title="Clipboard">
+      <MenuItem id="copy">Copy</MenuItem>
+    </MenuSection>
+    <Separator />
+    <MenuItem id="delete" tone="danger">Delete</MenuItem>
+  </Menu>
+</MenuTrigger>
+```
+
+### SubmenuTrigger
+
+Opens a second `Menu` from a `MenuItem`.
+
+Also: `delay: number`
+
+```tsx
+<MenuTrigger>
+  <Button variant="outline">File</Button>
+  <Menu>
+    <SubmenuTrigger>
+      <MenuItem>Share</MenuItem>
+      <Menu>
+        <MenuItem id="email">Email</MenuItem>
+      </Menu>
+    </SubmenuTrigger>
+  </Menu>
+</MenuTrigger>
+```
+
+### Markdown
+
+Shows Markdown someone else wrote, such as a comment or an agent's reply: headings, lists,
+tables, links and code. HTML in it stays text, and images become links, so nothing loads by
+itself. To let people write, use `Editor`.
+
+- `children`: `string` — The Markdown to show. It can grow while an agent is still writing.
+- `isMultiline?`: `boolean`, default `false` — Keeps the line breaks people typed, such as in a comment
+- `headingLevel?`: `1 | 2 | 3 | 4 | 5 | 6`, default `3` — The level of a `#` heading on the page. The others follow.
+
+```tsx
+<Markdown>{"Three bills are **due this week**:\n\n- Rent\n- City Water\n- Netflix"}</Markdown>
+```
+
+### Menubar
+
+A row of menus, as in a desktop app. Arrow keys move between them.
+For links between pages, use `NavigationMenu`.
+
+Also: `orientation: "horizontal" | "vertical"`
+
+```tsx
+<Menubar aria-label="Editor">
+  <MenubarMenu label="File">
+    <MenuItem id="save" shortcut="⌘S">Save</MenuItem>
+  </MenubarMenu>
+</Menubar>
+```
+
+### MenubarMenu
+
+One menu in a `Menubar`.
+
+- `label`: `ReactNode` — The word in the bar that opens it
+- `children`: `ReactNode` — `MenuItem`, `MenuSection` and `Separator`
+
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `onAction: (key: Key, value: object) => void`
+
+```tsx
+<Menubar aria-label="Editor">
+  <MenubarMenu label="Edit" onAction={(id) => console.log(id)}>
+    <MenuItem id="undo">Undo</MenuItem>
+  </MenubarMenu>
+</Menubar>
+```
+
+### Meter
+
+How full something is, such as a budget or a goal. For work in progress use
+`ProgressBar`; for a ranked list use `BarList` from the charts.
+
+- `shape?`: `"bar" | "ring"`, default `bar` — A `ring` is for several side by side, with an icon in the middle
+- `size?`: `"md" | "lg"`, default `md` — `lg` is a big ring for one headline number
+- `children?`: `ReactNode` — In the middle of a ring, such as an icon
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `showValue?`: `boolean`, default `true` — Shows the value beside the label
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — You decide what the level means: 90% of a budget is a warning, 90% of a goal is good.
+- `isSensitive?`: `boolean` — Blurs the value while `UIProvider` has `isPrivate`
+
+Also: `value: number`, `minValue: number`, `maxValue: number`, `formatOptions: Intl.NumberFormatOptions`, `valueLabel: ReactNode`
+
+```tsx
+<Meter label="Groceries" value={92} valueLabel="$460 of $500" tone="warning" />
+
+<Stack orientation="horizontal">
+  <Meter shape="ring" label="Groceries" value={92} valueLabel="$40 left" tone="warning">🥑</Meter>
+  <Meter shape="ring" label="Clothes" value={100} valueLabel="$12 over" tone="danger">👟</Meter>
+</Stack>
+
+<Meter shape="ring" size="lg" aria-label="Bills paid" value={60} showValue={false} />
+```
+
+### NavigationMenu
+
+The main links of a site or app. For commands use `Menubar`.
+
+- `orientation?`: `"horizontal" | "vertical"`, default `horizontal` — `vertical` is a sidebar. Its `NavigationMenuTrigger`s open in place instead of over the page.
+- `isIconOnly?`: `boolean`, default `false` — Just icons, in a row that continues on the next line. For places people know by their picture, such as the apps of a suite. Give each item an `aria-label`: it shows to people who point at it.
+
+```tsx
+<NavigationMenu aria-label="Main">
+  <NavigationMenuItem href="/" aria-current="page">Home</NavigationMenuItem>
+  <NavigationMenuTrigger label="More">
+    <NavigationMenuContent>
+      <NavigationMenuItem href="/rules">Rules</NavigationMenuItem>
+    </NavigationMenuContent>
+  </NavigationMenuTrigger>
+</NavigationMenu>
+
+<NavigationMenu aria-label="Apps" isIconOnly>
+  <NavigationMenuItem href="/loot" aria-label="Loot" aria-current="page">💎</NavigationMenuItem>
+  <NavigationMenuItem href="/quest" aria-label="Quest">🚩</NavigationMenuItem>
+</NavigationMenu>
+```
+
+### NavigationMenuItem
+
+One link. Set `aria-current="page"` on the page people are on.
+
+- `href?`: `string` — Where it goes. Leave it out, with `onPress`, for a button among the links, such as New page, or with `isDisabled` for a page that isn't ready.
+- `isQuiet?`: `boolean` — Muted, and underlined only when pointed at
+
+Also: `autoFocus`, `rel: string`, `onPress: (e: PressEvent) => void`, `target: HTMLAttributeAnchorTarget`, `isDisabled`, `hrefLang: string`, `download: string | boolean`
+
+```tsx
+<NavigationMenu>
+  <NavigationMenuItem href="/" aria-current="page">Home</NavigationMenuItem>
+</NavigationMenu>
+```
+
+### NavigationMenuTrigger
+
+Opens more links: in a panel, or in place when the menu is vertical.
+
+- `label`: `ReactNode` — Text on the button
+- `isCurrent?`: `boolean` — The page people are on is inside. Show that page's icon and name as the `label`.
+- `children`: `ReactNode` — One `NavigationMenuContent`
+- `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"`, default `bottom start` — Where the panel opens. Not used in a vertical menu.
+- `defaultOpen?`: `boolean`, default `false` — Open at first, such as the group of the current page
+
+```tsx
+<NavigationMenu>
+  <NavigationMenuTrigger label="More">
+    <NavigationMenuContent>
+      <NavigationMenuItem href="/rules">Rules</NavigationMenuItem>
+    </NavigationMenuContent>
+  </NavigationMenuTrigger>
+</NavigationMenu>
+```
+
+### NavigationMenuContent
+
+The list of links inside a `NavigationMenuTrigger`.
+
+```tsx
+<NavigationMenu>
+  <NavigationMenuTrigger label="More">
+    <NavigationMenuContent>
+      <NavigationMenuItem href="/tags">Tags</NavigationMenuItem>
+    </NavigationMenuContent>
+  </NavigationMenuTrigger>
+</NavigationMenu>
+```
+
+### NumberField
+
+An exact number. `formatOptions` handles money and percent.
+
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `showSteppers?`: `boolean`, default `false` — Shows − and + buttons, for small counts such as sets. Leave off for money. Arrow keys always work.
+- `isSensitive?`: `boolean` — Blurs the number while `UIProvider` has `isPrivate`, until the field is focused
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `step: number`, `defaultValue: number`, `autoFocus`, `onChange: (value: number) => void`, `isDisabled`, `value: number`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: number) => ValidationError | true | null | undefined`, `minValue: number`, `maxValue: number`, `formatOptions: Intl.NumberFormatOptions`, `decrementAriaLabel: string`, `incrementAriaLabel: string`, `isWheelDisabled`, `commitBehavior: "validate" | "snap"`, `validationBehavior: "native" | "aria"`, `name: string`
+
+```tsx
+<NumberField
+  label="Budget"
+  minValue={0}
+  formatOptions={{ style: "currency", currency: "USD" }}
+  onChange={(value) => console.log(value)}
+/>
+
+<NumberField label="Sets" minValue={1} defaultValue={3} showSteppers />
+```
+
+### Page
+
+The main content of a page, with its title. Use one per page. The bars around it belong
+to `AppShell`: when it has a `header`, that names the page and holds the `actions`, so the
+content starts right under it.
+
+- `width?`: `"narrow" | "reading" | "standard" | "wide" | "full"`, default `wide` — `narrow` for one form, `reading` for long text, `standard` for settings, `wide` for most pages, `full` for dense ones
+- `toolbar?`: `ReactNode` — Search and filters that stay visible at the top while the page scrolls. Keep it to one line.
+- `isTitleShown?`: `boolean`, default `false` — Shows the title in the page too when the `AppShell` header already names it. For one that says something else, such as "Workout done".
+- `isCentered?`: `boolean` — In the middle of the screen, such as sign-in or an error
+- `title?`: `ReactNode` — The heading. On a `Page` it is also the name of the page.
+- `description?`: `ReactNode` — A line under the title
+- `actions?`: `ReactNode` — Buttons or a link, on the right
+
+```tsx
+<Page title="Rules" description="Applied to new transactions on every sync." actions={<Button>New rule</Button>}>
+  <Card>Contains “trader joe”</Card>
+</Page>
+
+<Page title="Bills" toolbar={<><SearchField aria-label="Search bills" /><Button variant="outline">Filters</Button></>}>
+  <Card>Netflix</Card>
+</Page>
+```
+
+### HtmlContent
+
+HTML from someone you don't know, such as an email, in a frame of its own. Nothing in it runs,
+its styles stay inside, links open in a new tab and pictures from the web stay out until
+`allowsWebImages`. It is always on white, as emails are made for that, and it grows with its
+content. For Markdown use `Markdown`.
+
+- `aria-label`: `string` — What it is, such as "Message from Sam". For screen readers.
+- `html`: `string` — The HTML to show
+- `allowsWebImages?`: `boolean`, default `false` — Loads pictures from the web. Whoever sent the HTML can then see that it was opened, so ask first. `hasWebImages` says if there are any.
+
+```tsx
+<HtmlContent aria-label="Message from Sam" html="See you at <b>7</b>." />
+```
+
+### Pagination
+
+Moves through numbered pages of results. For a list that grows as people scroll, give
+`GridList` an `onLoadMore` instead.
+
+- `value?`: `number` — The current page, counting from 1
+- `defaultValue?`: `number`, default `1` — The first page shown, when you don't hold `value` yourself
+- `onChange?`: `(value: number) => void` — Gets the page to show
+- `totalPages`: `number` — How many pages there are
+- `maxPages?`: `number`, default `7` — Most page numbers to show at once, at least 5
+
+```tsx
+<Pagination defaultValue={3} totalPages={12} onChange={(page) => console.log(page)} />
+```
+
+### Popover
+
+A small panel beside the button that opened it. Goes inside `DialogTrigger`.
+For a list of actions use `Menu`; for a hint use `Tooltip`; for a real task use `Dialog`.
+
+- `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
+- `aria-label?`: `string` — Names it for screen readers. Needed unless the content has a `<Heading slot="title">`.
+- `showArrow?`: `boolean`, default `false` — Point an arrow at the button
+
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isKeyboardDismissDisabled`, `shouldCloseOnInteractOutside: (element: Element) => boolean`, `trigger: string`, `offset: number`, `crossOffset: number`, `shouldFlip`, `triggerRef: RefObject<Element | null>`, `maxHeight: number`, `isNonModal`
+
+```tsx
+<DialogTrigger>
+  <Button variant="outline">Details</Button>
+  <Popover aria-label="Details" placement="bottom">Last synced today</Popover>
+</DialogTrigger>
+```
+
+### Preview
+
+Keeps an example of a page apart from the real page around it, such as in a component
+gallery or a picker of layouts. A `Page`, `SidePanel`, `ActionBar` or `AppShell` in here stays in here,
+instead of filling the bars of the app it's shown in.
+
+```tsx
+<Preview>
+  <Page title="Rules" actions={<Button>New rule</Button>}>
+    <Card>Contains “trader joe”</Card>
+  </Page>
+</Preview>
+```
+
+### ProgressBar
+
+How far along some work is. Leave `value` out and set `isIndeterminate` when unknown.
+For a level such as a budget, use `Meter`.
+
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `showValue?`: `boolean`, default `true` — Shows the value beside the label
+- `size?`: `"sm" | "md"`, default `md` — How big it is
+
+Also: `value: number`, `minValue: number`, `maxValue: number`, `isIndeterminate`, `formatOptions: Intl.NumberFormatOptions`, `valueLabel: ReactNode`
+
+```tsx
+<ProgressBar label="Importing" value={40} />
+```
+
+### ColorSwatchPicker
+
+Pick one colour from a set you choose, such as a tag's colour.
+
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `colors`: `string[]` — The choices, as hex. Each is read out by name, such as "dark blue".
+- `disabledColors?`: `string[]` — Choices already taken, as hex
+- `value?`: `string` — What is picked. Update it in `onChange`.
+- `defaultValue?`: `string` — What is picked at first, when you don't hold `value` yourself
+- `onChange?`: `(color: string) => void` — Gives the hex you passed in
+
+```tsx
+<ColorSwatchPicker
+  label="Tag colour"
+  colors={["#2563EB", "#059669", "#DC2626"]}
+  defaultValue="#2563EB"
+  onChange={(color) => console.log(color)}
+/>
+```
+
+### Radio
+
+One choice in a `RadioGroup`.
+
+- `value`: `string` — The value of the radio button, used when submitting an HTML form. See [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/radio#Value).
+
+Also: `autoFocus`, `onPress: (e: PressEvent) => void`, `isDisabled`
+
+```tsx
+<RadioGroup label="Repeats">
+  <Radio value="monthly">Monthly</Radio>
+</RadioGroup>
+```
+
+### RadioGroup
+
+Pick one from a few choices that should all be visible. For many, use `Select`.
+
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `defaultValue: string`, `onChange: (value: string) => void`, `isDisabled`, `name: string`, `value: string`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string) => ValidationError | true | null | undefined`, `orientation: "horizontal" | "vertical"`, `validationBehavior: "native" | "aria"`
+
+```tsx
+<RadioGroup label="Repeats" defaultValue="monthly" onChange={(value) => console.log(value)}>
+  <Radio value="weekly">Weekly</Radio>
+  <Radio value="monthly">Monthly</Radio>
+</RadioGroup>
+```
+
+### ScrollArea
+
+Scrolls its content inside a fixed size. Give it an `aria-label`.
+
+- `orientation?`: `"both" | "horizontal" | "vertical"`, default `vertical` — Which way it scrolls
+- `maxHeight?`: `string | number` — It scrolls when the content is taller than this
+- `maxWidth?`: `string | number` — It scrolls when the content is wider than this
+
+```tsx
+<ScrollArea maxHeight={96} aria-label="Activity">
+  <Text>Coffee Bar, $4.50</Text>
+  <Text>City Water, $60.00</Text>
+  <Text>Trader Joes, $84.12</Text>
+  <Text>Netflix, $22.99</Text>
+  <Text>Paycheck, $2,400.00</Text>
+  <Text>Rent, $1,850.00</Text>
+</ScrollArea>
+```
+
+### TimeField
+
+Type a time of day. It follows the locale, so 3:30 PM or 15:30; set `hourCycle` to choose.
+Times come from `@internationalized/date`: `parseTime("15:30")` makes one, and `toString()`
+gives "15:30:00" back. For a day use `DatePicker`, which also takes a time with
+`granularity="minute"`.
+
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big the field is
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `defaultValue: TimeValue`, `autoFocus`, `onChange: (value: MappedTimeValue<T> | null) => void`, `isDisabled`, `name: string`, `value: TimeValue`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: MappedTimeValue<T>) => ValidationError | true | null | undefined`, `minValue: TimeValue`, `maxValue: TimeValue`, `placeholderValue: TimeValue`, `hourCycle: 12 | 24`, `granularity: "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `validationBehavior: "native" | "aria"`
+
+```tsx
+<TimeField label="Starts" onChange={(time) => console.log(time?.toString())} />
+```
+
+### SwipeView
+
+Swipe sideways on a phone to go back or forward, such as between weeks. Up and down still
+scrolls, and a chart, slider or wide table inside keeps its own sideways drag. With a
+mouse, show buttons too.
+
+- `previousLabel?`: `string` — What swiping right goes to, such as "Previous week". Also a button for screen readers and keyboards.
+- `nextLabel?`: `string` — What swiping left goes to, such as "Next week"
+- `onPrevious?`: `() => unknown` — Leave it out when there is nothing before this. Return a promise if the next one takes a moment to load.
+- `onNext?`: `() => unknown` — Leave it out when there is nothing after this
+
+```tsx
+<SwipeView
+  previousLabel="Previous month"
+  nextLabel="Next month"
+  onPrevious={() => console.log("previous")}
+  onNext={() => console.log("next")}
+>
+  <ScheduleMonth aria-label="January 2027" month="2027-01" items={[]} />
+</SwipeView>
+```
+
+### Timeline
+
+What runs from one day to another, each on its own row, such as projects over a year.
+It always fits its width. For events by hour use `Schedule`.
+
+- `items`: `TimelineItem[]` — What to show
+- `aria-label`: `string` — Names the timeline for screen readers
+- `today?`: `string` — The day the line is on. Defaults to today.
+
+```tsx
+<Timeline
+  aria-label="Projects"
+  today="2027-02-10"
+  items={[
+    {
+      id: "race",
+      title: "Run a 5K",
+      startDate: "2027-01-04",
+      endDate: "2027-03-20",
+      value: 40,
+      detail: "4 of 10 done",
+      href: "#race",
+      marks: [{ id: "mile", title: "Run a mile", date: "2027-02-01" }],
+    },
+    { id: "garden", title: "Plant a garden", startDate: "2027-02-20" },
+  ]}
+/>
+```
+
+### Schedule
+
+Days hour by hour, with things that have no hour along the top. Overlapping items share
+the width. Seven days fit on a phone, with short names. To read a few days use `ScheduleList`.
+
+- `aria-label`: `string` — Names it for screen readers
+- `days`: `string[]` — The days to show side by side, "YYYY-MM-DD". One for a day, seven for a week.
+- `items`: `ScheduleItem[]` — What to show
+- `firstHour?`: `number`, default `7` — The hour at the top when it opens
+- `maxItems?`: `number` — Things without an hour in a day before the rest become "+2", which opens them. Leave out for all.
+- `now?`: `Date` — The current time. Defaults to the clock.
+- `onCreate?`: `(date: string, time: string, endTime?: string) => void` — Pressing an empty hour. Gets "YYYY-MM-DD" and "HH:MM". Dragging over a stretch (after a hold on touch) also gives its end, "00:00" for midnight. Give another way to add, since keyboards skip these.
+- `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
+- `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
+- `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
+- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM
+
+```tsx
+<Schedule
+  aria-label="This week"
+  days={["2027-01-12", "2027-01-13"]}
+  items={[
+    { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00", endTime: "13:00" },
+    { id: "2", title: "Water plants", date: "2027-01-13", isDone: false },
+  ]}
+  onAction={(id) => console.log(id)}
+  onDoneChange={(id, isDone) => console.log(id, isDone)}
+/>
+```
+
+### ScheduleList
+
+Days under each other, with the date at the side and room for long titles. Made for a phone. To see
+how full the hours are use `Schedule`.
+
+- `aria-label`: `string` — Names it for screen readers
+- `days`: `string[]` — The days to show under each other, "YYYY-MM-DD"
+- `items`: `ScheduleItem[]` — What to show
+- `now?`: `Date` — The current time. Defaults to the clock.
+- `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
+- `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
+- `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
+- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM
+
+```tsx
+<ScheduleList
+  aria-label="Next days"
+  days={["2027-01-12", "2027-01-13"]}
+  items={[
+    { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00", endTime: "13:00" },
+    { id: "2", title: "Water plants", date: "2027-01-13", detail: "Every week", isDone: false },
+  ]}
+  onAction={(id) => console.log(id)}
+  onDoneChange={(id, isDone) => console.log(id, isDone)}
+/>
+```
+
+### ScheduleMonth
+
+Events on a calendar page, in whole weeks. On a phone leave out `onAction`, so all of a day opens
+it. For amounts per day use `CalendarHeatmap`; to pick a date use `Calendar`.
+
+- `aria-label`: `string` — Names it for screen readers
+- `month`: `string` — "YYYY-MM"
+- `weekOf?`: `string` — Shows only the week with this day, "YYYY-MM-DD", such as above that day's list
+- `items`: `ScheduleItem[]` — What to show
+- `selectedDay?`: `string` — The day that is open, "YYYY-MM-DD"
+- `isCompact?`: `boolean`, default `false` — Turns items into dots, for a side column or one week above a list. `onDayAction` then opens the day.
+- `maxItems?`: `number`, default `3` — Items in a day before the rest become "2 more"
+- `today?`: `string` — "YYYY-MM-DD". Defaults to the clock.
+- `onAction?`: `(id: string) => void` — Pressing an item. Gets its `id`.
+- `onDoneChange?`: `(id: string, isDone: boolean) => void` — Ticking an item that has `isDone`
+- `onDayAction?`: `(date: string) => void` — Pressing a day's name or number. Gets "YYYY-MM-DD".
+- `isTwentyFourHour?`: `boolean` — Writes 19:00 instead of 7 PM
+
+```tsx
+<ScheduleMonth
+  aria-label="January 2027"
+  month="2027-01"
+  items={[
+    { id: "1", title: "Dentist", date: "2027-01-12", startTime: "12:00" },
+    { id: "2", title: "Japan", date: "2027-01-20", endDate: "2027-01-28" },
+  ]}
+  onAction={(id) => console.log(id)}
+  onDayAction={(date) => console.log(date)}
+/>
+
+<ScheduleMonth
+  aria-label="This week"
+  month="2027-01"
+  weekOf="2027-01-12"
+  selectedDay="2027-01-12"
+  isCompact
+  items={[{ id: "1", title: "Dentist", date: "2027-01-12" }]}
+  onDayAction={(date) => console.log(date)}
+/>
+```
+
+### SearchField
+
+Text that filters or searches, with a clear button. Escape clears it.
+
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
+- `actions?`: `ReactNode` — Buttons inside the box at the end, such as one that opens the filters
+- `tags?`: `ReactNode` — The filters in use, inside the box before the text: a `TagGroup` that keeps one line
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `pattern: string`, `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `onSubmit: (value: string) => void`, `isDisabled`, `type: "search" | "text" | (string & {}) | "tel" | "url" | "email" | "password"`, `name: string`, `value: string`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`, `onClear: () => void`, `validationBehavior: "native" | "aria"`
+
+```tsx
+<SearchField label="Search" onChange={(text) => console.log(text)} />
+
+<SearchField
+  aria-label="Search transactions"
+  placeholder="Search"
+  tags={
+    <TagGroup aria-label="Filters in use" isWrapped={false} onRemove={(ids) => console.log(ids)}>
+      <Tag id="account">Checking</Tag>
+    </TagGroup>
+  }
+  actions={<Button variant="ghost" size="sm">Filters</Button>}
+/>
+```
+
+### Section
+
+A titled part of a page or card. For a box around it use `Card title`.
+
+- `title?`: `ReactNode` — The heading. On a `Page` it is also the name of the page.
+- `description?`: `ReactNode` — A line under the title
+- `actions?`: `ReactNode` — Buttons or a link, on the right
+
+```tsx
+<Section title="Netflix" description="Every month, around day 28" actions={<Button size="sm" variant="outline">Edit</Button>}>
+  <Stat label="Next payment" value="$22.99" />
+</Section>
+```
+
+### Select
+
+Pick from a short list. Read it with `value` and `onChange`, which use the item's `id`.
+`selectionMode="multiple"` picks several and gives an array. When people need to search the list use `ComboBox`; for actions use `Menu`.
+
+- `placeholder?`: `string`, default `Select…` — A hint in the empty field, such as an example. Not a label.
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `selectionMode?`: `"single" | "multiple"`, default `single` — `multiple` picks several, and `value` is then an array
+- `value?`: `M extends "multiple" ? readonly Key[] : Key | null` — The `id` of what is picked, or null. With `multiple`, an array of them.
+- `defaultValue?`: `M extends "multiple" ? readonly Key[] : Key | null` — What is picked at first, when you don't hold `value` yourself
+- `onChange?`: `(value: M extends "multiple" ? Key[] : Key | null) => void` — Gets the `id` that was picked, or null. With `multiple`, an array of all of them.
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `autoFocus`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `disabledKeys: Iterable<Key>`, `validationBehavior: "native" | "aria"`, `isRequired`, `isInvalid`, `validate: (value: ValidationType<M>) => ValidationError | true | null | undefined`, `autoComplete: string`, `allowsEmptyCollection`, `shouldCloseOnSelect`, `items: Iterable<T>`, `dependencies: readonly any[]`
+
+```tsx
+<Select label="Account" items={[{ id: "a", name: "Checking" }]} onChange={(id) => console.log(id)}>
+  {(account) => <ListBoxItem>{account.name}</ListBoxItem>}
+</Select>
+
+<Select label="Accounts" selectionMode="multiple" defaultValue={["a"]} onChange={(ids) => console.log(ids)}>
+  <ListBoxItem id="a">Checking</ListBoxItem>
+  <ListBoxItem id="b">Savings</ListBoxItem>
+</Select>
+```
+
+### Separator
+
+A line between groups. Works in a `Menu` and a `Menubar` too.
+
+Also: `orientation: "horizontal" | "vertical"`
+
+```tsx
+<Separator orientation="horizontal" />
+```
+
+### SidePanel
+
+One item opened beside the list it came from. The list still works, so picking another row
+changes what's in here. Inside an `AppShell` it stands beside the page and scrolls by itself.
+On a phone open the item's own page instead. For a form that has to be finished first use
+`Dialog`.
+
+- `title`: `ReactNode` — What is open. One line, so the content can have its own heading.
+- `onOpenChange`: `(isOpen: boolean) => void` — Runs with `false` when it's closed, also with Escape from inside it. Show it only while something is open.
+- `href?`: `string` — The page of its own for the same thing. Shows a button that goes there.
+- `actions?`: `ReactNode` — Buttons, before those that open and close it
+
+```tsx
+<SidePanel title="RUN-1" href="/tasks/1" onOpenChange={(isOpen) => console.log(isOpen)}>
+  <Text>Buy running shoes</Text>
+</SidePanel>
+```
+
+### Skeleton
+
+A grey shape where content is about to appear. For a wait with no known shape, use `Spinner`.
+
+- `width?`: `string | number` — As wide as what is loading, such as `120` or "60%"
+- `height?`: `string | number` — As tall as what is loading
+- `radius?`: `string` — Corner radius, such as "50%" for a circle
+
+```tsx
+<Skeleton width="60%" height={16} />
+```
+
+### Slider
+
+Pick a rough amount by dragging. Give it two numbers for a range. When the exact
+number matters, use `NumberField`.
+
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `showValue?`: `boolean`, default `true` — Shows the value beside the label
+
+Also: `formatOptions: Intl.NumberFormatOptions`, `step: number`, `defaultValue: number | number[]`, `onChange: (value: T) => void`, `isDisabled`, `value: number | number[]`, `minValue: number`, `maxValue: number`, `orientation: "horizontal" | "vertical"`, `onChangeEnd: (value: T) => void`
+
+```tsx
+<Slider label="Amount" defaultValue={[20, 80]} maxValue={200} onChange={(range) => console.log(range)} />
+```
+
+### Spinner
+
+Something is loading. `Button` shows its own with `isPending`.
+
+- `aria-label?`: `string` — What is loading. Without one it says "Loading", or your `spinnerLabel`.
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+
+```tsx
+<Spinner aria-label="Loading accounts" />
+```
+
+### Stack
+
+Puts things in a column or a row with even space between them. Use it instead of writing
+flexbox. For columns of equal width use `Grid`.
+
+- `orientation?`: `"horizontal" | "vertical"`, default `vertical` — `vertical` is a column, `horizontal` a row
+- `gap?`: `"none" | "xs" | "sm" | "md" | "lg" | "xl"`, default `md` — Space between the children
+- `align?`: `"center" | "start" | "end" | "baseline" | "stretch"` — Across the stack: in a row, up and down
+- `justify?`: `"center" | "start" | "end" | "between"` — Along the stack: in a row, left and right
+- `isWrapped?`: `boolean` — Lets a row continue on the next line
+- `isGrowing?`: `boolean` — Takes the space that is left in the stack around it
+- `isDivided?`: `boolean` — A thin line between the children
+
+```tsx
+<Stack orientation="horizontal" justify="between" align="center">
+  <Text isStrong>City Water</Text>
+  <Button size="sm">Add</Button>
+</Stack>
+
+<Stack isDivided gap="sm">
+  <Text>Checking</Text>
+  <Text>Savings</Text>
+</Stack>
+```
+
+### Stat
+
+One headline number. Put several in a `Grid` inside a `Card`. Direction and tone are
+separate, because up is not always good.
+
+- `label`: `ReactNode` — What the number is
+- `value`: `ReactNode` — The number, already written out, such as "$8,210"
+- `size?`: `"sm" | "md"`, default `md` — `sm` for the numbers under a headline one
+- `description?`: `ReactNode` — A line under the value, such as what it is out of
+- `delta?`: `ReactNode` — How it changed, such as "+12% this month"
+- `direction?`: `"up" | "down" | "flat"` — Which way it moved. Draws the arrow.
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — Colours the change, or the value when there is no change. More spending is `up` and `danger`.
+- `isSensitive?`: `boolean` — Blurs the value while `UIProvider` has `isPrivate`. Wrap an amount in the description in `Text isInline isSensitive`.
+- `children?`: `ReactNode` — A `Sparkline`
+
+```tsx
+<Stat label="Left to spend" value="$398.90" description="43% of the budget used" tone="success" />
+
+<Stat label="Spending" value="$4,120" delta="12% this month" direction="up" tone="danger" />
+
+<Stat label="Net worth" value="$42,180" delta="4% this month" direction="up" tone="success">
+  <Sparkline aria-label="Net worth" data={[3, 4, 6]} x={(d) => new Date(2026, d, 1)} y={(d) => d} />
+</Stat>
+```
+
+### Switch
+
+Turns a setting on or off at once. In a form that gets saved, use `Checkbox`.
+
+Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `name: string`, `value: string`, `isSelected`, `defaultSelected`, `isReadOnly`
+
+```tsx
+<Switch defaultSelected onChange={(isSelected) => console.log(isSelected)}>Dark mode</Switch>
+```
+
+### Table
+
+Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.
+`selectionMode="multiple"` adds the checkboxes for you. For a simple list use `GridList`.
+For hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally
+wide unless a `Column` has a `width`. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
+
+- `isStriped?`: `boolean` — Tint every other row
+- `isBorderless?`: `boolean` — Drop the lines between rows
+- `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows, to see many at once. On a phone they reach the edges.
+- `isVirtualized?`: `boolean` — Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The browser's own search doesn't find the rest, so offer a `SearchField`.
+
+Also: `selectionBehavior: "toggle" | "replace"`, `disabledBehavior: "all" | "selection"`, `onRowAction: (key: Key) => void`, `dragAndDropHooks: DragAndDropHooks`, `disabledKeys: Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `escapeKeyBehavior: "none" | "clearSelection"`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `onExpandedChange: (keys: Set<Key>) => any`, `treeColumn: Key`, `sortDescriptor: SortDescriptor`, `onSortChange: (descriptor: SortDescriptor) => any`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`
+
+```tsx
+<Table aria-label="Transactions" selectionMode="multiple">
+  <TableHeader>
+    <Column isRowHeader>Merchant</Column>
+    <Column isNumeric>Amount</Column>
+  </TableHeader>
+  <TableBody items={[{ id: "1", merchant: "Coffee Bar", amount: "$4.50" }]}>
+    {(row) => <Row><Cell>{row.merchant}</Cell><Cell isNumeric>{row.amount}</Cell></Row>}
+  </TableBody>
+</Table>
+
+<Table aria-label="Budgets" size="sm" treeColumn="name" defaultExpandedKeys={["food"]}>
+  <TableHeader>
+    <Column id="name" isRowHeader>Category</Column>
+    <Column isNumeric>Spent</Column>
+  </TableHeader>
+  <TableBody>
+    <Row id="food" textValue="Food">
+      <Cell>Food</Cell><Cell isNumeric>$480</Cell>
+      <Row id="coffee" textValue="Coffee"><Cell>Coffee</Cell><Cell isNumeric>$35</Cell></Row>
+    </Row>
+  </TableBody>
+</Table>
+
+<Table aria-label="All transactions" size="sm" isVirtualized>
+  <TableHeader>
+    <Column isRowHeader>Merchant</Column>
+    <Column isNumeric width={120}>Amount</Column>
+  </TableHeader>
+  <TableBody items={Array.from({ length: 2000 }, (_, i) => ({ id: i, amount: `$${i}.00` }))}>
+    {(row) => <Row><Cell>Coffee Bar</Cell><Cell isNumeric>{row.amount}</Cell></Row>}
+  </TableBody>
+</Table>
+```
+
+### TableHeader
+
+The `Column`s of a `Table`.
+
+Also: `columns: Iterable<T>`, `dependencies: readonly any[]`
+
+```tsx
+<Table aria-label="Accounts">
+  <TableHeader><Column isRowHeader>Account</Column></TableHeader>
+  <TableBody><Row><Cell>Checking</Cell></Row></TableBody>
+</Table>
+```
+
+### Column
+
+One column heading. Mark the column that names the row with `isRowHeader`.
+`allowsSorting` shows an arrow; you sort the rows, using `onSortChange` on the `Table`.
+
+- `isNumeric?`: `boolean` — Right-aligned with even digits. Set it on the cells too.
+
+Also: `allowsSorting`, `isRowHeader`, `textValue: string`, `width: ColumnSize`, `defaultWidth: ColumnSize`, `minWidth: ColumnStaticSize`, `maxWidth: ColumnStaticSize`, `focusMode: "cell" | "child"`
+
+```tsx
+<Table aria-label="Accounts" onSortChange={(sort) => console.log(sort.column, sort.direction)}>
+  <TableHeader><Column id="name" isRowHeader allowsSorting>Account</Column></TableHeader>
+  <TableBody><Row><Cell>Checking</Cell></Row></TableBody>
+</Table>
+```
+
+### TableBody
+
+The `Row`s of a `Table`. Pass `renderEmptyState` for when there are none.
+
+- `onLoadMore?`: `() => void` — Gets the next rows as people near the end. Leave it out when there are no more.
+- `isPending?`: `boolean` — Shows a spinner after the last row while more are on their way
+
+Also: `renderEmptyState: (props: TableBodyRenderProps) => ReactNode`, `items: Iterable<T>`, `dependencies: readonly any[]`
+
+```tsx
+<Table aria-label="Accounts">
+  <TableHeader><Column isRowHeader>Account</Column></TableHeader>
+  <TableBody renderEmptyState={() => "No accounts yet"}>{[]}</TableBody>
+</Table>
+```
+
+### Row
+
+One row, with one `Cell` per `Column`. `id` is what selection gives you back.
+
+- `isCurrent?`: `boolean` — Marks the one that is open beside the list, for example in a `SidePanel`
+
+Also: `columns: Iterable<T>`, `value: object`, `dependencies: readonly any[]`, `textValue: string`, `isDisabled`, `disabledBehavior: "all" | "selection"`, `onAction: () => void`, `hasChildItems`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+
+```tsx
+<Table aria-label="Accounts" onRowAction={(id) => console.log(id)}>
+  <TableHeader><Column isRowHeader>Account</Column></TableHeader>
+  <TableBody><Row id="checking"><Cell>Checking</Cell></Row></TableBody>
+</Table>
+```
+
+### Cell
+
+One value in a `Row`.
+
+- `isNumeric?`: `boolean` — Right-aligned with even digits. Set it on the column too.
+
+Also: `textValue: string`, `colSpan: number`, `focusMode: "cell" | "child"`
+
+```tsx
+<Table aria-label="Accounts">
+  <TableHeader><Column isRowHeader>Account</Column><Column isNumeric>Balance</Column></TableHeader>
+  <TableBody><Row><Cell>Checking</Cell><Cell isNumeric>$2,140.00</Cell></Row></TableBody>
+</Table>
+```
+
+### Tabs
+
+Switches between views in the same place. For separate pages use `NavigationMenu`;
+for filtering one view use `ToggleGroup`.
+
+Also: `isDisabled`, `disabledKeys: Iterable<Key>`, `onSelectionChange: (key: Key) => void`, `selectedKey: Key`, `defaultSelectedKey: Key`, `orientation: "horizontal" | "vertical"`, `keyboardActivation: "manual" | "automatic"`
+
+```tsx
+<Tabs defaultSelectedKey="spending">
+  <TabList aria-label="Report">
+    <Tab id="spending">Spending</Tab>
+    <Tab id="income">Income</Tab>
+  </TabList>
+  <TabPanel id="spending">Spending chart</TabPanel>
+  <TabPanel id="income">Income chart</TabPanel>
+</Tabs>
+```
+
+### TabList
+
+The row of `Tab`s. Needs an `aria-label`.
+
+Also: `items: Iterable<T>`, `dependencies: readonly any[]`
+
+```tsx
+<Tabs defaultSelectedKey="all">
+  <TabList aria-label="Accounts">
+    <Tab id="all">All</Tab>
+  </TabList>
+  <TabPanel id="all">Every account</TabPanel>
+</Tabs>
+```
+
+### Tab
+
+One tab. Its `id` matches a `TabPanel`.
+
+Also: `isDisabled`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+
+```tsx
+<Tabs defaultSelectedKey="open">
+  <TabList aria-label="Bills">
+    <Tab id="open">Open</Tab>
+  </TabList>
+  <TabPanel id="open">Open bills</TabPanel>
+</Tabs>
+```
+
+### TabPanel
+
+What a `Tab` shows. Its `id` matches the tab.
+
+Also: `shouldForceMount`
+
+```tsx
+<Tabs defaultSelectedKey="paid">
+  <TabList aria-label="Bills">
+    <Tab id="paid">Paid</Tab>
+  </TabList>
+  <TabPanel id="paid">Paid bills</TabPanel>
+</Tabs>
+```
+
+### Tag
+
+One label in a `TagGroup`; it does not work outside one. For a status, use `Badge`.
+
+Also: `textValue: string`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+
+```tsx
+<TagGroup label="Tags" onRemove={(ids) => console.log(ids)}>
+  <Tag id="trip">Trip</Tag>
+</TagGroup>
+```
+
+### TagGroup
+
+Labels people can pick, such as categories to filter a list by (`selectionMode`), or remove
+(`onRemove`). Put `Tag`s directly inside.
+
+- `dependencies?`: `readonly unknown[]` — Values the function you pass reads from outside `items`, so the tags change with them
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `variant?`: `"outline" | "ghost"`, default `outline` — `ghost` is quieter, such as for the open pages in a top bar
+- `isWrapped?`: `boolean`, default `true` — Turn off to keep one line that scrolls sideways
+
+Also: `disabledKeys: Iterable<Key>`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key) => void`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `selectionBehavior: "toggle" | "replace"`, `onRemove: (keys: Set<Key>) => void`, `items: Iterable<T>`, `renderEmptyState: (props: TagListRenderProps) => ReactNode`
+
+```tsx
+<TagGroup label="Show" selectionMode="multiple" items={[{ id: "food", name: "Food" }]}>
+  {(tag) => <Tag>{tag.name}</Tag>}
+</TagGroup>
+```
+
+### Text
+
+Words on a page. Use it instead of styling a `p` or `span`. Headings come from `Page`,
+`Section` and `Card`; a headline number is a `Stat`.
+
+- `size?`: `"xs" | "sm" | "md" | "lg" | "xl"`, default `md` — How big it is
+- `tone?`: `"neutral" | "info" | "success" | "warning" | "danger"`, default `neutral` — What it means. Say it in words too.
+- `isStrong?`: `boolean` — Bold, for the words that matter most
+- `isMuted?`: `boolean` — For details that matter less
+- `isNumeric?`: `boolean` — Digits of equal width, so amounts line up in a column
+- `isCode?`: `boolean` — Equal-width letters, for something to copy or type, such as an invite code
+- `isTruncated?`: `boolean` — One line, with … when it doesn't fit
+- `isMultiline?`: `boolean` — Keeps the line breaks people typed, such as in a comment
+- `isInline?`: `boolean` — Inside a sentence or beside other text, instead of a paragraph of its own
+- `isSensitive?`: `boolean` — Blurred while `UIProvider` has `isPrivate`, such as an amount
+
+```tsx
+<Text isMuted size="sm">Synced 3 days ago</Text>
+
+<Text isStrong isNumeric tone="success">+$2,400.00</Text>
+```
+
+### TextArea
+
+Several lines of text. For one line use `TextField`.
+
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big the field is
+- `rows?`: `number`, default `4` — How many lines tall it is at first
+- `resize?`: `"none" | "both" | "vertical"`, default `vertical` — Which way people can drag it bigger
+- `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `isDisabled`, `name: string`, `value: string`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`
+
+```tsx
+<TextArea label="Notes" onChange={(text) => console.log(text)} />
+```
+
+### TextField
+
+One line of text. Numbers go in `NumberField`, searches in `SearchField`.
+
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `isInvalid`, `pattern: string`, `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `inputMode: "search" | "text" | "none" | "tel" | "url" | "email" | "numeric" | "decimal"`, `onChange: (value: string) => void`, `isDisabled`, `type: "search" | "text" | (string & {}) | "tel" | "url" | "email" | "password"`, `name: string`, `value: string`, `isReadOnly`, `isRequired`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`, `maxLength: number`, `minLength: number`, `validationBehavior: "native" | "aria"`
+
+```tsx
+<TextField label="Name" description="Shown on your budget" isRequired onChange={(text) => console.log(text)} />
+```
+
+### ToastRegion
+
+Where toasts appear. Render it once, near the root of the app.
+
+- `placement?`: `"top" | "bottom" | "top end" | "bottom end"`, default `bottom end` — Where on the screen they appear
+
+```tsx
+<UIProvider>
+  <ToastRegion placement="bottom end" />
+</UIProvider>
+```
+
+### toastQueue
+
+Shows a short message that goes away by itself, from anywhere in the app. Needs one
+`ToastRegion` on the page. If people must act on it, use `Alert` or `AlertDialog`.
+`toastQueue.add(message, { tone, actionLabel, onAction })` returns an id for
+`toastQueue.remove(id)`. Offer Undo for what can be undone, instead of asking first.
+
+```tsx
+<Button onPress={() => { toastQueue.add("Budget saved", { tone: "success" }); }}>Save</Button>
+
+<Button
+  onPress={() => {
+    toastQueue.add("Coffee Bar skipped", { actionLabel: "Undo", onAction: () => { console.log("undone"); } });
+  }}
+>
+  Skip
+</Button>
+```
+
+### ToggleGroup
+
+A row of `ToggleButton`s where one stays chosen. Read it with `value` and `onChange`, like a
+`Select`. With `selectionMode="multiple"` any number stay chosen and `value` is an array. For separate actions use
+`ButtonGroup`. To switch pages of content use `Tabs`.
+
+- `size?`: `"sm" | "md" | "lg"`, default `md` — For every button inside
+- `selectionMode?`: `"single" | "multiple"`, default `single` — `multiple` picks several, and `value` is then an array
+- `value?`: `M extends "multiple" ? readonly Key[] : Key | null` — The `id` of what is picked, or null. With `multiple`, an array of them.
+- `defaultValue?`: `M extends "multiple" ? readonly Key[] : Key | null` — What is picked at first, when you don't hold `value` yourself
+- `onChange?`: `(value: M extends "multiple" ? Key[] : Key | null) => void` — Gets the `id` that was picked, or null. With `multiple`, an array of all of them.
+
+Also: `isDisabled`, `orientation: "horizontal" | "vertical"`
+
+```tsx
+<ToggleGroup aria-label="Period" defaultValue="month" onChange={(id) => console.log(id)}>
+  <ToggleButton id="month">Month</ToggleButton>
+  <ToggleButton id="year">Year</ToggleButton>
+</ToggleGroup>
+
+<ToggleGroup aria-label="Days" selectionMode="multiple" defaultValue={["mon"]}>
+  <ToggleButton id="mon">Mon</ToggleButton>
+  <ToggleButton id="tue">Tue</ToggleButton>
+</ToggleGroup>
+```
+
+### Tooltip
+
+A short hint on hover or focus. Touch screens never show it, so nothing essential goes here.
+For content people press, use `Popover`.
+
+- `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
+
+Also: `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `offset: number`, `crossOffset: number`, `shouldFlip`, `triggerRef: RefObject<Element | null>`
+
+```tsx
+<TooltipTrigger>
+  <Button isIconOnly aria-label="Refresh">↻</Button>
+  <Tooltip>Refresh</Tooltip>
+</TooltipTrigger>
+```
+
+### TooltipTrigger
+
+Pairs one focusable element with its `Tooltip`.
+
+Also: `isDisabled`, `delay: number`, `closeDelay: number`, `trigger: "focus" | "hover"`, `shouldCloseOnPress`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`
+
+```tsx
+<TooltipTrigger delay={300}>
+  <Button>Sync</Button>
+  <Tooltip placement="top">Last synced today</Tooltip>
+</TooltipTrigger>
+```
+
+### Tree
+
+Nested items that open and close. For one level use `GridList`.
+
+- `isVirtualized?`: `boolean` — Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The browser's own search doesn't find the rest, so offer a `SearchField`.
+
+Also: `selectionBehavior: "toggle" | "replace"`, `renderEmptyState: (props: TreeEmptyStateRenderProps) => ReactNode`, `disabledBehavior: "all" | "selection"`, `dragAndDropHooks: DragAndDropHooks<NoInfer<T>>`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key) => void`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `dependencies: readonly any[]`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`, `onExpandedChange: (keys: Set<Key>) => any`
+
+```tsx
+<Tree aria-label="Categories" selectionMode="single" defaultExpandedKeys={["food"]}>
+  <TreeItem id="food" textValue="Food">
+    Food
+    <TreeItem id="coffee" textValue="Coffee">Coffee</TreeItem>
+  </TreeItem>
+</Tree>
+```
+
+### TreeItem
+
+One item in a `Tree`. Nest `TreeItem`s inside it. `textValue` is its plain name.
+
+- `children`: `ReactNode` — The content of the tree item along with any nested children. Supports static nested tree items or use of a Collection to dynamically render nested tree items.
+- `aria-current?`: `"page"` — `page` marks the item for the page you're on
+- `textValue`: `string` — A string representation of the tree item's contents, used for features like typeahead.
+
+Also: `value: object`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`, `hasChildItems`, `focusMode: "row" | "child"`
+
+```tsx
+<Tree aria-label="Categories">
+  <TreeItem id="food" textValue="Food">Food</TreeItem>
+</Tree>
+```
+
+### TreeItemCheckbox
+
+The checkbox for a `TreeItem` when the `Tree` allows several selections.
+
+- `slot?`: `"selection"`, default `selection` — Always the box that picks the item
+
+```tsx
+<Tree aria-label="Categories" selectionMode="multiple">
+  <TreeItem id="food" textValue="Food"><TreeItemCheckbox /> Food</TreeItem>
+</Tree>
+```
+
+### BoardMove (type)
+
+Where cards were dropped.
+
+- `cards: string[]`
+- `column: string` — The `id` of the column they are in now
+- `before: string | null` — The card they went above, or `null` for the end of the column
+
+### DiffFile (type)
+
+One changed file.
+
+- `title: string` — Its name, with its folder
+- `before?: string` — The old text. Empty for a new file.
+- `after?: string` — The new text. Empty for a file that is gone.
+- `patch?: string` — One file's patch from Git or GitHub, instead of `before` and `after`
+- `language?: string` — What it is written in, such as `tsx`, for its colours. Read from the end of `title` when left out.
+
+### TimelineItem (type)
+
+- `id: string`
+- `title: string`
+- `startDate: string` — Such as `2027-03-01`
+- `endDate?: string` — Without one, the bar fades out: it has no end yet.
+- `value?: number` — How much is done, from 0 to 100
+- `detail?: string` — A few words under the title
+- `href?: string` — Makes the title a link
+- `marks?: TimelineMark[]` — Days that matter on the way, drawn as diamonds
+
+### TimelineMark (type)
+
+- `id: string`
+- `title: string`
+- `date: string` — Such as `2027-03-01`
+
+### ScheduleItem (type)
+
+One thing in a `Schedule` or `ScheduleMonth`.
+
+- `id: string`
+- `title: string`
+- `date: string` — "YYYY-MM-DD"
+- `endDate?: string` — The last day, "YYYY-MM-DD". Leave out for one day.
+- `startTime?: string` — "HH:MM". Leave out for something with a day and no hour.
+- `endTime?: string` — "HH:MM". Leave out for an hour.
+- `color?: string` — Fills it. Whose or what kind it is, such as "var(--ct-chart-2)". Say it in `description` too.
+- `picture?: ReactNode` — An `img` or icon before the title
+- `description?: string` — Read out after the title, such as "Alex, in Google Calendar"
+- `detail?: ReactNode` — Under the title in a `ScheduleList`, such as a place or an amount
+- `isOutlined?: boolean` — Draws an outline instead of a fill, for a second kind of item
+- `isQuiet?: boolean` — White with a border instead of a fill, for things that aren't events. Always so with `isDone`.
+- `href?: string` — Where pressing it goes, instead of `onAction`
+- `isDone?: boolean` — Gives it a checkbox. Leave out for something you can't tick off.
+
+### ToastOptions (type)
+
+- `tone?: Tone` — `danger` interrupts screen readers; the others wait their turn
+- `duration?: number` — Milliseconds on screen: 4000, or 8000 with an action. 0 keeps it until dismissed. Pauses while pointed at or focused.
+- `actionLabel?: string` — Names a button in the message, such as "Undo"
+- `onAction?: () => void` — What that button does. The message goes away after it.
+
+### Helpers
+
+- `useScopeAttrs`: The current theme, density, cartridge and colours as attributes. Spread them on anything you render outside the page tree, so it looks the same. Cartridge does this for its own.
+- `cx`: Joins class names, filtering falsy values.
+- `hasWebImages`: Says if some HTML would load pictures from the web, so a button can offer to show them.
+
+## Charts
+
+Import from `@longplay/cartridge/charts`.
+
+### ChartFrame
+
+A blank, responsive SVG for drawing a chart Cartridge doesn't have. Try the ready-made
+charts first.
+
+- `height`: `number` — Fixed height in px. Width is always 100% of the container.
+- `margin?`: `Partial<Margin>` — Room around the drawing for axes, in pixels
+- `aria-label?`: `string` — What the drawing shows, for screen readers. Leave out when something around it says so.
+- `overlay?`: `(props: ChartFrameRenderProps) => ReactNode` — HTML drawn over the SVG, such as a tooltip
+
+```tsx
+<ChartFrame aria-label="Custom" height={120}>
+  {({ innerWidth }) => <rect width={innerWidth} height={8} fill="var(--ct-chart-1)" />}
+</ChartFrame>
+```
+
+### LineChart
+
+How amounts change over time. Point at it, or use the arrow keys, to read every line at
+once. For totals per month use `BarChart`; for a tiny trend beside a number use `Sparkline`.
+
+- `data`: `D[]` — What to draw
+- `aria-label`: `string` — Names the chart for screen readers
+- `x`: `(d: D) => Date` — The moment, as a Date
+- `y?`: `ChartSeries<D>["y"]` — The value, when there is one series
+- `series?`: `ChartSeries<D>[]` — Several lines. Replaces `y`.
+- `showArea?`: `boolean`, default `false` — Tint under the lines that are not dashed
+- `showAxes?`: `boolean`, default `true` — Turn off for a headline chart whose numbers are written beside it
+- `isZoomed?`: `boolean`, default `false` — Fits the scale to the values instead of starting at zero, so a big balance that moves a little still shows it
+- `height?`: `number`, default `240` — In pixels. The width follows the space there is.
+- `formatX?`: `(v: Date) => string` — The words on the axis below, such as "Jan"
+- `formatY?`: `(v: number) => string` — The words on the axis at the side, such as "$2k"
+- `formatValue?`: `(v: number) => string` — Exact value in the readout. Defaults to `formatY`, which is often rounded for the axis.
+- `formatTitle?`: `(v: Date) => string` — Date in the readout. Defaults to `formatX`.
+- `numTicksY?`: `number`, default `4` — About how many marks the axis at the side has
+- `numTicksX?`: `number`, default `5` — About how many marks the axis below has
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
+
+```tsx
+<LineChart
+  aria-label="Spending so far"
+  data={[{ day: "2026-12-01", now: 40, before: 55 }, { day: "2026-12-02", now: 90, before: 80 }]}
+  x={(d) => new Date(`${d.day}T00:00`)}
+  series={[
+    { key: "now", label: "This month", y: (d) => d.now },
+    { key: "before", label: "Last month", y: (d) => d.before, isDashed: true },
+  ]}
+  showArea
+/>
+
+<LineChart
+  aria-label="Spending against the budget"
+  showAxes={false}
+  height={160}
+  data={[{ day: 1, spent: 40, pace: 30 }, { day: 2, spent: 50, pace: 60 }, { day: 3, spent: null, pace: 90 }]}
+  x={(d) => new Date(2026, 11, d.day)}
+  series={[
+    {
+      key: "spent",
+      label: "Spent",
+      y: (d) => d.spent,
+      color: "var(--ct-delta-good)",
+      colorAt: (d) => ((d.spent ?? 0) > d.pace ? "var(--ct-warning-text)" : "var(--ct-delta-good)"),
+      callout: { label: "$10 under", tone: "success" },
+    },
+    { key: "pace", label: "Budget pace", y: (d) => d.pace, color: "var(--ct-fg-muted)", isDashed: true },
+  ]}
+/>
+```
+
+### BarChart
+
+Compares amounts between categories or months. Point at it, or use the arrow keys, to
+read every value. For many points over time use `LineChart`; for long names use
+`BarList`; for how a total is reached use `WaterfallChart`.
+
+- `data`: `D[]` — What to draw
+- `aria-label`: `string` — Names the chart for screen readers
+- `x`: `(d: D) => string` — The category, unique per item, such as "2026-12"
+- `y?`: `ChartSeries<D>["y"]` — The value, when there is one series
+- `series?`: `ChartSeries<D>[]` — Several values per category. Replaces `y`.
+- `layout?`: `"grouped" | "stacked"`, default `grouped` — `grouped` compares the series; `stacked` shows what they add up to
+- `line?`: `ChartSeries<D>` — A line over the bars, in the same unit
+- `isStepped?`: `boolean`, default `false` — Draws `line` as steps, for a budget that changes by month. Leave it off for a line from point to point.
+- `selectedKey?`: `string` — The category to mark as selected
+- `defaultSelectedKey?`: `string` — The bar picked at first, when you don't hold `selectedKey` yourself
+- `onSelectionChange?`: `(key: string) => void` — Makes categories selectable by click, or by arrow keys and Enter
+- `showLegend?`: `boolean`, default `true` — Names the colours above the chart. Turn it off when a list beside it does that.
+- `showAxes?`: `boolean`, default `true` — Turn off in a small panel: no amounts beside the bars, every category named, and the selected category's `line` value in a tag. Use a short `formatX`, such as "J".
+- `height?`: `number`, default `260` — In pixels. The width follows the space there is.
+- `formatX?`: `(v: string) => string` — The words on the axis below, such as "Jan"
+- `formatY?`: `(v: number) => string` — The words on the axis at the side, such as "$2k"
+- `formatValue?`: `(v: number) => string` — Exact value in the readout. Defaults to `formatY`.
+- `formatTitle?`: `(v: string) => string` — Category in the readout. Defaults to `formatX`.
+- `numTicksY?`: `number`, default `4` — About how many marks the axis at the side has
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
+
+```tsx
+<BarChart
+  aria-label="Income and spending"
+  data={[{ month: "Nov", income: 6200, spending: 4100 }, { month: "Dec", income: 6200, spending: 5300 }]}
+  x={(d) => d.month}
+  series={[
+    { key: "in", label: "Income", y: (d) => d.income },
+    { key: "out", label: "Spending", y: (d) => d.spending },
+  ]}
+  line={{ key: "net", label: "Net", y: (d) => d.income - d.spending }}
+  formatY={(v) => `$${v}`}
+/>
+
+<BarChart
+  aria-label="Food by month"
+  data={[{ month: "Nov", spent: 480 }, { month: "Dec", spent: 560 }]}
+  x={(d) => d.month}
+  series={[
+    {
+      key: "spent",
+      label: "Spent",
+      y: (d) => d.spent,
+      color: "var(--ct-success)",
+      colorAt: (d) => (d.spent > 500 ? "var(--ct-danger)" : "var(--ct-success)"),
+    },
+  ]}
+  line={{ key: "budget", label: "Budget", y: () => 500 }}
+  isStepped
+/>
+
+<BarChart
+  aria-label="Food by month"
+  data={[{ month: "Nov", spent: 480 }, { month: "Dec", spent: 560 }]}
+  x={(d) => d.month}
+  y={(d) => d.spent}
+  line={{ key: "budget", label: "Budget", y: () => 500 }}
+  isStepped
+  showAxes={false}
+  selectedKey="Dec"
+  onSelectionChange={(month) => console.log(month)}
+  formatX={(month) => month.slice(0, 1)}
+  formatY={(v) => `$${v}`}
+/>
+```
+
+### Sparkline
+
+A tiny trend without axes, to sit beside a number. To let people read values, use `LineChart`.
+
+- `data`: `D[]` — What to draw
+- `x`: `(d: D) => Date` — Reads the day of a point
+- `y`: `(d: D) => number` — Reads the value of a point
+- `color?`: `string` — A chart colour, such as `var(--ct-chart-2)`
+- `showArea?`: `boolean`, default `true` — Tint under the line
+- `height?`: `number`, default `48` — In pixels. The width follows the space there is.
+- `width?`: `number` — Fills the space it is in without one. Set it beside words in a row.
+- `aria-label`: `string` — Names the trend for screen readers
+
+```tsx
+<Sparkline
+  aria-label="Balance, last 3 days"
+  data={[{ day: 1, value: 10 }, { day: 2, value: 14 }, { day: 3, value: 12 }]}
+  x={(d) => new Date(2026, 11, d.day)}
+  y={(d) => d.value}
+/>
+```
+
+### DonutChart
+
+Parts of a whole, at most eight. Every slice is listed with its value and share. To
+compare sizes closely use `BarList`; for many parts use `Treemap`.
+
+- `data`: `DonutSlice[]` — What to draw
+- `aria-label`: `string` — Names the chart for screen readers
+- `center?`: `ReactNode` — Shown in the middle. Defaults to the total.
+- `centerLabel?`: `string`, default `Total` — The words under the number in the middle
+- `formatValue?`: `(v: number) => string` — Turns a value into words, such as "$2,140"
+- `maxSlices?`: `number`, default `6` — Slices after this many are added up as "Other". At most 8, one per chart colour.
+- `height?`: `number`, default `180` — In px, and as wide. The list of parts goes beside it.
+- `total?`: `number`, default `0` — The whole, when the slices only fill a part of it, such as a budget. The rest stays empty.
+- `showList?`: `boolean`, default `true` — Turn off when the slices are listed beside the chart already
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
+
+```tsx
+<DonutChart
+  aria-label="Spending by category"
+  data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
+  formatValue={(v) => `$${v}`}
+/>
+
+<DonutChart
+  aria-label="Spent of the budget"
+  data={[{ label: "Rent", value: 1850 }, { label: "Food", value: 940 }]}
+  total={4000}
+  showList={false}
+  height={120}
+  center="70%"
+  centerLabel="spent"
+/>
+```
+
+### BarList
+
+A ranked list with a bar per row, for long names or comparing each row with its own
+limit. For one amount against one limit use `Meter`.
+
+- `data`: `BarListItem[]` — What to draw
+- `aria-label`: `string` — Names the chart for screen readers
+- `color?`: `string` — A chart colour, such as `var(--ct-chart-2)`
+- `formatValue?`: `(v: number) => string` — Turns a value into words, such as "$2,140"
+- `formatDetail?`: `(item: BarListItem) => string` — Text after the value, such as a share. Targets are described for you.
+- `maxValue?`: `number` — The value of a full-width bar. Defaults to the biggest value or target.
+- `isFilled?`: `boolean`, default `false` — Puts the bar behind the label, for rows with their own `color` and `picture`. Leaves out targets.
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
+
+```tsx
+<BarList
+  aria-label="Budgets"
+  data={[{ label: "Food", value: 940, target: 800 }, { label: "Travel", value: 120, target: 300 }]}
+  formatValue={(v) => `$${v}`}
+/>
+
+<BarList
+  isFilled
+  aria-label="Biggest categories"
+  data={[
+    { label: "Home", value: 1900, color: "var(--ct-chart-3)", href: "#home" },
+    { label: "Food", value: 640, color: "var(--ct-chart-2)", href: "#food" },
+  ]}
+  formatValue={(v) => `$${v}`}
+/>
+```
+
+### WaterfallChart
+
+How a total is reached: each change floats from where the last one ended. For parts
+without an order use `DonutChart`.
+
+- `data`: `WaterfallStep[]` — Changes in order. Add `{ label, isTotal: true }` wherever the running total should show.
+- `aria-label`: `string` — Names the chart for screen readers
+- `height?`: `number`, default `280` — In pixels. The width follows the space there is.
+- `formatY?`: `(v: number) => string` — The words on the axis at the side, such as "$2k"
+- `formatValue?`: `(v: number) => string` — Exact value in the readout. Defaults to `formatY`.
+- `numTicksY?`: `number`, default `4` — About how many marks the axis at the side has
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
+
+```tsx
+<WaterfallChart
+  aria-label="Where income went"
+  data={[
+    { label: "Income", value: 6200 },
+    { label: "Rent", value: -1850 },
+    { label: "Left over", isTotal: true },
+  ]}
+  formatY={(v) => `$${v}`}
+/>
+```
+
+### Treemap
+
+Many parts of a whole at once: area is size, colour is change. Suits holdings. For up to
+eight parts without a change use `DonutChart`.
+
+- `data`: `TreemapItem[]` — What to draw
+- `aria-label`: `string` — Names the chart for screen readers
+- `height?`: `number`, default `280` — In pixels. The width follows the space there is.
+- `formatValue?`: `(v: number) => string` — Turns a value into words, such as "$2,140"
+- `changeLimit?`: `number`, default `0.25` — The change that gets the strongest colour
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
+
+```tsx
+<Treemap
+  aria-label="Holdings"
+  data={[{ label: "VTI", value: 42000, change: 0.18 }, { label: "BND", value: 12000, change: -0.03 }]}
+  formatValue={(v) => `$${v}`}
+/>
+```
+
+### CalendarHeatmap
+
+One month, darker on bigger days. With `onAction` those days are keys to press. For a
+trend across months use `LineChart`; to pick a date use `Calendar`.
+
+- `month`: `string` — "YYYY-MM"
+- `data`: `Record<string, number>` — Amount per "YYYY-MM-DD". Missing days are blank.
+- `aria-label`: `string` — Names the chart for screen readers
+- `color?`: `string`, default `var(--ct-chart-1)` — A chart colour, such as `var(--ct-chart-2)`
+- `formatValue?`: `(v: number) => string` — Turns a value into words, such as "$2,140"
+- `maxValue?`: `number` — The amount that gets the strongest shade. Defaults to the month's biggest.
+- `today?`: `string` — "YYYY-MM-DD" to outline
+- `showValue?`: `boolean`, default `true` — Prints each amount under its day. Turn off when the shade says enough.
+- `onAction?`: `(date: string) => void` — Makes days with an amount pressable, to open what is behind it. Gets "YYYY-MM-DD".
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
+
+```tsx
+<CalendarHeatmap
+  aria-label="Spending by day in December"
+  month="2026-12"
+  data={{ "2026-12-01": 1850, "2026-12-04": 62 }}
+  formatValue={(v) => `$${v}`}
+/>
+
+<CalendarHeatmap
+  aria-label="Sets by day in December"
+  month="2026-12"
+  data={{ "2026-12-01": 12, "2026-12-04": 18 }}
+  formatValue={(v) => `${v} sets`}
+  showValue={false}
+  onAction={(date) => console.log(date)}
+/>
+```
+
+### DonutSlice (type)
+
+- `label: string`
+- `value: number`
+- `color?: string`
+
+### BarListItem (type)
+
+- `label: string`
+- `value: number`
+- `target?: number` — A limit to compare with, drawn as a tick. The part over it is striped.
+- `color?: string` — This row's own colour, to match it with a chart
+- `picture?: ReactNode` — A small picture before the label
+- `href?: string` — Makes the row a link
+
+### WaterfallStep (type)
+
+- `label: string`
+- `value?: number` — The change this step makes. Ignored for totals.
+- `isTotal?: boolean` — Draw a bar from zero to the running total here.
+
+### TreemapItem (type)
+
+- `label: string`
+- `value: number` — Sets the area. Zero and negative values are left out.
+- `change?: number | null` — A fraction, such as 0.12 for +12%. Sets the colour. Null when unknown.
+
+### ChartSeries (type)
+
+One set of values in a chart. The same shape for bars and lines.
+
+- `key: string` — Unique within the chart
+- `label: string` — Shown in the legend and the readout
+- `y: (d: D) => number | null` — Null leaves a gap
+- `color?: string` — A CSS colour. Defaults to the next chart colour.
+- `isDashed?: boolean` — Lines only: for a target, a forecast or last year
+- `colorAt?: (d: D) => string` — A colour for each point or bar, such as another one above a limit. A line blends in between.
+- `callout?: { label: string; tone?: Tone }` — Lines only: a label on the last value, such as "$40 under"
+
+### Helpers
+
+- `CHART_COLORS`: CSS variable references for the 8-slot categorical palette.
+- `chartColor`: Returns the CSS variable for a series by index (wraps after 8).
+- `CHART_GRID`: Colour of grid lines, for a custom `ChartFrame`.
+- `CHART_AXIS`: Colour of axis lines, for a custom `ChartFrame`.
+- `CHART_MUTED`: Colour for marks that should recede, for a custom `ChartFrame`.
+
+## Editor
+
+Import from `@longplay/cartridge/editor`.
+
+### Editor
+
+Writing with headings, checklists, tables and links. Typing `/` adds a block, and Markdown
+such as `# ` or `- ` works as you type. With `onAddImage`, images can be picked, pasted or
+dropped in. Markdown can be pasted, `@` links to one of your `links`, and Alt+Shift with an
+arrow moves a block. For a short plain note use `TextArea`.
+
+- `aria-label`: `string` — What it's for, such as "Page". For screen readers.
+- `defaultValue?`: `EditorValue | null` — What it starts with. To open something else, change its `key`.
+- `onChange?`: `(value: EditorValue) => void` — Runs after every change. Wait for a pause before you save.
+- `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
+- `links?`: `EditorLink[]` — Your own pages, offered after `@` and in the `/` menu
+- `blocks?`: `EditorBlock[]` — Your own choices, first in the `/` menu
+- `isPlain?`: `boolean`, default `false` — Makes it part of the page, for a page that is mostly writing: no bar on top, a small one over the words you pick, and a handle beside each block to move or change it. On a phone the bar shows on one line while someone is writing. Don't put it in a `Card`.
+- `onLinkPress?`: `(href: string) => void` — Runs when a link to your own site is pressed, so your router can open it
+- `isLinkDone?`: `IsLinkDone` — Whether what an address points to is finished, or `undefined` if it isn't something you can finish. A checklist line linking there shows this instead of its own tick. Keep the same function until an answer changes.
+- `onLinkDoneChange?`: `(href: string, isDone: boolean) => void` — Runs when someone ticks or unticks such a line, so you can finish the real thing
+- `onAddImage?`: `(file: File) => Promise<string>` — Saves an image someone adds, and returns the address to keep in the page. Without it people can't add images. If it fails, tell them why.
+- `onLoadImage?`: `(src: string) => Promise<string>` — Turns an address from `onAddImage` into one the browser can open, for private images
+- `isReadOnly?`: `boolean`, default `false` — Shows the text without letting anyone change it
+- `shouldFocusOnOpen?`: `boolean`, default `false` — Puts the cursor in it as soon as it appears
+
+```tsx
+<Editor
+  aria-label="Page"
+  placeholder="Write something, or type / to add a block"
+  onChange={(value) => console.log(value)}
+/>
+
+<Editor
+  aria-label="Page"
+  isPlain
+  blocks={[{ id: "today", label: "Today's date", Icon: () => null, onInsert: () => ({ type: "text", text: "January 12" }) }]}
+/>
+
+<Editor aria-label="Brief" isReadOnly defaultValue={fromMarkdown("# Goal\n\n- [ ] Run a 5k")} />
+```
+
+### DocumentDiff
+
+What changed between two versions of a page made with `Editor`, shown on the page itself:
+new words underlined, old ones struck through, and tables, checklists and images in place. For
+code and plain text use `Diff`.
+
+- `aria-label`: `string` — What it's for, such as "What changed". For screen readers.
+- `before`: `EditorValue | null | undefined` — The old version, from an `Editor`
+- `after`: `EditorValue | null | undefined` — The new version, from an `Editor`
+- `isFolded?`: `boolean`, default `true` — Folds the parts that stayed the same. A press opens them.
+- `onLoadImage?`: `(src: string) => Promise<string>` — Turns an address from `onAddImage` into one the browser can open, for private images
+- `allowsWebImages?`: `boolean`, default `true` — Loads images from the web. Without it their address shows instead. Turn it off for text from an agent: loading an image tells its owner that someone looked.
+
+```tsx
+<DocumentDiff
+  aria-label="What changed"
+  before={fromMarkdown("# Trip\n\nLeave on Friday.\n\n- [ ] Pack")}
+  after={fromMarkdown("# Trip\n\nLeave on Saturday morning.\n\n- [x] Pack\n- [ ] Book a taxi")}
+/>
+```
+
+### EditorBlock (type)
+
+A choice of your own in the `/` menu, such as a new page.
+
+- `id: string`
+- `label: string`
+- `words?: string` — Other words people may type to find it
+- `Icon: ComponentType<{ size?: number }>`
+- `onInsert: () => EditorValue | void | Promise<EditorValue | void>` — Runs when it's picked. What it returns goes where the cursor is.
+
+### EditorLink (type)
+
+Something people can link to by typing `/` and part of its name.
+
+- `label: string`
+- `href: string`
+
+### ChecklistLine (type)
+
+One line of a checklist.
+
+- `text: string`
+- `isDone: boolean`
+- `links: string[]` — Every address the line links to
+
+### PageReview (type)
+
+What someone suggests for a page, compared with the page as it is now.
+
+- `changes: SuggestedChange[]` — What would change, in order. Empty when the page already says it.
+- `apply: (ids?: Iterable<number>) => EditorValue` — The page with these changes in it, or all of them
+
+### SuggestedChange (type)
+
+One change to a page that can be used or left out.
+
+- `id: number`
+- `before: EditorValue` — The part of the page it changes, as it is now. Without blocks when something is added.
+- `after: EditorValue` — That part with the change in it. Without blocks when something is removed.
+- `section?: string` — The heading it falls under
+- `isConflict: boolean` — Whether the page itself changed there too, so using it undoes that
+
+### Helpers
+
+- `toMarkdown`: The Markdown copy of what an `Editor` holds, for search, export and agents.
+- `fromMarkdown`: Turns Markdown into something an `Editor` can open.
+- `checklistOf`: Every checklist line in the page, in order.
+- `linkChecklist`: Links checklist lines, by their place in `checklistOf`. A line that already has a link keeps it and gets another at the end.
+- `hasPageChanges`: Whether two versions of a page say something different.
+- `reviewChanges`: Splits a suggestion for a page into changes that can each be used or left out. The suggestion was written against `before`. What changed on the page since then stays, and the parts that changed on both sides are marked.
+
+## Canvas
+
+Import from `@longplay/cartridge/canvas`.
+
+### Canvas
+
+An endless board for notes, shapes, drawings, pictures and cards, joined by arrows that follow
+when you move things. Scroll to look around and pinch to zoom. It fills the height that's left,
+so give it a page of its own. For cards that move between columns use `Board`.
+
+- `aria-label`: `string` — What it's for, such as "Kitchen plan". For screen readers.
+- `defaultValue?`: `CanvasValue | null` — What it starts with. Anything it can't read is left out. To open something else, change its `key`.
+- `onChange?`: `(value: CanvasValue) => void` — Runs after every change, but not while something is being dragged. Wait for a pause before you save.
+- `links?`: `CanvasLink[]` — Your own things, offered as cards. A card shows the newest `label` and `detail` of the link with its `href`.
+- `onLinkPress?`: `(href: string) => void` — Runs when a card is opened, so your router can go there
+- `onAddImage?`: `(file: File) => Promise<string>` — Saves an image someone adds, and returns the address to keep. Without it people can't add pictures. If it fails, tell them why.
+- `onLoadImage?`: `(src: string) => Promise<string>` — Turns an address from `onAddImage` into one the browser can open, for private images. Keep the same function.
+- `isReadOnly?`: `boolean` — People can look around, but not change anything
+
+```tsx
+<Canvas
+  aria-label="Kitchen plan"
+  defaultValue={{
+    type: "canvas",
+    shapes: [
+      { id: "a", shape: "note", x: 0, y: 0, width: 180, height: 140, text: "Measure the wall", color: "yellow" },
+      { id: "b", shape: "box", x: 280, y: 30, width: 180, height: 80, text: "Order cabinets", color: "blue" },
+    ],
+    arrows: [{ id: "c", from: "a", to: "b", text: "then", line: "solid" }],
+  }}
+  onChange={(value) => console.log(value)}
+/>
+```
+
+### CanvasLink (type)
+
+Something of yours that can be put on a canvas as a card, and opened from there.
+
+- `label: string`
+- `href: string`
+- `detail?: string` — What to know about it now, such as "In progress". The card always shows the newest.
+- `Icon?: ComponentType<{ size?: number }>`
+
+### CanvasArrow (type)
+
+Joins two shapes, and stays joined when they move.
+
+- `id: string`
+- `from: string`
+- `to: string`
+- `text: string`
+- `line: "solid" | "dashed"`
+
+### CanvasShape (type)
+
+One thing on a canvas. Its place is its top left corner.
+
+- `id: string`
+- `shape: CanvasShapeName`
+- `x: number`
+- `y: number`
+- `width: number`
+- `height: number`
+- `text: string`
+- `color: CanvasColor`
+- `href?: string` — What a `card` opens, or the address of an `image`
+- `points?: [number, number][]` — The line of a `drawing`, from its own corner
+
+### CanvasValue (type)
+
+What a `Canvas` holds. Plain JSON, so it can be saved, or written by an agent.
+
+- `type: "canvas"`
+- `shapes: CanvasShape[]`
+- `arrows: CanvasArrow[]`
+
+### Helpers
+
+- `canvasToPicture`: Turns what's on an open `Canvas` into a PNG, however far it stretches. Give it the canvas's element, from its `ref`, and its newest value. Gives `null` when nothing is on it.
+- `canvasToMarkdown`: Puts a canvas into words, for search and for agents: what's in each section, then what each arrow joins.
+- `isCanvasEmpty`: Whether nothing is on it yet.
+- `readCanvas`: Makes a safe `CanvasValue` from anything, such as saved JSON. What it can't use is left out.

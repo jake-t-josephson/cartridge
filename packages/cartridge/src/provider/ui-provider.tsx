@@ -7,21 +7,21 @@ type Density = "compact" | "default" | "touch";
 export type Cartridge = "classic" | "modern" | "handheld";
 
 interface ScopeAttrs {
-  "data-theme"?: "light" | "dark";
+  "data-theme"?: Theme;
   "data-density"?: "compact" | "touch";
   "data-cartridge"?: Cartridge;
   "data-color-blind"?: "";
   "data-private"?: "";
 }
 
-const ScopeContext = createContext<ScopeAttrs>({});
+const ScopeContext = createContext<ScopeAttrs | null>(null);
 
 /**
  * The current theme, density, cartridge and colours as attributes. Spread them on anything you
  * render outside the page tree, so it looks the same. Cartridge does this for its own.
  */
 export function useScopeAttrs(): ScopeAttrs {
-  return useContext(ScopeContext);
+  return useContext(ScopeContext) ?? {};
 }
 
 export interface UIProviderProps {
@@ -32,11 +32,11 @@ export interface UIProviderProps {
   navigate?: (path: string, options?: unknown) => void;
   /** Your router's function that turns an address into a link */
   useHref?: (href: string) => string;
-  /** `system` follows the device */
+  /** `system` follows the device. Without it, the one around it, or the device */
   theme?: Theme;
-  /** `touch` makes controls bigger, `compact` smaller */
+  /** `touch` makes controls bigger, `compact` smaller, and `default` bigger only for fingers */
   density?: Density;
-  /** The style: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen */
+  /** The style, `classic` to start with: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen */
   cartridge?: Cartridge;
   /** Swaps green and red for blue-green and orange, which are easier to tell apart */
   isColorBlindSafe?: boolean;
@@ -132,24 +132,23 @@ export function UIProvider({
   locale: ownLocale,
   navigate,
   useHref,
-  theme = "system",
-  density = "default",
+  theme,
+  density,
   cartridge,
   isColorBlindSafe,
   isPrivate,
   strings,
 }: UIProviderProps) {
-  const resolvedTheme = theme === "system" ? undefined : theme;
-  const resolvedDensity = density === "default" ? undefined : density;
-  const outer = useScopeAttrs();
+  const outer = useContext(ScopeContext);
   const outerStrings = useContext(StringsContext);
   const outerLocale = useContext(LocaleContext);
   const locale = ownLocale ?? outerLocale;
 
   const scopeAttrs: ScopeAttrs = {
+    "data-cartridge": "classic",
     ...outer,
-    ...(resolvedTheme && { "data-theme": resolvedTheme }),
-    ...(resolvedDensity && { "data-density": resolvedDensity }),
+    ...(theme && { "data-theme": theme }),
+    ...(density && { "data-density": density === "default" ? undefined : density }),
     ...(cartridge && { "data-cartridge": cartridge }),
     ...(isColorBlindSafe !== undefined && {
       "data-color-blind": isColorBlindSafe ? "" : undefined,
@@ -162,7 +161,11 @@ export function UIProvider({
   const inner = (
     <StringsContext value={mergedStrings}>
       <ScopeContext value={scopeAttrs}>
-        <div {...scopeAttrs} style={{ display: "contents" }}>
+        <div
+          {...scopeAttrs}
+          data-ct-root={outer ? undefined : ""}
+          style={{ display: "contents" }}
+        >
           <LocaleContext value={locale}>
             <I18nProvider locale={locale}>{children}</I18nProvider>
           </LocaleContext>

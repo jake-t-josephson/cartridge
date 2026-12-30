@@ -29,21 +29,19 @@
         "name": "theme",
         "type": "\"light\" | \"dark\" | \"system\"",
         "isRequired": false,
-        "description": "`system` follows the device",
-        "default": "system"
+        "description": "`system` follows the device. Without it, the one around it, or the device"
       },
       {
         "name": "density",
         "type": "\"compact\" | \"default\" | \"touch\"",
         "isRequired": false,
-        "description": "`touch` makes controls bigger, `compact` smaller",
-        "default": "default"
+        "description": "`touch` makes controls bigger, `compact` smaller, and `default` bigger only for fingers"
       },
       {
         "name": "cartridge",
         "type": "\"classic\" | \"modern\" | \"handheld\"",
         "isRequired": false,
-        "description": "The style: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen"
+        "description": "The style, `classic` to start with: `classic` is chunky, `modern` is thin and plain, `handheld` is a green screen"
       },
       {
         "name": "isColorBlindSafe",

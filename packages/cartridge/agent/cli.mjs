@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { checkCode } from "./check.mjs";
 import {
@@ -33,6 +33,11 @@ const [command, ...args] = process.argv.slice(2);
 
 if (command === "mcp") serve();
 else if (command === "check" && args.length) {
+  const missing = args.filter((target) => !existsSync(target));
+  if (missing.length) {
+    console.error(`There is no ${missing.join(", ")}`);
+    process.exit(2);
+  }
   const files = args.flatMap(filesIn);
   const found = files.flatMap((file) =>
     checkCode(readFileSync(file, "utf8")).map((p) => `${file}:${p.line} ${p.message}`),
