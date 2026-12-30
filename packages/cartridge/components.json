@@ -422,6 +422,12 @@
         "description": "Makes it a button, for a value people change in place. Put it in a `MenuTrigger`."
       },
       {
+        "name": "isEmpty",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "With `isPressable`, when nothing is filled in yet: quiet until you point at it, for tables and lists of facts. Say \"None\" or \"–\" in it."
+      },
+      {
         "name": "onPress",
         "type": "ButtonProps[\"onPress\"]",
         "isRequired": false,

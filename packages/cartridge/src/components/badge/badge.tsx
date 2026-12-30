@@ -9,6 +9,8 @@ export interface BadgeProps extends ComponentProps<"span"> {
   size?: Extract<Size, "sm" | "md">;
   /** Makes it a button, for a value people change in place. Put it in a `MenuTrigger`. */
   isPressable?: boolean;
+  /** With `isPressable`, when nothing is filled in yet: quiet until you point at it, for tables and lists of facts. Say "None" or "–" in it. */
+  isEmpty?: boolean;
   /** With `isPressable`, when it does something other than open a menu */
   onPress?: ButtonProps["onPress"];
 }
@@ -34,6 +36,7 @@ export function Badge({
   tone = "neutral",
   size = "md",
   isPressable,
+  isEmpty,
   onPress,
   className,
   ...props
@@ -42,6 +45,7 @@ export function Badge({
     className: cx("ct-badge", className),
     "data-tone": tone,
     "data-size": size,
+    "data-empty": isEmpty || undefined,
   };
   return isPressable ? (
     <Button {...(props as ButtonProps)} {...look} onPress={onPress} data-pressable />

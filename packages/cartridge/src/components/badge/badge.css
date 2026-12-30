@@ -46,6 +46,11 @@
     content: "";
   }
 
+  .ct-badge[data-empty] {
+    background-color: transparent;
+    color: var(--ct-fg-muted);
+  }
+
   .ct-badge[data-hovered],
   .ct-badge[aria-expanded="true"] {
     background-color: color-mix(in srgb, var(--ct-fg) 20%, transparent);
