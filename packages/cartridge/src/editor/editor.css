@@ -353,6 +353,10 @@
     position: relative;
   }
 
+  .ct-editor[data-plain]:not([data-readonly]) .ct-editor__text {
+    min-block-size: 8rem;
+  }
+
   .ct-editor__floating {
     position: absolute;
     visibility: hidden;
