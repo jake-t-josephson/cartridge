@@ -7,3 +7,5 @@ export type { EditorValue, ChecklistLine } from "./document";
 export { DocumentDiff } from "./document-diff";
 export type { DocumentDiffProps } from "./document-diff";
 export { hasPageChanges } from "./merge";
+export { reviewChanges } from "./review";
+export type { PageReview, SuggestedChange } from "./review";

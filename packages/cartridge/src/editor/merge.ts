@@ -10,16 +10,16 @@ export interface PageChange {
   isInline: boolean;
 }
 
-type Node = EditorValue & { change?: PageChange["kind"] };
+export type Node = EditorValue & { change?: PageChange["kind"] };
 
 const ALIKE = 0.35;
 const MOST_PAIRS = 40_000;
 const isText = ({ type }: Node) => type === "text";
-const holdsText = (node: Node) =>
+export const holdsText = (node: Node) =>
   ["paragraph", "heading", "codeBlock", "toggleTitle"].includes(node.type ?? "");
 
 const LOOK_ONLY = new Set(["isOpen", "id"]);
-const keyOf = (node: Node): string =>
+export const keyOf = (node: Node): string =>
   JSON.stringify([
     node.type,
     node.text,
@@ -48,12 +48,15 @@ const alike = (a: Node, b: Node) => {
   if (old.length === 0 && now.length === 0) return a.type === "image" ? 0 : 1;
   return likeness(diffLists(old, now));
 };
-const columnsOf = (table: Node) => table.content?.[0]?.content?.length ?? 0;
+export const columnsOf = (table: Node) => table.content?.[0]?.content?.length ?? 0;
 
-function pairUp(removed: Node[], added: Node[]): Node[] {
+/** A block in both versions, or with one side missing when it came or went. */
+export type Pair = [before: Node | undefined, after: Node | undefined];
+
+function pairUp(removed: Node[], added: Node[]): Pair[] {
   const all = [
-    ...removed.map((node) => tag(node, "removed")),
-    ...added.map((node) => tag(node, "added")),
+    ...removed.map((node): Pair => [node, undefined]),
+    ...added.map((node): Pair => [undefined, node]),
   ];
   if (!removed.length || !added.length || removed.length * added.length > MOST_PAIRS)
     return all;
@@ -75,53 +78,53 @@ function pairUp(removed: Node[], added: Node[]): Node[] {
         pair > 0 ? pair + best[i + 1]![j + 1]! : 0,
       );
     }
-  const out: Node[] = [];
+  const out: Pair[] = [];
   let i = 0;
   let j = 0;
   while (i < removed.length || j < added.length) {
     const pair = score[i]?.[j] ?? 0;
     if (pair > 0 && best[i]![j] === pair + best[i + 1]![j + 1]!)
-      out.push(mergeNode(removed[i++]!, added[j++]!));
+      out.push([removed[i++]!, added[j++]!]);
     else if (
       i < removed.length &&
       (j >= added.length || best[i]![j] === best[i + 1]![j]!)
     )
-      out.push(tag(removed[i++]!, "removed"));
-    else out.push(tag(added[j++]!, "added"));
+      out.push([removed[i++]!, undefined]);
+    else out.push([undefined, added[j++]!]);
   }
   return out;
 }
 
-function align(before: Node[], after: Node[]): Node[] {
-  const byKey = new Map<string, Node>();
-  const keys = (nodes: Node[]) =>
-    nodes.map((node) => {
-      const key = keyOf(node);
-      byKey.set(key, node);
-      return key;
-    });
-  const old = keys(before);
-  const now = keys(after);
-  const out: Node[] = [];
+/** The blocks of two versions side by side, in order. */
+export function matchUp(before: Node[], after: Node[]): Pair[] {
+  const out: Pair[] = [];
   let removed: Node[] = [];
   let added: Node[] = [];
+  let i = 0;
+  let j = 0;
   const settle = () => {
     out.push(...pairUp(removed, added));
     removed = [];
     added = [];
   };
-  for (const { kind, item } of diffLists(old, now)) {
-    const node = byKey.get(item)!;
-    if (kind === "removed") removed.push(node);
-    else if (kind === "added") added.push(node);
+  for (const { kind } of diffLists(before.map(keyOf), after.map(keyOf))) {
+    if (kind === "removed") removed.push(before[i++]!);
+    else if (kind === "added") added.push(after[j++]!);
     else {
       settle();
-      out.push(node);
+      out.push([before[i++]!, after[j++]!]);
     }
   }
   settle();
   return out;
 }
+
+const align = (before: Node[], after: Node[]): Node[] =>
+  matchUp(before, after).map(([old, now]) => {
+    if (!old) return tag(now!, "added");
+    if (!now) return tag(old, "removed");
+    return keyOf(old) === keyOf(now) ? now : mergeNode(old, now);
+  });
 
 function mergeText(before: Node[], after: Node[]): Node[] {
   const pieces = new Map<string, Node>();
@@ -252,7 +255,7 @@ const isEmptyLine = (node: Node | undefined) =>
   node?.type === "paragraph" && !node.content?.length;
 
 /** The blocks of a page, with every setting filled in and without empty lines at the end. */
-function blocksOf(value: EditorValue | null | undefined): Node[] {
+export function blocksOf(value: EditorValue | null | undefined): Node[] {
   if (!value?.content) return [];
   schema ??= getSchema(contentExtensions);
   let blocks = value.content;

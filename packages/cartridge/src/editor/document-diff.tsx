@@ -28,6 +28,11 @@ export interface DocumentDiffProps extends Omit<ComponentProps<"div">, "children
   isFolded?: boolean;
   /** Turns an address from `onAddImage` into one the browser can open, for private images */
   onLoadImage?: (src: string) => Promise<string>;
+  /**
+   * Shows the address of an image from the web instead of loading it. Use it for text from an
+   * agent: loading an image tells its owner that someone looked.
+   */
+  hidesWebImages?: boolean;
 }
 
 const Changes = Extension.create<{ changes: PageChange[]; says: Record<string, string> }>(
@@ -63,10 +68,8 @@ const Changes = Extension.create<{ changes: PageChange[]; says: Record<string, s
 function Part({
   part: { value, changes },
   onLoadImage,
-}: {
-  part: PagePart;
-  onLoadImage: DocumentDiffProps["onLoadImage"];
-}) {
+  hidesWebImages,
+}: Pick<DocumentDiffProps, "onLoadImage" | "hidesWebImages"> & { part: PagePart }) {
   const strings = useContext(StringsContext);
   const load = useRef(onLoadImage);
   useEffect(() => {
@@ -83,6 +86,7 @@ function Part({
         ...contentExtensions.filter(({ name }) => name !== "image"),
         ImageBlock.configure({
           load: (src) => load.current?.(src) ?? Promise.resolve(src),
+          hidesWeb: hidesWebImages,
         }),
         Changes.configure({ changes, says }),
       ],
@@ -123,6 +127,7 @@ export function DocumentDiff({
   after,
   isFolded = true,
   onLoadImage,
+  hidesWebImages,
   className,
   ...props
 }: DocumentDiffProps) {
@@ -157,7 +162,12 @@ export function DocumentDiff({
             {part.count} {strings.unchangedLabel}
           </button>
         ) : (
-          <Part key={i} part={part} onLoadImage={onLoadImage} />
+          <Part
+            key={i}
+            part={part}
+            onLoadImage={onLoadImage}
+            hidesWebImages={hidesWebImages}
+          />
         ),
       )}
     </div>

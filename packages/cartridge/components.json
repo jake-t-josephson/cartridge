@@ -8903,6 +8903,12 @@
         "type": "(src: string) => Promise<string>",
         "isRequired": false,
         "description": "Turns an address from `onAddImage` into one the browser can open, for private images"
+      },
+      {
+        "name": "hidesWebImages",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Shows the address of an image from the web instead of loading it. Use it for text from an\nagent: loading an image tells its owner that someone looked."
       }
     ]
   },
@@ -8911,6 +8917,15 @@
     "group": "editor",
     "from": "@longplay/cartridge/editor",
     "description": "Whether two versions of a page say something different.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "reviewChanges",
+    "group": "editor",
+    "from": "@longplay/cartridge/editor",
+    "description": "Splits a suggestion for a page into changes that can each be used or left out. The suggestion\nwas written against `before`. What changed on the page since then stays, and the parts that\nchanged on both sides are marked.",
     "example": "",
     "moreExamples": [],
     "props": []

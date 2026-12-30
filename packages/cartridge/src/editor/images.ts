@@ -11,6 +11,7 @@ const canKeep = (src: string) => HAS_SCHEME.test(src) && !CANT_KEEP.test(src);
 
 export interface ImageOptions {
   load: (src: string) => Promise<string>;
+  hidesWeb?: boolean;
 }
 
 export const ImageBlock = Node.create<ImageOptions>({
@@ -33,7 +34,7 @@ export const ImageBlock = Node.create<ImageOptions>({
   renderMarkdown: ({ attrs }) =>
     `![${String(attrs?.alt ?? "").replace(/[[\]\n]/g, " ")}](${attrs?.src ?? ""})`,
   addNodeView() {
-    const { load } = this.options;
+    const { load, hidesWeb } = this.options;
     return ({ node }) => {
       const dom = document.createElement("figure");
       const img = document.createElement("img");
@@ -53,6 +54,10 @@ export const ImageBlock = Node.create<ImageOptions>({
         img.alt = String(attrs.alt);
         if (src === shown) return;
         shown = src;
+        if (hidesWeb && FROM_THE_WEB.test(src)) {
+          problem.textContent = src;
+          return say("failed");
+        }
         say("loading");
         (FROM_THE_WEB.test(src) ? Promise.resolve(src) : load(src)).then(
           (url) => {
