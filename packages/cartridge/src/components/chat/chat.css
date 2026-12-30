@@ -120,7 +120,7 @@
 
   .ct-chat-message__images > a:focus-visible {
     outline: var(--ct-focus-w) solid var(--ct-focus);
-    outline-offset: var(--ct-focus-offset, 2px);
+    outline-offset: var(--ct-focus-offset);
   }
 
   .ct-chat-message__images img {

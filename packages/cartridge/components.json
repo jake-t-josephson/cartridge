@@ -4808,7 +4808,7 @@
     "group": "html-content",
     "from": "@longplay/cartridge",
     "description": "HTML from someone you don't know, such as an email, in a frame of its own. Nothing in it runs,\nits styles stay inside, links open in a new tab and pictures from the web stay out until\n`allowsWebImages`. It is always on white, as emails are made for that, and it grows with its\ncontent. For Markdown use `Markdown`.",
-    "example": "<HtmlContent aria-label=\"Message from Sam\" html=\"<p>See you at <b>7</b>.</p>\" />",
+    "example": "<HtmlContent aria-label=\"Message from Sam\" html=\"See you at <b>7</b>.\" />",
     "moreExamples": [],
     "props": [
       {

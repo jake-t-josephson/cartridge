@@ -30,7 +30,7 @@ export interface HtmlContentProps extends Omit<
  * content. For Markdown use `Markdown`.
  *
  * @example
- * <HtmlContent aria-label="Message from Sam" html="<p>See you at <b>7</b>.</p>" />
+ * <HtmlContent aria-label="Message from Sam" html="See you at <b>7</b>." />
  */
 export function HtmlContent({
   "aria-label": label,

@@ -1660,7 +1660,7 @@ content. For Markdown use `Markdown`.
 - `allowsWebImages?`: `boolean`, default `false` — Loads pictures from the web. Whoever sent the HTML can then see that it was opened, so ask first. `hasWebImages` says if there are any.
 
 ```tsx
-<HtmlContent aria-label="Message from Sam" html="<p>See you at <b>7</b>.</p>" />
+<HtmlContent aria-label="Message from Sam" html="See you at <b>7</b>." />
 ```
 
 ### Pagination
