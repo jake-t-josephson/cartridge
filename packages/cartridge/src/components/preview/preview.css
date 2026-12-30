@@ -7,6 +7,6 @@
   }
 
   .ct-preview .ct-action-bar {
-    position: relative;
+    position: sticky;
   }
 }
