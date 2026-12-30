@@ -1,4 +1,4 @@
-import { useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cx } from "../../utils/cx";
 import { Button } from "../button";
@@ -13,6 +13,12 @@ export interface PaginationProps extends Omit<
   defaultValue?: number;
   /** Gets the page to show */
   onChange?: (value: number) => void;
+  /** Names the button that goes back one page */
+  previousLabel?: string;
+  /** Names the button that goes on one page */
+  nextLabel?: string;
+  /** Names the button of a page for screen readers, such as "Page 3" */
+  formatPage?: (page: number) => string;
   /** How many pages there are */
   totalPages: number;
   /** Most page numbers to show at once, at least 5 */
@@ -51,12 +57,24 @@ export function Pagination({
   totalPages,
   onChange,
   maxPages = 7,
+  previousLabel = "Previous page",
+  nextLabel = "Next page",
+  formatPage = (page) => `Page ${page}`,
   className,
   ...props
 }: PaginationProps) {
   const [ownPage, setOwnPage] = useState(defaultValue);
-  const page = value ?? ownPage;
+  const page = Math.max(1, Math.min(value ?? ownPage, totalPages));
+  const current = useRef<HTMLButtonElement>(null);
+  const isAtEnd = useRef(false);
+  useEffect(() => {
+    const active = document.activeElement;
+    const isLost = active === document.body || active?.matches(":disabled");
+    if (isAtEnd.current && isLost) current.current?.focus();
+    isAtEnd.current = false;
+  }, [page]);
   const goTo = (next: number) => {
+    isAtEnd.current = next === 1 || next === totalPages;
     setOwnPage(next);
     onChange?.(next);
   };
@@ -65,7 +83,7 @@ export function Pagination({
       <Button
         variant="outline"
         isIconOnly
-        aria-label="Previous page"
+        aria-label={previousLabel}
         isDisabled={page <= 1}
         onPress={() => {
           goTo(page - 1);
@@ -83,7 +101,8 @@ export function Pagination({
             key={p}
             isIconOnly
             variant={p === page ? "solid" : "outline"}
-            aria-label={`Page ${p}`}
+            ref={p === page ? current : undefined}
+            aria-label={formatPage(p)}
             aria-current={p === page ? "page" : undefined}
             onPress={() => {
               goTo(p);
@@ -96,7 +115,7 @@ export function Pagination({
       <Button
         variant="outline"
         isIconOnly
-        aria-label="Next page"
+        aria-label={nextLabel}
         isDisabled={page >= totalPages}
         onPress={() => {
           goTo(page + 1);

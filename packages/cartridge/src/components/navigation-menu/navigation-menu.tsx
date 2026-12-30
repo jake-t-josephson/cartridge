@@ -7,7 +7,13 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { Popover, Button, composeRenderProps } from "react-aria-components";
+import {
+  Popover,
+  Button,
+  type ButtonProps,
+  type PressEvent,
+  composeRenderProps,
+} from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Link } from "../link";
 import type { LinkProps } from "../link";
@@ -95,43 +101,39 @@ export function NavigationMenuItem({
 }: NavigationMenuItemProps) {
   const close = useContext(CloseContext);
   const isIconOnly = useContext(IconOnlyContext);
-  if (props.href === undefined && onPress && !props.isDisabled)
-    return (
-      <li className="ct-nav-menu__item">
-        <Button
-          className="ct-nav-menu__trigger"
-          aria-label={props["aria-label"]}
-          aria-current={props["aria-current"]}
-          onPress={(event) => {
-            onPress(event);
-            close?.();
-          }}
-        >
-          {children as ReactNode}
-        </Button>
-      </li>
+  const goAndClose = (event: PressEvent) => {
+    onPress?.(event);
+    close?.();
+  };
+  const item =
+    props.href === undefined && onPress && !props.isDisabled ? (
+      <Button
+        {...(props as ButtonProps)}
+        onPress={goAndClose}
+        className={composeRenderProps(className as ButtonProps["className"], (cls) =>
+          cx("ct-nav-menu__trigger", cls),
+        )}
+      >
+        {children as ReactNode}
+      </Button>
+    ) : (
+      <Link
+        {...(props as LinkProps)}
+        onPress={goAndClose}
+        className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}
+      >
+        {children}
+      </Link>
     );
-  const link = (
-    <Link
-      {...(props as LinkProps)}
-      onPress={(event) => {
-        onPress?.(event);
-        close?.();
-      }}
-      className={composeRenderProps(className, (cls) => cx("ct-nav-menu__link", cls))}
-    >
-      {children}
-    </Link>
-  );
   return (
     <li className="ct-nav-menu__item">
       {isIconOnly ? (
         <TooltipTrigger delay={200}>
-          {link}
+          {item}
           <Tooltip>{props["aria-label"]}</Tooltip>
         </TooltipTrigger>
       ) : (
-        link
+        item
       )}
     </li>
   );

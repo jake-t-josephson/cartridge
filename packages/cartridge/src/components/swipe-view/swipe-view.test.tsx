@@ -74,3 +74,27 @@ it("has buttons for those who can't swipe", async () => {
   expect(onPrevious).toHaveBeenCalledOnce();
   expect(onNext).toHaveBeenCalledOnce();
 });
+
+it("still swipes after a change that failed, and reports it", async () => {
+  const reported = vi.fn((event: ErrorEvent) => event.preventDefault());
+  window.addEventListener("error", reported);
+  const onNext = vi.fn(() => {
+    throw new Error("no");
+  });
+  render(
+    <SwipeView id="week" data-testid="week" nextLabel="Next" onNext={onNext}>
+      <p>Home</p>
+    </SwipeView>,
+  );
+  expect(screen.getByTestId("week").id).toBe("week");
+  const from = screen.getByText("Home");
+  for (const times of [1, 2]) {
+    fireEvent.touchStart(from, { touches: [{ clientX: 500, clientY: 300 }] });
+    fireEvent.touchMove(from, { touches: [{ clientX: 100, clientY: 300 }] });
+    fireEvent.touchEnd(from, { touches: [] });
+    await waitFor(() => expect(onNext).toHaveBeenCalledTimes(times));
+    await new Promise((done) => setTimeout(done, 10));
+  }
+  expect(reported).toHaveBeenCalledTimes(2);
+  window.removeEventListener("error", reported);
+});

@@ -6,6 +6,10 @@
     gap: var(--ct-space-1);
   }
 
+  .ct-pagination svg:dir(rtl) {
+    scale: -1 1;
+  }
+
   .ct-pagination__ellipsis {
     display: flex;
     justify-content: center;

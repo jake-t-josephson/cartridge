@@ -1,10 +1,9 @@
-import { type ReactNode, type Ref, useEffect, useRef } from "react";
+import { type ComponentProps, useEffect, useRef } from "react";
 import { Button } from "react-aria-components";
 import { cx } from "../../utils/cx";
 import { ownsSideways } from "../../utils/owns-sideways";
 
-export interface SwipeViewProps {
-  children: ReactNode;
+export interface SwipeViewProps extends ComponentProps<"div"> {
   /** What swiping right goes to, such as "Previous week". Also a button for screen readers and keyboards. */
   previousLabel?: string;
   /** What swiping left goes to, such as "Next week" */
@@ -13,8 +12,6 @@ export interface SwipeViewProps {
   onPrevious?: () => unknown;
   /** Leave it out when there is nothing after this */
   onNext?: () => unknown;
-  className?: string;
-  ref?: Ref<HTMLDivElement>;
 }
 
 const SLIP = 10;
@@ -48,7 +45,7 @@ export function SwipeView({
   onPrevious,
   onNext,
   className,
-  ref,
+  ...props
 }: SwipeViewProps) {
   const page = useRef<HTMLDivElement>(null);
   const go = useRef({ onPrevious, onNext });
@@ -140,7 +137,7 @@ export function SwipeView({
         await slide(by, way * width);
         element.style.transform = isStill() ? "" : `translateX(${-way * width}px)`;
         await Promise.race([
-          Promise.resolve(change()).catch(() => {}),
+          (async () => change())().catch(reportError),
           new Promise((done) => setTimeout(done, SLOWEST)),
         ]);
         await new Promise((done) => setTimeout(done));
@@ -166,7 +163,7 @@ export function SwipeView({
 
   return (
     <div
-      ref={ref}
+      {...props}
       className={cx("ct-swipe-view", className)}
       data-still={(!onPrevious && !onNext) || undefined}
     >
