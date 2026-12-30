@@ -131,4 +131,19 @@
       min-block-size: 36px;
     }
   }
+
+  @media (forced-colors: active) {
+    .ct-timeline__bar {
+      border-color: CanvasText;
+      background-image: linear-gradient(Highlight, Highlight);
+      background-color: Canvas;
+      forced-color-adjust: none;
+    }
+
+    .ct-timeline__mark {
+      border-color: Canvas;
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
 }

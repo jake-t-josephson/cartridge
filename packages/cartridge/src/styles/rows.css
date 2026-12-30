@@ -83,4 +83,19 @@
     letter-spacing: var(--ct-label-tracking);
     text-transform: uppercase;
   }
+
+  @media (forced-colors: active) {
+    .ct-listbox__item[data-focused],
+    .ct-menu__item[data-focused] {
+      outline: var(--ct-focus-w) solid Highlight;
+      outline-offset: calc(-1 * var(--ct-focus-w));
+    }
+
+    .ct-grid-list__item:is([data-selected], [data-current]),
+    .ct-tree__item[data-selected] > .ct-tree__content,
+    .ct-tree__content[aria-current="page"] {
+      box-shadow: none;
+      border-inline-start: var(--ct-focus-w) solid Highlight;
+    }
+  }
 }

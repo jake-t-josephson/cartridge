@@ -125,4 +125,11 @@
   .ct-meter:not([data-tone="neutral"]) .ct-meter__ring-fill {
     stroke: var(--ct-tone-fill);
   }
+
+  @media (forced-colors: active) {
+    .ct-meter .ct-meter__fill {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+  }
 }

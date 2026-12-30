@@ -35,5 +35,6 @@
     align-items: center;
     gap: var(--ct-space-2);
     min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 }

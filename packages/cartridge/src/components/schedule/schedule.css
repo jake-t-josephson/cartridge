@@ -605,4 +605,19 @@
       );
     }
   }
+
+  @media (forced-colors: active) {
+    .ct-schedule-month__dots span {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    [data-today] > .ct-schedule__day-name,
+    [data-today] > .ct-schedule-month__day > .ct-schedule-month__open,
+    [data-today] > .ct-schedule-list__date > .ct-schedule-list__number {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
 }

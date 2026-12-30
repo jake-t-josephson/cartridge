@@ -595,4 +595,22 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  @media (forced-colors: active) {
+    :is(
+      .ct-chart-legend__swatch,
+      .ct-chart-tooltip__swatch,
+      .ct-donut__swatch,
+      .ct-bar-list__dot,
+      .ct-bar-list__fill,
+      .ct-bar-list__over
+    ) {
+      forced-color-adjust: none;
+    }
+
+    .ct-bar-list__target {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
 }

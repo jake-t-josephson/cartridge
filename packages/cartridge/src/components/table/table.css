@@ -279,4 +279,10 @@
       margin-inline: 0;
     }
   }
+
+  @media (forced-colors: active) {
+    .ct-table__row:is([data-selected], [data-current]) {
+      border-inline-start: var(--ct-focus-w) solid Highlight;
+    }
+  }
 }

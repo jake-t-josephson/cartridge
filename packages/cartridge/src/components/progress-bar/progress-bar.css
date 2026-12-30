@@ -56,4 +56,11 @@
       translate: 250%;
     }
   }
+
+  @media (forced-colors: active) {
+    .ct-progress__fill {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+  }
 }
