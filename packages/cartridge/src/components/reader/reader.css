@@ -34,6 +34,18 @@
     margin-block-start: calc(-1 * var(--ct-space-3));
   }
 
+  .ct-reader__block[aria-current] {
+    position: relative;
+  }
+
+  .ct-reader__block[aria-current]::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(-1 * var(--ct-space-3));
+    border-inline-start: var(--ct-focus-w) solid var(--ct-primary);
+    content: "";
+  }
+
   .ct-reader__title {
     margin-block: var(--ct-space-3) var(--ct-space-1);
     font-weight: var(--ct-weight-strong);
