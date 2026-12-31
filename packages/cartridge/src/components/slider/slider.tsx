@@ -38,6 +38,7 @@ export function Slider<T extends number | number[]>({
   ...props
 }: SliderProps<T>) {
   const helpId = useId();
+  const isRange = Array.isArray(props.value ?? props.defaultValue);
   return (
     <RACSlider
       {...props}
@@ -55,7 +56,7 @@ export function Slider<T extends number | number[]>({
           )}
         </div>
       )}
-      <SliderTrack className="ct-slider__track">
+      <SliderTrack className="ct-slider__track" data-range={isRange || undefined}>
         {({ state }) => {
           const last = state.getThumbPercent(state.values.length - 1) * 100;
           const first = state.values.length > 1 ? state.getThumbPercent(0) * 100 : 0;
