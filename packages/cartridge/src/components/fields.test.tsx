@@ -391,3 +391,18 @@ it("gives a file button the look of its group", () => {
   );
   expect(screen.getByRole("button").dataset.variant).toBe("solid");
 });
+
+it("shows a dash in a plain number field that is empty", () => {
+  render(
+    <>
+      <NumberField aria-label="Plain" variant="ghost" />
+      <NumberField aria-label="Boxed" />
+    </>,
+  );
+  expect(screen.getByRole("textbox", { name: "Plain" }).getAttribute("placeholder")).toBe(
+    "–",
+  );
+  expect(screen.getByRole("textbox", { name: "Boxed" }).getAttribute("placeholder")).toBe(
+    null,
+  );
+});

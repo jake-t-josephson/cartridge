@@ -70,6 +70,33 @@
     background-color: color-mix(in srgb, var(--ct-fg) 16%, var(--ct-field));
   }
 
+  .ct-field--number[data-variant="ghost"] {
+    --ct-field-text: var(--ct-text-lg);
+
+    & .ct-field__group:not([data-focus-within]) {
+      border-color: transparent;
+    }
+
+    & .ct-field__input {
+      background-color: transparent;
+      font-weight: var(--ct-weight-strong);
+      font-size: var(--ct-field-text);
+      text-align: center;
+    }
+
+    &[data-size="lg"] {
+      --ct-field-text: var(--ct-text-2xl);
+    }
+
+    & .ct-field__input[data-hovered]:not([data-focused]) {
+      background-color: color-mix(in srgb, var(--ct-fg) 6%, transparent);
+    }
+
+    & .ct-field__input::placeholder {
+      color: var(--ct-fg-muted);
+    }
+  }
+
   .ct-field--number[data-disabled] .ct-field__group {
     opacity: 0.4;
     pointer-events: none;

@@ -76,6 +76,7 @@ function useSheetDrag(isOn: boolean, close: () => void) {
 
 function DialogHeader({
   title,
+  picture,
   showClose,
   isTitleHidden,
   isDraggable,
@@ -84,6 +85,7 @@ function DialogHeader({
   close,
 }: {
   title: ReactNode;
+  picture: ReactNode;
   showClose: boolean;
   isTitleHidden: boolean;
   isDraggable: boolean;
@@ -108,9 +110,11 @@ function DialogHeader({
       ref={header}
       className="ct-dialog__header"
       data-title-hidden={isTitleHidden || undefined}
+      data-picture={picture ? "" : undefined}
       {...drag}
     >
       {isDraggable && <div className="ct-dialog__handle" aria-hidden="true" />}
+      {picture && <div className="ct-dialog__picture">{picture}</div>}
       {onBack && (
         <Button
           aria-label={strings.backLabel}
@@ -170,6 +174,8 @@ export interface DialogProps
     RefAttributes<HTMLElement> {
   /** Heading, and the name screen readers announce */
   title: ReactNode;
+  /** A picture of what it's about, edge to edge above the title, with the buttons on top of it */
+  picture?: ReactNode;
   /** The content, or a function that gets `close` */
   children?: RACDialogProps["children"];
   /** Closes on a press outside. On unless you turn it off. */
@@ -213,9 +219,20 @@ export interface DialogProps
  * >
  *   240 rows were added.
  * </Dialog>
+ *
+ * @example
+ * <Dialog
+ *   title="Pull-Up"
+ *   placement="bottom"
+ *   isFullScreen
+ *   picture={<img src="/pull-up.gif" alt="" width="100%" />}
+ * >
+ *   5 sets of 8
+ * </Dialog>
  */
 export function Dialog({
   title,
+  picture,
   placement = "center",
   isFullScreen = false,
   isTitleHidden = false,
@@ -265,6 +282,7 @@ export function Dialog({
                       )}
                       <DialogHeader
                         title={title}
+                        picture={picture}
                         onBack={onBack}
                         showClose={showClose}
                         isTitleHidden={isTitleHidden}
