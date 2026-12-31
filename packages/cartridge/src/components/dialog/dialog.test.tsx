@@ -131,3 +131,23 @@ it("keeps a side panel in the dialog, not in the app under it", () => {
   );
   expect(screen.getByRole("dialog").textContent).toContain("Run");
 });
+
+it("puts the picture above the title and keeps its buttons", async () => {
+  const onOpenChange = vi.fn();
+  render(
+    <Dialog
+      title="Pull-Up"
+      picture={<img src="/a.gif" alt="A pull-up" />}
+      isOpen
+      onOpenChange={onOpenChange}
+    >
+      5 sets
+    </Dialog>,
+  );
+  const picture = screen.getByRole("img", { name: "A pull-up" });
+  const title = screen.getByRole("heading", { name: "Pull-Up" });
+  expect(picture.compareDocumentPosition(title)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(screen.getByRole("dialog", { name: "Pull-Up" })).toBeTruthy();
+  await press("Close");
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});

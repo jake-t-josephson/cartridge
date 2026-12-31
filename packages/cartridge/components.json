@@ -2614,7 +2614,8 @@
     "description": "A task or detail that needs the whole attention, over the page. Set `placement`\nto an edge for a drawer. To confirm one action, use `AlertDialog`; for something\nsmall beside its button, use `Popover`. It has its own close button, and Escape or a\npress outside closes it too, and so does dragging a bottom drawer down on a phone. To fill\nsomething in and save it, use `FormDialog`. When a row opens it, keep `isOpen` apart\nfrom the row that was picked, so the content doesn't vanish while it closes.",
     "example": "<DialogTrigger>\n  <Button variant=\"outline\">Filters</Button>\n  <Dialog title=\"Filters\" placement=\"right\">\n    {({ close }) => <Button onPress={close}>Done</Button>}\n  </Dialog>\n</DialogTrigger>",
     "moreExamples": [
-      "<Dialog\n  title=\"Import finished\"\n  isOpen={false}\n  onOpenChange={(isOpen) => console.log(isOpen)}\n  actions={({ close }) => <Button onPress={close}>Done</Button>}\n>\n  240 rows were added.\n</Dialog>"
+      "<Dialog\n  title=\"Import finished\"\n  isOpen={false}\n  onOpenChange={(isOpen) => console.log(isOpen)}\n  actions={({ close }) => <Button onPress={close}>Done</Button>}\n>\n  240 rows were added.\n</Dialog>",
+      "<Dialog\n  title=\"Pull-Up\"\n  placement=\"bottom\"\n  isFullScreen\n  picture={<img src=\"/pull-up.gif\" alt=\"\" width=\"100%\" />}\n>\n  5 sets of 8\n</Dialog>"
     ],
     "props": [
       {
@@ -2622,6 +2623,12 @@
         "type": "ReactNode",
         "isRequired": true,
         "description": "Heading, and the name screen readers announce"
+      },
+      {
+        "name": "picture",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A picture of what it's about, edge to edge above the title, with the buttons on top of it"
       },
       {
         "name": "children",
@@ -2753,6 +2760,12 @@
         "type": "(form: FormData) => unknown",
         "isRequired": true,
         "description": "Gets what was filled in, by each field's `name`. Return a promise to show progress. It closes when that works, and stays open and says so when it doesn't."
+      },
+      {
+        "name": "picture",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A picture of what it's about, edge to edge above the title, with the buttons on top of it"
       },
       {
         "name": "title",
@@ -4589,9 +4602,17 @@
     "description": "An exact number. `formatOptions` handles money and percent.",
     "example": "<NumberField\n  label=\"Budget\"\n  minValue={0}\n  formatOptions={{ style: \"currency\", currency: \"USD\" }}\n  onChange={(value) => console.log(value)}\n/>",
     "moreExamples": [
-      "<NumberField label=\"Sets\" minValue={1} defaultValue={3} showSteppers />"
+      "<NumberField label=\"Sets\" minValue={1} defaultValue={3} showSteppers />",
+      "<NumberField aria-label=\"Reps, set 1\" variant=\"ghost\" size=\"lg\" defaultValue={8} />"
     ],
     "props": [
+      {
+        "name": "variant",
+        "type": "\"outline\" | \"ghost\"",
+        "isRequired": false,
+        "description": "`ghost` is a plain number without a box until it has focus, for one people mostly read, such as the reps of a set. A big one takes `size=\"lg\"`.",
+        "default": "outline"
+      },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",

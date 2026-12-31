@@ -915,6 +915,7 @@ something in and save it, use `FormDialog`. When a row opens it, keep `isOpen` a
 from the row that was picked, so the content doesn't vanish while it closes.
 
 - `title`: `ReactNode` — Heading, and the name screen readers announce
+- `picture?`: `ReactNode` — A picture of what it's about, edge to edge above the title, with the buttons on top of it
 - `children?`: `RACDialogProps["children"]` — The content, or a function that gets `close`
 - `isDismissable?`: `boolean`, default `true` — Closes on a press outside. On unless you turn it off.
 - `placement?`: `"center" | "left" | "right" | "top" | "bottom"`, default `center` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.
@@ -942,6 +943,15 @@ Also: `role: "dialog" | "alertdialog"`, `isOpen`, `defaultOpen`, `onOpenChange: 
 >
   240 rows were added.
 </Dialog>
+
+<Dialog
+  title="Pull-Up"
+  placement="bottom"
+  isFullScreen
+  picture={<img src="/pull-up.gif" alt="" width="100%" />}
+>
+  5 sets of 8
+</Dialog>
 ```
 
 ### FormDialog
@@ -956,6 +966,7 @@ Give each field a `name`, or keep their values yourself. To ask about one action
 - `extraAction?`: `ReactNode` — Another button, on the left, such as one that deletes what is being edited
 - `isDisabled?`: `boolean` — While something needed is missing. Prefer `isRequired` on the fields, which says what.
 - `onSubmit`: `(form: FormData) => unknown` — Gets what was filled in, by each field's `name`. Return a promise to show progress. It closes when that works, and stays open and says so when it doesn't.
+- `picture?`: `ReactNode` — A picture of what it's about, edge to edge above the title, with the buttons on top of it
 - `title`: `ReactNode` — Heading, and the name screen readers announce
 - `isDismissable?`: `boolean`, default `false` — Closes on a press outside. On unless you turn it off.
 - `placement?`: `"center" | "left" | "right" | "top" | "bottom"` — `center` is a dialog. The edges make it a drawer. On a phone, `left` and `right` open from the bottom, and all of them stay clear of the keyboard.
@@ -1615,6 +1626,7 @@ The list of links inside a `NavigationMenuTrigger`.
 
 An exact number. `formatOptions` handles money and percent.
 
+- `variant?`: `"outline" | "ghost"`, default `outline` — `ghost` is a plain number without a box until it has focus, for one people mostly read, such as the reps of a set. A big one takes `size="lg"`.
 - `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
 - `showSteppers?`: `boolean`, default `false` — Shows − and + buttons, for small counts such as sets. Leave off for money. Arrow keys always work.
 - `isSensitive?`: `boolean` — Blurs the number while `UIProvider` has `isPrivate`, until the field is focused
@@ -1633,6 +1645,8 @@ Also: `step: number`, `defaultValue: number`, `autoFocus`, `onChange: (value: nu
 />
 
 <NumberField label="Sets" minValue={1} defaultValue={3} showSteppers />
+
+<NumberField aria-label="Reps, set 1" variant="ghost" size="lg" defaultValue={8} />
 ```
 
 ### Page

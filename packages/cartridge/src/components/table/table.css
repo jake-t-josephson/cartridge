@@ -133,6 +133,17 @@
     text-align: end;
   }
 
+  .ct-table__cell--num .ct-field[data-variant="ghost"] .ct-field__group {
+    justify-self: end;
+    margin-inline-end: calc(-1 * (var(--ct-space-2) + var(--ct-outline-w)));
+  }
+
+  .ct-table__cell--num .ct-field[data-variant="ghost"] .ct-field__input {
+    padding-inline: var(--ct-space-2);
+    inline-size: 4em;
+    text-align: end;
+  }
+
   .ct-table__cell[data-tree-column] {
     inline-size: 100%;
     max-inline-size: 0;
