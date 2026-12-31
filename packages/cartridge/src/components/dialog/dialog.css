@@ -134,7 +134,7 @@
   .ct-dialog__header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--ct-space-3);
     border-block-end: var(--ct-outline-w) solid var(--ct-rule);
     padding: var(--ct-space-5);
@@ -142,7 +142,10 @@
   }
 
   .ct-dialog__title {
+    --ct-title-line: calc(var(--ct-text-xl) * var(--ct-line-height-tight));
+
     flex: 1;
+    padding-block: max(0px, (var(--ct-icon-btn) - var(--ct-title-line)) / 2);
     min-inline-size: 0;
     color: var(--ct-fg);
     font-weight: var(--ct-weight-display);

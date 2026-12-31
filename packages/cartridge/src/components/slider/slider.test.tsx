@@ -31,6 +31,17 @@ it("fills upwards when it is vertical", () => {
   expect(fill?.style.width).toBe("");
 });
 
+it("only fills to its edge when it has one thumb", () => {
+  render(
+    <>
+      <Slider label="Volume" defaultValue={30} />
+      <Slider label="Price" defaultValue={[20, 80]} />
+    </>,
+  );
+  const tracks = [...document.querySelectorAll(".ct-slider__track")];
+  expect(tracks.map((track) => track.hasAttribute("data-range"))).toEqual([false, true]);
+});
+
 it("sends its values with a form", () => {
   const { container } = render(
     <form>
