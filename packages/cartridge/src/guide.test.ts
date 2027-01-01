@@ -223,6 +223,7 @@ describe("one way to do each thing", () => {
   it("names the parts of an item with the same words", () => {
     const shapes = (guide.readShapes() as { text: string }[])
       .map((s) => s.text)
+      .filter((s) => !/^### (ScreenAction|ActionTool) /.test(s))
       .join("\n");
     expect(shapes).not.toMatch(/`(name|image|icon|caption|heading|subtitle)\??: /);
   });
@@ -230,7 +231,7 @@ describe("one way to do each thing", () => {
 
 describe("every component", () => {
   const noElement =
-    /Trigger$|^(UIProvider|ToastRegion|AlertDialog|ContextMenu|MenubarMenu|TreeItemCheckbox)$/;
+    /Trigger$|^(UIProvider|ToastRegion|AlertDialog|ContextMenu|MenubarMenu|TreeItemCheckbox|Screen)$/;
   it("accepts ref and className", () => {
     const missing = components
       .filter((c) => !noElement.test(c.name) && !c.from.endsWith("/charts"))

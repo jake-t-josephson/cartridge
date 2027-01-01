@@ -10542,13 +10542,13 @@
         "name": "parts",
         "type": "ScreenParts",
         "isRequired": true,
-        "description": ""
+        "description": "The pieces it can be made of: `screenParts`, some of them, or your own"
       },
       {
         "name": "actions",
         "type": "readonly ScreenAction[]",
         "isRequired": false,
-        "description": ""
+        "description": "What its buttons can do. Without any, a screen has no buttons."
       }
     ]
   },

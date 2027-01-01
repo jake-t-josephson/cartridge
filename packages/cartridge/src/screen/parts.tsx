@@ -67,13 +67,21 @@ export const screenParts: ScreenParts = {
     description: "A titled part of the page, without a box. Use this for most things.",
     props: { type: "object", properties: heading, required: ["title"] },
     content: "parts",
-    render: (props, children) => <Section {...props}>{children}</Section>,
+    render: (props, children) => (
+      <Section {...props}>
+        <Stack>{children}</Stack>
+      </Section>
+    ),
   }),
   Card: definePart({
     description: "A box, only for the one or two things that should stand out.",
     props: { type: "object", properties: heading },
     content: "parts",
-    render: (props, children) => <Card {...props}>{children}</Card>,
+    render: (props, children) => (
+      <Card {...props}>
+        <Stack>{children}</Stack>
+      </Card>
+    ),
   }),
   Text: definePart({
     description: "A short paragraph.",
@@ -176,15 +184,17 @@ export const screenParts: ScreenParts = {
       <GridList isDivided {...props}>
         {items.map(({ title, description, detail, href }, i) => (
           <GridListItem key={i} id={String(i)} textValue={title} href={href}>
-            <Stack gap="none" isGrowing>
-              <Text isStrong>{title}</Text>
-              {description && (
-                <Text size="sm" isMuted>
-                  {description}
-                </Text>
-              )}
+            <Stack orientation="horizontal" align="center" isGrowing>
+              <Stack gap="none" isGrowing>
+                <Text isStrong>{title}</Text>
+                {description && (
+                  <Text size="sm" isMuted>
+                    {description}
+                  </Text>
+                )}
+              </Stack>
+              {detail && <Text isNumeric>{detail}</Text>}
             </Stack>
-            {detail && <Text isNumeric>{detail}</Text>}
           </GridListItem>
         ))}
       </GridList>

@@ -14,7 +14,9 @@ export interface ScreenValue {
 
 /** What a screen may be made of */
 export interface ScreenRules {
+  /** The pieces it can be made of: `screenParts`, some of them, or your own */
   parts: ScreenParts;
+  /** What its buttons can do. Without any, a screen has no buttons. */
   actions?: readonly ScreenAction[];
 }
 

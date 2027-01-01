@@ -123,6 +123,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Addresses stay inside the app.** A link to another site could carry what's on the screen in its address. `Markdown` may hold web links, because they show where they go and load nothing.
 - **A button says its action's `title`.** With its own words, an agent could write "Close" on a button that deletes something.
 - **One mistake and nothing is drawn.** Half a screen can say something else than the whole.
+- **An action has a `name`,** the only one beside `title` in Cartridge, because that is what MCP calls the word an agent uses for a tool. `Screen` takes no `ref`: what it draws depends on the value.
 - **Depth and number of parts have a limit,** so a huge screen can't freeze the page.
 - **`screen/schema.ts` is a small part of JSON Schema,** because models know it, MCP uses it, and TypeScript can read the props from it. A full checker would be a dependency.
 - **`ApprovalList` won't tick `tone="danger"`.** Answering many at once is how people say yes without reading.

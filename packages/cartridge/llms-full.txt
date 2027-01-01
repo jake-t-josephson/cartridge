@@ -107,7 +107,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 Start from the one closest to what you need; `guides/shells.md` helps to pick. They are in `examples`, and `get_example` or `npx cartridge example <name>` prints one.
 
 - `agent-chat`: A conversation with an agent: its answer appears as it's written, and it asks before it changes a page.
-- `agent-screen`: An app shared with an agent: a screen it wrote, what waits for a yes, what it did, and how much it may do
+- `agent-screen`: An app shared with an agent: a screen it wrote, what waits for a yes, what it did, and how much it may do.
 - `app-shell`: The frame of an app: links at the side, bars around the page, and a title bar and bottom bar on a phone.
 - `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
 - `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
@@ -3880,8 +3880,8 @@ addresses, and a button always says what its action does.
 
 - `value`: `unknown` — The screen, as data. It can come straight from an agent: it is checked before it is drawn.
 - `fallback?`: `ReactNode` — What to show when the screen doesn't fit the rules, such as the page as it is without an agent. Without it, a message says so.
-- `parts`: `ScreenParts`
-- `actions?`: `readonly ScreenAction[]`
+- `parts`: `ScreenParts` — The pieces it can be made of: `screenParts`, some of them, or your own
+- `actions?`: `readonly ScreenAction[]` — What its buttons can do. Without any, a screen has no buttons.
 
 ```tsx
 <Screen
@@ -3996,8 +3996,8 @@ The pieces a screen can be made of, by the name an agent calls them
 
 What a screen may be made of
 
-- `parts: ScreenParts`
-- `actions?: readonly ScreenAction[]`
+- `parts: ScreenParts` — The pieces it can be made of: `screenParts`, some of them, or your own
+- `actions?: readonly ScreenAction[]` — What its buttons can do. Without any, a screen has no buttons.
 
 ### ScreenValue (type)
 

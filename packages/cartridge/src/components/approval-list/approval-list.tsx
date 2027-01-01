@@ -102,7 +102,7 @@ export function ApprovalList({
     return (
       <Button
         size="sm"
-        variant={isYes ? "solid" : "outline"}
+        variant={title === undefined ? undefined : isYes ? "outline" : "ghost"}
         aria-label={title && `${words}: ${title}`}
         isPending={isMine}
         isDisabled={Boolean(answering) && !isMine}

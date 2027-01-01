@@ -88,7 +88,7 @@ const WAITING: ApprovalRequest[] = [
   },
 ];
 
-/** An app shared with an agent: a screen it wrote, what waits for a yes, what it did, and how much it may do */
+/** An app shared with an agent: a screen it wrote, what waits for a yes, what it did, and how much it may do. */
 export default function AgentScreen() {
   const [waiting, setWaiting] = useState(WAITING);
   const [done, setDone] = useState([{ id: "0", title: "Added “Dentist” to Thursday" }]);
@@ -121,19 +121,24 @@ export default function AgentScreen() {
             <GridList aria-label="Done" isDivided items={done}>
               {({ id, title }) => (
                 <GridListItem textValue={title}>
-                  <Stack isGrowing>
-                    <Text>{title}</Text>
-                  </Stack>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    aria-label={`Undo: ${title}`}
-                    onPress={() => {
-                      setDone(done.filter((one) => one.id !== id));
-                    }}
+                  <Stack
+                    orientation="horizontal"
+                    align="center"
+                    justify="between"
+                    isGrowing
                   >
-                    Undo
-                  </Button>
+                    <Text>{title}</Text>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Undo: ${title}`}
+                      onPress={() => {
+                        setDone(done.filter((one) => one.id !== id));
+                      }}
+                    >
+                      Undo
+                    </Button>
+                  </Stack>
                 </GridListItem>
               )}
             </GridList>
