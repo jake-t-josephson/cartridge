@@ -1,19 +1,16 @@
 import { useState } from "react";
 import {
+  ActionHistory,
   ApprovalList,
   type ApprovalRequest,
-  Button,
   EmptyState,
   FieldRows,
-  GridList,
-  GridListItem,
   Grid,
-  ListBoxItem,
+  LevelSelect,
   Page,
+  type PastAction,
   Section,
-  Select,
   Stack,
-  Text,
   toastQueue,
 } from "@longplay/cartridge";
 import { chartParts } from "@longplay/cartridge/charts";
@@ -91,11 +88,23 @@ const WAITING: ApprovalRequest[] = [
 /** An app shared with an agent: a screen it wrote, what waits for a yes, what it did, and how much it may do. */
 export default function AgentScreen() {
   const [waiting, setWaiting] = useState(WAITING);
-  const [done, setDone] = useState([{ id: "0", title: "Added “Dentist” to Thursday" }]);
+  const [done, setDone] = useState<PastAction[]>([
+    {
+      id: "0",
+      title: "Add “Dentist” on Thursday",
+      detail: "9:20 AM",
+      description: "Claude",
+      status: "done",
+    },
+  ]);
   const answer = (ids: string[], isYes: boolean) => {
-    const answered = waiting.filter(({ id }) => ids.includes(id));
+    const answered = waiting
+      .filter(({ id }) => ids.includes(id))
+      .map(({ id, title, tone }): PastAction => {
+        return { id, title, tone, detail: "Just now", status: isYes ? "done" : "denied" };
+      });
     setWaiting(waiting.filter(({ id }) => !ids.includes(id)));
-    if (isYes) setDone([...answered.map(({ id, title }) => ({ id, title })), ...done]);
+    setDone([...answered, ...done]);
   };
   return (
     <Page title="Claude" description="What it made, what it asks and what it did">
@@ -117,41 +126,22 @@ export default function AgentScreen() {
               <EmptyState title="Nothing is waiting" />
             )}
           </Section>
-          <Section title="Done">
-            <GridList aria-label="Done" isDivided items={done}>
-              {({ id, title }) => (
-                <GridListItem textValue={title}>
-                  <Stack
-                    orientation="horizontal"
-                    align="center"
-                    justify="between"
-                    isGrowing
-                  >
-                    <Text>{title}</Text>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      aria-label={`Undo: ${title}`}
-                      onPress={() => {
-                        setDone(done.filter((one) => one.id !== id));
-                      }}
-                    >
-                      Undo
-                    </Button>
-                  </Stack>
-                </GridListItem>
-              )}
-            </GridList>
+          <Section title="Done lately">
+            <ActionHistory
+              aria-label="Done lately"
+              items={done}
+              onUndo={(id) => {
+                setDone(
+                  done.map((one) => (one.id === id ? { ...one, status: "undone" } : one)),
+                );
+              }}
+            />
           </Section>
           <Section title="What it may do">
             <FieldRows>
-              {["Finish a chore", "Move a task"].map((label) => (
-                <Select key={label} label={label} defaultValue="ask">
-                  <ListBoxItem id="never">Never</ListBoxItem>
-                  <ListBoxItem id="ask">Ask first</ListBoxItem>
-                  <ListBoxItem id="alone">By itself</ListBoxItem>
-                </Select>
-              ))}
+              <LevelSelect label="Finish a chore" defaultValue="alone" />
+              <LevelSelect label="Move a task" defaultValue="ask" />
+              <LevelSelect label="Delete a list" tone="danger" />
             </FieldRows>
           </Section>
         </Stack>

@@ -434,7 +434,8 @@ Changing colours, letters or shape for a whole app is in \`guides/theming.md\`.
 | The pages an answer is based on / things to ask next | \`ChatMessage sources\` / \`ChatInput suggestions\` |
 | A plan, a form in parts or a parcel on its way, step by step | \`Steps\` with \`Step\` |
 | What an agent did / asking before it does something | \`ChatStep\` / \`ChatStep onApprove onDeny\`, with a \`Diff\` inside |
-| Everything agents want to do that waits for a yes | \`ApprovalList\` |
+| Everything agents want to do that waits for a yes / what was done, with Undo | \`ApprovalList\` / \`ActionHistory\` |
+| How much an agent may do by itself | \`LevelSelect\` in \`FieldRows\` |
 | A screen an agent writes as data / something both people and agents can do | \`Screen\` / \`defineAction\`, more in \`guides/agents.md\` |
 | A few questions an agent asks before it starts, one at a time | \`Questionnaire\` |
 | A file with a message or a task, and how far it is sent | \`Attachment\` |

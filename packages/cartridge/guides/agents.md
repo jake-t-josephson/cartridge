@@ -28,6 +28,24 @@ const problems = checkScreen(answer.screen, { parts, actions });
 
 Keep `parts` and `actions` outside the component, so the screen isn't checked again on every render.
 
+## Show it while it is written
+
+A screen takes a model some seconds. `readScreen` reads the unfinished text of the tool call, and `isPending` lets `Screen` draw what is there.
+
+```tsx
+<Screen
+  value={isWriting ? readScreen(textSoFar) : answer.screen}
+  isPending={isWriting}
+  parts={parts}
+  actions={actions}
+  fallback={<Home />}
+/>
+```
+
+- Only finished pieces show, and never half a number or half an address. A sentence grows as it is written.
+- Buttons wait until the whole screen is there and has been checked.
+- Once `isPending` is off, a screen with a mistake makes way for `fallback`.
+
 ## Keep private things private
 
 Make a part of your own with `definePart` that gets its own data. The agent only says where it goes and never sees what's in it.
@@ -55,5 +73,9 @@ const parts = {
 - In a conversation, `ChatStep onApprove` asks about one thing.
 - For everything that waits, use `ApprovalList`. People answer one row, or tick several. What can't be taken back is answered by itself.
 - Write each `title` yourself from your own data, such as “Finish “Water the plants””. The agent's reason goes in `description`. People have to be able to trust what they say yes to.
-- Show what was done afterwards, each with an Undo button where that is possible.
-- Let people choose per action: never, ask first, or by itself. A `Select` in `FieldRows` does that. Start with never.
+
+## Afterwards
+
+- Show what was done in `ActionHistory`, below what still waits. It offers Undo on everything that is done, unless its `tone` is `danger`.
+- Undo only what nobody has changed since. Say so when it can't be undone any more.
+- Let people choose how much an agent may do: one `LevelSelect` for each action, in `FieldRows`. It starts at never. Check the level on your server, too.

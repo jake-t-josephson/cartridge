@@ -79,6 +79,13 @@ export interface CartridgeStrings {
   answeringLabel: string;
   approveLabel: string;
   denyLabel: string;
+  undoLabel: string;
+  deniedLabel: string;
+  failedLabel: string;
+  undoneLabel: string;
+  neverLabel: string;
+  askLabel: string;
+  aloneLabel: string;
   anyTimeLabel: string;
   nothingPlanned: string;
   moreCountLabel: string;
@@ -157,6 +164,13 @@ const defaultStrings: CartridgeStrings = {
   answeringLabel: "Writing an answer",
   approveLabel: "Allow",
   denyLabel: "Don’t allow",
+  undoLabel: "Undo",
+  deniedLabel: "Denied",
+  failedLabel: "Failed",
+  undoneLabel: "Undone",
+  neverLabel: "Never",
+  askLabel: "Ask first",
+  aloneLabel: "By itself",
   anyTimeLabel: "Any time",
   nothingPlanned: "Nothing planned",
   moreCountLabel: "more",

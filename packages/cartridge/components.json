@@ -116,6 +116,34 @@
     ]
   },
   {
+    "name": "ActionHistory",
+    "group": "action-history",
+    "from": "@longplay/cartridge",
+    "description": "What agents and people did, each with Undo where that is possible. It belongs below an\n`ApprovalList`, which holds what still waits. For what happened to one thing over time, use\n`Timeline`.",
+    "example": "<ActionHistory\n  aria-label=\"Done lately\"\n  items={[\n    { id: \"1\", title: \"Finish “Water the plants”\", detail: \"9:20 AM\", description: \"Claude\", status: \"done\" },\n    { id: \"2\", title: \"Move “Renew passport” to Friday\", detail: \"Yesterday\", status: \"denied\" },\n  ]}\n  onUndo={(id) => console.log(\"undo\", id)}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "Names the list, such as \"Done lately\""
+      },
+      {
+        "name": "items",
+        "type": "PastAction[]",
+        "isRequired": true,
+        "description": "What happened, the latest first. Keep what was undone, with that `status`."
+      },
+      {
+        "name": "onUndo",
+        "type": "(id: string) => void | Promise<void>",
+        "isRequired": false,
+        "description": "Takes one back. Return a promise to show progress. If it rejects, the list says so. Without it there is no Undo."
+      }
+    ]
+  },
+  {
     "name": "Alert",
     "group": "alert",
     "from": "@longplay/cartridge",
@@ -3814,6 +3842,150 @@
         "type": "string | boolean",
         "isRequired": false,
         "description": "Causes the browser to download the linked URL. A string may be provided to suggest a file name.\nSee [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#download)."
+      }
+    ]
+  },
+  {
+    "name": "LevelSelect",
+    "group": "level-select",
+    "from": "@longplay/cartridge",
+    "description": "How much an agent may do of one action: never, ask first, or by itself. Put one for each action\nin `FieldRows`, with the action as its `label`. Check the level on your server too. What waits\nfor a yes goes in `ApprovalList`.",
+    "example": "<FieldRows>\n  <LevelSelect label=\"Finish a chore\" defaultValue=\"ask\" onChange={(level) => console.log(level)} />\n  <LevelSelect label=\"Delete a list\" tone=\"danger\" />\n</FieldRows>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "value",
+        "type": "\"never\" | \"ask\" | \"alone\"",
+        "isRequired": false,
+        "description": "The level now. Keep `never` for what people haven't chosen yet."
+      },
+      {
+        "name": "defaultValue",
+        "type": "\"never\" | \"ask\" | \"alone\"",
+        "isRequired": false,
+        "description": "The level at first, `never` when you leave it out",
+        "default": "never"
+      },
+      {
+        "name": "onChange",
+        "type": "(level: AgentLevel) => void",
+        "isRequired": false,
+        "description": "Hears the level that was picked. Save it on your server, which has to check it."
+      },
+      {
+        "name": "tone",
+        "type": "\"neutral\" | \"danger\"",
+        "isRequired": false,
+        "description": "`danger` when it can't be taken back. An agent then always has to ask."
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Visible name. Without one, pass `aria-label`."
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the element should receive focus on render."
+      },
+      {
+        "name": "isOpen",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Sets the open state of the menu."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Sets the default open state of the menu."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(isOpen: boolean) => void",
+        "isRequired": false,
+        "description": "Method that is called when the open state of the menu changes."
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input is disabled."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "isRequired": false,
+        "description": "The name of the input, used when submitting an HTML form."
+      },
+      {
+        "name": "disabledKeys",
+        "type": "Iterable<Key>",
+        "isRequired": false,
+        "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Help text under the field"
+      },
+      {
+        "name": "errorMessage",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
+      },
+      {
+        "name": "validationBehavior",
+        "type": "\"native\" | \"aria\"",
+        "isRequired": false,
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
+      },
+      {
+        "name": "isRequired",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether user input is required on the input before form submission."
+      },
+      {
+        "name": "isInvalid",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input value is invalid."
+      },
+      {
+        "name": "validate",
+        "type": "(value: Key) => ValidationError | true | null | undefined",
+        "isRequired": false,
+        "description": "A function that returns an error message if a given value is invalid.\nValidation errors are displayed to the user when the form is submitted\nif `validationBehavior=\"native\"`. For realtime validation, use the `isInvalid`\nprop instead."
+      },
+      {
+        "name": "autoComplete",
+        "type": "string",
+        "isRequired": false,
+        "description": "Describes the type of autocomplete functionality the input should provide if any. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdefautocomplete)."
+      },
+      {
+        "name": "allowsEmptyCollection",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the select should be allowed to be open when the collection is empty."
+      },
+      {
+        "name": "shouldCloseOnSelect",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the Select should close when an item is selected. Defaults to true if selectionMode is\nsingle, false otherwise."
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "How big it is"
       }
     ]
   },
@@ -10539,6 +10711,13 @@
         "description": "What to show when the screen doesn't fit the rules, such as the page as it is without an agent. Without it, a message says so."
       },
       {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "The agent is still writing it. What is finished shows, and its buttons wait until the rest is there. Read the unfinished text with `readScreen`.",
+        "default": "false"
+      },
+      {
         "name": "parts",
         "type": "ScreenParts",
         "isRequired": true,
@@ -10612,6 +10791,15 @@
     "from": "@longplay/cartridge/screen",
     "description": "What an agent needs to write a screen, as JSON Schema: every part with its props, and every\naction. Use it as the input of a tool, then run `checkScreen` on what comes back.",
     "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "readScreen",
+    "group": "screen",
+    "from": "@longplay/cartridge/screen",
+    "description": "Reads the JSON of a screen while a model is still writing it, for `Screen` with `isPending`. It\ngives what is there so far: half a sentence stays, half a number or address is left out.\n`undefined` when it isn't JSON.",
+    "example": "<Screen\n  isPending\n  parts={screenParts}\n  value={readScreen('{\"screen\":{\"type\":\"Text\",\"children\":\"Your trip is on Fri')}\n/>",
     "moreExamples": [],
     "props": []
   }

@@ -96,6 +96,26 @@ export function checkScreen(value: unknown, { parts, actions = [] }: ScreenRules
   return problems.slice(0, MOST_PROBLEMS);
 }
 
+/** The part of an unfinished screen that can be drawn: every piece in it fits the rules. */
+export function fitsSoFar(
+  node: unknown,
+  rules: ScreenRules,
+  depth = 1,
+): ScreenValue | undefined {
+  if (!isObject(node) || typeof node.type !== "string" || depth > DEEPEST) return;
+  const { children, ...rest } = node;
+  if (own(rules.parts, node.type)?.content !== "parts")
+    return checkScreen(node, rules).length === 0
+      ? (node as unknown as ScreenValue)
+      : undefined;
+  const shell = { ...rest, type: node.type, children: [] };
+  if (checkScreen(shell, rules).length > 0) return;
+  const inside = (Array.isArray(children) ? children : []).flatMap(
+    (child) => fitsSoFar(child, rules, depth + 1) ?? [],
+  );
+  return { ...shell, children: inside };
+}
+
 /**
  * What an agent needs to write a screen, as JSON Schema: every part with its props, and every
  * action. Use it as the input of a tool, then run `checkScreen` on what comes back.

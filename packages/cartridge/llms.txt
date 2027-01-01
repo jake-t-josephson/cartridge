@@ -172,7 +172,8 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | The pages an answer is based on / things to ask next | `ChatMessage sources` / `ChatInput suggestions` |
 | A plan, a form in parts or a parcel on its way, step by step | `Steps` with `Step` |
 | What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
-| Everything agents want to do that waits for a yes | `ApprovalList` |
+| Everything agents want to do that waits for a yes / what was done, with Undo | `ApprovalList` / `ActionHistory` |
+| How much an agent may do by itself | `LevelSelect` in `FieldRows` |
 | A screen an agent writes as data / something both people and agents can do | `Screen` / `defineAction`, more in `guides/agents.md` |
 | A few questions an agent asks before it starts, one at a time | `Questionnaire` |
 | A file with a message or a task, and how far it is sent | `Attachment` |
@@ -191,6 +192,7 @@ Import from `@longplay/cartridge`.
 - `useScopeAttrs`: The current theme, density, cartridge and colours as attributes.
 - `cx`: Joins class names, filtering falsy values.
 - `ActionBar`: Floats at the bottom with what you can do to the picked rows of a `GridList` or `Table`.
+- `ActionHistory`: What agents and people did, each with Undo where that is possible.
 - `Alert`: A message that stays on the page, next to what it is about.
 - `AlertDialog`: Asks before doing one thing that matters.
 - `AppShell`: The frame around every page of an app: a sidebar, bars, and a panel that scrolls.
@@ -249,6 +251,7 @@ Import from `@longplay/cartridge`.
 - `InputAddon`: The text beside a field in an `InputGroup`.
 - `Kbd`: A key on the keyboard.
 - `Link`: Goes to another page, as text.
+- `LevelSelect`: How much an agent may do of one action: never, ask first, or by itself.
 - `ListBox`: Options that stay visible, to pick one or several.
 - `ListBoxItem`: One option in a `ListBox`, `Select` or `ComboBox`.
 - `ListBoxSection`: A titled group of `ListBoxItem`s, in a `ListBox`, `Select` or `ComboBox`.
@@ -389,3 +392,4 @@ Import from `@longplay/cartridge/screen`.
 - `screenParts`: The parts of Cartridge an agent can build a screen from: layout, words, numbers, facts and lists.
 - `checkScreen`: Everything that is wrong with a screen an agent wrote, as sentences it can use to put it right.
 - `screenSchema`: What an agent needs to write a screen, as JSON Schema: every part with its props, and every action.
+- `readScreen`: Reads the JSON of a screen while a model is still writing it, for `Screen` with `isPending`.

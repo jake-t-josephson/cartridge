@@ -172,7 +172,8 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | The pages an answer is based on / things to ask next | `ChatMessage sources` / `ChatInput suggestions` |
 | A plan, a form in parts or a parcel on its way, step by step | `Steps` with `Step` |
 | What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
-| Everything agents want to do that waits for a yes | `ApprovalList` |
+| Everything agents want to do that waits for a yes / what was done, with Undo | `ApprovalList` / `ActionHistory` |
+| How much an agent may do by itself | `LevelSelect` in `FieldRows` |
 | A screen an agent writes as data / something both people and agents can do | `Screen` / `defineAction`, more in `guides/agents.md` |
 | A few questions an agent asks before it starts, one at a time | `Questionnaire` |
 | A file with a message or a task, and how far it is sent | `Attachment` |
@@ -228,6 +229,27 @@ Render one at a time.
     <Menu><MenuItem id="all">Select all</MenuItem></Menu>
   </MenuTrigger>
 </ActionBar>
+```
+
+### ActionHistory
+
+What agents and people did, each with Undo where that is possible. It belongs below an
+`ApprovalList`, which holds what still waits. For what happened to one thing over time, use
+`Timeline`.
+
+- `aria-label`: `string` — Names the list, such as "Done lately"
+- `items`: `PastAction[]` — What happened, the latest first. Keep what was undone, with that `status`.
+- `onUndo?`: `(id: string) => void | Promise<void>` — Takes one back. Return a promise to show progress. If it rejects, the list says so. Without it there is no Undo.
+
+```tsx
+<ActionHistory
+  aria-label="Done lately"
+  items={[
+    { id: "1", title: "Finish “Water the plants”", detail: "9:20 AM", description: "Claude", status: "done" },
+    { id: "2", title: "Move “Renew passport” to Friday", detail: "Yesterday", status: "denied" },
+  ]}
+  onUndo={(id) => console.log("undo", id)}
+/>
 ```
 
 ### Alert
@@ -1440,6 +1462,30 @@ Also: `autoFocus`, `rel: string`, `onPress: (e: PressEvent) => void`, `target: H
 <Link href="/henge/transactions">All transactions</Link>
 
 <Link href="/henge/transactions" isQuiet>See all</Link>
+```
+
+### LevelSelect
+
+How much an agent may do of one action: never, ask first, or by itself. Put one for each action
+in `FieldRows`, with the action as its `label`. Check the level on your server too. What waits
+for a yes goes in `ApprovalList`.
+
+- `value?`: `"never" | "ask" | "alone"` — The level now. Keep `never` for what people haven't chosen yet.
+- `defaultValue?`: `"never" | "ask" | "alone"`, default `never` — The level at first, `never` when you leave it out
+- `onChange?`: `(level: AgentLevel) => void` — Hears the level that was picked. Save it on your server, which has to check it.
+- `tone?`: `"neutral" | "danger"` — `danger` when it can't be taken back. An agent then always has to ask.
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+- `size?`: `"sm" | "md" | "lg"` — How big it is
+
+Also: `autoFocus`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `disabledKeys: Iterable<Key>`, `validationBehavior: "native" | "aria"`, `isRequired`, `isInvalid`, `validate: (value: Key) => ValidationError | true | null | undefined`, `autoComplete: string`, `allowsEmptyCollection`, `shouldCloseOnSelect`
+
+```tsx
+<FieldRows>
+  <LevelSelect label="Finish a chore" defaultValue="ask" onChange={(level) => console.log(level)} />
+  <LevelSelect label="Delete a list" tone="danger" />
+</FieldRows>
 ```
 
 ### ListBox
@@ -3081,6 +3127,17 @@ a conversation, use `ChatStep onApprove`.
 />
 ```
 
+### PastAction (type)
+
+One thing that was done, or that got a no
+
+- `id: string`
+- `title: string` — What happened, in the app's own words, such as "Finish “Water the plants”"
+- `detail?: ReactNode` — A short value on the right, such as when
+- `description?: ReactNode` — Who did it and why, or what went wrong
+- `status: "done" | "denied" | "failed" | "undone"` — How it ended. Only what is `done` can be undone.
+- `tone?: ActionTone` — `danger` when it can't be taken back. It then has no Undo.
+
 ### BoardMove (type)
 
 Where cards were dropped.
@@ -3880,6 +3937,7 @@ addresses, and a button always says what its action does.
 
 - `value`: `unknown` — The screen, as data. It can come straight from an agent: it is checked before it is drawn.
 - `fallback?`: `ReactNode` — What to show when the screen doesn't fit the rules, such as the page as it is without an agent. Without it, a message says so.
+- `isPending?`: `boolean`, default `false` — The agent is still writing it. What is finished shows, and its buttons wait until the rest is there. Read the unfinished text with `readScreen`.
 - `parts`: `ScreenParts` — The pieces it can be made of: `screenParts`, some of them, or your own
 - `actions?`: `readonly ScreenAction[]` — What its buttons can do. Without any, a screen has no buttons.
 
@@ -3952,6 +4010,20 @@ then only picks it and never sees what's in it.
     }),
   }}
   value={{ type: "Weather", props: { unit: "C" } }}
+/>
+```
+
+### readScreen
+
+Reads the JSON of a screen while a model is still writing it, for `Screen` with `isPending`. It
+gives what is there so far: half a sentence stays, half a number or address is left out.
+`undefined` when it isn't JSON.
+
+```tsx
+<Screen
+  isPending
+  parts={screenParts}
+  value={readScreen('{"screen":{"type":"Text","children":"Your trip is on Fri')}
 />
 ```
 

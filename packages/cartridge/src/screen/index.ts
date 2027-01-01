@@ -6,6 +6,7 @@ export { definePart } from "./part";
 export type { ScreenPart, ScreenParts } from "./part";
 export { screenParts } from "./parts";
 export { checkScreen, screenSchema } from "./check";
+export { readScreen } from "./read";
 export type { ScreenRules, ScreenValue } from "./check";
 export type {
   BooleanSchema,
