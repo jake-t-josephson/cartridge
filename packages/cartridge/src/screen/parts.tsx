@@ -101,7 +101,9 @@ export const screenParts: ScreenParts = {
   Markdown: definePart({
     description: "Longer text with lists, links or a table, as Markdown.",
     content: "words",
-    render: (_, children) => <Markdown>{typeof children === "string" ? children : ""}</Markdown>,
+    render: (_, children) => (
+      <Markdown>{typeof children === "string" ? children : ""}</Markdown>
+    ),
   }),
   Stat: definePart({
     description: "One headline number. Put several in a Grid.",
