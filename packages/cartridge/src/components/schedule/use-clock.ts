@@ -25,7 +25,7 @@ export function useClock(hourCycle?: 12 | 24) {
     return (time: string) => {
       const minutes = minutesOf(time);
       return (minutes % 60 ? long : short)
-        .format(minutes * 60_000)
+        .format(new Date(minutes * 60_000))
         .replace(/\u202f/g, " ");
     };
   }, [locale, hourCycle]);

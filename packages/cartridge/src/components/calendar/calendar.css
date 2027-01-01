@@ -24,6 +24,55 @@
     text-align: center;
   }
 
+  .ct-calendar__choices {
+    display: flex;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-calendar__choice {
+    display: inline-grid;
+    align-items: center;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+
+    & > select {
+      appearance: none;
+      cursor: pointer;
+      outline: none;
+      border: none;
+      border-radius: var(--ct-radius-sm);
+      background: none;
+      padding-inline: var(--ct-space-2) var(--ct-space-5);
+      padding-block: var(--ct-space-1);
+      color: var(--ct-fg);
+      font-weight: var(--ct-weight-heavy);
+      font-size: var(--ct-text-md);
+      font-family: var(--ct-font-display);
+    }
+
+    & > select:hover {
+      background-color: color-mix(in srgb, var(--ct-fg) 8%, transparent);
+    }
+
+    & > select:focus-visible {
+      outline: var(--ct-focus-w) solid var(--ct-focus);
+    }
+
+    & option {
+      background-color: var(--ct-surface);
+      font-family: var(--ct-font-body);
+    }
+
+    & > svg {
+      justify-self: end;
+      margin-inline-end: var(--ct-space-1);
+      pointer-events: none;
+      color: var(--ct-fg-muted);
+    }
+  }
+
   .ct-calendar__nav {
     display: flex;
     justify-content: center;

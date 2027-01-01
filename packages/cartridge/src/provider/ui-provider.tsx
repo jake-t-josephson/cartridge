@@ -111,6 +111,16 @@ export interface CartridgeStrings {
   otherAnswerLabel: string;
   removeLabel: string;
   retryLabel: string;
+  showPasswordLabel: string;
+  sourcesLabel: string;
+  suggestionsLabel: string;
+  pickFilesLabel: string;
+  pickFileLabel: string;
+  dropFilesLabel: string;
+  dropFileLabel: string;
+  starLabel: string;
+  starsLabel: string;
+  wrongFile: string;
 }
 
 const defaultStrings: CartridgeStrings = {
@@ -178,6 +188,16 @@ const defaultStrings: CartridgeStrings = {
   otherAnswerLabel: "Something else",
   removeLabel: "Remove",
   retryLabel: "Try again",
+  showPasswordLabel: "Show password",
+  sourcesLabel: "Sources",
+  suggestionsLabel: "Suggestions",
+  pickFilesLabel: "Pick files",
+  pickFileLabel: "Pick a file",
+  dropFilesLabel: "or drop them here",
+  dropFileLabel: "or drop it here",
+  starLabel: "star",
+  starsLabel: "stars",
+  wrongFile: "That kind of file can’t go here.",
 };
 
 const LocaleContext = createContext("en-US");

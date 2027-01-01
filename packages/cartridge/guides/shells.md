@@ -18,11 +18,14 @@ Every page starts from a shell that Cartridge already draws, so an app needs no 
 | One thing with a big picture, such as a podcast or a place                   | `Page picture`                                         | `picture-page` |
 | Settings or a form                                                           | `Page width="standard"` with a `Card` for each part    | `settings`     |
 | Days and hours                                                               | `Schedule`                                             | `calendar`     |
+| One thing with its facts, history and files, such as an order                | `Page` with `Grid columns="main-side"`                 | `detail`       |
+| The front page of a product, with prices and questions                       | `Page` with a `Section` for each part                  | `landing`      |
+| Signing up or setting up, in steps                                           | `Steps` above a `Card`                                 | `sign-up`      |
 | A conversation                                                               | `Chat`                                                 | `agent-chat`   |
 | A change that waits for a yes                                                | `Diff` and `DocumentDiff`                              | `review`       |
 | Things to look through as small live pictures, or one to try with its code   | `Preview`                                              | `gallery`      |
 
-Nothing there yet, a page that failed or one that doesn't exist: `Page isCentered` with an `EmptyState`.
+Nothing there yet, a page that failed or one that doesn't exist: `Page isCentered` with its own title and a way out, as in the `not-found` example. Inside a page, a list with nothing in it shows an `EmptyState`.
 
 ## Change the width and the space
 

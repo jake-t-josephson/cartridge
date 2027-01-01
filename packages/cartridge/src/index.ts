@@ -26,9 +26,10 @@ export type { BadgeProps } from "./components/badge";
 export { Breadcrumbs, BreadcrumbItem } from "./components/breadcrumb";
 export type { BreadcrumbsProps, BreadcrumbItemProps } from "./components/breadcrumb";
 
-export { Button, FileButton, ToggleButton } from "./components/button";
+export { Button, CopyButton, FileButton, ToggleButton } from "./components/button";
 export type {
   ButtonProps,
+  CopyButtonProps,
   FileButtonProps,
   ToggleButtonProps,
 } from "./components/button";
@@ -60,6 +61,7 @@ export type {
   ChatProps,
   ChatInputProps,
   ChatMessageProps,
+  ChatSource,
   ChatStepProps,
 } from "./components/chat";
 
@@ -85,7 +87,7 @@ export { DatePicker } from "./components/date-picker";
 export type { DatePickerProps } from "./components/date-picker";
 
 export { DateRangePicker } from "./components/date-range-picker";
-export type { DateRangePickerProps } from "./components/date-range-picker";
+export type { DatePreset, DateRangePickerProps } from "./components/date-range-picker";
 
 export { DescriptionList } from "./components/description-list";
 export type { DescriptionListProps } from "./components/description-list";
@@ -127,6 +129,8 @@ export type { ImageFieldProps } from "./components/image-field";
 
 export { FieldRow, FieldRows } from "./components/field-rows";
 export type { FieldRowProps, FieldRowsProps } from "./components/field-rows";
+export { FileField } from "./components/file-field";
+export type { FileFieldProps } from "./components/file-field";
 export { InputGroup, InputAddon } from "./components/input-group";
 export type { InputGroupProps, InputAddonProps } from "./components/input-group";
 
@@ -208,6 +212,9 @@ export type { ColorSwatchPickerProps } from "./components/color-swatch-picker";
 export { Radio, RadioGroup } from "./components/radio";
 export type { RadioProps, RadioGroupProps } from "./components/radio";
 
+export { RatingField } from "./components/rating-field";
+export type { RatingFieldProps } from "./components/rating-field";
+
 export { Reader, ReaderBlock, ReaderPart } from "./components/reader";
 export type { ReaderProps, ReaderBlockProps, ReaderPartProps } from "./components/reader";
 
@@ -253,6 +260,9 @@ export type { SliderProps } from "./components/slider";
 export { Spinner } from "./components/spinner";
 export type { SpinnerProps } from "./components/spinner";
 
+export { Steps, Step } from "./components/steps";
+export type { StepsProps, StepProps } from "./components/steps";
+
 export { Stack } from "./components/stack";
 export type { StackProps } from "./components/stack";
 
@@ -262,12 +272,21 @@ export type { StatProps } from "./components/stat";
 export { Switch } from "./components/switch";
 export type { SwitchProps } from "./components/switch";
 
-export { Table, TableHeader, Column, TableBody, Row, Cell } from "./components/table";
+export {
+  Table,
+  TableHeader,
+  Column,
+  TableBody,
+  TableFooter,
+  Row,
+  Cell,
+} from "./components/table";
 export type {
   TableProps,
   TableHeaderProps,
   ColumnProps,
   TableBodyProps,
+  TableFooterProps,
   RowProps,
   CellProps,
 } from "./components/table";

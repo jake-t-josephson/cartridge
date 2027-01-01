@@ -1,9 +1,7 @@
-import { Check, Copy } from "lucide-react";
-import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, useMemo } from "react";
 import { useStrings } from "../../provider/ui-provider";
 import { highlight, languageOf } from "../../utils/highlight";
-import { Button } from "../button";
-import { toastQueue } from "../toast";
+import { CopyButton } from "../button/copy-button";
 import { CodeFrame } from "./code-frame";
 import { CodeText } from "./code-text";
 
@@ -27,38 +25,6 @@ export interface CodeBlockProps extends Omit<
   markedLines?: number[];
   /** Breaks long lines instead of scrolling sideways */
   isWrapped?: boolean;
-}
-
-function CopyButton({ text }: { text: string }) {
-  const strings = useStrings();
-  const [isCopied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!isCopied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [isCopied]);
-  return (
-    <Button
-      isIconOnly
-      size="sm"
-      variant="ghost"
-      aria-label={isCopied ? strings.copiedLabel : strings.copyLabel}
-      onPress={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
-        } catch {
-          toastQueue.add(strings.actionFailed, { tone: "danger" });
-        }
-      }}
-    >
-      {isCopied ? (
-        <Check size={16} aria-hidden="true" />
-      ) : (
-        <Copy size={16} aria-hidden="true" />
-      )}
-    </Button>
-  );
 }
 
 /**

@@ -5,11 +5,17 @@ import {
   Collection,
   Column as RACColumn,
   type ColumnProps as RACColumnProps,
+  ColumnResizer,
+  ResizableTableContainer,
+  type ResizableTableContainerProps,
   Row as RACRow,
   type RowProps as RACRowProps,
   Table as RACTable,
   TableBody as RACTableBody,
   type TableBodyProps as RACTableBodyProps,
+  TableColumnResizeStateContext,
+  TableFooter as RACTableFooter,
+  type TableFooterProps as RACTableFooterProps,
   TableHeader as RACTableHeader,
   TableLayout,
   TableLoadMoreItem,
@@ -21,6 +27,7 @@ import {
   useTableOptions,
 } from "react-aria-components";
 import {
+  createContext,
   useContext,
   type CSSProperties,
   type ReactNode,
@@ -40,13 +47,21 @@ import {
   type LoadMoreProps,
   type LongListProps,
 } from "../../utils/long-list";
+import { useIsPhone } from "../../utils/use-is-phone";
 import { useLoadMore } from "../../utils/use-load-more";
 import type { Size } from "../../vocabulary";
 import { Checkbox } from "../checkbox";
 
 interface TableColumn {
-  props?: { isSecondary?: boolean; isRowHeader?: boolean; className?: unknown };
+  props?: {
+    isSecondary?: boolean;
+    isPinned?: boolean;
+    isRowHeader?: boolean;
+    className?: unknown;
+  };
 }
+
+const InFooterContext = createContext(false);
 
 const isSecondaryColumn = (column?: TableColumn) => column?.props?.isSecondary === true;
 
@@ -73,6 +88,12 @@ export interface TableProps
   isBorderless?: boolean;
   /** `sm` makes low rows, to see many at once. On a phone they reach the edges. */
   size?: Extract<Size, "sm" | "md">;
+  /** The rows scroll when they are taller than this, while the headings and a `TableFooter` stay in view */
+  maxHeight?: string | number;
+  /** Lets people drag the line between two headings to change how wide a column is. Not on a phone. Start one with `defaultWidth` on its `Column`. */
+  allowsResizing?: boolean;
+  /** With `allowsResizing`, runs after a column got another width, with the width of each by its `id`. To keep them, give them back as `defaultWidth`. */
+  onResizeEnd?: ResizableTableContainerProps["onResizeEnd"];
 }
 
 /**
@@ -81,6 +102,7 @@ export interface TableProps
  * For hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally
  * wide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less
  * with `isSecondary`, so the rest fit on a phone. Their headings are gone there, so offer another way to sort by them. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
+ * Totals go in a `TableFooter`. More in `guides/tables.md`.
  *
  * @example
  * <Table aria-label="Transactions" selectionMode="multiple">
@@ -124,16 +146,26 @@ export function Table({
   isBorderless,
   size = "md",
   isVirtualized,
+  maxHeight,
+  allowsResizing,
+  onResizeEnd,
   style,
   ...props
 }: TableProps) {
+  const isPhone = useIsPhone();
   const layoutOf = (columns: readonly TableColumn[]) =>
     isVirtualized ? null : phoneLayout(columns);
   const table = (
     <RACTable
       {...props}
       className={composeRenderProps(className, (cls, { state }) =>
-        cx("ct-table", layoutOf(state.collection.columns) && "ct-table--tucked", cls),
+        cx(
+          "ct-table",
+          layoutOf(state.collection.columns) && "ct-table--tucked",
+          state.collection.columns.some((c: TableColumn) => c.props?.isPinned) &&
+            "ct-table--pinned",
+          cls,
+        ),
       )}
       style={composeRenderProps(style, (own, { state }) => ({
         ...layoutOf(state.collection.columns),
@@ -145,8 +177,14 @@ export function Table({
       data-virtualized={isVirtualized || undefined}
     />
   );
-  return (
-    <div className="ct-table-wrap" data-size={size}>
+  const wrap = {
+    className: "ct-table-wrap",
+    "data-size": size,
+    "data-scrolls": maxHeight === undefined ? undefined : "",
+    style: { maxHeight },
+  };
+  const content = (
+    <>
       {isVirtualized ? (
         <Virtualizer
           layout={TableLayout}
@@ -160,7 +198,14 @@ export function Table({
       ) : (
         table
       )}
-    </div>
+    </>
+  );
+  return allowsResizing && !isPhone ? (
+    <ResizableTableContainer {...wrap} data-resizable="" onResizeEnd={onResizeEnd}>
+      {content}
+    </ResizableTableContainer>
+  ) : (
+    <div {...wrap}>{content}</div>
   );
 }
 
@@ -215,6 +260,16 @@ export interface ColumnProps extends RACColumnProps, RefAttributes<HTMLTableCell
   isNumeric?: boolean;
   /** Matters less than the others. On a phone its values stand small under the row's name, without the heading, so they have to make sense alone. The cells follow by themselves. Not with `isVirtualized`. */
   isSecondary?: boolean;
+  /** With `isRowHeader`, stays in view while the other columns scroll sideways under it. For a table that is wider than the screen. */
+  isPinned?: boolean;
+}
+
+function Resizer() {
+  return (
+    useContext(TableColumnResizeStateContext) && (
+      <ColumnResizer className="ct-table__resizer" />
+    )
+  );
 }
 
 /**
@@ -244,18 +299,20 @@ export function Column({
   className,
   isNumeric,
   isSecondary,
+  isPinned,
   children,
   ...props
 }: ColumnProps) {
   return (
     <RACColumn
       {...props}
-      {...{ isSecondary }}
+      {...{ isSecondary, isPinned }}
       className={composeRenderProps(className, (cls) =>
         cx(
           "ct-table__col",
           isNumeric && "ct-table__col--num",
           isSecondary && "ct-table__col--secondary",
+          isPinned && "ct-table__col--pinned",
           cls,
         ),
       )}
@@ -274,6 +331,7 @@ export function Column({
               )}
             </span>
           )}
+          <Resizer />
         </>
       ))}
     </RACColumn>
@@ -321,6 +379,44 @@ export function TableBody<T extends object>({
   );
 }
 
+export interface TableFooterProps<T extends object>
+  extends RACTableFooterProps<T>, RefAttributes<HTMLTableSectionElement> {}
+
+/**
+ * Totals under the rows of a `Table`, after its `TableBody`: a `Row` with a `Cell` for every
+ * `Column`. It stays last when the rows are sorted, and can't be picked. With
+ * `isVirtualized` it comes after the last row, out of view until people get there.
+ *
+ * @example
+ * <Table aria-label="Accounts" maxHeight={320}>
+ *   <TableHeader><Column isRowHeader>Account</Column><Column isNumeric>Balance</Column></TableHeader>
+ *   <TableBody>
+ *     <Row><Cell>Checking</Cell><Cell isNumeric>$2,140</Cell></Row>
+ *     <Row><Cell>Savings</Cell><Cell isNumeric>$8,000</Cell></Row>
+ *   </TableBody>
+ *   <TableFooter>
+ *     <Row><Cell>Total</Cell><Cell isNumeric>$10,140</Cell></Row>
+ *   </TableFooter>
+ * </Table>
+ */
+export function TableFooter<T extends object>({
+  className,
+  items,
+  dependencies,
+  children,
+  ...props
+}: TableFooterProps<T>) {
+  return (
+    <RACTableFooter {...props} className={cx("ct-table__foot", className)}>
+      <InFooterContext value={true}>
+        <Rows items={items} dependencies={dependencies}>
+          {children}
+        </Rows>
+      </InFooterContext>
+    </RACTableFooter>
+  );
+}
+
 export interface RowProps<T extends object>
   extends RACRowProps<T>, RefAttributes<HTMLTableRowElement> {
   /** Marks the one that is open beside the list, for example in a `SidePanel` */
@@ -344,6 +440,7 @@ export function Row<T extends object>({
   ...props
 }: RowProps<T>) {
   const { allowsDragging, allowsSelecting } = useControlColumns();
+  const isInFooter = useContext(InFooterContext);
   return (
     <RACRow
       data-current={isCurrent || undefined}
@@ -352,14 +449,16 @@ export function Row<T extends object>({
     >
       {allowsDragging && (
         <RACCell className="ct-table__cell ct-table__control">
-          <Button slot="drag" className="ct-grid-list__drag">
-            <GripVertical size={16} aria-hidden="true" />
-          </Button>
+          {!isInFooter && (
+            <Button slot="drag" className="ct-grid-list__drag">
+              <GripVertical size={16} aria-hidden="true" />
+            </Button>
+          )}
         </RACCell>
       )}
       {allowsSelecting && (
         <RACCell className="ct-table__cell ct-table__control">
-          <Checkbox slot="selection" />
+          {!isInFooter && <Checkbox slot="selection" />}
         </RACCell>
       )}
       <Collection items={columns}>{children}</Collection>

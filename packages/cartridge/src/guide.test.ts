@@ -124,6 +124,7 @@ describe("one way to do each thing", () => {
           !(has("isSelected") && has("defaultSelected")),
         {
           FileButton: "a file can't be given back",
+          FileField: "a file can't be given back",
           ImageField: "a file can't be given back, so it takes the address as src",
           Editor: "keeps its own document",
           Canvas: "keeps its own document",
@@ -171,6 +172,7 @@ describe("one way to do each thing", () => {
           Attachment: "a file that couldn't be sent, not something to fill in",
           Calendar: "always open, and named by what is around it",
           CheckboxGroup: "its boxes have one size",
+          FileField: "you hold and check its files, and its button has one size",
           RadioGroup: "its options have one size",
           TitleField: "looks like a heading, so its name is only an aria-label",
         },

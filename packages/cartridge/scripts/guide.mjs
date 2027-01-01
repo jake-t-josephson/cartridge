@@ -242,6 +242,8 @@ export function exampleFiles(components) {
             ]
           : [];
       });
+      if (/\bparseDate\(/.test(c.example))
+        imports.push('import { parseDate } from "@internationalized/date";');
       return {
         name: c.name,
         code: `${imports.join("\n")}\nexport const example = (\n${c.example}\n);\n`,
@@ -396,6 +398,7 @@ Changing colours, letters or shape for a whole app is in \`guides/theming.md\`.
 | A titled part of a page: in a box / without one | \`Card title\` / \`Section\` |
 | Words / one headline number / facts about one thing | \`Text\` / \`Stat\` / \`DescriptionList\` |
 | Many things: with columns / as rows / as plain choices | \`Table\` / \`GridList\` / \`ListBox\` |
+| A table with totals, wider columns or a fixed heading | \`TableFooter\` / \`Table allowsResizing\` / \`Table maxHeight\`, more in \`guides/tables.md\` |
 | A list beside what you pick from it | \`Grid columns="side-main"\` with \`GridList selectionMode="single" selectionBehavior="replace"\` |
 | Pick several rows, then act on them | \`GridList allowsHoldToSelect\` with \`ActionBar\` |
 | Nothing to show yet, or no search results | \`EmptyState\` |
@@ -420,19 +423,24 @@ Changing colours, letters or shape for a whole app is in \`guides/theming.md\`.
 | A calendar of events by hour / of whole weeks / as a list by day | \`Schedule\` / \`ScheduleMonth\` / \`ScheduleList\` |
 | One item opened beside its list | \`SidePanel\` |
 | Projects from one day to another, side by side | \`Timeline\` |
+| Copy a link or another text | \`CopyButton\` |
 | Code to read or copy / what changed in code or plain text / in several files | \`CodeBlock\` / \`Diff\` / \`DiffList\` |
 | What changed in a page made with \`Editor\` | \`DocumentDiff\` |
 | Text someone or an agent wrote in Markdown / letting people write it | \`Markdown\` / \`Editor\` |
 | Long text to read, with parts to pick or highlight, such as verses or a transcript | \`Reader\` with \`ActionBar\` |
 | An email, or other HTML from someone you don't know | \`HtmlContent\`, with \`hasWebImages\` to offer its pictures |
 | A conversation with an agent or a person | \`Chat\` with \`ChatMessage\` and \`ChatInput\` |
+| The pages an answer is based on / things to ask next | \`ChatMessage sources\` / \`ChatInput suggestions\` |
+| A plan, a form in parts or a parcel on its way, step by step | \`Steps\` with \`Step\` |
 | What an agent did / asking before it does something | \`ChatStep\` / \`ChatStep onApprove onDeny\`, with a \`Diff\` inside |
 | A few questions an agent asks before it starts, one at a time | \`Questionnaire\` |
 | A file with a message or a task, and how far it is sent | \`Attachment\` |
-| The code from a message, to sign in | \`OneTimeCodeField\` |
+| A password / the code from a message, to sign in | \`TextField type="password"\` / \`OneTimeCodeField\` |
+| Tags people make up / files to drop / a number of stars | \`ComboBox onCreate\` / \`FileField\` / \`RatingField\` |
 | Two parts with a line between them to drag (resize) | \`SplitView\` |
 | Swipe between weeks, months or pages on a phone | \`SwipeView\` |
 | Per month, with a budget line / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |
+| Two amounts against each other / two lists / the shape of a few measures | \`ScatterChart\` / \`Heatmap\` / \`RadarChart\` |
 `;
 
 const ITEMS = [
@@ -445,6 +453,7 @@ const ITEMS = [
   "Row",
   "Tab",
   "TabPanel",
+  "Step",
   "Tag",
   "ToggleButton",
   "TreeItem",

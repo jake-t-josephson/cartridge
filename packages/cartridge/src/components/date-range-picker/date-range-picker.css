@@ -13,6 +13,39 @@
     margin-inline-start: auto;
   }
 
+  .ct-popover__dialog:has(> .ct-date-presets) {
+    display: flex;
+  }
+
+  .ct-date-presets {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-1);
+    border-inline-end: var(--ct-box-w) solid var(--ct-rule);
+    background-color: var(--ct-surface);
+    padding: var(--ct-space-3);
+
+    & > .ct-button {
+      justify-content: flex-start;
+    }
+
+    & > .ct-button[aria-pressed="true"] {
+      background-color: color-mix(in srgb, var(--ct-primary) 16%, transparent);
+    }
+  }
+
+  @media (max-width: 479px) {
+    .ct-popover__dialog:has(> .ct-date-presets) {
+      flex-direction: column;
+    }
+
+    .ct-date-presets {
+      flex-flow: row wrap;
+      border-inline-end: none;
+      border-block-end: var(--ct-box-w) solid var(--ct-rule);
+    }
+  }
+
   .ct-field__date-sep {
     display: flex;
     align-items: center;
