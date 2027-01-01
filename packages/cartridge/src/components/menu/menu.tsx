@@ -162,15 +162,12 @@ function mapItems(
   );
 }
 
-function submenusIn(children: ReactNode): Submenu[] {
-  const found: Submenu[] = [];
-  mapItems(children, (child) => {
-    const submenu = submenuIn(child);
-    if (submenu) found.push(submenu);
-    return null;
+const submenusIn = (children: ReactNode): Submenu[] =>
+  Children.toArray(children).flatMap((child) => {
+    if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment)
+      return submenusIn(child.props.children);
+    return submenuIn(child) ?? [];
   });
-  return found;
-}
 
 const nameOf = ({ props: { children, textValue } }: Submenu["item"]) =>
   typeof children === "function" ? textValue : children;
