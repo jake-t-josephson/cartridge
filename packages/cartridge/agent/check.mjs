@@ -1,4 +1,14 @@
-import { accepts, closest, fromOf, isComponent, names, propsOf } from "./library.mjs";
+import {
+  accepts,
+  closest,
+  fromElsewhere,
+  fromOf,
+  isComponent,
+  isToken,
+  names,
+  nearToken,
+  propsOf,
+} from "./library.mjs";
 import { checkTree } from "./tree.mjs";
 import { readTags } from "./parse.mjs";
 
@@ -104,7 +114,10 @@ const FIELDS = [
   "DatePicker",
   "DateRangePicker",
   "OneTimeCodeField",
+  "RadioGroup",
+  "CheckboxGroup",
 ];
+const LISTS = ["GridList", "ListBox", "Table", "Tree", "ToggleGroup"];
 
 const SAFE = new Set([
   "disabled",
@@ -162,11 +175,13 @@ const OTHER_LIBRARIES =
 const ICONS = /^(lucide-react|react-icons|@tabler\/icons|@heroicons\/|@phosphor-icons)/;
 const PACKAGE = "@longplay/cartridge";
 
+const blank = (text) => text.replace(/[^\n]/g, " ");
 const lineOf = (code, at) => code.slice(0, at).split("\n").length;
 
 function readImports(code) {
   const imports = [];
-  for (const match of code.matchAll(
+  const live = code.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, blank);
+  for (const match of live.matchAll(
     /^\s*import\s+(type\s+)?([^"';]*?)\s+from\s+["']([^"']+)["']/gm,
   )) {
     const [whole, isType, list, from] = match;
@@ -225,7 +240,7 @@ export function checkCode(code) {
   }
   for (const [local, name] of ours) {
     if (/^[A-Z]/.test(name) && !isComponent(name) && isUsed(local)) {
-      const near = closest(name, names);
+      const near = fromElsewhere(name) ?? closest(name, names);
       report(
         code.indexOf(name),
         "unknown-component",
@@ -262,11 +277,22 @@ export function checkCode(code) {
     tag.name = name;
     checkProps(tag, name, { report, code });
   }
+  for (const { 1: token, index } of code.matchAll(/var\((--ct-[\w-]+)/g))
+    if (hasImports && ours.size && !isToken(token))
+      report(index, "unknown-token", noToken(token));
   const icons = new Set(
     imports.filter(({ from }) => ICONS.test(from)).map(({ local }) => local),
   );
   checkTree(tags, { icons, report, code, isFile: hasImports });
   return problems.sort((a, b) => a.at - b.at);
+}
+
+const chartColor = (name) =>
+  `${name} color takes a chart colour, such as var(--ct-chart-3). Others can't be read in every theme.`;
+
+function noToken(token) {
+  const near = nearToken(token);
+  return `There is no token ${token}.${near ? ` Did you mean ${near}?` : ""}`;
 }
 
 function checkProps(tag, name, { report, code }) {
@@ -332,11 +358,13 @@ function checkProps(tag, name, { report, code }) {
       prop.name === "color" &&
       prop.values.some((value) => /^(#|rgb|hsl|oklch)/i.test(value))
     )
-      report(
-        prop.at,
-        "no-styling",
-        `${name} color takes a chart colour, such as var(--ct-chart-3). Others can't be read in every theme.`,
-      );
+      report(prop.at, "no-styling", chartColor(name));
+  }
+  for (const { name: prop, valueAt, end } of tag.props) {
+    if (!["series", "data", "line"].includes(prop) || valueAt === undefined) continue;
+    const own = /\bcolor:\s*["'`](?:#|rgb|hsl|oklch)/i.exec(code.slice(valueAt, end));
+    if (own && fromOf(name)?.endsWith("/charts"))
+      report(valueAt + own.index, "no-styling", chartColor(name));
   }
   if (tag.hasSpread) return;
   const missing = known
@@ -359,7 +387,16 @@ function checkProps(tag, name, { report, code }) {
       `${name} needs a label, or an aria-label if it can't show one.`,
     );
   if (
-    tag.props.some((p) => p.name === "isIconOnly") &&
+    LISTS.includes(name) &&
+    !["FieldRow", "FieldRows"].includes(tag.parent?.name) &&
+    !tag.props.some((p) => p.name === "label" || /^aria-label/.test(p.name))
+  )
+    report(tag.at, "needs-name", `${name} needs an aria-label that says what is in it.`);
+  const iconOnly = tag.props.find((p) => p.name === "isIconOnly");
+  if (
+    iconOnly &&
+    (iconOnly.valueAt === undefined ||
+      /^\{\s*true\s*\}$/.test(code.slice(iconOnly.valueAt, iconOnly.end))) &&
     !tag.props.some((p) => /^aria-label/.test(p.name))
   )
     report(tag.at, "needs-name", `${name} with only an icon needs aria-label.`);
@@ -383,8 +420,6 @@ export function fixCode(code) {
   return { code: fixed, count };
 }
 
-const blank = (text) => text.replace(/[^\n]/g, " ");
-
 export function checkStyles(css) {
   const code = css
     .replace(/\/\*[\s\S]*?\*\//g, blank)
@@ -407,6 +442,8 @@ export function checkStyles(css) {
       report(index, "Leave out other styles. Cartridge brings all it needs.");
   for (const { 0: name, index } of code.matchAll(/\.ct-[\w-]+/g))
     report(index, `Leave ${name} alone, it can change. Set a --ct- token instead.`);
+  for (const { 0: token, index } of code.matchAll(/--ct-[\w-]+/g))
+    if (!isToken(token)) report(index, noToken(token));
   for (const match of code.matchAll(/(?<=^|[;{}])(\s*)([\w-]+)\s*:[^;{}]*(?=[;}])/g))
     if (!match[2].startsWith("--ct-"))
       report(

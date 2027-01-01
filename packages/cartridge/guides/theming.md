@@ -60,7 +60,7 @@ Words need a contrast of 4.5 to 1 with what's behind them, in light and in dark.
 }
 ```
 
-Leave out `fonts.css` when you bring your own letters.
+A browser only downloads Cartridge's own letters when a page uses them.
 
 ## What to leave alone
 

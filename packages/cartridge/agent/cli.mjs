@@ -1,10 +1,18 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { answerHook, changedFiles, checkFiles, filesIn, inWords } from "./files.mjs";
 import {
+  answerHook,
+  canCheck,
+  changedFiles,
+  checkFiles,
+  filesIn,
+  inWords,
+} from "./files.mjs";
+import {
+  NotFound,
   findComponent,
-  getComponent,
+  getComponents,
   getExample,
   getGuide,
   listComponents,
@@ -30,8 +38,8 @@ const HELP = `cartridge <command>
   example [name]       A whole page to start from`;
 
 const [command, ...given] = process.argv.slice(2);
-const flags = new Set(given.filter((arg) => arg.startsWith("--")));
-const args = given.filter((arg) => !arg.startsWith("--"));
+const flags = new Set(given.filter((arg) => arg.startsWith("-")));
+const args = given.filter((arg) => !arg.startsWith("-"));
 
 function stop(message) {
   console.error(message);
@@ -39,11 +47,12 @@ function stop(message) {
 }
 
 function check() {
-  const known = ["--changed", "--fix", "--advice", "--json"];
-  const unknown = [...flags].filter((flag) => !known.includes(flag));
-  if (unknown.length) stop(`check has no ${unknown.join(", ")}`);
+  if (!args.length && !flags.has("--changed")) stop("check needs a path, or --changed");
   const missing = args.filter((target) => !existsSync(target));
   if (missing.length) stop(`There is no ${missing.join(", ")}`);
+  const skipped = args.filter((target) => !canCheck(target));
+  if (skipped.length)
+    console.error(`Skipped ${skipped.join(", ")}: not a .tsx, .jsx or style file`);
   let files = args.flatMap(filesIn);
   if (flags.has("--changed")) {
     let changed;
@@ -89,17 +98,46 @@ function init() {
     console.log(`${verb(isNew)} ${name}: ${about}`);
 }
 
-if (command === "mcp") serve();
-else if (command === "check" && flags.has("--hook")) {
+function hook() {
   const answer = answerHook(readFileSync(0, "utf8"));
   if (answer) console.error(answer);
   process.exitCode = answer ? 2 : 0;
-} else if (command === "check" && (args.length || flags.has("--changed"))) check();
-else if (command === "init") init();
-else if (command === "find" && args.length) console.log(findComponent(args.join(" ")));
-else if (command === "docs" && args.length)
-  console.log(args.map(getComponent).join("\n\n"));
-else if (command === "list") console.log(listComponents());
-else if (command === "guide") console.log(getGuide(args.join(" ")));
-else if (command === "example") console.log(getExample(args[0]));
-else console.log(HELP);
+}
+
+const needs = (what, run) => () => {
+  if (!args.length) stop(`${command} needs ${what}`);
+  console.log(run());
+};
+const COMMANDS = {
+  init: { run: init, flags: ["--dry-run"] },
+  mcp: { run: serve },
+  check: {
+    run: () => (flags.has("--hook") ? hook() : check()),
+    flags: ["--changed", "--fix", "--advice", "--json", "--hook"],
+  },
+  find: { run: needs("what you need, in words", () => findComponent(args.join(" "))) },
+  docs: { run: needs("a name, such as Button", () => getComponents(args)) },
+  list: { run: () => console.log(listComponents()) },
+  guide: { run: () => console.log(getGuide(args.join(" "))) },
+  example: { run: () => console.log(getExample(args[0])) },
+};
+
+function start() {
+  const wantsHelp = flags.has("--help") || flags.has("-h") || command === "help";
+  if (!command || command === "--help" || command === "-h" || wantsHelp)
+    return console.log(HELP);
+  if (!Object.hasOwn(COMMANDS, command))
+    stop(`There is no command ${command}\n\n${HELP}`);
+  const { run, flags: known = [] } = COMMANDS[command];
+  const unknown = [...flags].filter((flag) => !known.includes(flag));
+  if (unknown.length) stop(`${command} has no ${unknown.join(", ")}`);
+  try {
+    run();
+  } catch (error) {
+    if (!(error instanceof NotFound)) throw error;
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
+
+start();

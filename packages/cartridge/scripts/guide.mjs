@@ -270,13 +270,11 @@ const EXAMPLES = readExamples()
 
 const RULES = `# Cartridge
 
-> React components for Longplay apps, built on React Aria Components with plain CSS. Keyboard, focus and screen reader support is included.
+> React components with one word for one idea, built on React Aria Components with plain CSS. Keyboard, focus and screen reader support is included.
 
 ## Set up
 
 \`\`\`tsx
-import "@longplay/cartridge/fonts.css";
-import "@longplay/cartridge/tokens.css";
 import "@longplay/cartridge/styles.css";
 import { ToastRegion, UIProvider } from "@longplay/cartridge";
 
@@ -365,7 +363,7 @@ ${TOKENS}
 
 ## Rules
 
-- No \`className\`, \`style\`, CSS files or hex colours in an app. The checker reports them, also in a stylesheet. If a page needs CSS, add what's missing to Cartridge. Tokens are for a drawing or a component that Cartridge doesn't have.
+- No \`className\`, \`style\`, CSS files or hex colours in an app. The checker reports them, also in a stylesheet. If a page needs CSS, something is missing in Cartridge: say so. Tokens are for a drawing or a component that Cartridge doesn't have.
 - Everything without visible text needs \`aria-label\`.
 - Never let colour alone carry the meaning: say it in words too.
 - Don't build a dialog, menu, tooltip or field by hand. If something is missing, say so.
@@ -500,6 +498,7 @@ export function buildGuide(components) {
     takesHtml: components
       .filter((c) => c.props.some((p) => p.isHtml && p.name === "tabIndex"))
       .map((c) => c.name),
+    tokens,
     components: Object.fromEntries(
       components
         .filter((c) => c.isComponent)

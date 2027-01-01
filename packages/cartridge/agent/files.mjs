@@ -6,12 +6,18 @@ import { checkCode, checkStyles, fixCode } from "./check.mjs";
 const CHECKED = /\.([jt]sx|css|s[ac]ss|less)$/;
 const SKIPPED = ["node_modules", "dist"];
 
+const isStyles = (file) => !/[jt]sx$/.test(file);
+
+/** Whether it is a folder, or a file the check knows how to read. */
+export const canCheck = (target) =>
+  statSync(target).isDirectory() || CHECKED.test(target);
+
 export function filesIn(target) {
-  if (!statSync(target).isDirectory()) return [target];
+  if (!existsSync(target)) return [];
+  if (!statSync(target).isDirectory()) return CHECKED.test(target) ? [target] : [];
   return readdirSync(target, { withFileTypes: true })
     .filter((e) => !e.name.startsWith(".") && !SKIPPED.includes(e.name))
-    .flatMap((e) => filesIn(path.join(target, e.name)))
-    .filter((f) => CHECKED.test(f));
+    .flatMap((e) => filesIn(path.join(target, e.name)));
 }
 
 /** Files that differ from the last commit, and new ones. */
@@ -41,7 +47,7 @@ export function checkFiles(files, { isFixing = false } = {}) {
   let fixed = 0;
   const problems = files.flatMap((file) => {
     let code = readFileSync(file, "utf8");
-    if (!/[jt]sx$/.test(file)) return checkStyles(code).map((p) => ({ file, ...p }));
+    if (isStyles(file)) return checkStyles(code).map((p) => ({ file, ...p }));
     if (isFixing) {
       const better = fixCode(code);
       if (better.count) writeFileSync(file, better.code);
@@ -68,11 +74,12 @@ export function answerHook(input) {
     return "";
   }
   const named = event?.tool_input?.file_path;
-  if (typeof named !== "string" || !/\.[jt]sx$/.test(named)) return "";
+  if (typeof named !== "string" || !CHECKED.test(named)) return "";
   const file = path.resolve(event.cwd ?? ".", named);
   if (!existsSync(file) || file.split(path.sep).some((part) => SKIPPED.includes(part)))
     return "";
-  if (!readFileSync(file, "utf8").includes("@longplay/cartridge")) return "";
+  const code = readFileSync(file, "utf8");
+  if (!isStyles(file) && !code.includes("@longplay/cartridge")) return "";
   const { problems } = checkFiles([file]);
   if (!problems.length) return "";
   const canFix = problems.some((p) => p.fix);

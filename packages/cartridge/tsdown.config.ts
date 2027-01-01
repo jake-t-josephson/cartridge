@@ -12,7 +12,15 @@ export default defineConfig({
   clean: true,
   // One file per component, so an app only loads the ones a page uses
   unbundle: true,
-  // Every file uses hooks or events, so frameworks with server components load it in the browser
-  banner: { js: '"use client";' },
+  // Files with hooks or JSX load in the browser. Plain functions, such as toMarkdown, also run on a server
+  plugins: [
+    {
+      name: "use-client",
+      renderChunk: (code) =>
+        /\buse[A-Z]\w*\(|createContext|jsx-runtime/.test(code)
+          ? `"use client";\n${code}`
+          : null,
+    },
+  ],
   external: ["react", "react-dom", "react-aria-components"],
 });

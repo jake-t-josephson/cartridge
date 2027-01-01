@@ -7,7 +7,64 @@ export const guide = read("llms-full.txt");
 export const components = JSON.parse(read("components.json"));
 const accepted = JSON.parse(read("props.json"));
 
+/** Nothing has that name. The message says what does. */
+export class NotFound extends Error {}
+
 const byName = new Map(components.map((c) => [c.name, c]));
+const sameWord = (wanted, options) =>
+  options.find((option) => option.toLowerCase() === String(wanted).toLowerCase());
+
+const ELSEWHERE = {
+  Accordion: "DisclosureGroup",
+  AccordionItem: "Disclosure",
+  Autocomplete: "ComboBox",
+  Banner: "Alert",
+  Box: "Stack",
+  Callout: "Alert",
+  Chip: "Tag",
+  Collapsible: "Disclosure",
+  Command: "CommandMenu",
+  CommandPalette: "CommandMenu",
+  DataGrid: "Table",
+  DataTable: "Table",
+  DateField: "DatePicker",
+  DateInput: "DatePicker",
+  Divider: "Separator",
+  Drawer: "Dialog",
+  Dropdown: "MenuTrigger",
+  DropdownMenu: "MenuTrigger",
+  Flex: "Stack",
+  Heading: "Section",
+  HoverCard: "Popover",
+  HStack: "Stack",
+  Input: "TextField",
+  InputOTP: "OneTimeCodeField",
+  Kanban: "Board",
+  List: "GridList",
+  ListItem: "GridListItem",
+  Loader: "Spinner",
+  Modal: "Dialog",
+  Navbar: "NavigationMenu",
+  PasswordInput: "TextField",
+  PinInput: "OneTimeCodeField",
+  Popup: "Popover",
+  Progress: "ProgressBar",
+  Resizable: "SplitView",
+  Sheet: "Dialog",
+  Snackbar: "ToastRegion",
+  Stepper: "ProgressBar",
+  Textarea: "TextArea",
+  Toast: "ToastRegion",
+  Toaster: "ToastRegion",
+  Toggle: "ToggleButton",
+  Typography: "Text",
+  VStack: "Stack",
+};
+/** The component that does what one from another library does. */
+export function fromElsewhere(name) {
+  const known = sameWord(name, Object.keys(ELSEWHERE));
+  return known && ELSEWHERE[known];
+}
 const sections = new Map(
   guide
     .split(/^## /m)
@@ -36,7 +93,6 @@ const SAME = {
   drawer: "side",
   dropdown: "menu",
   edit: "form",
-  headline: "headline",
   hide: "private",
   loading: "work",
   modal: "dialog",
@@ -113,14 +169,19 @@ export function listComponents() {
     .join("\n\n");
 }
 
-export function getComponent(name) {
+export function getComponent(wanted) {
+  const name = sameWord(wanted, [...byName.keys()]) ?? wanted;
   const component = byName.get(name);
   const shape = guide.indexOf(`\n### ${name} (type)\n`);
   if (!component && shape >= 0)
     return guide.slice(shape + 1, guide.indexOf("\n##", shape + 1)).trim();
   if (!component) {
+    const same = fromElsewhere(name);
+    if (same) return `There is no ${name}. Use ${same}.\n\n${getComponent(same)}`;
     const near = closest(name, [...byName.keys()]);
-    return `There is no ${name}.${near ? ` Did you mean ${near}?` : ""} Search for what you need in plain words instead.`;
+    throw new NotFound(
+      `There is no ${name}.${near ? ` Did you mean ${near}?` : ""} Search for what you need in plain words instead.`,
+    );
   }
   const start = guide.indexOf(`\n### ${name}\n`);
   if (start < 0) return `${name}: ${component.description}`;
@@ -135,6 +196,24 @@ export function getComponent(name) {
   ]
     .filter(Boolean)
     .join("\n\n");
+}
+
+/** Several at once. A name that isn't there only fails when none of them are. */
+export function getComponents(wanted, between = "\n\n") {
+  let found = 0;
+  const parts = wanted.map((name) => {
+    try {
+      const text = getComponent(name);
+      found++;
+      return text;
+    } catch (error) {
+      if (!(error instanceof NotFound)) throw error;
+      return error.message;
+    }
+  });
+  const text = parts.join(between);
+  if (!found) throw new NotFound(text);
+  return text;
 }
 
 const choices = (sections.get("Which one") ?? "")
@@ -173,6 +252,9 @@ const weight = (t) => Math.log(1 + entries.length / (1 + (howCommon.get(t) ?? 0)
 
 export function findComponent(need) {
   const wanted = [...terms(need)];
+  const named = new Set(
+    (need.match(/[A-Za-z]{3,}/g) ?? []).map(fromElsewhere).filter(Boolean),
+  );
   const score = (set) =>
     wanted.filter((t) => set.has(t)).reduce((sum, t) => sum + weight(t), 0);
   const rows = choices
@@ -189,6 +271,7 @@ export function findComponent(need) {
         c: e.c,
         prop: prop?.s > 0 ? prop : null,
         s:
+          (named.has(e.c.name) ? 6 : 0) +
           score(e.name) * 2 +
           score(e.choice) * 2 +
           score(e.about) +
@@ -225,19 +308,20 @@ export function findComponent(need) {
 export function getGuide(topic) {
   if (!topic)
     return `${rules.map((t) => sections.get(t)).join("\n\n")}\n\nThere is more on: ${[...guides.keys()].join(", ")}.`;
-  return (
-    guides.get(topic) ??
-    sections.get(topic) ??
-    `There is no topic ${topic}. Topics: ${topics.join(", ")}`
-  );
+  const name = sameWord(topic, topics);
+  if (!name)
+    throw new NotFound(`There is no topic ${topic}. Topics: ${topics.join(", ")}`);
+  return guides.get(name) ?? sections.get(name);
 }
 
 export function getExample(name) {
   if (!name) return examples.map((e) => `- ${e.name}: ${e.description}`).join("\n");
-  return (
-    examples.find((e) => e.name === name)?.code ??
-    `There is no example ${name}. Examples: ${exampleNames.join(", ")}`
-  );
+  const known = sameWord(name, exampleNames);
+  if (!known)
+    throw new NotFound(
+      `There is no example ${name}. Examples: ${exampleNames.join(", ")}`,
+    );
+  return examples.find((e) => e.name === known).code;
 }
 
 const EVERYWHERE = [
@@ -268,4 +352,6 @@ export const accepts = (name, prop) =>
 export const propsOf = (name) => byName.get(name)?.props ?? [];
 export const fromOf = (name) => byName.get(name)?.from;
 export const isComponent = (name) => byName.has(name);
+export const isToken = (name) => accepted.tokens.includes(name);
+export const nearToken = (name) => closest(name, accepted.tokens);
 export const names = [...byName.keys()];

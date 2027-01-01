@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -241,5 +242,62 @@ describe("check_code over MCP", () => {
       `<Button isDisabled onPress={go}>`,
     );
     expect(ask({ code: GOOD }).content[0].text).toMatch(/^No problems/);
+  });
+});
+
+describe("the commands", () => {
+  const help = (args) => {
+    const { status, stdout } = run(args);
+    expect(status).toBe(0);
+    expect(stdout).toContain("cartridge <command>");
+  };
+
+  it("writes nothing when someone asks for help or mistypes a flag", () => {
+    help(["init", "--help"]);
+    help(["init", "-h"]);
+    const { status, stderr } = run(["init", "--dryrun"]);
+    expect(status).toBe(2);
+    expect(stderr).toContain("init has no --dryrun");
+    expect(existsSync(path.join(dir, "AGENTS.md"))).toBe(false);
+  });
+
+  it("fails when a command doesn't exist, lacks a word or finds nothing", () => {
+    help([]);
+    expect(run(["chekc"])).toMatchObject({ status: 2, stdout: "" });
+    expect(run(["docs"])).toMatchObject({ status: 2, stdout: "" });
+    expect(run(["check"])).toMatchObject({ status: 2, stdout: "" });
+    for (const args of [
+      ["docs", "Zzzz"],
+      ["guide", "Zzzz"],
+      ["example", "Zzzz"],
+    ])
+      expect(run(args)).toMatchObject({ status: 1, stdout: "" });
+  });
+
+  it("knows names in any case, and names from other libraries", () => {
+    expect(run(["docs", "dialog"]).stdout).toContain("### Dialog");
+    expect(run(["guide", "forms"]).status).toBe(0);
+    expect(run(["docs", "Accordion"]).stdout).toContain("Use DisclosureGroup.");
+    expect(run(["find", "a kanban"]).stdout).toMatch(/- Board:/);
+  });
+
+  it("says which files it can't read, and passes over a broken link", () => {
+    write("README.md", "# Hi");
+    write("src/a.tsx", GOOD);
+    symlinkSync(path.join(dir, "gone.tsx"), path.join(dir, "src/b.tsx"));
+    const { status, stdout, stderr } = run(["check", "README.md", "src"]);
+    expect(status).toBe(0);
+    expect(stdout).toContain("1 files, no problems");
+    expect(stderr).toContain("Skipped README.md");
+  });
+
+  it("checks a stylesheet after an agent changes it", () => {
+    write("src/a.css", ".page { margin: 4px; }");
+    const { status, stderr } = run(
+      ["check", "--hook"],
+      JSON.stringify({ cwd: dir, tool_input: { file_path: "src/a.css" } }),
+    );
+    expect(status).toBe(2);
+    expect(stderr).toContain("Leave out margin");
   });
 });

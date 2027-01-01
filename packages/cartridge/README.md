@@ -1,14 +1,14 @@
 # Cartridge
 
-React components for Longplay apps: React Aria Components underneath, plain CSS on top.
+React components with one word for one idea, made for people and for coding agents. React Aria Components underneath, plain CSS on top.
 
 ```bash
-npm install @longplay/cartridge react-aria-components
+npm install @longplay/cartridge react-aria-components @internationalized/date lucide-react
 ```
 
+It needs React 19.
+
 ```tsx
-import "@longplay/cartridge/fonts.css";
-import "@longplay/cartridge/tokens.css";
 import "@longplay/cartridge/styles.css";
 import { Button, UIProvider } from "@longplay/cartridge";
 
@@ -47,7 +47,7 @@ It adds the MCP server to `.mcp.json`, the rules to `AGENTS.md`, a skill for Cla
 ```json
 {
   "mcpServers": {
-    "cartridge": { "command": "npx", "args": ["cartridge", "mcp"] }
+    "cartridge": { "command": "npx", "args": ["--no-install", "cartridge", "mcp"] }
   }
 }
 ```

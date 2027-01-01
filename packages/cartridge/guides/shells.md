@@ -35,7 +35,7 @@ Don't fix it with CSS in the app. The next page would need the same fix, and it 
 
 1. Look for it: `npx cartridge find "what you need"`.
 2. See if a prop of the closest component does it: `npx cartridge docs Page`.
-3. Add it to Cartridge, as a variant of the component it belongs to, with a page in `examples` that shows it.
+3. Say what is missing, to whoever looks after Cartridge. In its own repo, add it as a variant of the component it belongs to, with a page in `examples` that shows it.
 
 ## Keep it that way
 

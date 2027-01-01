@@ -441,10 +441,7 @@ function EventRows() {
         <Tag id="alex">Alex, no answer yet</Tag>
       </TagGroup>
       <Checkbox defaultSelected>Email guests</Checkbox>
-      <ColorSwatchPicker
-        label="Color"
-        colors={["#059669", "#D97706"]}
-      />
+      <ColorSwatchPicker label="Color" colors={["#059669", "#D97706"]} />
       <Disclosure title="More" defaultExpanded>
         <FieldRows>
           <TextArea label="Notes" rows={2} defaultValue="Bring the red book" />
