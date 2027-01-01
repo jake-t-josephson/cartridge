@@ -30,7 +30,7 @@ type Person = (typeof START)[number];
 
 const PAGE = 5;
 
-/** A table to sort and page through, with a menu on each row and a question before removing. */
+/** A table to sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name. */
 export default function People() {
   const [people, setPeople] = useState(START);
   const [sort, setSort] = useState<SortDescriptor>({
@@ -56,7 +56,7 @@ export default function People() {
             <Column id="name" isRowHeader allowsSorting>
               Name
             </Column>
-            <Column>Role</Column>
+            <Column isSecondary>Role</Column>
             <Column id="visits" isNumeric allowsSorting>
               Visits
             </Column>

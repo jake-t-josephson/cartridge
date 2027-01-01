@@ -13,13 +13,19 @@ import {
   TableHeader as RACTableHeader,
   TableLayout,
   TableLoadMoreItem,
+  TableStateContext,
   Virtualizer,
   type TableHeaderProps as RACTableHeaderProps,
   type TableProps as RACTableProps,
   composeRenderProps,
   useTableOptions,
 } from "react-aria-components";
-import type { RefAttributes } from "react";
+import {
+  useContext,
+  type CSSProperties,
+  type ReactNode,
+  type RefAttributes,
+} from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -38,6 +44,27 @@ import { useLoadMore } from "../../utils/use-load-more";
 import type { Size } from "../../vocabulary";
 import { Checkbox } from "../checkbox";
 
+interface TableColumn {
+  props?: { isSecondary?: boolean; isRowHeader?: boolean; className?: unknown };
+}
+
+const isSecondaryColumn = (column?: TableColumn) => column?.props?.isSecondary === true;
+
+/** What a phone needs to put the secondary columns under the row's name. */
+function phoneLayout(columns: readonly TableColumn[]) {
+  const secondary = columns.filter(isSecondaryColumn).length;
+  if (!secondary) return null;
+  const shown = columns.filter((column) => !isSecondaryColumn(column));
+  const name = shown.findIndex((column) => column.props?.isRowHeader) + 1;
+  return {
+    "--ct-table-tracks": shown
+      .map((_, index) => (index + 1 === name ? "minmax(0, 1fr)" : "auto"))
+      .join(" "),
+    "--ct-table-name": name,
+    "--ct-table-lines": secondary + 1,
+  } as CSSProperties;
+}
+
 export interface TableProps
   extends RACTableProps, LongListProps, RefAttributes<HTMLTableElement> {
   /** Tint every other row */
@@ -52,7 +79,8 @@ export interface TableProps
  * Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.
  * `selectionMode="multiple"` adds the checkboxes for you. For a simple list use `GridList`.
  * For hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally
- * wide unless a `Column` has a `width`. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
+ * wide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less
+ * with `isSecondary`, so the rest fit on a phone. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
  *
  * @example
  * <Table aria-label="Transactions" selectionMode="multiple">
@@ -96,12 +124,22 @@ export function Table({
   isBorderless,
   size = "md",
   isVirtualized,
+  style,
   ...props
 }: TableProps) {
+  const layoutOf = (columns: readonly TableColumn[]) =>
+    isVirtualized ? null : phoneLayout(columns);
   const table = (
     <RACTable
       {...props}
-      className={composeRenderProps(className, (cls) => cx("ct-table", cls))}
+      className={composeRenderProps(className, (cls, { state }) =>
+        cx("ct-table", layoutOf(state.collection.columns) && "ct-table--tucked", cls),
+      )}
+      style={composeRenderProps(style, (own, { state }) => ({
+        ...layoutOf(state.collection.columns),
+        ...own,
+      }))}
+      data-tree={props.treeColumn !== undefined || undefined}
       data-striped={isStriped || undefined}
       data-borderless={isBorderless || undefined}
       data-virtualized={isVirtualized || undefined}
@@ -175,6 +213,8 @@ export function TableHeader<T extends object>({
 export interface ColumnProps extends RACColumnProps, RefAttributes<HTMLTableCellElement> {
   /** Right-aligned with even digits. Set it on the cells too. */
   isNumeric?: boolean;
+  /** Matters less than the others. On a phone its values stand small under the row's name, without the heading, so they have to make sense alone. The cells follow by themselves. Not with `isVirtualized`. */
+  isSecondary?: boolean;
 }
 
 /**
@@ -186,13 +226,38 @@ export interface ColumnProps extends RACColumnProps, RefAttributes<HTMLTableCell
  *   <TableHeader><Column id="name" isRowHeader allowsSorting>Account</Column></TableHeader>
  *   <TableBody><Row><Cell>Checking</Cell></Row></TableBody>
  * </Table>
+ *
+ * @example
+ * <Table aria-label="Orders">
+ *   <TableHeader>
+ *     <Column isRowHeader>Customer</Column>
+ *     <Column isSecondary>Date</Column>
+ *     <Column>Status</Column>
+ *     <Column isNumeric>Total</Column>
+ *   </TableHeader>
+ *   <TableBody>
+ *     <Row><Cell>Sam Reed</Cell><Cell>Jan 8</Cell><Cell>Paid</Cell><Cell isNumeric>$42.00</Cell></Row>
+ *   </TableBody>
+ * </Table>
  */
-export function Column({ className, isNumeric, children, ...props }: ColumnProps) {
+export function Column({
+  className,
+  isNumeric,
+  isSecondary,
+  children,
+  ...props
+}: ColumnProps) {
   return (
     <RACColumn
       {...props}
+      {...{ isSecondary }}
       className={composeRenderProps(className, (cls) =>
-        cx("ct-table__col", isNumeric && "ct-table__col--num", cls),
+        cx(
+          "ct-table__col",
+          isNumeric && "ct-table__col--num",
+          isSecondary && "ct-table__col--secondary",
+          cls,
+        ),
       )}
     >
       {composeRenderProps(children, (content, { allowsSorting, sortDirection }) => (
@@ -302,6 +367,21 @@ export function Row<T extends object>({
   );
 }
 
+function CellContent({
+  columnIndex,
+  children,
+}: {
+  columnIndex?: number | null;
+  children: ReactNode;
+}) {
+  const columns = useContext(TableStateContext)?.collection.columns;
+  return columnIndex != null && isSecondaryColumn(columns?.[columnIndex]) ? (
+    <div className="ct-table__secondary">{children}</div>
+  ) : (
+    children
+  );
+}
+
 export interface CellProps extends RACCellProps, RefAttributes<HTMLTableCellElement> {
   /** Right-aligned with even digits. Set it on the column too. */
   isNumeric?: boolean;
@@ -324,7 +404,7 @@ export function Cell({ className, isNumeric, children, ...props }: CellProps) {
         cx("ct-table__cell", isNumeric && "ct-table__cell--num", cls),
       )}
     >
-      {composeRenderProps(children, (content, { isTreeColumn }) =>
+      {composeRenderProps(children, (content, { isTreeColumn, columnIndex }) =>
         isTreeColumn ? (
           <div className="ct-table__tree">
             <Button slot="chevron" className="ct-table__chevron">
@@ -333,7 +413,7 @@ export function Cell({ className, isNumeric, children, ...props }: CellProps) {
             {content}
           </div>
         ) : (
-          content
+          <CellContent columnIndex={columnIndex}>{content}</CellContent>
         ),
       )}
     </RACCell>

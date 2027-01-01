@@ -6,20 +6,21 @@ Every page starts from a shell that Cartridge already draws, so an app needs no 
 
 `npx cartridge example <name>` prints the whole page.
 
-| The page is                                                                  | Made with                                           | Example        |
-| ---------------------------------------------------------------------------- | --------------------------------------------------- | -------------- |
-| The frame around every page: links, bars, a phone's title bar and bottom bar | `AppShell`, `Sidebar`, `TitleBar`, `NavigationMenu` | `app-shell`    |
-| One small card in the middle: sign in, an invite, a first step               | `Page width="narrow" isCentered` with a `Card`      | `sign-in`      |
-| An overview with numbers and charts                                          | `Page` with `Card` and `Grid`                       | `dashboard`    |
-| A long list to search and act on                                             | `Page toolbar` with a divided `GridList`            | `long-list`    |
-| Rows with columns to sort                                                    | `Page` with `Table`                                 | `table`        |
-| A list with the picked one open beside it                                    | `Grid columns="main-side"` with `SidePanel`         | `side-panel`   |
-| One thing with a big picture, such as a podcast or a place                   | `Page picture`                                      | `picture-page` |
-| Settings or a form                                                           | `Page width="standard"` with a `Card` for each part | `settings`     |
-| Days and hours                                                               | `Schedule`                                          | `calendar`     |
-| A conversation                                                               | `Chat`                                              | `agent-chat`   |
-| A change that waits for a yes                                                | `Diff` and `DocumentDiff`                           | `review`       |
-| Things to look through as small live pictures, or one to try with its code   | `Preview`                                           | `gallery`      |
+| The page is                                                                  | Made with                                              | Example        |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------ | -------------- |
+| The frame around every page: links, bars, a phone's title bar and bottom bar | `AppShell`, `Sidebar`, `TitleBar`, `NavigationMenu`    | `app-shell`    |
+| One small card in the middle: sign in, an invite, a first step               | `Page width="narrow" isCentered` with a `Card`         | `sign-in`      |
+| An overview with numbers and charts                                          | `Page` with `Card` and `Grid`                          | `dashboard`    |
+| A long list to search and act on                                             | `Page toolbar` with a divided `GridList`               | `long-list`    |
+| Rows with columns to sort                                                    | `Page` with `Table`                                    | `table`        |
+| A list with the picked one open beside it                                    | `Grid columns="main-side"` with `SidePanel`            | `side-panel`   |
+| Something to read through, such as mail, with the list always in view        | `Page width="full"` with a `SplitView` right inside it | `inbox`        |
+| One thing with a big picture, such as a podcast or a place                   | `Page picture`                                         | `picture-page` |
+| Settings or a form                                                           | `Page width="standard"` with a `Card` for each part    | `settings`     |
+| Days and hours                                                               | `Schedule`                                             | `calendar`     |
+| A conversation                                                               | `Chat`                                                 | `agent-chat`   |
+| A change that waits for a yes                                                | `Diff` and `DocumentDiff`                              | `review`       |
+| Things to look through as small live pictures, or one to try with its code   | `Preview`                                              | `gallery`      |
 
 Nothing there yet, a page that failed or one that doesn't exist: `Page isCentered` with an `EmptyState`.
 

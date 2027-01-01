@@ -18,6 +18,7 @@
   .ct-preview-frame[data-variant="outline"] {
     border: var(--ct-box-w) solid var(--ct-box);
     border-radius: var(--ct-radius-card);
+    --ct-page: var(--ct-surface);
     background-color: var(--ct-surface);
     overflow: hidden;
   }
@@ -91,6 +92,7 @@
 
   .ct-preview-frame[data-size="lg"] > .ct-preview-frame__stage {
     display: block;
+    --ct-page: var(--ct-bg);
     background-color: var(--ct-bg);
     block-size: min(44rem, 80dvh);
     overflow: auto;
@@ -105,9 +107,14 @@
     block-size: min(44rem, 80dvh);
   }
 
+  .ct-preview-frame .ct-page:has(> .ct-split-view) {
+    block-size: min(44rem, 80dvh);
+  }
+
   .ct-preview-frame[data-size="sm"] > .ct-preview-frame__stage {
     position: relative;
     border-radius: var(--ct-radius-md);
+    --ct-page: var(--ct-bg);
     background-color: var(--ct-bg);
     block-size: 11rem;
     overflow: hidden;
