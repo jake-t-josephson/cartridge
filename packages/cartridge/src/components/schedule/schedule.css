@@ -179,19 +179,26 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    border: 1px solid transparent;
+    box-shadow: 0 min(2px, var(--ct-event-ledge)) 0 var(--ct-outline);
+    border: var(--ct-event-edge-w) solid var(--ct-event-edge, var(--ct-swatch));
     border-radius: var(--ct-radius-sm);
-    background-color: color-mix(in srgb, var(--ct-swatch) 62%, white);
+    border-inline-start-width: var(--ct-event-bar-w);
+    background-color: color-mix(
+      in srgb,
+      var(--ct-swatch) var(--ct-event-fill),
+      var(--ct-event-base)
+    );
     padding-inline: 5px;
     min-inline-size: 0;
     min-block-size: 24px;
-    color: light-dark(var(--ct-fg), var(--ct-surface));
+    color: var(--ct-event-fg);
     font-weight: var(--ct-weight-strong);
     font-size: var(--ct-text-xs);
     line-height: 1.3;
   }
 
   .ct-schedule-item[data-outlined] {
+    box-shadow: none;
     border: 1.5px dashed var(--ct-swatch);
     border-inline-start: 4px solid var(--ct-swatch);
     background-color: var(--ct-surface);
@@ -199,6 +206,7 @@
   }
 
   .ct-schedule-item[data-quiet] {
+    box-shadow: none;
     border: var(--ct-box-w) solid var(--ct-box);
     background-color: var(--ct-surface);
     color: var(--ct-fg);
@@ -209,6 +217,13 @@
     align-items: stretch;
     z-index: 1;
     overflow: hidden;
+  }
+
+  .ct-schedule-item:is([data-place="timed"], [data-place="listed"]):not(
+      [data-outlined],
+      [data-quiet]
+    ) {
+    box-shadow: 0 var(--ct-event-ledge) 0 var(--ct-outline);
   }
 
   .ct-schedule-item .ct-checkbox {
@@ -265,6 +280,10 @@
     white-space: nowrap;
   }
 
+  .ct-schedule-item[data-short] .ct-schedule-item__time {
+    display: none;
+  }
+
   .ct-schedule-item__time {
     flex-basis: 100%;
     font-weight: var(--ct-weight-regular);
@@ -275,7 +294,9 @@
   }
 
   .ct-schedule-item:has([data-hovered]) {
-    box-shadow: 0 0 0 1.5px var(--ct-outline);
+    box-shadow:
+      0 0 0 1.5px var(--ct-outline),
+      0 var(--ct-event-ledge) 0 var(--ct-outline);
   }
 
   :is(
@@ -557,7 +578,10 @@
 
     .ct-schedule-item {
       gap: 0;
+      box-shadow: none;
+      border-width: min(1px, var(--ct-event-edge-w));
       border-radius: var(--ct-radius-check);
+      border-inline-start-width: calc(var(--ct-event-bar-w) - 1px);
       padding-inline: 3px;
       font-size: var(--ct-text-2xs);
       line-height: 1.2;

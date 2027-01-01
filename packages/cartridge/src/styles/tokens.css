@@ -223,6 +223,15 @@
   --ct-key-on-current: var(--ct-on-accent);
   --ct-key-shadow: inset 0 3px 0 rgb(0 0 0 / 0.18);
 
+  /* The events of a schedule */
+  --ct-event-fill: 62%;
+  --ct-event-base: #ffffff;
+  --ct-event-fg: light-dark(var(--ct-fg), var(--ct-surface));
+  --ct-event-edge: var(--ct-outline);
+  --ct-event-edge-w: 2px;
+  --ct-event-bar-w: 2px;
+  --ct-event-ledge: 3px;
+
   /* How charts are drawn */
   --ct-chart-line-w: 4px;
   --ct-chart-line-ledge: drop-shadow(
