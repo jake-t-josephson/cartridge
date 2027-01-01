@@ -280,6 +280,10 @@
     white-space: nowrap;
   }
 
+  .ct-schedule-item[data-short] .ct-schedule-item__time {
+    display: none;
+  }
+
   .ct-schedule-item__time {
     flex-basis: 100%;
     font-weight: var(--ct-weight-regular);
