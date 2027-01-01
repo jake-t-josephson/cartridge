@@ -96,6 +96,13 @@ export function checkScreen(value: unknown, { parts, actions = [] }: ScreenRules
   return problems.slice(0, MOST_PROBLEMS);
 }
 
+/** Hides amounts until the agent has said whether they are private, because that can come last. */
+function hiddenSoFar(node: ScreenValue, { parts }: ScreenRules): ScreenValue {
+  const canHide =
+    own(parts, node.type)?.props?.properties.isSensitive?.type === "boolean";
+  return canHide ? { ...node, props: { isSensitive: true, ...node.props } } : node;
+}
+
 /** The part of an unfinished screen that can be drawn: every piece in it fits the rules. */
 export function fitsSoFar(
   node: unknown,
@@ -106,14 +113,14 @@ export function fitsSoFar(
   const { children, ...rest } = node;
   if (own(rules.parts, node.type)?.content !== "parts")
     return checkScreen(node, rules).length === 0
-      ? (node as unknown as ScreenValue)
+      ? hiddenSoFar(node as unknown as ScreenValue, rules)
       : undefined;
   const shell = { ...rest, type: node.type, children: [] };
   if (checkScreen(shell, rules).length > 0) return;
   const inside = (Array.isArray(children) ? children : []).flatMap(
     (child) => fitsSoFar(child, rules, depth + 1) ?? [],
   );
-  return { ...shell, children: inside };
+  return hiddenSoFar({ ...shell, children: inside }, rules);
 }
 
 /**
@@ -141,7 +148,7 @@ export function screenSchema({ parts, actions = [] }: ScreenRules) {
   }));
   const buttons = actions.map((action) => ({
     type: "object",
-    description: `A button that says "${action.title}". ${action.description}`,
+    description: `${action.formatTitle ? `A button for "${action.title}" that names what its input is about.` : `A button that says "${action.title}".`} ${action.description}`,
     properties: {
       type: { const: BUTTON },
       props: {

@@ -13,6 +13,7 @@ import {
   checkScreen,
   defineAction,
   definePart,
+  readScreen,
   screenParts,
   screenSchema,
 } from "./index";
@@ -298,6 +299,72 @@ describe("Screen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Finish chore" }));
     await waitFor(() => expect(screen.queryByText(/didn’t work/)).toBeNull());
     vi.unstubAllGlobals();
+  });
+
+  it("names the input on the button, and falls back to the title", async () => {
+    const move = defineAction({
+      name: "finish_chore",
+      title: "Finish chore",
+      formatTitle: ({ chore }) => {
+        if (chore === "broken") throw new Error("no such chore");
+        return { plants: "Finish “Plants”", trash: "Finish “Trash”" }[chore];
+      },
+      description: "Marks a chore as done.",
+      tone: "danger",
+      input: chore,
+      run: () => undefined,
+    });
+    const value = {
+      type: "Stack",
+      children: ["plants", "trash", "unknown", "broken"].map((name) => ({
+        type: "Button",
+        props: { action: "finish_chore", input: { chore: name } },
+      })),
+    };
+    render(<Screen parts={parts} actions={[move]} value={value} />);
+    expect(screen.getAllByRole("button").map((one) => one.textContent)).toEqual([
+      "Finish “Plants”",
+      "Finish “Trash”",
+      "Finish chore",
+      "Finish chore",
+    ]);
+    await userEvent.click(screen.getByRole("button", { name: "Finish “Plants”" }));
+    expect(screen.getByRole("alertdialog", { name: "Finish “Plants”" })).toBeTruthy();
+  });
+
+  it("writes money in charts with its sign, and hides it", () => {
+    const chart = (props: object) => ({
+      type: "BarList",
+      props: { "aria-label": "Bars", data: [{ label: "Rent", value: 1500 }], ...props },
+    });
+    const draw = (props: object) => (
+      <UIProvider locale="en-US">
+        <Screen parts={parts} value={chart(props)} />
+      </UIProvider>
+    );
+    const { container, rerender } = render(draw({ currency: "USD" }));
+    expect(screen.getByText("$1,500")).toBeTruthy();
+    expect(container.querySelector("[data-sensitive]")).toBeTruthy();
+    rerender(draw({ currency: "USD", data: [{ label: "Rent", value: 7.5 }] }));
+    expect(screen.getByText("$7.50")).toBeTruthy();
+    rerender(draw({}));
+    expect(screen.getByText("1,500")).toBeTruthy();
+    expect(container.querySelector("[data-sensitive]")).toBeNull();
+    expect(problems(chart({ currency: "dollars" }))[0]).toMatch(/such as "USD"/);
+  });
+
+  it("keeps amounts hidden until the agent has said whether they are private", () => {
+    const text = '{"type":"Stat","props":{"label":"Rent","value":"$1,500"';
+    const draw = (written: string, isPending: boolean) => (
+      <Screen parts={parts} value={readScreen(written)} isPending={isPending} />
+    );
+    const { container, rerender } = render(draw(text, true));
+    expect(screen.getByText("$1,500")).toBeTruthy();
+    expect(container.querySelector("[data-sensitive]")).toBeTruthy();
+    rerender(draw(`${text},"isSensitive":false}`, true));
+    expect(container.querySelector("[data-sensitive]")).toBeNull();
+    rerender(draw(`${text}}}`, false));
+    expect(container.querySelector("[data-sensitive]")).toBeNull();
   });
 
   it("asks before something that can't be taken back", async () => {

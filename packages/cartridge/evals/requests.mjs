@@ -5,12 +5,13 @@ const input = (properties, required = Object.keys(properties)) => ({
 });
 const text = { type: "string", minLength: 1 };
 const day = { type: "string", format: "date" };
-const action = (name, title, description, takes, tone) => ({
+const action = (name, title, description, takes, tone, formatTitle) => ({
   name,
   title,
   description,
   input: takes,
   tone,
+  formatTitle,
   run: () => undefined,
 });
 
@@ -22,12 +23,23 @@ export const actions = [
     "Marks a chore as done today.",
     input({ chore: text }),
   ),
-  action("finish_task", "Finish task", "Marks a task as done.", input({ task: text })),
+  action(
+    "finish_task",
+    "Finish task",
+    "Marks a task as done.",
+    input({ task: text }),
+    undefined,
+    ({ task }) =>
+      ({ t1: "Finish “Pack the sleds”", t2: "Finish “Turn down the heat”" })[task],
+  ),
   action(
     "move_task",
     "Move task",
     "Gives a task another day.",
     input({ task: text, day }),
+    undefined,
+    ({ day }) =>
+      `Move to ${new Date(`${day}T00:00:00`).toLocaleDateString("en", { weekday: "long" })}`,
   ),
   action(
     "delete_list",

@@ -17,10 +17,12 @@ import { chartParts } from "@longplay/cartridge/charts";
 import { Screen, defineAction, screenParts } from "@longplay/cartridge/screen";
 
 const PARTS = { ...screenParts, ...chartParts };
+const CHORES: Record<string, string> = { plants: "Finish “Water the plants”" };
 const ACTIONS = [
   defineAction({
     name: "finish_chore",
     title: "Finish chore",
+    formatTitle: ({ chore }) => CHORES[chore],
     description: "Marks a chore as done today.",
     input: {
       type: "object",

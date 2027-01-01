@@ -10754,7 +10754,7 @@
     "group": "screen",
     "from": "@longplay/cartridge/screen",
     "description": "Describes something people and agents can both do, once. Give it to `Screen` for a button, and\nto `actionTools` for an agent. `run` only ever gets an input that fits.",
-    "example": "<Screen\n  parts={screenParts}\n  actions={[\n    defineAction({\n      name: \"finish_chore\",\n      title: \"Finish chore\",\n      description: \"Marks a chore as done today.\",\n      input: {\n        type: \"object\",\n        properties: { chore: { type: \"string\", description: \"The id of the chore\" } },\n        required: [\"chore\"],\n      },\n      run: ({ chore }) => console.log(chore),\n    }),\n  ]}\n  value={{\n    type: \"Button\",\n    props: { action: \"finish_chore\", input: { chore: \"plants\" } },\n  }}\n/>",
+    "example": "<Screen\n  parts={screenParts}\n  actions={[\n    defineAction({\n      name: \"finish_chore\",\n      title: \"Finish chore\",\n      formatTitle: ({ chore }) => (chore === \"plants\" ? \"Water the plants\" : undefined),\n      description: \"Marks a chore as done today.\",\n      input: {\n        type: \"object\",\n        properties: { chore: { type: \"string\", description: \"The id of the chore\" } },\n        required: [\"chore\"],\n      },\n      run: ({ chore }) => console.log(chore),\n    }),\n  ]}\n  value={{\n    type: \"Button\",\n    props: { action: \"finish_chore\", input: { chore: \"plants\" } },\n  }}\n/>",
     "moreExamples": [],
     "props": []
   },

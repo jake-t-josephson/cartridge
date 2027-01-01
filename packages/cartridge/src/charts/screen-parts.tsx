@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { useLocale } from "react-aria-components";
 import { type ScreenParts, definePart } from "../screen/part";
 import { BarChart } from "./bar-chart";
 import { BarList } from "./bar-list";
@@ -15,6 +17,11 @@ const isSensitive = {
   type: "boolean",
   description: "True for amounts of money, so they can be hidden",
 } as const;
+const currency = {
+  type: "string",
+  format: "currency",
+  description: 'For amounts of money, such as "USD". Leave it out for anything else',
+} as const;
 const parts = {
   type: "object",
   properties: {
@@ -29,6 +36,7 @@ const parts = {
         required: ["label", "value"],
       },
     },
+    currency,
     isSensitive,
   },
   required: ["aria-label", "data"],
@@ -45,24 +53,77 @@ const sum = (data: { label: string; value: number }[]) => {
   return [...totals].map(([label, value]) => ({ label, value }));
 };
 
+interface NumbersProps {
+  currency?: string;
+  children: (format: (value: number) => string) => ReactNode;
+}
+
+function Numbers({ currency, children }: NumbersProps) {
+  const { locale } = useLocale();
+  const money = currency ? ({ style: "currency", currency } as const) : {};
+  const whole = new Intl.NumberFormat(locale, {
+    ...money,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+  const exact = new Intl.NumberFormat(
+    locale,
+    currency ? money : { maximumFractionDigits: 6 },
+  );
+  return children((value) => (Number.isInteger(value) ? whole : exact).format(value));
+}
+
 /** Charts an agent can put on a `Screen`. Spread them beside `screenParts`. */
 export const chartParts: ScreenParts = {
   BarList: definePart({
     description: "A ranking: each thing with a bar. Sort it yourself, biggest first.",
     props: parts,
-    render: ({ data, ...props }) => <BarList data={sum(data)} {...props} />,
+    render: ({ data, currency, isSensitive = currency !== undefined, ...props }) => (
+      <Numbers currency={currency}>
+        {(format) => (
+          <BarList
+            data={sum(data)}
+            formatValue={format}
+            isSensitive={isSensitive}
+            {...props}
+          />
+        )}
+      </Numbers>
+    ),
   }),
   BarChart: definePart({
     description: "One number per month, day or group, as columns. Keep the labels short.",
     props: parts,
-    render: ({ data, ...props }) => (
-      <BarChart data={sum(data)} x={(d) => d.label} y={(d) => d.value} {...props} />
+    render: ({ data, currency, isSensitive = currency !== undefined, ...props }) => (
+      <Numbers currency={currency}>
+        {(format) => (
+          <BarChart
+            data={sum(data)}
+            x={(d) => d.label}
+            y={(d) => d.value}
+            formatY={format}
+            isSensitive={isSensitive}
+            {...props}
+          />
+        )}
+      </Numbers>
     ),
   }),
   DonutChart: definePart({
     description: "The parts of a whole, at most six.",
     props: parts,
-    render: ({ data, ...props }) => <DonutChart data={sum(data)} {...props} />,
+    render: ({ data, currency, isSensitive = currency !== undefined, ...props }) => (
+      <Numbers currency={currency}>
+        {(format) => (
+          <DonutChart
+            data={sum(data)}
+            formatValue={format}
+            isSensitive={isSensitive}
+            {...props}
+          />
+        )}
+      </Numbers>
+    ),
   }),
   LineChart: definePart({
     description: "One number over time, oldest first.",
@@ -83,17 +144,24 @@ export const chartParts: ScreenParts = {
             required: ["date", "value"],
           },
         },
+        currency,
         isSensitive,
       },
       required: ["aria-label", "data"],
     },
-    render: ({ data, ...props }) => (
-      <LineChart
-        data={[...data].sort((a, b) => a.date.localeCompare(b.date))}
-        x={(d) => day(d.date)}
-        y={(d) => d.value}
-        {...props}
-      />
+    render: ({ data, currency, isSensitive = currency !== undefined, ...props }) => (
+      <Numbers currency={currency}>
+        {(format) => (
+          <LineChart
+            data={[...data].sort((a, b) => a.date.localeCompare(b.date))}
+            x={(d) => day(d.date)}
+            y={(d) => d.value}
+            formatY={format}
+            isSensitive={isSensitive}
+            {...props}
+          />
+        )}
+      </Numbers>
     ),
   }),
 };

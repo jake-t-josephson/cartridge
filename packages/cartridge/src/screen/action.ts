@@ -13,6 +13,8 @@ export interface ScreenAction {
   name: string;
   /** What the button says, such as "Finish chore" */
   title: string;
+  /** What the button says for one input, such as "Finish “Water the plants”". Look the words up in your own data: an agent writes the input. It says `title` without this, or when this gives nothing. */
+  formatTitle?: (input: never) => string | undefined;
   /** What it does and when to use it. Agents read it, and people do before something destructive. */
   description: string;
   /** What it needs to know, as JSON Schema */
@@ -45,6 +47,7 @@ export interface ActionTool {
  *     defineAction({
  *       name: "finish_chore",
  *       title: "Finish chore",
+ *       formatTitle: ({ chore }) => (chore === "plants" ? "Water the plants" : undefined),
  *       description: "Marks a chore as done today.",
  *       input: {
  *         type: "object",
@@ -61,8 +64,9 @@ export interface ActionTool {
  * />
  */
 export function defineAction<const S extends ObjectSchema>(
-  action: Omit<ScreenAction, "input" | "run"> & {
+  action: Omit<ScreenAction, "input" | "formatTitle" | "run"> & {
     input: S;
+    formatTitle?: (input: ValueOf<S>) => string | undefined;
     run: (input: ValueOf<S>) => unknown;
   },
 ): ScreenAction {
@@ -74,6 +78,16 @@ export function defineAction<const S extends ObjectSchema>(
 /** What doesn't fit in the input of an action, as sentences. Empty when it's fine. */
 export const checkInput = (action: Pick<ScreenAction, "input">, input: unknown) =>
   problemsIn(input, action.input, "The input");
+
+/** What the button of an action says. An input it can't name gets the plain title. */
+export function titleOf(action: ScreenAction, input: unknown): string {
+  if (!action.formatTitle || checkInput(action, input).length > 0) return action.title;
+  try {
+    return action.formatTitle(input as never) || action.title;
+  } catch {
+    return action.title;
+  }
+}
 
 /** Runs an action, unless its input doesn't fit. */
 export async function runAction(action: ScreenAction, input: unknown): Promise<unknown> {

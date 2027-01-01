@@ -7,8 +7,8 @@ interface Described {
 export interface TextSchema extends Described {
   type: "string";
   enum?: readonly string[];
-  /** `path` only takes an address inside the app, such as "/trips/4". `date` takes "2027-01-31". */
-  format?: "path" | "date";
+  /** `path` only takes an address inside the app, such as "/trips/4". `date` takes "2027-01-31", and `currency` a code such as "USD". */
+  format?: "path" | "date" | "currency";
   minLength?: number;
   /** 2,000 when you leave it out */
   maxLength?: number;
@@ -78,6 +78,7 @@ export type ValueOf<S> = S extends { type: "string"; enum: readonly (infer W)[] 
 
 const MOST_LETTERS = 2000;
 const MOST_ITEMS = 200;
+const CURRENCY = /^[A-Z]{3}$/;
 
 export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -108,6 +109,8 @@ function checkText(value: string, schema: TextSchema): string | undefined {
     return 'has to be an address in this app, such as "/trips/4"';
   if (schema.format === "date" && !isDate(value))
     return 'has to be a date, such as "2027-01-31"';
+  if (schema.format === "currency" && !CURRENCY.test(value))
+    return 'has to be the code of a currency, such as "USD"';
 }
 
 function checkNumber(value: unknown, schema: NumberSchema): string | undefined {
@@ -175,6 +178,10 @@ export function toJsonSchema(schema: ValueSchema): Record<string, unknown> {
   if (schema.type === "string" && schema.format === "path") {
     const { format: _, ...rest } = schema;
     return { ...rest, pattern: "^/(?![/\\\\])" };
+  }
+  if (schema.type === "string" && schema.format === "currency") {
+    const { format: _, ...rest } = schema;
+    return { ...rest, pattern: CURRENCY.source };
   }
   return { ...schema };
 }
