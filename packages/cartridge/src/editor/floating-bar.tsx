@@ -68,7 +68,7 @@ export function FloatingBar({ editor, children }: FloatingBarProps) {
       ref={bar}
       className="ct-editor__floating"
       data-shown={place ? "" : undefined}
-      style={place && { insetInlineStart: place.x, insetBlockStart: place.y }}
+      style={place && { left: place.x, top: place.y }}
     >
       {children}
     </div>

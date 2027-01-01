@@ -393,15 +393,17 @@
   }
 
   .ct-canvas__bar[data-place="bottom"] {
-    transform: translateX(-50%);
+    margin-inline: auto;
     inset-block-end: var(--ct-space-4);
-    inset-inline-start: 50%;
+    inset-inline: 0;
+    inline-size: fit-content;
   }
 
   .ct-canvas__bar[data-place="top"] {
-    transform: translateX(-50%);
+    margin-inline: auto;
     inset-block-start: var(--ct-space-3);
-    inset-inline-start: 50%;
+    inset-inline: 0;
+    inline-size: fit-content;
   }
 
   .ct-canvas__bar[data-place="corner"] {

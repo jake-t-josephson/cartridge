@@ -435,7 +435,7 @@ Opens the device's file picker, such as for an import. For one picture that stay
 Stays pressed until pressed again. Put several in a `ToggleGroup`. For a setting that
 takes effect at once, use `Switch`.
 
-- `variant?`: `"outline" | "ghost"`, default `outline` — `ghost` in a toolbar
+- `variant?`: `"outline" | "ghost"` — `ghost` in a toolbar
 - `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
 - `isIconOnly?`: `boolean` — Square, for just an icon people already recognise. Needs an `aria-label`.
 - `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
@@ -589,7 +589,7 @@ Dates come from `@internationalized/date`.
 
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while it is invalid, so set `isInvalid` too.
 
-Also: `visibleDuration: DateDuration`, `createCalendar: (identifier: CalendarIdentifier) => Calendar`, `defaultValue: DateValue`, `autoFocus`, `onChange: (value: MappedDateValue<T>) => void`, `isDisabled`, `value: DateValue`, `selectionMode: "single"`, `isReadOnly`, `isInvalid`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `focusedValue: DateValue`, `defaultFocusedValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `selectionAlignment: "center" | "start" | "end"`, `weeksInMonth: number`
+Also: `defaultValue: DateValue`, `autoFocus`, `onChange: (value: MappedDateValue<T>) => void`, `isDisabled`, `value: DateValue`, `selectionMode: "single"`, `isReadOnly`, `isInvalid`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `focusedValue: DateValue`, `defaultFocusedValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `selectionAlignment: "center" | "start" | "end"`, `weeksInMonth: number`, `visibleDuration: DateDuration`, `createCalendar: (identifier: CalendarIdentifier) => Calendar`
 
 ```tsx
 <Calendar aria-label="Payment date" onChange={(date) => console.log(date.toString())} />
@@ -860,7 +860,7 @@ Dates come from `@internationalized/date`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: DateValue`, `autoFocus`, `onChange: (value: MappedDateValue<T> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `value: DateValue`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: MappedDateValue<T>) => ValidationError | true | null | undefined`, `autoComplete: string`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `placeholderValue: DateValue`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `shouldCloseOnSelect: boolean | (() => boolean)`, `validationBehavior: "native" | "aria"`
+Also: `defaultValue: DateValue`, `autoFocus`, `onChange: (value: MappedDateValue<T> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `value: DateValue`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: MappedDateValue<T>) => ValidationError | true | null | undefined`, `autoComplete: string`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `placeholderValue: DateValue`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `shouldCloseOnSelect: boolean | (() => boolean)`
 
 ```tsx
 <DatePicker label="Due date" onChange={(date) => console.log(date?.toString())} />
@@ -875,7 +875,7 @@ Type or pick a start and end date.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 
-Also: `defaultValue: RangeValue<T>`, `autoFocus`, `onChange: (value: RangeValue<MappedDateValue<T>> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `value: RangeValue<T>`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: RangeValue<MappedDateValue<T>>) => ValidationError | true | null | undefined`, `isDateUnavailable: (date: DateValue, anchorDate: CalendarDate | null) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `placeholderValue: DateValue`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `allowsNonContiguousRanges`, `startName: string`, `endName: string`, `shouldCloseOnSelect: boolean | (() => boolean)`, `validationBehavior: "native" | "aria"`
+Also: `defaultValue: RangeValue<T>`, `autoFocus`, `onChange: (value: RangeValue<MappedDateValue<T>> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `value: RangeValue<T>`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: RangeValue<MappedDateValue<T>>) => ValidationError | true | null | undefined`, `isDateUnavailable: (date: DateValue, anchorDate: CalendarDate | null) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `placeholderValue: DateValue`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `shouldCloseOnSelect: boolean | (() => boolean)`, `allowsNonContiguousRanges`, `startName: string`, `endName: string`
 
 ```tsx
 <DateRangePicker label="Period" onChange={(range) => console.log(range?.start, range?.end)} />
@@ -1832,7 +1832,7 @@ Pick one colour from a set you choose, such as a tag's colour.
 - `name?`: `string` — Its name in a form, which gets the hex you passed in
 - `colors`: `string[]` — The choices, as hex. Each is read out by name, such as "dark blue".
 - `disabledColors?`: `string[]` — Choices already taken, as hex
-- `value?`: `string` — What is picked. Update it in `onChange`.
+- `value?`: `string | null` — What is picked, or null for nothing. Update it in `onChange`.
 - `defaultValue?`: `string` — What is picked at first, when you don't hold `value` yourself
 - `onChange?`: `(color: string) => void` — Gives the hex you passed in
 
@@ -3008,7 +3008,7 @@ read every value. For many points over time use `LineChart`; for long names use
 - `layout?`: `"grouped" | "stacked"`, default `grouped` — `grouped` compares the series; `stacked` shows what they add up to
 - `line?`: `ChartSeries<D>` — A line over the bars, in the same unit
 - `isStepped?`: `boolean`, default `false` — Draws `line` as steps, for a budget that changes by month. Leave it off for a line from point to point.
-- `selectedKey?`: `string` — The category to mark as selected
+- `selectedKey?`: `string | null` — The category to mark as selected, or null for none
 - `defaultSelectedKey?`: `string` — The bar picked at first, when you don't hold `selectedKey` yourself
 - `onSelectionChange?`: `(key: string) => void` — Makes categories selectable by click, or by arrow keys and Enter
 - `showLegend?`: `boolean`, default `true` — Names the colours above the chart. Turn it off when a list beside it does that.

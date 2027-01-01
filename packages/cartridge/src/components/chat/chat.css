@@ -124,11 +124,6 @@
     overflow: hidden;
   }
 
-  .ct-chat-message__images > a:focus-visible {
-    outline: var(--ct-focus-w) solid var(--ct-focus);
-    outline-offset: var(--ct-focus-offset);
-  }
-
   .ct-chat-message__images img {
     display: block;
     max-inline-size: min(100%, 320px);

@@ -5,7 +5,15 @@ import {
   type ColorSwatchPickerProps as RACColorSwatchPickerProps,
   parseColor,
 } from "react-aria-components";
-import { useId, useState, type ReactNode, type RefAttributes } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefAttributes,
+} from "react";
 import { Check } from "lucide-react";
 import { cx } from "../../utils/cx";
 
@@ -13,7 +21,13 @@ export interface ColorSwatchPickerProps
   extends
     Omit<
       RACColorSwatchPickerProps,
-      "children" | "className" | "value" | "defaultValue" | "onChange" | "layout"
+      | "children"
+      | "className"
+      | "style"
+      | "value"
+      | "defaultValue"
+      | "onChange"
+      | "layout"
     >,
     RefAttributes<HTMLDivElement> {
   /** Visible name. Without one, pass `aria-label`. */
@@ -26,13 +40,14 @@ export interface ColorSwatchPickerProps
   colors: string[];
   /** Choices already taken, as hex */
   disabledColors?: string[];
-  /** What is picked. Update it in `onChange`. */
-  value?: string;
+  /** What is picked, or null for nothing. Update it in `onChange`. */
+  value?: string | null;
   /** What is picked at first, when you don't hold `value` yourself */
   defaultValue?: string;
   /** Gives the hex you passed in */
   onChange?: (color: string) => void;
   className?: string;
+  style?: CSSProperties;
 }
 
 const NOTHING = "#00000000";
@@ -60,14 +75,23 @@ export function ColorSwatchPicker({
   defaultValue,
   onChange,
   className,
+  style,
+  ref,
   ...props
 }: ColorSwatchPickerProps) {
   const labelId = useId();
   const helpId = useId();
   const [own, setOwn] = useState(defaultValue);
-  const picked = value ?? own;
+  const picked = value === undefined ? own : value;
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const form = input.current?.form;
+    const reset = () => setOwn(defaultValue);
+    form?.addEventListener("reset", reset);
+    return () => form?.removeEventListener("reset", reset);
+  }, [defaultValue]);
   return (
-    <div className={cx("ct-swatches", className)}>
+    <div ref={ref} style={style} className={cx("ct-swatches", className)}>
       {label && (
         <span id={labelId} className="ct-field__label">
           {label}
@@ -103,7 +127,7 @@ export function ColorSwatchPicker({
           </ColorSwatchPickerItem>
         ))}
       </RACColorSwatchPicker>
-      {name && <input type="hidden" name={name} value={picked ?? ""} />}
+      {name && <input ref={input} type="hidden" name={name} value={picked ?? ""} />}
       {description && (
         <span id={helpId} className="ct-field__description">
           {description}

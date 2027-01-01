@@ -7,9 +7,9 @@ import {
   type MenuProps,
   SearchField,
 } from "react-aria-components";
-import { useContext, type Ref } from "react";
+import { type Ref } from "react";
 import { Search } from "lucide-react";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { pressFirstMatch } from "../../utils/press-first-match";
 import { Dialog, type DialogProps } from "../dialog/dialog";
@@ -63,7 +63,7 @@ export function CommandMenu<T extends object>({
   ref,
   ...props
 }: CommandMenuProps<T>) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   return (
     <Dialog
       {...props}

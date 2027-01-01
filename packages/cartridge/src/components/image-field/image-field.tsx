@@ -73,7 +73,7 @@ export function ImageField({
                 isDisabled={isDisabled || isPending}
                 onPress={() => onChange?.(null)}
               >
-                Remove
+                {strings.removeLabel}
               </Button>
             )}
           </div>

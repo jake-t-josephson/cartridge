@@ -48,7 +48,7 @@
     color: var(--ct-on-success);
   }
 
-  .ct-checkbox[data-selected] .ct-checkbox__check {
+  .ct-checkbox[data-selected]:where(:not([data-indeterminate])) .ct-checkbox__check {
     display: block;
   }
 

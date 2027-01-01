@@ -18,7 +18,7 @@ export interface ChecklistLine {
   links: string[];
 }
 
-export const SAFE_LINK = /^(https?:|mailto:|tel:|\/(?!\/))/i;
+export const SAFE_LINK = /^(https?:|mailto:|tel:|\/(?![/\\\s]))/i;
 
 export const contentExtensions = [
   StarterKit.configure({

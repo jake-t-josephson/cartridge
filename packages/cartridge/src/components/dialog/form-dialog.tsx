@@ -1,5 +1,6 @@
-import { useContext, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { StringsContext } from "../../provider/ui-provider";
+import { useRun } from "../../utils/use-run";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { useStrings } from "../../provider/ui-provider";
 import { Alert } from "../alert/alert";
 import { Button } from "../button/button";
 import { Stack } from "../stack";
@@ -78,7 +79,7 @@ interface DialogFormProps extends Pick<
 function DialogForm({
   children,
   submitLabel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   extraAction,
   isDisabled,
   onSubmit,
@@ -86,31 +87,21 @@ function DialogForm({
   isPending,
   setPending,
 }: DialogFormProps) {
-  const strings = useContext(StringsContext);
-  const [hasFailed, setFailed] = useState(false);
-  const running = useRef(false);
+  const strings = useStrings();
+  const { hasFailed, run } = useRun(setPending);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     event.stopPropagation();
-    if (running.current) return;
-    running.current = true;
-    setPending(true);
-    setFailed(false);
-    try {
-      await onSubmit(new FormData(event.currentTarget));
+    const form = event.currentTarget;
+    void run(async () => {
+      await onSubmit(new FormData(form));
       close();
-    } catch (error) {
-      setFailed(true);
-      reportError(error);
-    } finally {
-      running.current = false;
-      setPending(false);
-    }
+    });
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <Stack>
         {children}
         {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
@@ -118,7 +109,7 @@ function DialogForm({
       <div className="ct-dialog__actions">
         {extraAction && <div className="ct-dialog__extra">{extraAction}</div>}
         <Button variant="outline" isDisabled={isPending} onPress={close}>
-          {cancelLabel}
+          {cancelLabel ?? strings.cancelLabel}
         </Button>
         <Button type="submit" isDisabled={isDisabled} isPending={isPending}>
           {submitLabel}

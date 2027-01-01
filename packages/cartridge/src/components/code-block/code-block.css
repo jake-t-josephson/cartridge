@@ -18,7 +18,7 @@
     border-block-end: var(--ct-box-w) solid var(--ct-rule);
     padding-inline: var(--ct-space-4) var(--ct-space-2);
     padding-block: var(--ct-space-1);
-    min-block-size: calc(var(--ct-control-h-sm, 32px) + 2 * var(--ct-space-1));
+    min-block-size: calc(32px + 2 * var(--ct-space-1));
     font-family: var(--ct-font-body);
   }
 

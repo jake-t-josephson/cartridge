@@ -8,7 +8,7 @@ import type { ChartSpace } from "../chart-frame/chart-frame";
 import { ChartShell, type ChartElementProps } from "../chart-shell/chart-shell";
 import { CHART_AXIS, CHART_GRID } from "../_utils/chart-colors";
 import { known } from "../_utils/known";
-import { axisMargin } from "../_utils/margin";
+import { CHAR_WIDTH, axisMargin } from "../_utils/margin";
 import { domainWithZero, shorten, thinLabels } from "../_utils/scales";
 import { resolveSeries, type ChartSeries } from "../_utils/series";
 import { stackValues } from "../_utils/stack";
@@ -30,8 +30,8 @@ export interface BarChartProps<D> extends ChartElementProps {
   line?: ChartSeries<D>;
   /** Draws `line` as steps, for a budget that changes by month. Leave it off for a line from point to point. */
   isStepped?: boolean;
-  /** The category to mark as selected */
-  selectedKey?: string;
+  /** The category to mark as selected, or null for none */
+  selectedKey?: string | null;
   /** The bar picked at first, when you don't hold `selectedKey` yourself */
   defaultSelectedKey?: string;
   /** Makes categories selectable by click, or by arrow keys and Enter */
@@ -131,7 +131,7 @@ export function BarChart<D>({
   ...props
 }: BarChartProps<D>) {
   const [ownKey, setOwnKey] = useState(defaultSelectedKey);
-  const selectedKey = heldKey ?? ownKey;
+  const selectedKey = heldKey === undefined ? ownKey : heldKey;
   const canPick = Boolean(onSelectionChange) || defaultSelectedKey !== undefined;
   const pick = (key: string) => {
     setOwnKey(key);
@@ -229,9 +229,13 @@ export function BarChart<D>({
         const zero = yScale(0);
         const longest = Math.max(0, ...keys.map((key) => formatX(key).length));
         const labelled = showAxes
-          ? thinLabels(keys, innerWidth, Math.min(96, Math.max(48, longest * 7 + 8)))
+          ? thinLabels(
+              keys,
+              innerWidth,
+              Math.min(96, Math.max(48, longest * CHAR_WIDTH + 8)),
+            )
           : keys;
-        const room = Math.floor(innerWidth / labelled.length / 7);
+        const room = Math.floor(innerWidth / labelled.length / CHAR_WIDTH);
 
         return (
           <Group left={margin.left} top={margin.top}>
@@ -326,6 +330,7 @@ export function BarChart<D>({
                 )}
                 stroke={overlay.color}
                 className="ct-line"
+                data-dashed={overlay.isDashed || undefined}
               />
             )}
             {overlay && !isStepped && (

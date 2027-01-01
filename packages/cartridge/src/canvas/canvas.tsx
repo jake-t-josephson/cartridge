@@ -26,7 +26,15 @@ import { CanvasContext, type CanvasLink } from "./context";
 import { DrawLayer } from "./draw-layer";
 import { routesOf } from "./route";
 import { Arrow, type ArrowEdge, Shape, type ShapeNode } from "./shapes";
-import { reduce, startState, valueIn, withArrow, withCopies, without } from "./state";
+import {
+  newId,
+  reduce,
+  startState,
+  valueIn,
+  withArrow,
+  withCopies,
+  without,
+} from "./state";
 import {
   type CanvasShape,
   type CanvasShapeName,
@@ -68,7 +76,6 @@ const FIT_FIRST = { padding: ROOM, maxZoom: 1 };
 const FIT = { ...FIT_FIRST, duration: 200 };
 const STEP: [number, number] = [12, 12];
 const asIs = (src: string) => Promise.resolve(src);
-const newId = () => crypto.randomUUID();
 
 const describe = ({ shape, text }: CanvasShape) =>
   [text.trim() || "Empty", shape === "rounded" ? "rounded box" : shape].join(", ");

@@ -1,10 +1,9 @@
 import {
   DatePicker as RACDatePicker,
   type DatePickerProps as RACDatePickerProps,
-  DateInput,
-  DateSegment,
   Button,
   Popover,
+  Dialog,
   Group,
   type DateValue,
   composeRenderProps,
@@ -14,11 +13,15 @@ import { Calendar } from "../calendar/calendar";
 import type { RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
+import { DateParts } from "../field/date-parts";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 import { Calendar as CalendarIcon } from "lucide-react";
 
 export interface DatePickerProps<T extends DateValue>
-  extends RACDatePickerProps<T>, FieldProps, RefAttributes<HTMLDivElement> {
+  extends
+    Omit<RACDatePickerProps<T>, "children">,
+    FieldProps,
+    RefAttributes<HTMLDivElement> {
   /** How big it is */
   size?: Size;
 }
@@ -50,18 +53,16 @@ export function DatePicker<T extends DateValue>({
     >
       <FieldLabel>{label}</FieldLabel>
       <Group className="ct-field__date-group">
-        <DateInput className="ct-field__date-input">
-          {(segment) => (
-            <DateSegment segment={segment} className="ct-field__date-segment" />
-          )}
-        </DateInput>
+        <DateParts />
         <Button className="ct-field__date-btn">
           <CalendarIcon size={16} aria-hidden="true" />
         </Button>
       </Group>
       <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-popover ct-popover--calendar">
-        <Calendar />
+        <Dialog className="ct-popover__dialog">
+          <Calendar />
+        </Dialog>
       </Popover>
     </RACDatePicker>
   );

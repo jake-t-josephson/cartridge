@@ -54,7 +54,7 @@ export function useHold(onHold: ((key: string) => void) | undefined) {
         during,
       );
       window.addEventListener("scroll", stop, during);
-      window.addEventListener("pointercancel", stop, during);
+      window.addEventListener("pointercancel", () => end.current?.(), during);
       window.addEventListener(
         "pointerup",
         () => {

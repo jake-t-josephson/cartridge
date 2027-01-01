@@ -22,6 +22,7 @@ import {
   placeDay,
   startOn,
   weekOf,
+  pad,
 } from "./layout";
 import { useClock } from "./use-clock";
 import { useRange } from "./use-range";
@@ -71,7 +72,6 @@ interface Clock {
   hourCycle?: 12 | 24;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
 type ClockWords = ReturnType<typeof useClock>;
 const timeAt = (minutes: number) =>
   `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
@@ -165,11 +165,24 @@ function Entry({
 
 function useNow(now?: Date) {
   const [tick, setTick] = useState(() => new Date());
+  const isHeld = now !== undefined;
   useEffect(() => {
+    if (isHeld) return;
     const timer = setInterval(() => setTick(new Date()), 30_000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isHeld]);
   return now ?? tick;
+}
+
+function useToday(today?: string) {
+  const [own, setOwn] = useState(() => isoDay(new Date()));
+  const isHeld = today !== undefined;
+  useEffect(() => {
+    if (isHeld) return;
+    const timer = setInterval(() => setOwn(isoDay(new Date())), 30_000);
+    return () => clearInterval(timer);
+  }, [isHeld]);
+  return today ?? own;
 }
 
 type Element<Tag extends "div" | "table"> = Omit<ComponentProps<Tag>, "children">;
@@ -478,8 +491,7 @@ export function ScheduleMonth({
   const { locale } = useLocale();
   const strings = useStrings();
   const clock = useClock(hourCycle);
-  const now = useNow();
-  const today = fixedToday ?? isoDay(now);
+  const today = useToday(fixedToday);
   const start = weekStart(locale, firstDayOfWeek);
   const weeks = day ? [weekOf(day, start)] : monthWeeks(month, start);
   const isWholeDay = !onAction && !!onDayAction && !isCompact;
@@ -512,9 +524,7 @@ export function ScheduleMonth({
               const name = `${longDay(date, locale)}, ${own.length} ${own.length === 1 ? strings.itemLabel : strings.itemsLabel}`;
               const inside = (
                 <>
-                  <span className="ct-schedule-month__number">
-                    {atNoon(date).getDate()}
-                  </span>
+                  <span>{atNoon(date).getDate()}</span>
                   {isCompact && (
                     <span className="ct-schedule-month__dots" aria-hidden="true">
                       {own.slice(0, DOTS).map((item) => (

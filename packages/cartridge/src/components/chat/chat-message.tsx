@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { hasContent } from "../../utils/has-content";
 import { cx } from "../../utils/cx";
 
 export interface ChatMessageProps extends Omit<ComponentProps<"article">, "title"> {
@@ -51,14 +52,16 @@ export function ChatMessage({
       className={cx("ct-chat-message", className)}
       data-own={isOwn || undefined}
     >
-      {(title || detail || picture) && (
+      {(title || hasContent(detail) || picture) && (
         <header className="ct-chat-message__head">
           {picture}
           {title && <span className="ct-chat-message__title">{title}</span>}
-          {detail && <span className="ct-chat-message__detail">{detail}</span>}
+          {hasContent(detail) && (
+            <span className="ct-chat-message__detail">{detail}</span>
+          )}
         </header>
       )}
-      {children && <div className="ct-chat-message__body">{children}</div>}
+      {hasContent(children) && <div className="ct-chat-message__body">{children}</div>}
       {images && images.length > 0 && (
         <div className="ct-chat-message__images">
           {images.map(({ src, alt }) => (

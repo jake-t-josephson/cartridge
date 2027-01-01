@@ -5,25 +5,6 @@
     gap: var(--ct-space-1);
   }
 
-  .ct-progress__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--ct-space-2);
-  }
-
-  .ct-progress__label {
-    color: var(--ct-fg);
-    font-weight: var(--ct-weight-strong);
-    font-size: var(--ct-text-sm);
-  }
-
-  .ct-progress__value {
-    color: var(--ct-fg-muted);
-    font-size: var(--ct-text-xs);
-    font-variant-numeric: tabular-nums;
-  }
-
   .ct-progress__track {
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-radius-pill);

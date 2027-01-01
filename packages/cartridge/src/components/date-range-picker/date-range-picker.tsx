@@ -1,10 +1,9 @@
 import {
   DateRangePicker as RACDateRangePicker,
   type DateRangePickerProps as RACDateRangePickerProps,
-  DateInput,
-  DateSegment,
   Button,
   Popover,
+  Dialog,
   Group,
   RangeCalendar,
   type DateValue,
@@ -16,10 +15,14 @@ import { Calendar as CalendarIcon } from "lucide-react";
 import { CalendarHeader, CalendarMonth } from "../calendar/month";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
+import { DateParts } from "../field/date-parts";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
 export interface DateRangePickerProps<T extends DateValue>
-  extends RACDateRangePickerProps<T>, FieldProps, RefAttributes<HTMLDivElement> {
+  extends
+    Omit<RACDateRangePickerProps<T>, "children">,
+    FieldProps,
+    RefAttributes<HTMLDivElement> {
   /** How big it is */
   size?: Size;
 }
@@ -50,29 +53,23 @@ export function DateRangePicker<T extends DateValue>({
     >
       <FieldLabel>{label}</FieldLabel>
       <Group className="ct-field__date-group">
-        <DateInput slot="start" className="ct-field__date-input">
-          {(segment) => (
-            <DateSegment segment={segment} className="ct-field__date-segment" />
-          )}
-        </DateInput>
+        <DateParts slot="start" />
         <span className="ct-field__date-sep" aria-hidden="true">
           –
         </span>
-        <DateInput slot="end" className="ct-field__date-input">
-          {(segment) => (
-            <DateSegment segment={segment} className="ct-field__date-segment" />
-          )}
-        </DateInput>
+        <DateParts slot="end" />
         <Button className="ct-field__date-btn">
           <CalendarIcon size={16} aria-hidden="true" />
         </Button>
       </Group>
       <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-popover ct-popover--calendar">
-        <RangeCalendar className="ct-calendar">
-          <CalendarHeader />
-          <CalendarMonth isRange />
-        </RangeCalendar>
+        <Dialog className="ct-popover__dialog">
+          <RangeCalendar className="ct-calendar">
+            <CalendarHeader />
+            <CalendarMonth isRange />
+          </RangeCalendar>
+        </Dialog>
       </Popover>
     </RACDateRangePicker>
   );

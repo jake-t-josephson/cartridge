@@ -1,5 +1,6 @@
 import { type ComponentProps, useEffect, useRef } from "react";
 import { Button } from "react-aria-components";
+import { useStrings } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ownsSideways } from "../../utils/owns-sideways";
 
@@ -47,6 +48,7 @@ export function SwipeView({
   className,
   ...props
 }: SwipeViewProps) {
+  const strings = useStrings();
   const page = useRef<HTMLDivElement>(null);
   const go = useRef({ onPrevious, onNext });
   useEffect(() => {
@@ -169,7 +171,7 @@ export function SwipeView({
     >
       {onPrevious && (
         <Button className="ct-swipe-view__button" onPress={() => void onPrevious()}>
-          {previousLabel}
+          {previousLabel ?? strings.backLabel}
         </Button>
       )}
       <div ref={page}>{children}</div>
@@ -179,7 +181,7 @@ export function SwipeView({
           data-side="end"
           onPress={() => void onNext()}
         >
-          {nextLabel}
+          {nextLabel ?? strings.nextLabel}
         </Button>
       )}
     </div>

@@ -137,7 +137,7 @@ interface ToggleProps
   extends Omit<RACToggleButtonProps, "aria-label">, RefAttributes<HTMLButtonElement> {
   /**
    * `ghost` in a toolbar
-   * @default "outline"
+   * @default "outline", or what the group around it uses
    */
   variant?: Extract<Variant, "outline" | "ghost">;
   /**
@@ -157,7 +157,7 @@ export type ToggleButtonProps = ToggleProps & ButtonLabel;
  * <ToggleButton onChange={(isSelected) => console.log(isSelected)}>Show hidden</ToggleButton>
  */
 export function ToggleButton({
-  variant = "outline",
+  variant,
   size,
   isIconOnly,
   showTooltip,
@@ -171,7 +171,7 @@ export function ToggleButton({
       className={composeRenderProps(className, (cls) =>
         cx("ct-button", "ct-button--toggle", cls),
       )}
-      data-variant={variant}
+      data-variant={variant ?? (group.variant === "ghost" ? "ghost" : "outline")}
       data-tone="neutral"
       data-size={size ?? group.size ?? "md"}
       data-icon-only={isIconOnly || undefined}

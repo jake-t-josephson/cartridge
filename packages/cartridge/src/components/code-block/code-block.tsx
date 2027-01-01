@@ -1,13 +1,6 @@
 import { Check, Copy } from "lucide-react";
-import {
-  type ComponentProps,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-import { StringsContext } from "../../provider/ui-provider";
+import { type ComponentProps, type ReactNode, useEffect, useMemo, useState } from "react";
+import { useStrings } from "../../provider/ui-provider";
 import { highlight, languageOf } from "../../utils/highlight";
 import { Button } from "../button";
 import { toastQueue } from "../toast";
@@ -37,7 +30,7 @@ export interface CodeBlockProps extends Omit<
 }
 
 function CopyButton({ text }: { text: string }) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const [isCopied, setCopied] = useState(false);
   useEffect(() => {
     if (!isCopied) return;
@@ -90,7 +83,7 @@ export function CodeBlock({
   "aria-label": label,
   ...props
 }: CodeBlockProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const text = code.replace(/\n$/, "");
   const lines = useMemo(
     () => highlight(text, language ?? (title && languageOf(title))),

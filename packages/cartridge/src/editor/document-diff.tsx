@@ -3,15 +3,9 @@ import { Plugin } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { UnfoldVertical } from "lucide-react";
-import {
-  type ComponentProps,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { StringsContext } from "../provider/ui-provider";
+import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
+import { useStrings } from "../provider/ui-provider";
+import { flushSync } from "react-dom";
 import { cx } from "../utils/cx";
 import { useIsBrowser } from "../utils/use-is-browser";
 import { contentExtensions, type EditorValue } from "./document";
@@ -71,7 +65,7 @@ function Part({
   onLoadImage,
   allowsWebImages,
 }: Pick<DocumentDiffProps, "onLoadImage" | "allowsWebImages"> & { part: PagePart }) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const load = useRef(onLoadImage);
   useEffect(() => {
     load.current = onLoadImage;
@@ -132,13 +126,19 @@ export function DocumentDiff({
   className,
   ...props
 }: DocumentDiffProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const isBrowser = useIsBrowser();
   const parts = useMemo(() => mergePages(before, after), [before, after]);
   const [opened, setOpened] = useState({ parts, at: [] as number[] });
   const isOpen = (i: number) => opened.parts === parts && opened.at.includes(i);
-  const open = (i: number) =>
-    setOpened({ parts, at: opened.parts === parts ? [...opened.at, i] : [i] });
+  const open = (i: number, box: HTMLElement) => {
+    flushSync(() =>
+      setOpened({ parts, at: opened.parts === parts ? [...opened.at, i] : [i] }),
+    );
+    const part = box.children[i] as HTMLElement;
+    part.tabIndex = -1;
+    part.focus({ preventScroll: true });
+  };
   if (!parts.some(({ isChanged }) => isChanged))
     return (
       <div role="group" {...props} className={cx("ct-document-diff", className)}>
@@ -154,7 +154,12 @@ export function DocumentDiff({
     >
       {parts.map((part, i) =>
         isFolded && !part.isChanged && part.count >= WORTH_FOLDING && !isOpen(i) ? (
-          <button key={i} type="button" className="ct-unfold" onClick={() => open(i)}>
+          <button
+            key={i}
+            type="button"
+            className="ct-unfold"
+            onClick={(event) => open(i, event.currentTarget.parentElement!)}
+          >
             <UnfoldVertical size={14} aria-hidden="true" />
             {part.count} {strings.unchangedLabel}
           </button>

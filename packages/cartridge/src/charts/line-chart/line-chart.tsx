@@ -163,7 +163,7 @@ export function LineChart<D>({
           return {
             label: s.label,
             value: v === null ? "—" : formatValue(v),
-            color: s.color,
+            color: colorOf(s, data[i]!),
           };
         }),
       })}
@@ -171,7 +171,13 @@ export function LineChart<D>({
         const { xScale, yScale } = scales(frame);
         return {
           x: xScale(times[i]!),
-          y: Math.min(...list.map((s) => yScale(s.y(data[i]!) ?? 0))),
+          y: Math.min(
+            frame.innerHeight,
+            ...list.flatMap((s) => {
+              const v = s.y(data[i]!);
+              return v === null ? [] : yScale(v);
+            }),
+          ),
         };
       }}
       overlay={

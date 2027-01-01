@@ -32,10 +32,6 @@
     --ct-press-depth: 0px;
   }
 
-  .ct-button-group > .ct-button--toggle {
-    --ct-press-depth: 0px;
-  }
-
   .ct-button-group > .ct-button[data-focus-visible] {
     z-index: 1;
   }

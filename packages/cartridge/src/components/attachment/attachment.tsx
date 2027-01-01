@@ -1,6 +1,7 @@
 import { File, RotateCw, X } from "lucide-react";
-import { type ComponentProps, type ReactNode, useContext } from "react";
-import { StringsContext } from "../../provider/ui-provider";
+import { type ComponentProps, type ReactNode } from "react";
+import { useStrings } from "../../provider/ui-provider";
+import { hasContent } from "../../utils/has-content";
 import { cx } from "../../utils/cx";
 import { Button } from "../button";
 import { Link } from "../link";
@@ -64,7 +65,7 @@ export function Attachment({
   className,
   ...props
 }: AttachmentProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const hasFailed = Boolean(errorMessage);
   const isKnown = isPending && value !== undefined;
   return (
@@ -100,12 +101,12 @@ export function Attachment({
         {isKnown && !hasFailed ? (
           <ProgressBar aria-label={title} value={value} size="sm" showValue={false} />
         ) : (
-          (errorMessage ?? detail) && (
+          hasContent(hasFailed ? errorMessage : detail) && (
             <span
               className="ct-attachment__detail"
               role={hasFailed ? "alert" : undefined}
             >
-              {errorMessage ?? detail}
+              {hasFailed ? errorMessage : detail}
             </span>
           )
         )}

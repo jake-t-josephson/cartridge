@@ -41,11 +41,6 @@
     pointer-events: none;
   }
 
-  .ct-calendar__nav[data-focus-visible] {
-    outline: var(--ct-focus-w) solid var(--ct-focus);
-    outline-offset: var(--ct-focus-offset);
-  }
-
   .ct-calendar__nav > svg:dir(rtl) {
     scale: -1 1;
   }

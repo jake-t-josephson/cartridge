@@ -66,6 +66,7 @@
   }
 
   .ct-chart-tooltip__value {
+    margin-inline-start: auto;
     font-weight: var(--ct-weight-strong);
     font-variant-numeric: tabular-nums;
   }
@@ -84,6 +85,9 @@
 
   .ct-line-dot {
     transition: r var(--ct-dur-fast) var(--ct-ease);
+    stroke: var(--ct-surface);
+    stroke-width: 2;
+    pointer-events: none;
   }
 
   .ct-line-end {
@@ -203,19 +207,9 @@
     inset-inline-start: auto;
   }
 
-  .ct-chart-tooltip__value {
-    margin-inline-start: auto;
-  }
-
   .ct-line[data-dashed] {
     filter: none;
     stroke-dasharray: var(--ct-chart-dash);
-  }
-
-  .ct-line-dot {
-    stroke: var(--ct-surface);
-    stroke-width: 2;
-    pointer-events: none;
   }
 
   .ct-chart-zero {
@@ -544,7 +538,6 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    box-sizing: border-box;
     border: var(--ct-outline-w) solid transparent;
     border-radius: var(--ct-radius-sm);
     background-color: color-mix(in srgb, var(--ct-rule) 35%, transparent);

@@ -5,7 +5,7 @@ import { Group } from "@visx/group";
 import type { ChartSpace } from "../chart-frame/chart-frame";
 import { ChartShell, type ChartElementProps } from "../chart-shell/chart-shell";
 import { chartColor, CHART_AXIS, CHART_GRID } from "../_utils/chart-colors";
-import { axisMargin } from "../_utils/margin";
+import { CHAR_WIDTH, axisMargin } from "../_utils/margin";
 import { domainWithZero, shorten } from "../_utils/scales";
 import { waterfallBars, type WaterfallStep } from "../_utils/waterfall";
 import { useStrings } from "../../provider/ui-provider";
@@ -34,7 +34,6 @@ const COLORS = {
   up: "var(--ct-delta-good)",
   down: "var(--ct-delta-bad)",
 };
-const CHAR_WIDTH = 7;
 
 /**
  * How a total is reached: each change floats from where the last one ended. For parts

@@ -67,9 +67,13 @@ export function Meter({
       {({ percentage, valueText }) => (
         <>
           {(label || showValue) && (
-            <div className="ct-meter__header">
-              {label && <Label className="ct-meter__label">{label}</Label>}
-              {showValue && <span className="ct-meter__value">{valueText}</span>}
+            <div className="ct-meter__header ct-measure__header">
+              {label && (
+                <Label className="ct-meter__label ct-measure__label">{label}</Label>
+              )}
+              {showValue && (
+                <span className="ct-meter__value ct-measure__value">{valueText}</span>
+              )}
             </div>
           )}
           {shape === "ring" ? (

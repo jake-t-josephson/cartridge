@@ -4,8 +4,7 @@
     align-items: flex-end;
   }
 
-  .ct-input-group > .ct-field,
-  .ct-input-group > .ct-field--search {
+  .ct-input-group > .ct-field {
     flex: 1;
     min-width: 0;
   }

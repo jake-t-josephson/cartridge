@@ -1,14 +1,14 @@
+import { Alert } from "../alert/alert";
 import { ArrowUp, Square } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
-  useContext,
   useRef,
   useState,
 } from "react";
 import { TextArea, TextField } from "react-aria-components";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { useIsPhone } from "../../utils/use-is-phone";
 import { Button } from "../button";
@@ -67,10 +67,11 @@ export function ChatInput({
   className,
   ...props
 }: ChatInputProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const isPhone = useIsPhone();
   const [own, setOwn] = useState(defaultValue);
   const text = value ?? own;
+  const [hasFailed, setFailed] = useState(false);
   const latest = useRef(text);
   latest.current = text;
   const change = (next: string) => {
@@ -84,9 +85,12 @@ export function ChatInput({
     if (!canSend) return;
     const sent = text;
     change("");
+    setFailed(false);
     try {
       await onSubmit(sent.trim());
-    } catch {
+    } catch (error) {
+      setFailed(true);
+      reportError(error);
       const since = latest.current;
       if (since !== sent) change(since === "" ? sent : `${sent}\n${since}`);
     }
@@ -110,6 +114,7 @@ export function ChatInput({
         void send();
       }}
     >
+      {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
       {tags && <div className="ct-chat-input__tags">{tags}</div>}
       <TextField
         className="ct-chat-input__field"

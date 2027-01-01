@@ -45,7 +45,6 @@
     justify-content: center;
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
     cursor: pointer;
-    box-sizing: border-box;
     border: var(--ct-outline-w) solid var(--ct-box);
     border-radius: var(--ct-radius-item);
     background: var(--ct-raised);

@@ -3,12 +3,11 @@ import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { useLocale } from "react-aria-components";
 import { describe, expect, it } from "vitest";
-import { useContext } from "react";
 import { ImageField, Pagination, Select } from "..";
-import { StringsContext, UIProvider, useScopeAttrs } from "./ui-provider";
+import { useStrings, UIProvider, useScopeAttrs } from "./ui-provider";
 
 function Shown() {
-  return `${useLocale().locale} ${useContext(StringsContext).closeLabel}`;
+  return `${useLocale().locale} ${useStrings().closeLabel}`;
 }
 
 describe("UIProvider", () => {

@@ -15,9 +15,9 @@ import {
   Popover,
   composeRenderProps,
 } from "react-aria-components";
-import { useContext, useRef, type RefAttributes } from "react";
+import { useRef, type RefAttributes } from "react";
 import { ChevronDown } from "lucide-react";
-import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
+import { useStrings, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
@@ -44,7 +44,7 @@ function PickedTags({
   isDisabled?: boolean;
   isReadOnly?: boolean;
 }) {
-  const { pickedLabel } = useContext(StringsContext);
+  const { pickedLabel } = useStrings();
   const words = useRef(new Map<Key, string>());
   return (
     <ComboBoxValue className="ct-field__tags">
@@ -122,7 +122,7 @@ export function ComboBox<T extends object, M extends PickMode = "single">({
   ...props
 }: ComboBoxProps<T, M>) {
   const scopeAttrs = useScopeAttrs();
-  const { noMatches } = useContext(StringsContext);
+  const { noMatches } = useStrings();
   return (
     <RACComboBox
       {...(props as RACComboBoxProps<T, M>)}

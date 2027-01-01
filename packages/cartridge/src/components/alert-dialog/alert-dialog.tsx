@@ -1,6 +1,7 @@
-import { useContext, useRef, useState, type ReactNode } from "react";
+import { useRun } from "../../utils/use-run";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { DialogTriggerProps } from "react-aria-components";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { hasContent } from "../../utils/has-content";
 import type { ActionTone } from "../../vocabulary";
 import { Alert } from "../alert";
@@ -58,6 +59,9 @@ export function AlertDialog({
 }: AlertDialogProps) {
   const [isPending, setPending] = useState(false);
   const confirmed = useRef(false);
+  const forget = useCallback(() => {
+    confirmed.current = false;
+  }, []);
 
   function noteOpen(open: boolean) {
     if (!open && !confirmed.current) onCancel?.();
@@ -79,6 +83,7 @@ export function AlertDialog({
           <Question
             {...{ description, confirmLabel, cancelLabel, tone, onConfirm }}
             {...{ isPending, setPending, close }}
+            onAsk={forget}
             onConfirmed={() => {
               confirmed.current = true;
               close();
@@ -97,6 +102,7 @@ interface QuestionProps extends Pick<
   isPending: boolean;
   setPending: (isPending: boolean) => void;
   close: () => void;
+  onAsk: () => void;
   onConfirmed: () => void;
 }
 
@@ -109,28 +115,12 @@ function Question({
   isPending,
   setPending,
   close,
+  onAsk,
   onConfirmed,
 }: QuestionProps) {
-  const strings = useContext(StringsContext);
-  const [hasFailed, setFailed] = useState(false);
-  const running = useRef(false);
-
-  async function confirm() {
-    if (running.current) return;
-    running.current = true;
-    setPending(true);
-    setFailed(false);
-    try {
-      await onConfirm?.();
-      onConfirmed();
-    } catch (error) {
-      setFailed(true);
-      reportError(error);
-    } finally {
-      running.current = false;
-      setPending(false);
-    }
-  }
+  const strings = useStrings();
+  const { hasFailed, run } = useRun(setPending);
+  useEffect(onAsk, [onAsk]);
 
   return (
     <div className="ct-alert-dialog">
@@ -142,7 +132,16 @@ function Question({
         <Button variant="outline" isDisabled={isPending} onPress={close}>
           {cancelLabel ?? strings.cancelLabel}
         </Button>
-        <Button tone={tone} isPending={isPending} onPress={() => void confirm()}>
+        <Button
+          tone={tone}
+          isPending={isPending}
+          onPress={() =>
+            void run(async () => {
+              await onConfirm?.();
+              onConfirmed();
+            })
+          }
+        >
           {confirmLabel ?? strings.confirmLabel}
         </Button>
       </div>

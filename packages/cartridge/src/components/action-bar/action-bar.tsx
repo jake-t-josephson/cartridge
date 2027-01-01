@@ -2,7 +2,8 @@ import { useContext, useMemo, type ComponentProps, type ReactNode } from "react"
 import { createPortal } from "react-dom";
 import { Toolbar } from "react-aria-components";
 import { X } from "lucide-react";
-import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
+import { useStrings, useScopeAttrs } from "../../provider/ui-provider";
+import { useIsBrowser } from "../../utils/use-is-browser";
 import { cx } from "../../utils/cx";
 import { hasContent } from "../../utils/has-content";
 import { ShellSlots } from "../../utils/shell-slots";
@@ -36,7 +37,8 @@ export interface ActionBarProps extends ComponentProps<"section"> {
  * </ActionBar>
  */
 export function ActionBar(props: ActionBarProps) {
-  if (props.selectedCount === 0 || typeof document === "undefined") return null;
+  const isBrowser = useIsBrowser();
+  if (props.selectedCount === 0 || !isBrowser) return null;
   return <Bar {...props} />;
 }
 
@@ -49,7 +51,7 @@ function Bar({
   ...props
 }: ActionBarProps) {
   const scopeAttrs = useScopeAttrs();
-  const { clearLabel, selectedLabel } = useContext(StringsContext);
+  const { clearLabel, selectedLabel } = useStrings();
   const { isPreview } = useContext(ShellSlots);
   const isInDialog = useContext(InDialogContext);
   const returnFocus = useReturnFocus();

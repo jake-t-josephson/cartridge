@@ -5,27 +5,6 @@
     gap: var(--ct-space-2);
   }
 
-  .ct-slider__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--ct-space-2);
-  }
-
-  .ct-slider__label {
-    min-inline-size: 0;
-    color: var(--ct-fg);
-    font-weight: var(--ct-weight-strong);
-    font-size: var(--ct-text-sm);
-    overflow-wrap: break-word;
-  }
-
-  .ct-slider__output {
-    color: var(--ct-fg-muted);
-    font-size: var(--ct-text-xs);
-    font-variant-numeric: tabular-nums;
-  }
-
   .ct-slider__track {
     --ct-slider-edge: 10px;
     --ct-slider-lead: calc(var(--ct-slider-edge) - var(--ct-outline-w));

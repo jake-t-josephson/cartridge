@@ -104,7 +104,6 @@ export function DonutChart({
   const sum = slices.reduce((s, d) => s + d.value, 0);
   const total = Math.max(sum, whole);
   const radius = height / 2 - 1;
-  let angle = 0;
 
   return (
     <div
@@ -115,34 +114,37 @@ export function DonutChart({
     >
       <div className="ct-donut__ring">
         <ChartFrame height={height} aria-label={label} margin={NO_MARGIN}>
-          {() => (
-            <Group left={height / 2} top={height / 2}>
-              {(sum === 0 || sum < total) && (
-                <Arc
-                  startAngle={0}
-                  endAngle={Math.PI * 2}
-                  innerRadius={radius * 0.64}
-                  outerRadius={radius}
-                  className="ct-donut__track"
-                />
-              )}
-              {slices.map((d, i) => {
-                const startAngle = angle;
-                angle += (d.value / total) * Math.PI * 2;
-                return (
+          {() => {
+            let angle = 0;
+            return (
+              <Group left={height / 2} top={height / 2}>
+                {(sum === 0 || sum < total) && (
                   <Arc
-                    key={i}
-                    startAngle={startAngle}
-                    endAngle={angle}
+                    startAngle={0}
+                    endAngle={Math.PI * 2}
                     innerRadius={radius * 0.64}
                     outerRadius={radius}
-                    fill={d.color}
-                    className="ct-donut__arc"
+                    className="ct-donut__track"
                   />
-                );
-              })}
-            </Group>
-          )}
+                )}
+                {slices.map((d, i) => {
+                  const startAngle = angle;
+                  angle += (d.value / total) * Math.PI * 2;
+                  return (
+                    <Arc
+                      key={i}
+                      startAngle={startAngle}
+                      endAngle={angle}
+                      innerRadius={radius * 0.64}
+                      outerRadius={radius}
+                      fill={d.color}
+                      className="ct-donut__arc"
+                    />
+                  );
+                })}
+              </Group>
+            );
+          }}
         </ChartFrame>
         <div className="ct-donut__center">
           <span className="ct-donut__total">{center ?? formatValue(sum)}</span>

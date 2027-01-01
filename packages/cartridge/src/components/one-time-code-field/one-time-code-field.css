@@ -14,7 +14,6 @@
     justify-content: center;
     align-items: center;
     transition: border-color var(--ct-dur-fast) var(--ct-ease);
-    box-sizing: border-box;
     border: var(--ct-outline-w) solid var(--ct-outline);
     border-radius: var(--ct-control-radius);
     background-color: var(--ct-field);

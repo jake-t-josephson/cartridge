@@ -103,6 +103,10 @@
     padding: 0;
   }
 
+  .ct-popover__dialog {
+    outline: none;
+  }
+
   .ct-popover--calendar .ct-calendar {
     border: none;
     border-radius: 0;

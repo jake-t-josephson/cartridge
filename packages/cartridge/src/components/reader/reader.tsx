@@ -1,3 +1,4 @@
+import { useLocale } from "react-aria-components";
 import {
   createContext,
   useContext,
@@ -13,6 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import { ToggleButton, type Key } from "react-aria-components";
+import { hasModifier } from "../../utils/has-modifier";
 import { cx } from "../../utils/cx";
 import { hasContent } from "../../utils/has-content";
 import type { Size } from "../../vocabulary";
@@ -76,7 +78,9 @@ export function Reader({
 }: ReaderProps) {
   const own = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => own.current!);
-  const last = useRef<string | null>(null);
+  const last = useRef<HTMLElement>(null);
+  const lastLabel = useRef<string>(null);
+  const { direction } = useLocale();
   const [ownKeys, setOwnKeys] = useState(() => new Set(defaultSelectedKeys));
   const picked = useMemo(
     () => (selectedKeys === undefined ? ownKeys : new Set(selectedKeys)),
@@ -96,7 +100,10 @@ export function Reader({
 
   useLayoutEffect(() => {
     const all = labels(own.current!);
-    const stop = all.find((label) => label.textContent === last.current) ?? all[0];
+    const stop =
+      all.find((label) => label === last.current) ??
+      all.find((label) => label.textContent === lastLabel.current) ??
+      all[0];
     for (const label of all) label.tabIndex = label === stop ? 0 : -1;
   });
 
@@ -104,15 +111,17 @@ export function Reader({
     onKeyDown?.(event);
     const all = labels(event.currentTarget);
     const at = all.indexOf(event.target as HTMLElement);
+    const ahead = direction === "rtl" ? -1 : 1;
     const to = {
-      ArrowRight: at + 1,
+      ArrowRight: at + ahead,
       ArrowDown: at + 1,
-      ArrowLeft: at - 1,
+      ArrowLeft: at - ahead,
       ArrowUp: at - 1,
       Home: 0,
       End: all.length - 1,
     }[event.key];
-    if (event.defaultPrevented || at < 0 || to === undefined) return;
+    if (event.defaultPrevented || hasModifier(event) || at < 0 || to === undefined)
+      return;
     event.preventDefault();
     all[to]?.focus();
   };
@@ -129,7 +138,8 @@ export function Reader({
           const all = labels(event.currentTarget);
           const focused = all.find((label) => label === event.target);
           if (!focused) return;
-          last.current = focused.textContent;
+          last.current = focused;
+          lastLabel.current = focused.textContent;
           for (const label of all) label.tabIndex = label === focused ? 0 : -1;
         }}
         onKeyDown={move}
@@ -184,7 +194,7 @@ export function ReaderBlock({
     >
       {hasContent(title) && <h2 className="ct-reader__title">{title}</h2>}
       {hasContent(description) && <p className="ct-reader__description">{description}</p>}
-      {hasContent(children) && <p className="ct-reader__text">{children}</p>}
+      {hasContent(children) && <p>{children}</p>}
     </div>
   );
 }
@@ -274,7 +284,7 @@ export function ReaderPart({
           children
         )}
       </Words>
-      {hasContent(detail) && <span className="ct-reader__detail">{detail}</span>}{" "}
+      {hasContent(detail) && <span>{detail}</span>}{" "}
     </span>
   );
 }

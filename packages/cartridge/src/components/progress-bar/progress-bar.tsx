@@ -42,9 +42,13 @@ export function ProgressBar({
       {({ percentage, valueText }) => (
         <>
           {(label || showValue) && (
-            <div className="ct-progress__header">
-              {label && <Label className="ct-progress__label">{label}</Label>}
-              {showValue && <span className="ct-progress__value">{valueText}</span>}
+            <div className="ct-progress__header ct-measure__header">
+              {label && (
+                <Label className="ct-progress__label ct-measure__label">{label}</Label>
+              )}
+              {showValue && (
+                <span className="ct-progress__value ct-measure__value">{valueText}</span>
+              )}
             </div>
           )}
           <div
