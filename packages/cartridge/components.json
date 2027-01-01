@@ -5395,6 +5395,13 @@
         "description": "Keeps space above a line that is moved in, such as where a new part of a poem starts"
       },
       {
+        "name": "isCurrent",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Draws a line beside the block that is being read aloud. Give lines of a poem that belong together the same value.",
+        "default": "false"
+      },
+      {
         "name": "children",
         "type": "ReactNode",
         "isRequired": false,

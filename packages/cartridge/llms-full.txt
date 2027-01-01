@@ -1857,6 +1857,7 @@ A paragraph in a `Reader`, or one line of a poem with `indent`.
 - `description?`: `ReactNode` — A line under the title, or above the text without one
 - `indent?`: `0 | 1 | 2 | 3`, default `0` — How far the text is moved in, such as for a line of a poem. Lines that are moved in sit close together.
 - `isSpaced?`: `boolean` — Keeps space above a line that is moved in, such as where a new part of a poem starts
+- `isCurrent?`: `boolean`, default `false` — Draws a line beside the block that is being read aloud. Give lines of a poem that belong together the same value.
 - `children?`: `ReactNode` — `ReaderPart`s, or plain words
 
 ```tsx

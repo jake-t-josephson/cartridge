@@ -97,3 +97,18 @@ it("only shows the text without selectionMode", async () => {
   expect(change).not.toHaveBeenCalled();
   expect(screen.queryByRole("button")).toBeNull();
 });
+
+it("marks the block that is read aloud", () => {
+  const story = (now: number) => (
+    <Reader aria-label="Story">
+      <ReaderBlock isCurrent={now === 0}>Boats left.</ReaderBlock>
+      <ReaderBlock isCurrent={now === 1}>Night fell.</ReaderBlock>
+    </Reader>
+  );
+  const current = () => document.querySelector("[aria-current]")?.textContent;
+  const { rerender } = render(story(0));
+  expect(current()).toBe("Boats left.");
+  rerender(story(1));
+  expect(current()).toBe("Night fell.");
+  expect(document.querySelectorAll("[aria-current]")).toHaveLength(1);
+});

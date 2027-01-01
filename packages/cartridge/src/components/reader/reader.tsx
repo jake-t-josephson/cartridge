@@ -147,6 +147,8 @@ export interface ReaderBlockProps extends Omit<ComponentProps<"div">, "title"> {
   indent?: 0 | 1 | 2 | 3;
   /** Keeps space above a line that is moved in, such as where a new part of a poem starts */
   isSpaced?: boolean;
+  /** Draws a line beside the block that is being read aloud. Give lines of a poem that belong together the same value. */
+  isCurrent?: boolean;
   /** `ReaderPart`s, or plain words */
   children?: ReactNode;
 }
@@ -167,6 +169,7 @@ export function ReaderBlock({
   description,
   indent = 0,
   isSpaced,
+  isCurrent = false,
   className,
   children,
   ...props
@@ -177,6 +180,7 @@ export function ReaderBlock({
       className={cx("ct-reader__block", className)}
       data-indent={indent || undefined}
       data-spaced={isSpaced || undefined}
+      aria-current={isCurrent || undefined}
     >
       {hasContent(title) && <h2 className="ct-reader__title">{title}</h2>}
       {hasContent(description) && <p className="ct-reader__description">{description}</p>}

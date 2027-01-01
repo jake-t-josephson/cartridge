@@ -360,7 +360,7 @@ function PickedVerses({ size }: { size: "sm" | "md" | "lg" }) {
       selectedKeys={keys}
       onSelectionChange={setKeys}
     >
-      <ReaderBlock title="The harbor" description="Early spring">
+      <ReaderBlock title="The harbor" description="Early spring" isCurrent>
         <ReaderPart id="1" label="1">
           The boats left before the sun was up, one after the other, past the light.
         </ReaderPart>
