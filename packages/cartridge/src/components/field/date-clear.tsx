@@ -4,7 +4,7 @@ import { Button } from "react-aria-components";
 import { useStrings } from "../../provider/ui-provider";
 
 interface DateClearProps {
-  state: { value: unknown; setValue: (value: null) => void } | null;
+  state: { value: unknown; clear: () => void } | null;
   group: RefObject<HTMLDivElement | null>;
 }
 
@@ -18,7 +18,7 @@ export function DateClear({ state, group }: DateClearProps) {
       aria-label={strings.clearLabel}
       className="ct-field__date-clear"
       onPress={() => {
-        state.setValue(null);
+        state.clear();
         group.current?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
       }}
     >

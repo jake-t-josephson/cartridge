@@ -88,7 +88,7 @@ const Clear = ({ group }: { group: RefObject<HTMLDivElement | null> }) => {
   const state = useContext(DateRangePickerStateContext);
   return (
     <DateClear
-      state={state && { value: state.value?.start, setValue: state.setValue }}
+      state={state && { value: state.value?.start, clear: () => state.setValue(null) }}
       group={group}
     />
   );
