@@ -12,6 +12,7 @@ import {
 } from "react-aria-components";
 import type { ReactNode, RefAttributes } from "react";
 import { Check } from "lucide-react";
+import { hasContent } from "../../utils/has-content";
 import { cx } from "../../utils/cx";
 import {
   LongList,
@@ -128,13 +129,18 @@ export function ListBoxSection<T extends object>({
   title,
   children,
   items,
+  dependencies,
   className,
   ...props
 }: ListBoxSectionProps<T>) {
   return (
     <RACListBoxSection {...props} className={cx("ct-listbox__section", className)}>
-      {title && <Header className="ct-listbox__section-label">{title}</Header>}
-      <Collection items={items}>{children}</Collection>
+      {hasContent(title) && (
+        <Header className="ct-listbox__section-label">{title}</Header>
+      )}
+      <Collection items={items} dependencies={dependencies}>
+        {children}
+      </Collection>
     </RACListBoxSection>
   );
 }

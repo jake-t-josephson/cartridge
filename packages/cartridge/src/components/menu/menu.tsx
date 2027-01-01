@@ -409,13 +409,16 @@ export function MenuSection<T extends object>({
   title,
   children,
   items,
+  dependencies,
   className,
   ...props
 }: MenuSectionProps<T>) {
   return (
     <RACMenuSection {...props} className={cx("ct-menu__section", className)}>
       {title && <Header className="ct-menu__section-label">{title}</Header>}
-      <Collection items={items}>{children}</Collection>
+      <Collection items={items} dependencies={dependencies}>
+        {children}
+      </Collection>
     </RACMenuSection>
   );
 }

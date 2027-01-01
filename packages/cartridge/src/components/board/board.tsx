@@ -22,6 +22,7 @@ import {
   type RefAttributes,
 } from "react";
 import { GripVertical } from "lucide-react";
+import { hasContent } from "../../utils/has-content";
 import { cx } from "../../utils/cx";
 
 const CARD = "application/x-cartridge-card";
@@ -156,7 +157,7 @@ export function BoardColumn<T extends object>({
         <h3 id={titleId} className="ct-board__title">
           {title}
         </h3>
-        {detail != null && <span className="ct-board__detail">{detail}</span>}
+        {hasContent(detail) && <span className="ct-board__detail">{detail}</span>}
         {actions && <div className="ct-board__actions">{actions}</div>}
       </header>
       <GridList

@@ -53,7 +53,9 @@
 
   .ct-badge[data-hovered],
   .ct-badge[aria-expanded="true"] {
-    background-color: color-mix(in srgb, var(--ct-fg) 20%, transparent);
+    background-image: linear-gradient(
+      color-mix(in srgb, currentColor 12%, transparent) 0 0
+    );
   }
 
   .ct-badge[data-focus-visible] {

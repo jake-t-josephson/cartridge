@@ -70,6 +70,10 @@
     border-block-end: none;
   }
 
+  .ct-table__row:where(.ct-table[data-striped] *):where(:nth-child(even)) {
+    background-color: color-mix(in srgb, var(--ct-fg) 2%, transparent);
+  }
+
   .ct-table__row[data-hovered] {
     background-color: color-mix(in srgb, var(--ct-fg) 3%, transparent);
   }
@@ -96,10 +100,6 @@
   .ct-table__row[data-disabled] {
     opacity: 0.4;
     cursor: not-allowed;
-  }
-
-  .ct-table[data-striped] .ct-table__row:nth-child(even) {
-    background-color: color-mix(in srgb, var(--ct-fg) 2%, transparent);
   }
 
   .ct-table[data-borderless] .ct-table__row {

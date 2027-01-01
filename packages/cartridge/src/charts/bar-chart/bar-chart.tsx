@@ -30,8 +30,8 @@ export interface BarChartProps<D> extends ChartElementProps {
   line?: ChartSeries<D>;
   /** Draws `line` as steps, for a budget that changes by month. Leave it off for a line from point to point. */
   isStepped?: boolean;
-  /** The category to mark as selected */
-  selectedKey?: string;
+  /** The category to mark as selected, or null for none */
+  selectedKey?: string | null;
   /** The bar picked at first, when you don't hold `selectedKey` yourself */
   defaultSelectedKey?: string;
   /** Makes categories selectable by click, or by arrow keys and Enter */
@@ -131,7 +131,7 @@ export function BarChart<D>({
   ...props
 }: BarChartProps<D>) {
   const [ownKey, setOwnKey] = useState(defaultSelectedKey);
-  const selectedKey = heldKey ?? ownKey;
+  const selectedKey = heldKey === undefined ? ownKey : heldKey;
   const canPick = Boolean(onSelectionChange) || defaultSelectedKey !== undefined;
   const pick = (key: string) => {
     setOwnKey(key);
@@ -326,6 +326,7 @@ export function BarChart<D>({
                 )}
                 stroke={overlay.color}
                 className="ct-line"
+                data-dashed={overlay.isDashed || undefined}
               />
             )}
             {overlay && !isStepped && (

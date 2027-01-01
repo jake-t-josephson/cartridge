@@ -119,6 +119,7 @@ function DialogHeader({
         <Button
           aria-label={strings.backLabel}
           className="ct-dialog__back"
+          isDisabled={isBusy}
           onPress={onBack}
         >
           <ChevronLeft size={20} aria-hidden="true" />

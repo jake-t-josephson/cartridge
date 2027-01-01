@@ -73,12 +73,6 @@
     padding-inline: var(--ct-space-5);
   }
 
-  @media (max-width: 767px) {
-    .ct-grid-list[data-divided] :is(.ct-grid-list__item, .ct-grid-list__header) {
-      padding-inline: var(--ct-space-3);
-    }
-  }
-
   .ct-grid-list__detail {
     font-weight: var(--ct-weight-regular);
     font-variant-numeric: tabular-nums;
@@ -314,8 +308,12 @@
     .ct-disclosure .ct-disclosure__trigger,
     .ct-disclosure[data-expanded] > .ct-disclosure__panel[data-padded],
     .ct-card:not([data-padded]) > .ct-heading {
-      background-color: transparent;
       padding-inline: var(--ct-bleed, 0px);
+    }
+
+    .ct-grid-list[data-divided] .ct-grid-list__header,
+    .ct-card:not([data-padded]) > .ct-heading {
+      background-color: transparent;
     }
 
     .ct-grid-list[data-divided][data-size="sm"]

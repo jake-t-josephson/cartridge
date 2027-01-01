@@ -3,6 +3,7 @@
     transition: color var(--ct-dur-fast) var(--ct-ease);
     cursor: pointer;
     color: var(--ct-link);
+    text-decoration: underline;
     text-underline-offset: 3px;
     overflow-wrap: break-word;
   }

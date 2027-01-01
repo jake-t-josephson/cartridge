@@ -10,7 +10,7 @@ import { cx } from "../../utils/cx";
 import { CalendarHeader, CalendarMonth } from "./month";
 
 export interface CalendarProps<T extends DateValue>
-  extends RACCalendarProps<T>, RefAttributes<HTMLDivElement> {
+  extends Omit<RACCalendarProps<T>, "children">, RefAttributes<HTMLDivElement> {
   /** What to fix. Shown only while it is invalid, so set `isInvalid` too. */
   errorMessage?: ReactNode;
 }

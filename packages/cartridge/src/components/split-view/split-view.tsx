@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useLocale } from "react-aria-components";
+import { hasModifier } from "../../utils/has-modifier";
 import { cx } from "../../utils/cx";
 
 export interface SplitViewProps extends Omit<
@@ -67,6 +68,7 @@ export function SplitView({
   const firstId = useId();
   const { direction } = useLocale();
   const dragged = useRef<number>(null);
+  const start = useRef(0);
   const isVertical = orientation === "vertical";
   const isMirrored = !isVertical && direction === "rtl";
   const limit = (next: number) => Math.min(maxValue, Math.max(minValue, next));
@@ -83,7 +85,7 @@ export function SplitView({
 
   const settle = (wanted: number) => {
     const next = change(wanted);
-    onChangeEnd?.(next);
+    if (next !== now) onChangeEnd?.(next);
   };
 
   const drag = (event: PointerEvent<HTMLDivElement>) => {
@@ -97,7 +99,8 @@ export function SplitView({
   };
 
   const drop = () => {
-    if (dragged.current !== null) onChangeEnd?.(dragged.current);
+    if (dragged.current !== null && dragged.current !== start.current)
+      onChangeEnd?.(dragged.current);
     dragged.current = null;
   };
 
@@ -109,7 +112,7 @@ export function SplitView({
       Home: minValue,
       End: maxValue,
     }[event.key];
-    if (next === undefined) return;
+    if (next === undefined || hasModifier(event)) return;
     event.preventDefault();
     settle(next);
   };
@@ -141,7 +144,7 @@ export function SplitView({
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           event.currentTarget.setPointerCapture?.(event.pointerId);
-          dragged.current = now;
+          dragged.current = start.current = now;
         }}
         onPointerMove={drag}
         onPointerUp={drop}

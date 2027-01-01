@@ -19,7 +19,7 @@ export type Block =
   | { type: "divider" };
 
 const DEEPEST = 12;
-const SAFE_LINK = /^(https?:\/\/|mailto:|tel:|\/(?![/\\])|#)/i;
+const SAFE_LINK = /^(https?:\/\/|mailto:|tel:|\/(?![/\\\s])|#)/i;
 
 const INLINE = new RegExp(
   [

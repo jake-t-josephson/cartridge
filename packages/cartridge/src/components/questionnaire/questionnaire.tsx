@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Checkbox, CheckboxGroup, Radio, RadioGroup } from "react-aria-components";
 import { StringsContext } from "../../provider/ui-provider";
+import { useRun } from "../../utils/use-run";
 import { cx } from "../../utils/cx";
 import { Alert } from "../alert";
 import { Button } from "../button";
@@ -95,7 +96,7 @@ export function Questionnaire({
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, QuestionnaireAnswer>>({});
   const [isSending, setSending] = useState(false);
-  const [hasFailed, setFailed] = useState(false);
+  const { hasFailed, run } = useRun(setSending);
   const hasMoved = useRef(false);
 
   const at = Math.min(step, questions.length - 1);
@@ -117,32 +118,24 @@ export function Questionnaire({
     setAnswers((old) => ({ ...old, [id]: { ...(old[id] ?? EMPTY), ...change } }));
   const goTo = (next: number) => {
     hasMoved.current = true;
-    setFailed(false);
     setStep(next);
   };
 
-  const goOn = async (event: FormEvent) => {
+  const goOn = (event: FormEvent) => {
     event.preventDefault();
     event.stopPropagation();
     if (!canGoOn) return;
     if (!isLast) return goTo(at + 1);
-    setSending(true);
-    setFailed(false);
-    try {
-      await onSubmit(
+    void run(() =>
+      onSubmit(
         Object.fromEntries(
           questions.map((each) => {
             const given = answers[each.id] ?? EMPTY;
             return [each.id, { ...given, other: given.other.trim() }];
           }),
         ),
-      );
-    } catch (error) {
-      setFailed(true);
-      reportError(error);
-    } finally {
-      setSending(false);
-    }
+      ),
+    );
   };
 
   const group = {
@@ -164,11 +157,7 @@ export function Questionnaire({
   ));
 
   return (
-    <form
-      {...props}
-      className={cx("ct-questionnaire", className)}
-      onSubmit={(event) => void goOn(event)}
-    >
+    <form {...props} className={cx("ct-questionnaire", className)} onSubmit={goOn}>
       <header className="ct-questionnaire__head">
         {questions.length > 1 && (
           <p className="ct-questionnaire__count">
@@ -209,7 +198,12 @@ export function Questionnaire({
           key={`${id}-other`}
           {...(options.length > 0
             ? { label: strings.otherAnswerLabel }
-            : { "aria-labelledby": titleId })}
+            : {
+                "aria-labelledby": titleId,
+                "aria-describedby": group["aria-describedby"],
+                isRequired,
+                validationBehavior: "aria" as const,
+              })}
           value={answer.other}
           isDisabled={isSending}
           onChange={(other) =>

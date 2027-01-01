@@ -182,6 +182,7 @@ export function NavigationMenuTrigger({
   const scopeAttrs = useScopeAttrs();
   const panelId = useId();
   const triggerId = useId();
+  const panel = <IconOnlyContext value={false}>{children}</IconOnlyContext>;
 
   return (
     <li className="ct-nav-menu__item">
@@ -191,7 +192,7 @@ export function NavigationMenuTrigger({
         className="ct-nav-menu__trigger"
         aria-expanded={isOpen}
         aria-current={isCurrent ? "page" : undefined}
-        aria-controls={panelId}
+        aria-controls={isVertical || isOpen ? panelId : undefined}
         onPress={() => setIsOpen((v) => !v)}
       >
         {label}
@@ -199,7 +200,7 @@ export function NavigationMenuTrigger({
       </Button>
       {isVertical ? (
         <div id={panelId} hidden={!isOpen}>
-          {children}
+          {panel}
         </div>
       ) : (
         <Popover
@@ -212,7 +213,7 @@ export function NavigationMenuTrigger({
           aria-labelledby={triggerId}
         >
           <CloseContext value={() => setIsOpen(false)}>
-            <div id={panelId}>{children}</div>
+            <div id={panelId}>{panel}</div>
           </CloseContext>
         </Popover>
       )}

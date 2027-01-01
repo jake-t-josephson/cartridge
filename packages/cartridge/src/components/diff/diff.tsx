@@ -93,8 +93,13 @@ function fold(lines: Line[], context: number, prefix: string): Part[] {
   return parts;
 }
 
-const partsOf = (source: DiffSource, context: number, language?: string): Part[] =>
-  colour(linesFor(source), source, language).flatMap((lines, i) => {
+const partsOf = (
+  all: DiffLine[][],
+  source: DiffSource,
+  context: number,
+  language?: string,
+): Part[] =>
+  colour(all, source, language).flatMap((lines, i) => {
     const parts = fold(lines, context, String(i));
     return source.patch !== undefined && (i > 0 || (lines[0]?.before ?? 0) > 1)
       ? [{ id: `gap-${i}`, gap: true as const }, ...parts]
@@ -181,6 +186,9 @@ function Counts({ lines }: { lines: DiffLine[][] }) {
   );
 }
 
+const useLines = ({ before, after, patch }: DiffSource) =>
+  useMemo(() => linesFor({ before, after, patch }), [before, after, patch]);
+
 function Changes({
   title,
   language = title && languageOf(title),
@@ -189,14 +197,15 @@ function Changes({
   before,
   after,
   patch,
+  lines,
   "aria-label": label,
-}: Omit<DiffProps, "ref">) {
+}: Omit<DiffProps, "ref"> & { lines: DiffLine[][] }) {
   const strings = useContext(StringsContext);
   const isPhone = useIsPhone();
   const isSplit = layout === "split" && !isPhone;
   const parts = useMemo(
-    () => partsOf({ before, after, patch }, contextLines, language),
-    [before, after, patch, contextLines, language],
+    () => partsOf(lines, { before, after, patch }, contextLines, language),
+    [lines, before, after, patch, contextLines, language],
   );
   const [opened, setOpened] = useState({ parts, ids: [] as string[] });
   const ids = opened.parts === parts ? opened.ids : [];
@@ -218,7 +227,7 @@ function Changes({
         <col />
       </colgroup>
       {parts.map((part) => (
-        <tbody key={part.id}>
+        <tbody key={part.id} tabIndex={"gap" in part || !part.isFolded ? undefined : -1}>
           {"gap" in part ? (
             <tr>
               <td className="ct-diff__gap" colSpan={columns}>
@@ -231,7 +240,10 @@ function Changes({
                 <button
                   type="button"
                   className="ct-unfold"
-                  onClick={() => setOpened({ parts, ids: [...ids, part.id] })}
+                  onClick={(event) => {
+                    event.currentTarget.closest("tbody")!.focus({ preventScroll: true });
+                    setOpened({ parts, ids: [...ids, part.id] });
+                  }}
                 >
                   <UnfoldVertical size={14} aria-hidden="true" />
                   {part.lines.length} {strings.unchangedLabel}
@@ -279,7 +291,7 @@ export function Diff({
   ...props
 }: DiffProps) {
   const source = { before, after, patch };
-  const lines = useCounts(source);
+  const lines = useLines(source);
   return (
     <CodeFrame
       {...props}
@@ -289,6 +301,7 @@ export function Diff({
     >
       <Changes
         {...source}
+        lines={lines}
         title={title}
         language={language}
         layout={layout}
@@ -316,8 +329,20 @@ export interface DiffListProps extends Omit<ComponentProps<"div">, "children">, 
   onExpandedChange?: (keys: Set<Key>) => void;
 }
 
-function FileCounts({ file: { before, after, patch } }: { file: DiffFile }) {
-  return <Counts lines={useCounts({ before, after, patch })} />;
+function FileChanges({ file, ...look }: DiffLook & { file: DiffFile }) {
+  const lines = useLines(file);
+  return (
+    <Disclosure
+      id={file.title}
+      title={file.title}
+      detail={<Counts lines={lines} />}
+      isPadded={false}
+    >
+      <div className="ct-code ct-diff-list__file">
+        <Changes {...file} {...look} lines={lines} />
+      </div>
+    </Disclosure>
+  );
 }
 
 /**
@@ -350,17 +375,12 @@ export function DiffList({
         onExpandedChange={onExpandedChange}
       >
         {files.map((file) => (
-          <Disclosure
+          <FileChanges
             key={file.title}
-            id={file.title}
-            title={file.title}
-            detail={<FileCounts file={file} />}
-            isPadded={false}
-          >
-            <div className="ct-code ct-diff-list__file">
-              <Changes {...file} layout={layout} contextLines={contextLines} />
-            </div>
-          </Disclosure>
+            file={file}
+            layout={layout}
+            contextLines={contextLines}
+          />
         ))}
       </DisclosureGroup>
     </div>

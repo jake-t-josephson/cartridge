@@ -1,6 +1,4 @@
 import {
-  DateInput,
-  DateSegment,
   TimeField as RACTimeField,
   type TimeFieldProps as RACTimeFieldProps,
   type TimeValue,
@@ -9,6 +7,7 @@ import {
 import type { RefAttributes } from "react";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
+import { DateParts } from "../field/date-parts";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
 export interface TimeFieldProps<T extends TimeValue>
@@ -44,11 +43,7 @@ export function TimeField<T extends TimeValue>({
     >
       <FieldLabel>{label}</FieldLabel>
       <div className="ct-field__date-group">
-        <DateInput className="ct-field__date-input">
-          {(segment) => (
-            <DateSegment segment={segment} className="ct-field__date-segment" />
-          )}
-        </DateInput>
+        <DateParts />
       </div>
       <FieldHelp description={description} errorMessage={errorMessage} />
     </RACTimeField>

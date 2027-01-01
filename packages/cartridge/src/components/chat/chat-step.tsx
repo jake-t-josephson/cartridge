@@ -2,6 +2,7 @@ import { Check, ChevronDown, CircleX, Hand, TriangleAlert } from "lucide-react";
 import { type ComponentProps, type ReactNode, useContext, useRef, useState } from "react";
 import { Button as RACButton, Disclosure, DisclosurePanel } from "react-aria-components";
 import { StringsContext } from "../../provider/ui-provider";
+import { hasContent } from "../../utils/has-content";
 import { cx } from "../../utils/cx";
 import type { Tone } from "../../vocabulary";
 import { Alert } from "../alert";
@@ -92,6 +93,12 @@ export function ChatStep({
   const [hasFailed, setFailed] = useState(false);
   const last = useRef<{ answer: Answer; at: number; isRunning: boolean }>(null);
   const isWaiting = Boolean(onApprove ?? onDeny);
+  const [isOpen, setOpen] = useState(defaultExpanded ?? isWaiting);
+  const [wasWaiting, setWasWaiting] = useState(isWaiting);
+  if (isWaiting !== wasWaiting) {
+    setWasWaiting(isWaiting);
+    if (isWaiting && defaultExpanded === undefined) setOpen(true);
+  }
 
   async function give(answer: Answer, run: () => void | Promise<void>) {
     const before = last.current;
@@ -120,7 +127,7 @@ export function ChatStep({
         <StepIcon tone={tone} isPending={isPending} isWaiting={isWaiting} />
       </span>
       <span className="ct-chat-step__title">{title}</span>
-      {detail && <span className="ct-chat-step__detail">{detail}</span>}
+      {hasContent(detail) && <span className="ct-chat-step__detail">{detail}</span>}
     </>
   );
   const answers = isWaiting && (
@@ -166,9 +173,11 @@ export function ChatStep({
     <Disclosure
       ref={ref}
       {...look}
-      isExpanded={isExpanded}
-      defaultExpanded={defaultExpanded ?? isWaiting}
-      onExpandedChange={onExpandedChange}
+      isExpanded={isExpanded ?? isOpen}
+      onExpandedChange={(next) => {
+        setOpen(next);
+        onExpandedChange?.(next);
+      }}
       render={(own) => <div {...props} {...own} />}
     >
       <RACButton slot="trigger" className="ct-chat-step__head">

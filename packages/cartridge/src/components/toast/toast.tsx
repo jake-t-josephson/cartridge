@@ -209,10 +209,10 @@ function ToastItem({ toast }: { toast: Toast }) {
       ref={ref}
       className="ct-toast"
       data-tone={toast.tone}
-      onMouseEnter={() => {
-        setHovered(true);
+      onPointerEnter={(event) => {
+        setHovered(event.pointerType !== "touch");
       }}
-      onMouseLeave={() => {
+      onPointerLeave={() => {
         setHovered(false);
       }}
       onFocus={() => {

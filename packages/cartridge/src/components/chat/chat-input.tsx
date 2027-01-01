@@ -1,3 +1,4 @@
+import { Alert } from "../alert/alert";
 import { ArrowUp, Square } from "lucide-react";
 import {
   type ComponentProps,
@@ -71,6 +72,7 @@ export function ChatInput({
   const isPhone = useIsPhone();
   const [own, setOwn] = useState(defaultValue);
   const text = value ?? own;
+  const [hasFailed, setFailed] = useState(false);
   const latest = useRef(text);
   latest.current = text;
   const change = (next: string) => {
@@ -84,9 +86,12 @@ export function ChatInput({
     if (!canSend) return;
     const sent = text;
     change("");
+    setFailed(false);
     try {
       await onSubmit(sent.trim());
-    } catch {
+    } catch (error) {
+      setFailed(true);
+      reportError(error);
       const since = latest.current;
       if (since !== sent) change(since === "" ? sent : `${sent}\n${since}`);
     }
@@ -110,6 +115,7 @@ export function ChatInput({
         void send();
       }}
     >
+      {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
       {tags && <div className="ct-chat-input__tags">{tags}</div>}
       <TextField
         className="ct-chat-input__field"

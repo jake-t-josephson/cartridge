@@ -165,11 +165,24 @@ function Entry({
 
 function useNow(now?: Date) {
   const [tick, setTick] = useState(() => new Date());
+  const isHeld = now !== undefined;
   useEffect(() => {
+    if (isHeld) return;
     const timer = setInterval(() => setTick(new Date()), 30_000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isHeld]);
   return now ?? tick;
+}
+
+function useToday(today?: string) {
+  const [own, setOwn] = useState(() => isoDay(new Date()));
+  const isHeld = today !== undefined;
+  useEffect(() => {
+    if (isHeld) return;
+    const timer = setInterval(() => setOwn(isoDay(new Date())), 30_000);
+    return () => clearInterval(timer);
+  }, [isHeld]);
+  return today ?? own;
 }
 
 type Element<Tag extends "div" | "table"> = Omit<ComponentProps<Tag>, "children">;
@@ -478,8 +491,7 @@ export function ScheduleMonth({
   const { locale } = useLocale();
   const strings = useStrings();
   const clock = useClock(hourCycle);
-  const now = useNow();
-  const today = fixedToday ?? isoDay(now);
+  const today = useToday(fixedToday);
   const start = weekStart(locale, firstDayOfWeek);
   const weeks = day ? [weekOf(day, start)] : monthWeeks(month, start);
   const isWholeDay = !onAction && !!onDayAction && !isCompact;

@@ -20,6 +20,7 @@ import {
   type ReactNode,
   type RefAttributes,
 } from "react";
+import { hasContent } from "../../utils/has-content";
 import { cx } from "../../utils/cx";
 import {
   LongList,
@@ -325,19 +326,22 @@ export function GridListSection<T extends object>({
   title,
   detail,
   items,
+  dependencies,
   children,
   className,
   ...props
 }: GridListSectionProps<T>) {
   return (
     <RACGridListSection {...props} className={cx("ct-grid-list__section", className)}>
-      {title && (
+      {hasContent(title) && (
         <GridListHeader className="ct-grid-list__header">
           <span>{title}</span>
-          {detail && <span className="ct-grid-list__detail">{detail}</span>}
+          {hasContent(detail) && <span className="ct-grid-list__detail">{detail}</span>}
         </GridListHeader>
       )}
-      <Collection items={items}>{children}</Collection>
+      <Collection items={items} dependencies={dependencies}>
+        {children}
+      </Collection>
     </RACGridListSection>
   );
 }
