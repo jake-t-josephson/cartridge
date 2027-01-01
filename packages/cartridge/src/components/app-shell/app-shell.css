@@ -221,13 +221,6 @@
     font-size: var(--ct-text-lg);
   }
 
-  .ct-sidebar > .ct-stripe {
-    flex-shrink: 0;
-    margin-block-end: var(--ct-space-3);
-    border-radius: var(--ct-radius-pill);
-    block-size: 3px;
-  }
-
   .ct-sidebar__body {
     display: flex;
     flex: 1;
