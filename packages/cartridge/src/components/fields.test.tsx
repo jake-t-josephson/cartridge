@@ -406,3 +406,31 @@ it("shows a dash in a plain number field that is empty", () => {
     null,
   );
 });
+
+it("searches a Select, and shows a nested item under its own name", async () => {
+  const onChange = vi.fn();
+  render(
+    <Select label="Category" searchLabel="Search categories" onChange={onChange}>
+      <ListBoxItem id="home">Home</ListBoxItem>
+      <ListBoxItem id="mortgage" textValue="Home / Mortgage" isNested>
+        Mortgage
+      </ListBoxItem>
+      <ListBoxItem id="travel">Travel</ListBoxItem>
+    </Select>,
+  );
+  await userEvent.click(screen.getByRole("button", { name: /Category/ }));
+  const search = screen.getByRole("searchbox", { name: "Search categories" });
+  await userEvent.type(search, "home");
+  expect(screen.getAllByRole("option").map((item) => item.textContent)).toEqual([
+    "Home",
+    "Mortgage",
+  ]);
+  await userEvent.clear(search);
+  await userEvent.type(search, "zzz");
+  expect(screen.getByText("Nothing matches")).toBeTruthy();
+  await userEvent.clear(search);
+  await userEvent.type(search, "mort{Enter}");
+  expect(onChange).toHaveBeenCalledExactlyOnceWith("mortgage");
+  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(screen.getByRole("button", { name: /Category/ }).textContent).toBe("Mortgage");
+});

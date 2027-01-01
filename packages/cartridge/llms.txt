@@ -293,7 +293,7 @@ Import from `@longplay/cartridge`.
 - `ScheduleMonth`: Events on a calendar page, in whole weeks.
 - `SearchField`: Text that filters or searches, with a clear button.
 - `Section`: A titled part of a page or card.
-- `Select`: Pick from a short list.
+- `Select`: Pick from a list.
 - `Separator`: A line between groups.
 - `SidePanel`: One item opened beside the list it came from.
 - `Skeleton`: A grey shape where content is about to appear.

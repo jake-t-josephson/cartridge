@@ -34,6 +34,7 @@
     flex: 1;
     align-items: center;
     gap: var(--ct-space-2);
+    padding-inline-start: var(--ct-indent, 0);
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }

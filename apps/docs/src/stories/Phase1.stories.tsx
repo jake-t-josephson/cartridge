@@ -6,6 +6,8 @@ import {
   Card,
   Stripe,
   Checkbox,
+  ColorSwatch,
+  FieldRows,
   CheckboxGroup,
   Link,
   NumberField,
@@ -239,6 +241,32 @@ export const Selects: Story = {
       <Select label="Disabled" isDisabled placeholder="N/A">
         <ListBoxItem id="x">Item</ListBoxItem>
       </Select>
+    </div>
+  ),
+};
+
+export const NestedSelects: Story = {
+  render: () => (
+    <div style={{ maxWidth: 360 }}>
+      <FieldRows>
+        <TextField label="Name" defaultValue="Mortgage" />
+        <Select
+          label="Category"
+          searchLabel="Search categories"
+          defaultValue="mortgage"
+          autoFocus
+        >
+          <ListBoxItem id="home" textValue="Home">
+            <ColorSwatch value="#2961ce" /> Home
+          </ListBoxItem>
+          <ListBoxItem id="mortgage" textValue="Home / Mortgage" isNested>
+            <ColorSwatch value="#2961ce" /> Mortgage
+          </ListBoxItem>
+          <ListBoxItem id="travel" textValue="Travel">
+            <ColorSwatch value="#319751" /> Travel
+          </ListBoxItem>
+        </Select>
+      </FieldRows>
     </div>
   ),
 };

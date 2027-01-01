@@ -1,8 +1,6 @@
 import {
-  Autocomplete,
   Collection,
   Header,
-  Input,
   Menu as RACMenu,
   MenuItem as RACMenuItem,
   type MenuItemProps as RACMenuItemProps,
@@ -13,11 +11,9 @@ import {
   type MenuTriggerProps as RACMenuTriggerProps,
   Popover,
   PopoverContext,
-  SearchField,
   SubmenuTrigger as RACSubmenuTrigger,
   type SubmenuTriggerProps,
   composeRenderProps,
-  useFilter,
 } from "react-aria-components";
 import {
   Children,
@@ -25,9 +21,7 @@ import {
   cloneElement,
   isValidElement,
   useContext,
-  useRef,
   useState,
-  type CSSProperties,
   type Key,
   type ReactNode,
   type RefAttributes,
@@ -35,7 +29,7 @@ import {
 import { Check, ChevronRight, Plus } from "lucide-react";
 import { useStrings, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
-import { pressFirstMatch } from "../../utils/press-first-match";
+import { ListSearch } from "../../utils/list-search";
 import { useIsPhone } from "../../utils/use-is-phone";
 import type { ActionTone, Placement } from "../../vocabulary";
 import { Dialog, type DialogProps, InDialogContext } from "../dialog/dialog";
@@ -63,54 +57,6 @@ export interface MenuTriggerProps extends Omit<RACMenuTriggerProps, "trigger"> {
  */
 export function MenuTrigger(props: MenuTriggerProps) {
   return <RACMenuTrigger {...props} />;
-}
-
-function MenuSearch({
-  label,
-  text,
-  onTextChange,
-  children,
-}: {
-  label: string;
-  text: string;
-  onTextChange: (text: string) => void;
-  children: ReactNode;
-}) {
-  const { contains } = useFilter({ sensitivity: "base", ignorePunctuation: true });
-  const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<{ height: number; width: number }>();
-  const isTouch = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-  return (
-    <div
-      ref={ref}
-      className="ct-menu__searchable"
-      style={
-        size &&
-        ({
-          "--ct-menu-h": `${size.height}px`,
-          "--ct-menu-w": `${size.width}px`,
-        } as CSSProperties)
-      }
-    >
-      <Autocomplete
-        filter={contains}
-        inputValue={text}
-        onInputChange={(next) => {
-          setSize((before) => before ?? ref.current?.getBoundingClientRect());
-          onTextChange(next);
-        }}
-      >
-        <SearchField aria-label={label} autoFocus={!isTouch} className="ct-menu__search">
-          <Input
-            className="ct-menu__search-input"
-            placeholder={`${label}…`}
-            onKeyDownCapture={pressFirstMatch}
-          />
-        </SearchField>
-        {children}
-      </Autocomplete>
-    </div>
-  );
 }
 
 export interface MenuProps<T extends object>
@@ -219,7 +165,7 @@ function SearchableMenu<T extends object>({
   const [text, setText] = useState("");
   const name = text.trim();
   return (
-    <MenuSearch label={searchLabel} text={text} onTextChange={setText}>
+    <ListSearch label={searchLabel} text={text} onTextChange={setText}>
       <MenuList<T>
         renderEmptyState={() => (
           <span className="ct-menu__empty">{strings.noMatches}</span>
@@ -245,7 +191,7 @@ function SearchableMenu<T extends object>({
           </RACMenuSection>
         )}
       </MenuList>
-    </MenuSearch>
+    </ListSearch>
   );
 }
 
@@ -320,6 +266,8 @@ export interface MenuItemProps extends RACMenuItemProps, RefAttributes<HTMLDivEl
   tone?: ActionTone;
   /** Shows an arrow, for an item that changes a `MenuDrawer` to its next step. A submenu has one already. */
   showArrow?: boolean;
+  /** Sits indented under the item above it, such as a subcategory. With a search box, give it a `textValue` that names both, such as "Home / Mortgage". */
+  isNested?: boolean;
   /** Keys to show beside it. Display only: you still handle the keys. */
   shortcut?: string;
 }
@@ -347,6 +295,7 @@ export function MenuItem({
   className,
   tone = "neutral",
   showArrow = false,
+  isNested = false,
   shortcut,
   children,
   textValue,
@@ -358,6 +307,7 @@ export function MenuItem({
       textValue={textValue ?? wordsOf(children)}
       className={composeRenderProps(className, (cls) => cx("ct-menu__item", cls))}
       data-tone={tone}
+      data-nested={isNested || undefined}
     >
       {composeRenderProps(
         children,

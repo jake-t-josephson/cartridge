@@ -21,7 +21,7 @@
     border-color: var(--ct-focus);
   }
 
-  .ct-field--select[data-focused]:not([data-open]) .ct-field__trigger {
+  .ct-field--select[data-focus-visible] .ct-field__trigger {
     outline: var(--ct-focus-w) solid var(--ct-focus);
     outline-offset: var(--ct-focus-offset);
     border-color: var(--ct-focus);
@@ -46,6 +46,22 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .ct-field__trigger-value .ct-listbox__item-label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :where(.ct-field__trigger-value .ct-listbox__item-label) > * {
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-end: var(--ct-space-2);
+  }
+
+  .ct-field__trigger-value .ct-item-check {
+    display: none;
   }
 
   .ct-field__chevron {

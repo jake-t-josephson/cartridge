@@ -3986,6 +3986,12 @@
         "type": "\"sm\" | \"md\" | \"lg\"",
         "isRequired": false,
         "description": "How big it is"
+      },
+      {
+        "name": "searchLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "Adds a search box on top of the list, with these words in it, such as \"Search categories\". Use it when there are more than about eight items."
       }
     ]
   },
@@ -4127,8 +4133,17 @@
     "from": "@longplay/cartridge",
     "description": "One option in a `ListBox`, `Select` or `ComboBox`. `id` is the value you get back.\nSet `textValue` when the children are not plain text.",
     "example": "<Select label=\"Month\">\n  <ListBoxItem id=\"2026-12\">December</ListBoxItem>\n</Select>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<Select label=\"Category\" searchLabel=\"Search categories\">\n  <ListBoxItem id=\"home\">Home</ListBoxItem>\n  <ListBoxItem id=\"mortgage\" textValue=\"Home / Mortgage\" isNested>Mortgage</ListBoxItem>\n</Select>"
+    ],
     "props": [
+      {
+        "name": "isNested",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Sits indented under the item above it, such as a subcategory. With a search box, give it a `textValue` that names both, such as \"Home / Mortgage\".",
+        "default": "false"
+      },
       {
         "name": "id",
         "type": "Key",
@@ -4532,6 +4547,13 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Shows an arrow, for an item that changes a `MenuDrawer` to its next step. A submenu has one already.",
+        "default": "false"
+      },
+      {
+        "name": "isNested",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Sits indented under the item above it, such as a subcategory. With a search box, give it a `textValue` that names both, such as \"Home / Mortgage\".",
         "default": "false"
       },
       {
@@ -6683,10 +6705,11 @@
     "name": "Select",
     "group": "select",
     "from": "@longplay/cartridge",
-    "description": "Pick from a short list. Read it with `value` and `onChange`, which use the item's `id`.\n`selectionMode=\"multiple\"` picks several and gives an array. When people need to search the list use `ComboBox`; for actions use `Menu`.",
+    "description": "Pick from a list. Read it with `value` and `onChange`, which use the item's `id`.\n`selectionMode=\"multiple\"` picks several and gives an array. A long list takes `searchLabel`; to type in the field itself use `ComboBox`; for actions use `Menu`.\nAn icon or swatch before an item's words also shows in the field.",
     "example": "<Select label=\"Account\" items={[{ id: \"a\", name: \"Checking\" }]} onChange={(id) => console.log(id)}>\n  {(account) => <ListBoxItem>{account.name}</ListBoxItem>}\n</Select>",
     "moreExamples": [
-      "<Select label=\"Accounts\" selectionMode=\"multiple\" defaultValue={[\"a\"]} onChange={(ids) => console.log(ids)}>\n  <ListBoxItem id=\"a\">Checking</ListBoxItem>\n  <ListBoxItem id=\"b\">Savings</ListBoxItem>\n</Select>"
+      "<Select label=\"Accounts\" selectionMode=\"multiple\" defaultValue={[\"a\"]} onChange={(ids) => console.log(ids)}>\n  <ListBoxItem id=\"a\">Checking</ListBoxItem>\n  <ListBoxItem id=\"b\">Savings</ListBoxItem>\n</Select>",
+      "<Select label=\"Category\" searchLabel=\"Search categories\" defaultValue=\"mortgage\">\n  <ListBoxItem id=\"home\" textValue=\"Home\"><ColorSwatch value=\"#2961ce\" /> Home</ListBoxItem>\n  <ListBoxItem id=\"mortgage\" textValue=\"Home / Mortgage\" isNested>Mortgage</ListBoxItem>\n</Select>"
     ],
     "props": [
       {
@@ -6701,6 +6724,12 @@
         "isRequired": false,
         "description": "How big it is",
         "default": "md"
+      },
+      {
+        "name": "searchLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "Adds a search box on top of the list, with these words in it, such as \"Search categories\". Use it when there are more than about eight items."
       },
       {
         "name": "autoFocus",

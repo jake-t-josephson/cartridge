@@ -64,6 +64,10 @@
     pointer-events: none;
   }
 
+  :is(.ct-listbox__item, .ct-menu__item)[data-nested] {
+    --ct-indent: 26px;
+  }
+
   .ct-item-check {
     display: inline-block;
     flex-shrink: 0;

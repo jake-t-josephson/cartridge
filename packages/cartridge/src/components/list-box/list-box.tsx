@@ -74,7 +74,10 @@ export function ListBox<T extends object>({
 }
 
 export interface ListBoxItemProps
-  extends RACListBoxItemProps, RefAttributes<HTMLDivElement> {}
+  extends RACListBoxItemProps, RefAttributes<HTMLDivElement> {
+  /** Sits indented under the item above it, such as a subcategory. With a search box, give it a `textValue` that names both, such as "Home / Mortgage". */
+  isNested?: boolean;
+}
 
 /**
  * One option in a `ListBox`, `Select` or `ComboBox`. `id` is the value you get back.
@@ -84,9 +87,16 @@ export interface ListBoxItemProps
  * <Select label="Month">
  *   <ListBoxItem id="2026-12">December</ListBoxItem>
  * </Select>
+ *
+ * @example
+ * <Select label="Category" searchLabel="Search categories">
+ *   <ListBoxItem id="home">Home</ListBoxItem>
+ *   <ListBoxItem id="mortgage" textValue="Home / Mortgage" isNested>Mortgage</ListBoxItem>
+ * </Select>
  */
 export function ListBoxItem({
   className,
+  isNested = false,
   children,
   textValue,
   ...props
@@ -96,6 +106,7 @@ export function ListBoxItem({
       {...props}
       textValue={textValue ?? (typeof children === "string" ? children : undefined)}
       className={composeRenderProps(className, (cls) => cx("ct-listbox__item", cls))}
+      data-nested={isNested || undefined}
     >
       {composeRenderProps(children, (content, { isSelected }) => (
         <>

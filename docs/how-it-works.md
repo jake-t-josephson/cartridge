@@ -32,7 +32,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Cartridges** (`cartridges.css`) only change tokens, never layout. Tokens built from other tokens are declared again for each one, so a provider inside another still works.
 - **Pressing** (`press.css`): a thick bottom edge means "press me". What you type in is sunk. The pointer stays on a button after it sinks, so a press on its top edge still counts.
 - **Tone** (`tone.css`): components set `data-tone` and read three variables.
-- **Rows** (`rows.css`) give ListBox, Select, ComboBox, Menu, GridList and Tree one look. A picked row is a tint in GridList and Tree, so badges and muted text stay readable. In lists you pick from it is bold with a tick on the right, and grey only shows where you are. Space for the tick is always there, so labels don't move.
+- **Rows** (`rows.css`) give ListBox, Select, ComboBox, Menu, GridList and Tree one look. A picked row is a tint in GridList and Tree, so badges and muted text stay readable. In lists you pick from it is bold with a tick on the right, and grey only shows where you are. Space for the tick is always there, so labels don't move. An item with `isNested` is indented by its words, not its row, so the highlight stays full width and the icons line up under the parent's words.
 - `index.css` imports in a fixed order. Don't reorder it.
 - Resets have no specificity, so apps can override them without `!important`.
 - Every state that uses colour also uses something else: an icon, a weight or a stripe.
@@ -47,6 +47,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Alert dialog in a trigger** leaves `isOpen` to the trigger. Passing both makes React Aria warn.
 - **Toast:** both live regions stay mounted. One that arrives with its message is often not read out. The region has React Aria's top-layer mark, so a dialog neither hides it nor closes when you press Undo. The keyboard can't Tab out of a dialog, so F6 goes to the toasts and back.
 - **`onOpenChange` in a trigger** (`utils/use-open-change.ts`): React Aria only tells the trigger, so overlays watch it and run their own too.
+- **A dialog's header stays** while its content scrolls, so its name, Back and close are always there. `scroll-padding` keeps a focused field from ending up under it. A `picture` scrolls along, because it takes too much room.
 - **A dialog's `picture`** sits inside its header, so on a phone it can be dragged down to close like the rest of the header. The close button gets its own background there, because a picture can have any colour.
 - **A plain `NumberField`** (`variant="ghost"`) shows a dash when empty, or nobody could see that there is something to press. In a numeric table cell its digits line up with the heading; the space for its focus ring hangs outside. Text in a field is 16px or more on touch screens, or an iPhone zooms in, so its size goes through `--ct-field-text`.
 - **While a form or question saves** its dialog can't be closed in any way, or nobody would see that it failed.
@@ -70,7 +71,8 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **High contrast mode** drops backgrounds, so what is only a background (bars, swatches, marks, today) opts out of it there.
 - **Breadcrumbs:** the current page's link is disabled but isn't faded, because it isn't unavailable.
 - **Focus in a field** is a full-strength ring as thin as the outline. React Aria marks the input or its group as focused, never the field, and `handheld` has one colour for outline and focus, so a border that only changes colour shows nothing. `field.test.tsx` checks that the selectors match.
-- **`FieldRows`** takes the box off a field by setting the field's own tokens, such as `--ct-outline-w`, to nothing inside the row, so every state of every field follows without rules of its own. The row's line shows the focus and the error instead, thicker as well as in color.
+- **`Select` shows the picked item itself**, so an icon in the list is in the field too. With several picked it lists their `textValue`s. `searchLabel` uses the same box as `Menu` (`utils/list-search.tsx`), but stays a popover on a phone: React Aria reads a Select's items from inside its popover, which a drawer would hide.
+- **`FieldRows`** takes the box off a field by setting the field's own tokens, such as `--ct-outline-w`, to nothing inside the row, so every state of every field follows without rules of its own. The row's line shows the focus and the error instead, thicker as well as in color. A Select's line only shows it to people who use the keyboard: after a tap nothing is being typed there, so a colored line would only be noise. Its field has no grey behind it either, because the words have no padding to sit in.
 - **Tags in a combo box** remember their words, because a list you filter yourself no longer has the items that were picked.
 - **Making something new in a combo box** waits until React Aria has closed the list. Closing gives `onChange` what was picked before, which would take the new one away again.
 - **Resizing columns** is off on a phone. The container React Aria needs for it sets every width in pixels, so nothing would tuck under the name there.
