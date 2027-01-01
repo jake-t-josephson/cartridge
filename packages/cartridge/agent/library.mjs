@@ -266,5 +266,6 @@ export const accepts = (name, prop) =>
       (/^on[A-Z]/.test(prop) && accepted.html.includes(prop))));
 
 export const propsOf = (name) => byName.get(name)?.props ?? [];
+export const fromOf = (name) => byName.get(name)?.from;
 export const isComponent = (name) => byName.has(name);
 export const names = [...byName.keys()];

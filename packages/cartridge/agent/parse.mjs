@@ -42,28 +42,28 @@ const opensTag = (code, i) =>
   /^<(?:>|[A-Za-z][\w.-]*(?:[\s/>]|<))/.test(code.slice(i, i + 80)) &&
   !/^<\w+\s+extends\b/.test(code.slice(i, i + 80));
 
-function readCode(code, at, end, tags) {
+function readCode(code, at, end, tags, inside) {
   let i = at;
   while (i < code.length) {
     const ch = code[i];
     if (ch === end) return i + 1;
     if (isComment(code, i)) i = skipComment(code, i);
     else if (ch === '"' || ch === "'") i = skipQuoted(code, i);
-    else if (ch === "`") i = readTemplate(code, i, tags);
+    else if (ch === "`") i = readTemplate(code, i, tags, inside);
     else if (ch === "/" && REGEX_AFTER.test(code.slice(Math.max(0, i - 40), i).trimEnd()))
       i = skipRegex(code, i);
-    else if (ch === "{") i = readCode(code, i + 1, "}", tags);
-    else if (opensTag(code, i)) i = readElement(code, i, tags);
+    else if (ch === "{") i = readCode(code, i + 1, "}", tags, inside);
+    else if (opensTag(code, i)) i = readElement(code, i, tags, inside);
     else i++;
   }
   return i;
 }
 
-function readTemplate(code, at, tags) {
+function readTemplate(code, at, tags, inside) {
   let i = at + 1;
   while (i < code.length && code[i] !== "`") {
     if (code[i] === "\\") i += 2;
-    else if (code.startsWith("${", i)) i = readCode(code, i + 2, "}", tags);
+    else if (code.startsWith("${", i)) i = readCode(code, i + 2, "}", tags, inside);
     else i++;
   }
   return i + 1;
@@ -76,10 +76,21 @@ const choicesIn = (code) =>
         (m) => m[1] ?? m[2],
       );
 
-function readElement(code, at, tags) {
+function readElement(code, at, tags, inside) {
   const local = /^[\w.-]*/.exec(code.slice(at + 1))[0];
-  const tag = { local, at, props: [], hasSpread: false, hasWords: false };
+  const tag = {
+    local,
+    at,
+    props: [],
+    hasSpread: false,
+    hasWords: false,
+    hasCode: false,
+    words: "",
+    parent: inside?.tag,
+    parentProp: inside?.prop,
+  };
   if (local) tags.push(tag);
+  const within = local ? { tag } : inside;
   let i = at + 1 + local.length;
   if (code[i] === "<") i = skipTypes(code, i);
 
@@ -91,7 +102,7 @@ function readElement(code, at, tags) {
     }
     if (code[i] === "{") {
       tag.hasSpread ||= /^\{\s*\.\.\./.test(code.slice(i, i + 40));
-      i = readCode(code, i + 1, "}", tags);
+      i = readCode(code, i + 1, "}", tags, { tag, prop: "" });
       continue;
     }
     const name = /^[\w:-]+/.exec(code.slice(i, i + 200))?.[0];
@@ -107,15 +118,17 @@ function readElement(code, at, tags) {
     i += equals.length;
     const start = i;
     if (code[i] === "{") {
-      i = readCode(code, i + 1, "}", tags);
-      const inside = code.slice(start + 1, i - 1).trim();
-      if (/^"[^"]*"$|^'[^']*'$/.test(inside)) prop.value = inside.slice(1, -1);
-      else prop.values = choicesIn(inside);
+      i = readCode(code, i + 1, "}", tags, { tag, prop: name });
+      const given = code.slice(start + 1, i - 1).trim();
+      if (/^"[^"]*"$|^'[^']*'$/.test(given)) prop.value = given.slice(1, -1);
+      else prop.values = choicesIn(given);
     } else {
       const end = code.indexOf(code[i], i + 1);
       i = end < 0 ? code.length : end + 1;
       prop.value = code.slice(start + 1, i - 1);
     }
+    prop.valueAt = start;
+    prop.end = i;
     if (prop.value !== undefined) prop.values = [prop.value];
   }
 
@@ -126,18 +139,22 @@ function readElement(code, at, tags) {
       return end < 0 ? code.length : end + 1;
     }
     if (code[i] === "{") {
+      const start = i;
+      i = readCode(code, i + 1, "}", tags, within);
+      if (/^\{\s*(\/\*[\s\S]*\*\/\s*)?\}$/.test(code.slice(start, i))) continue;
       tag.hasWords = true;
-      i = readCode(code, i + 1, "}", tags);
-    } else if (code[i] === "<") i = readElement(code, i, tags);
+      tag.hasCode = true;
+    } else if (code[i] === "<") i = readElement(code, i, tags, within);
     else {
       if (/\S/.test(code[i])) tag.hasWords = true;
+      tag.words += code[i];
       i++;
     }
   }
   return i;
 }
 
-/** Every JSX tag in some code, in order, leaving out comments and strings. */
+/** Every JSX tag in some code, in order and with the tag around it, leaving out comments and strings. */
 export function readTags(code) {
   const tags = [];
   readCode(code, 0, undefined, tags);

@@ -43,4 +43,4 @@ Don't fix it with CSS in the app. The next page would need the same fix, and it 
 npx cartridge check src
 ```
 
-It fails on `className`, `style`, `<style>`, plain tags such as `<div>`, and on any stylesheet that does more than set `--ct-` tokens. Run it on every pull request, and CSS can't come back unnoticed.
+It fails on `className`, `style`, `<style>`, plain tags such as `<div>`, and on any stylesheet that does more than set `--ct-` tokens. Run it on every pull request, and CSS can't come back unnoticed. `npx cartridge init` also runs it after each file an agent changes.

@@ -40,7 +40,7 @@ No comments besides TSDoc on exports and props. Reasons go in `docs/how-it-works
 
 `examples/` holds whole pages and `guides/` longer explanations. Both ship with the package, and the MCP server and `npx cartridge` hand them out. Give an example one job and one line above it saying what it shows.
 
-`agent/` holds the MCP server, the checker and the `cartridge` command. They read the generated files, so a new prop shows up there by itself. Keep them free of dependencies.
+`agent/` holds the MCP server, the checker and the `cartridge` command. They read the generated files, so a new prop shows up there by itself. Keep them free of dependencies. `skills/` has the skill that `npx cartridge init` copies into a project.
 
 ## Definition of done
 
