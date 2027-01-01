@@ -66,6 +66,12 @@
   --ct-event-bar-w: 4px;
   --ct-event-ledge: 0px;
 
+  --ct-field-row-line: var(--ct-rule);
+  --ct-field-row-w: 1px;
+  --ct-field-row-title-w: 1px;
+  --ct-field-row-label: var(--ct-fg-muted);
+  --ct-field-row-weight: var(--ct-weight-regular);
+
   --ct-chart-line-w: 2px;
   --ct-chart-line-ledge: none;
   --ct-chart-dash: 5 5;

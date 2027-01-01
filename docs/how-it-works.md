@@ -67,6 +67,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **High contrast mode** drops backgrounds, so what is only a background (bars, swatches, marks, today) opts out of it there.
 - **Breadcrumbs:** the current page's link is disabled but isn't faded, because it isn't unavailable.
 - **Focus in a field** is a full-strength ring as thin as the outline. React Aria marks the input or its group as focused, never the field, and `handheld` has one colour for outline and focus, so a border that only changes colour shows nothing. `field.test.tsx` checks that the selectors match.
+- **`FieldRows`** takes the box off a field by setting the field's own tokens, such as `--ct-outline-w`, to nothing inside the row, so every state of every field follows without rules of its own. The row's line shows the focus and the error instead, thicker as well as in color.
 - **Tags in a combo box** remember their words, because a list you filter yourself no longer has the items that were picked.
 - **Colour picker:** nothing picked is see-through black. React Aria would otherwise start with black, which then can't be picked.
 - **Enter in a menu's search** stops there after picking the first match. React Aria would pick it again.

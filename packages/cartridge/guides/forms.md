@@ -87,4 +87,32 @@ Ask with `AlertDialog` only when it can't be undone.
 
 ## Lay it out
 
-`Stack` puts fields under each other. `Grid` puts two short ones side by side, and under each other on a phone. Keep one order, one column of labels, and one solid button.
+A long form, from about four fields, goes in `FieldRows`. It draws rows with lines between them instead of a box around every field. A `TitleField` can start it when the name matters most. Use `Switch` for what is on or off, and put anything without a `label` of its own in a `FieldRow`.
+
+```tsx
+import {
+  DatePicker,
+  FieldRow,
+  FieldRows,
+  Switch,
+  TextField,
+  TitleField,
+  ToggleButton,
+  ToggleGroup,
+} from "@longplay/cartridge";
+
+<FieldRows>
+  <TitleField aria-label="Name" name="name" size="md" placeholder="Name" isRequired />
+  <DatePicker label="Day" name="day" />
+  <Switch name="all-day">All day</Switch>
+  <TextField label="Place" name="place" />
+  <FieldRow label="Who">
+    <ToggleGroup defaultValue="both">
+      <ToggleButton id="me">Me</ToggleButton>
+      <ToggleButton id="both">Both</ToggleButton>
+    </ToggleGroup>
+  </FieldRow>
+</FieldRows>;
+```
+
+Shorter forms keep their boxes. `Stack` puts fields under each other. `Grid` puts two short ones side by side, and under each other on a phone. Keep one order, one column of labels, and one solid button.

@@ -9,7 +9,8 @@ import { cx } from "../../utils/cx";
 export interface SwitchProps extends RACSwitchProps, RefAttributes<HTMLLabelElement> {}
 
 /**
- * Turns a setting on or off at once. In a form that gets saved, use `Checkbox`.
+ * Turns a setting on or off at once. In a form that gets saved, use `Checkbox`,
+ * or a `Switch` when the form is `FieldRows`.
  *
  * @example
  * <Switch defaultSelected onChange={(isSelected) => console.log(isSelected)}>Dark mode</Switch>

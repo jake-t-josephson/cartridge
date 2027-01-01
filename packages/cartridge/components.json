@@ -1038,6 +1038,18 @@
         "description": "A hint in the empty field, such as an example. Not a label."
       },
       {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Help text under it"
+      },
+      {
+        "name": "errorMessage",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
+      },
+      {
         "name": "onSubmit",
         "type": "() => void",
         "isRequired": false,
@@ -3469,6 +3481,37 @@
         "description": "Help text under the field"
       }
     ]
+  },
+  {
+    "name": "FieldRow",
+    "group": "field-rows",
+    "from": "@longplay/cartridge",
+    "description": "One row of `FieldRows` for what has no `label` of its own, such as a `ToggleGroup`, or for\nseveral controls that belong together. Its label is on top. Fields don't need it.",
+    "example": "<FieldRows>\n  <FieldRow label=\"Notifications\" description=\"They come from Google Calendar\">\n    <ToggleGroup defaultValue=\"usual\">\n      <ToggleButton id=\"usual\">Usual</ToggleButton>\n      <ToggleButton id=\"none\">None</ToggleButton>\n    </ToggleGroup>\n  </FieldRow>\n</FieldRows>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "What the row is about. It names the group, and a `ToggleGroup` inside."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Help text under the row"
+      }
+    ]
+  },
+  {
+    "name": "FieldRows",
+    "group": "field-rows",
+    "from": "@longplay/cartridge",
+    "description": "A long form as rows with lines between them instead of a box around every field: the label on\nthe left, the value on the right. Every field, `Switch` and `Checkbox` inside becomes a row by\nitself. Use it from about four fields, such as the details of an event. A short form, such as\nsigning in, keeps its boxes in a `Stack`.\n\nA `TitleField` can start it when the name matters most. Use `Switch` for what is on or\noff. Put the buttons after it, not in it.",
+    "example": "<FieldRows>\n  <TitleField aria-label=\"Name\" size=\"md\" defaultValue=\"Piano lesson\" />\n  <DatePicker label=\"Day\" />\n  <Switch>All day</Switch>\n  <TextField label=\"Place\" />\n  <FieldRow label=\"Who\">\n    <ToggleGroup defaultValue=\"both\">\n      <ToggleButton id=\"me\">Me</ToggleButton>\n      <ToggleButton id=\"both\">Both</ToggleButton>\n    </ToggleGroup>\n  </FieldRow>\n</FieldRows>",
+    "moreExamples": [],
+    "props": []
   },
   {
     "name": "InputGroup",
@@ -6624,7 +6667,7 @@
     "name": "Switch",
     "group": "switch",
     "from": "@longplay/cartridge",
-    "description": "Turns a setting on or off at once. In a form that gets saved, use `Checkbox`.",
+    "description": "Turns a setting on or off at once. In a form that gets saved, use `Checkbox`,\nor a `Switch` when the form is `FieldRows`.",
     "example": "<Switch defaultSelected onChange={(isSelected) => console.log(isSelected)}>Dark mode</Switch>",
     "moreExamples": [],
     "props": [

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseDate, parseTime } from "@internationalized/date";
 import type { Key } from "react-aria-components";
 import type { Meta, StoryObj } from "@storybook/react";
 import {
@@ -8,24 +9,32 @@ import {
   Card,
   Checkbox,
   ColorSwatch,
+  ColorSwatchPicker,
+  ComboBox,
+  DatePicker,
   DescriptionList,
   Disclosure,
   DisclosureGroup,
   EmptyState,
+  FieldRow,
+  FieldRows,
   Grid,
   GridList,
   GridListItem,
   GridListSection,
   Link,
+  ListBoxItem,
   Meter,
   NavigationMenu,
   NavigationMenuItem,
+  NumberField,
   Page,
   Preview,
   Reader,
   ReaderBlock,
   ReaderPart,
   Section,
+  Select,
   Sidebar,
   Stack,
   Stat,
@@ -33,6 +42,12 @@ import {
   Tag,
   TagGroup,
   Text,
+  TextArea,
+  TextField,
+  TimeField,
+  TitleField,
+  ToggleButton,
+  ToggleGroup,
   UIProvider,
 } from "@longplay/cartridge";
 
@@ -392,3 +407,52 @@ export const ReaderSizes: Story = {
     </Stack>
   ),
 };
+
+function EventRows() {
+  return (
+    <FieldRows>
+      <TitleField aria-label="What" size="sm" defaultValue="Piano lesson" />
+      <FieldRow label="This event repeats. Change">
+        <ToggleGroup defaultValue="one">
+          <ToggleButton id="one">Only Tue, Jan 5</ToggleButton>
+          <ToggleButton id="all">Every time</ToggleButton>
+        </ToggleGroup>
+      </FieldRow>
+      <DatePicker label="Day" defaultValue={parseDate("2027-01-05")} />
+      <Switch>All day</Switch>
+      <TimeField label="Starts" defaultValue={parseTime("16:00")} />
+      <TextField label="Place" description="Opens in Maps" />
+      <TextField
+        label="Invite"
+        defaultValue="sam"
+        isInvalid
+        errorMessage="Not an email"
+      />
+      <NumberField label="Seats" defaultValue={2} showSteppers />
+      <Select label="Repeats" defaultValue="week">
+        <ListBoxItem id="week">Every week</ListBoxItem>
+        <ListBoxItem id="month">Every month</ListBoxItem>
+      </Select>
+      <ComboBox label="Teacher" defaultValue="robin">
+        <ListBoxItem id="robin">Robin</ListBoxItem>
+      </ComboBox>
+      <TagGroup label="Guests" onRemove={() => undefined}>
+        <Tag id="sam">Sam, going</Tag>
+        <Tag id="alex">Alex, no answer yet</Tag>
+      </TagGroup>
+      <Checkbox defaultSelected>Email guests</Checkbox>
+      <ColorSwatchPicker
+        label="Color"
+        colors={["#059669", "#D97706"]}
+      />
+      <Disclosure title="More" defaultExpanded>
+        <FieldRows>
+          <TextArea label="Notes" rows={2} defaultValue="Bring the red book" />
+          <TextField label="Room" isDisabled defaultValue="2B" />
+        </FieldRows>
+      </Disclosure>
+    </FieldRows>
+  );
+}
+
+export const Rows: Story = { render: () => <EventRows /> };

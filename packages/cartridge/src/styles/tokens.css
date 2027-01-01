@@ -232,6 +232,13 @@
   --ct-event-bar-w: 2px;
   --ct-event-ledge: 3px;
 
+  /* A form drawn as rows */
+  --ct-field-row-line: var(--ct-outline);
+  --ct-field-row-w: 2px;
+  --ct-field-row-title-w: 4px;
+  --ct-field-row-label: var(--ct-fg);
+  --ct-field-row-weight: var(--ct-weight-strong);
+
   /* How charts are drawn */
   --ct-chart-line-w: 4px;
   --ct-chart-line-ledge: drop-shadow(
