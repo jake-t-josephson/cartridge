@@ -1,5 +1,6 @@
-import { FieldError, Label, Text } from "react-aria-components";
-import type { ReactNode } from "react";
+import { FieldError, FieldErrorContext, Label, Text } from "react-aria-components";
+import { useContext, type ReactNode } from "react";
+import { useHeld } from "../../utils/use-held";
 
 /** What every form field accepts. Internal: fields extend it. */
 export interface FieldProps {
@@ -16,6 +17,8 @@ export function FieldLabel({ children }: { children: ReactNode }) {
 }
 
 export function FieldHelp({ description, errorMessage }: Omit<FieldProps, "label">) {
+  const validation = useHeld(useContext(FieldErrorContext));
+  const message = useHeld(errorMessage);
   return (
     <>
       {description && (
@@ -23,7 +26,9 @@ export function FieldHelp({ description, errorMessage }: Omit<FieldProps, "label
           {description}
         </Text>
       )}
-      <FieldError className="ct-field__error">{errorMessage}</FieldError>
+      <FieldErrorContext value={validation}>
+        <FieldError className="ct-field__error">{message}</FieldError>
+      </FieldErrorContext>
     </>
   );
 }

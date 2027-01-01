@@ -6730,7 +6730,7 @@
     "name": "Table",
     "group": "table",
     "from": "@longplay/cartridge",
-    "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.\nFor hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally\nwide unless a `Column` has a `width`. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.",
+    "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.\nFor hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally\nwide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less\nwith `isSecondary`, so the rest fit on a phone. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.",
     "example": "<Table aria-label=\"Transactions\" selectionMode=\"multiple\">\n  <TableHeader>\n    <Column isRowHeader>Merchant</Column>\n    <Column isNumeric>Amount</Column>\n  </TableHeader>\n  <TableBody items={[{ id: \"1\", merchant: \"Coffee Bar\", amount: \"$4.50\" }]}>\n    {(row) => <Row><Cell>{row.merchant}</Cell><Cell isNumeric>{row.amount}</Cell></Row>}\n  </TableBody>\n</Table>",
     "moreExamples": [
       "<Table aria-label=\"Budgets\" size=\"sm\" treeColumn=\"name\" defaultExpandedKeys={[\"food\"]}>\n  <TableHeader>\n    <Column id=\"name\" isRowHeader>Category</Column>\n    <Column isNumeric>Spent</Column>\n  </TableHeader>\n  <TableBody>\n    <Row id=\"food\" textValue=\"Food\">\n      <Cell>Food</Cell><Cell isNumeric>$480</Cell>\n      <Row id=\"coffee\" textValue=\"Coffee\"><Cell>Coffee</Cell><Cell isNumeric>$35</Cell></Row>\n    </Row>\n  </TableBody>\n</Table>",
@@ -6910,13 +6910,21 @@
     "from": "@longplay/cartridge",
     "description": "One column heading. Mark the column that names the row with `isRowHeader`.\n`allowsSorting` shows an arrow; you sort the rows, using `onSortChange` on the `Table`.",
     "example": "<Table aria-label=\"Accounts\" onSortChange={(sort) => console.log(sort.column, sort.direction)}>\n  <TableHeader><Column id=\"name\" isRowHeader allowsSorting>Account</Column></TableHeader>\n  <TableBody><Row><Cell>Checking</Cell></Row></TableBody>\n</Table>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<Table aria-label=\"Orders\">\n  <TableHeader>\n    <Column isRowHeader>Customer</Column>\n    <Column isSecondary>Date</Column>\n    <Column>Status</Column>\n    <Column isNumeric>Total</Column>\n  </TableHeader>\n  <TableBody>\n    <Row><Cell>Sam Reed</Cell><Cell>Jan 8</Cell><Cell>Paid</Cell><Cell isNumeric>$42.00</Cell></Row>\n  </TableBody>\n</Table>"
+    ],
     "props": [
       {
         "name": "isNumeric",
         "type": "boolean",
         "isRequired": false,
         "description": "Right-aligned with even digits. Set it on the cells too."
+      },
+      {
+        "name": "isSecondary",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Matters less than the others. On a phone its values stand small under the row's name, without the heading, so they have to make sense alone. The cells follow by themselves. Not with `isVirtualized`."
       },
       {
         "name": "allowsSorting",
@@ -8607,7 +8615,7 @@
     "name": "SplitView",
     "group": "split-view",
     "from": "@longplay/cartridge",
-    "description": "Two parts with a line between them that people drag, such as a page and its notes. The arrow\nkeys move the line too. On a phone the parts stand under each other, without a line. For parts\nof a fixed size use `Grid`; for one item opened beside its list use `SidePanel`.",
+    "description": "Two parts with a line between them that people drag, such as a page and its notes. The arrow\nkeys move the line too. Right inside a `Page` it is as tall as the screen and each part scrolls\nby itself, for a list beside what you read from it. On a phone the parts stand under each other,\nwithout a line. For parts of a fixed size use `Grid`; for one item opened beside its list use\n`SidePanel`.",
     "example": "<SplitView aria-label=\"Width of the page\" defaultValue={60} onChangeEnd={(value) => console.log(value)}>\n  <Text>The page</Text>\n  <Text>Its notes</Text>\n</SplitView>",
     "moreExamples": [],
     "props": [

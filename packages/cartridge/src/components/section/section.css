@@ -143,7 +143,7 @@
     margin-inline: calc(-1 * var(--ct-space-6));
     inset-block-start: 0;
     border-block-end: var(--ct-box-w) solid var(--ct-rule);
-    background: var(--ct-surface);
+    background: var(--ct-page, var(--ct-bg));
     padding: var(--ct-space-3) var(--ct-space-6);
   }
 
@@ -157,6 +157,25 @@
     .ct-page__toolbar {
       margin-inline: calc(-1 * var(--ct-space-4));
       padding-inline: var(--ct-space-4);
+    }
+
+    .ct-page__toolbar > .ct-field--search {
+      flex: 1 1 200px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .ct-page:has(> .ct-split-view[data-orientation="horizontal"]) {
+      block-size: 100vh;
+      block-size: 100dvh;
+    }
+
+    .ct-app-shell .ct-page:has(> .ct-split-view) {
+      block-size: 100%;
+    }
+
+    .ct-page > .ct-split-view {
+      flex: 1;
     }
   }
 

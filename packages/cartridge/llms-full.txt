@@ -111,13 +111,14 @@ Start from the one closest to what you need; `guides/shells.md` helps to pick. T
 - `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
 - `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
 - `gallery`: Things to look through as small live pictures, with one opened to try and its code to copy.
+- `inbox`: Mail as tall as the screen: the list and the open message scroll by themselves. A phone shows one at a time.
 - `long-list`: A long list by day: search it, load more while scrolling, pick several and undo.
 - `picture-page`: One thing with a big picture, such as a podcast, an album or a place, and the list that belongs to it.
 - `review`: A change waiting for a yes: what's different in a page, and in the files that go with it.
 - `settings`: A form that is saved with a button, beside a setting that applies at once.
 - `side-panel`: Tasks to filter and add, with the picked one open beside the list.
 - `sign-in`: One small card in the middle, for signing in, an invite or a first step.
-- `table`: A table to sort and page through, with a menu on each row and a question before removing.
+- `table`: A table to sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name.
 
 Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 
@@ -2326,7 +2327,8 @@ Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: Pres
 Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.
 `selectionMode="multiple"` adds the checkboxes for you. For a simple list use `GridList`.
 For hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally
-wide unless a `Column` has a `width`. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
+wide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less
+with `isSecondary`, so the rest fit on a phone. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
 
 - `isStriped?`: `boolean` — Tint every other row
 - `isBorderless?`: `boolean` — Drop the lines between rows
@@ -2389,6 +2391,7 @@ One column heading. Mark the column that names the row with `isRowHeader`.
 `allowsSorting` shows an arrow; you sort the rows, using `onSortChange` on the `Table`.
 
 - `isNumeric?`: `boolean` — Right-aligned with even digits. Set it on the cells too.
+- `isSecondary?`: `boolean` — Matters less than the others. On a phone its values stand small under the row's name, without the heading, so they have to make sense alone. The cells follow by themselves. Not with `isVirtualized`.
 
 Also: `allowsSorting`, `isRowHeader`, `textValue: string`, `width: ColumnSize`, `defaultWidth: ColumnSize`, `minWidth: ColumnStaticSize`, `maxWidth: ColumnStaticSize`, `focusMode: "cell" | "child"`
 
@@ -2396,6 +2399,18 @@ Also: `allowsSorting`, `isRowHeader`, `textValue: string`, `width: ColumnSize`, 
 <Table aria-label="Accounts" onSortChange={(sort) => console.log(sort.column, sort.direction)}>
   <TableHeader><Column id="name" isRowHeader allowsSorting>Account</Column></TableHeader>
   <TableBody><Row><Cell>Checking</Cell></Row></TableBody>
+</Table>
+
+<Table aria-label="Orders">
+  <TableHeader>
+    <Column isRowHeader>Customer</Column>
+    <Column isSecondary>Date</Column>
+    <Column>Status</Column>
+    <Column isNumeric>Total</Column>
+  </TableHeader>
+  <TableBody>
+    <Row><Cell>Sam Reed</Cell><Cell>Jan 8</Cell><Cell>Paid</Cell><Cell isNumeric>$42.00</Cell></Row>
+  </TableBody>
 </Table>
 ```
 
@@ -2816,8 +2831,10 @@ ask for a yes use `ChatStep` with `onApprove`; for a form that shows everything 
 ### SplitView
 
 Two parts with a line between them that people drag, such as a page and its notes. The arrow
-keys move the line too. On a phone the parts stand under each other, without a line. For parts
-of a fixed size use `Grid`; for one item opened beside its list use `SidePanel`.
+keys move the line too. Right inside a `Page` it is as tall as the screen and each part scrolls
+by itself, for a list beside what you read from it. On a phone the parts stand under each other,
+without a line. For parts of a fixed size use `Grid`; for one item opened beside its list use
+`SidePanel`.
 
 - `aria-label`: `string` — What the line between the parts changes, such as "Width of the list". For screen readers.
 - `children`: `readonly [ReactNode, ReactNode]` — Two parts, the first one at the start

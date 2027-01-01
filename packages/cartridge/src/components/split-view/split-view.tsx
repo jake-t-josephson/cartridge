@@ -40,8 +40,10 @@ const STEP = 2;
 
 /**
  * Two parts with a line between them that people drag, such as a page and its notes. The arrow
- * keys move the line too. On a phone the parts stand under each other, without a line. For parts
- * of a fixed size use `Grid`; for one item opened beside its list use `SidePanel`.
+ * keys move the line too. Right inside a `Page` it is as tall as the screen and each part scrolls
+ * by itself, for a list beside what you read from it. On a phone the parts stand under each other,
+ * without a line. For parts of a fixed size use `Grid`; for one item opened beside its list use
+ * `SidePanel`.
  *
  * @example
  * <SplitView aria-label="Width of the page" defaultValue={60} onChangeEnd={(value) => console.log(value)}>

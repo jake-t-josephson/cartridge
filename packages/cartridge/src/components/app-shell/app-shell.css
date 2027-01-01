@@ -18,6 +18,8 @@
   }
 
   .ct-app-shell__panel {
+    --ct-page: var(--ct-surface);
+
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -257,6 +259,8 @@
     }
 
     .ct-app-shell:has(.ct-title-bar) {
+      --ct-page: var(--ct-surface);
+
       background: var(--ct-surface);
     }
 

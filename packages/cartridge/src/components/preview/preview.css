@@ -105,6 +105,10 @@
     block-size: min(44rem, 80dvh);
   }
 
+  .ct-preview-frame .ct-page:has(> .ct-split-view) {
+    block-size: min(44rem, 80dvh);
+  }
+
   .ct-preview-frame[data-size="sm"] > .ct-preview-frame__stage {
     position: relative;
     border-radius: var(--ct-radius-md);

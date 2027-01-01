@@ -111,13 +111,14 @@ Start from the one closest to what you need; `guides/shells.md` helps to pick. T
 - `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
 - `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
 - `gallery`: Things to look through as small live pictures, with one opened to try and its code to copy.
+- `inbox`: Mail as tall as the screen: the list and the open message scroll by themselves. A phone shows one at a time.
 - `long-list`: A long list by day: search it, load more while scrolling, pick several and undo.
 - `picture-page`: One thing with a big picture, such as a podcast, an album or a place, and the list that belongs to it.
 - `review`: A change waiting for a yes: what's different in a page, and in the files that go with it.
 - `settings`: A form that is saved with a button, beside a setting that applies at once.
 - `side-panel`: Tasks to filter and add, with the picked one open beside the list.
 - `sign-in`: One small card in the middle, for signing in, an invite or a first step.
-- `table`: A table to sort and page through, with a menu on each row and a question before removing.
+- `table`: A table to sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name.
 
 Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 
