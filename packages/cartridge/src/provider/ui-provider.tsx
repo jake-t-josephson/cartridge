@@ -107,6 +107,10 @@ export interface CartridgeStrings {
   upLabel: string;
   downLabel: string;
   mainNavigationLabel: string;
+  nextLabel: string;
+  otherAnswerLabel: string;
+  removeLabel: string;
+  retryLabel: string;
 }
 
 const defaultStrings: CartridgeStrings = {
@@ -170,6 +174,10 @@ const defaultStrings: CartridgeStrings = {
   upLabel: "Up",
   downLabel: "Down",
   mainNavigationLabel: "Main navigation",
+  nextLabel: "Next",
+  otherAnswerLabel: "Something else",
+  removeLabel: "Remove",
+  retryLabel: "Try again",
 };
 
 const LocaleContext = createContext("en-US");

@@ -296,3 +296,16 @@ export type { TooltipProps, TooltipTriggerProps } from "./components/tooltip";
 
 export { Tree, TreeItem, TreeItemCheckbox } from "./components/tree";
 export type { TreeProps, TreeItemProps, TreeItemCheckboxProps } from "./components/tree";
+
+export { Attachment, type AttachmentProps } from "./components/attachment";
+export {
+  OneTimeCodeField,
+  type OneTimeCodeFieldProps,
+} from "./components/one-time-code-field";
+export {
+  Questionnaire,
+  type QuestionnaireAnswer,
+  type QuestionnaireProps,
+  type QuestionnaireQuestion,
+} from "./components/questionnaire";
+export { SplitView, type SplitViewProps } from "./components/split-view";

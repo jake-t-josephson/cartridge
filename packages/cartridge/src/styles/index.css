@@ -81,3 +81,7 @@
 @import "../components/preview/preview.css";
 @import "../components/side-panel/side-panel.css";
 @import "../components/skeleton/skeleton.css";
+@import "../components/attachment/attachment.css";
+@import "../components/one-time-code-field/one-time-code-field.css";
+@import "../components/questionnaire/questionnaire.css";
+@import "../components/split-view/split-view.css";

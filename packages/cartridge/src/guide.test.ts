@@ -168,6 +168,7 @@ describe("one way to do each thing", () => {
           has("errorMessage") &&
           !["label", "description", "size", "isInvalid", "isRequired"].every(has),
         {
+          Attachment: "a file that couldn't be sent, not something to fill in",
           Calendar: "always open, and named by what is around it",
           CheckboxGroup: "its boxes have one size",
           RadioGroup: "its options have one size",
