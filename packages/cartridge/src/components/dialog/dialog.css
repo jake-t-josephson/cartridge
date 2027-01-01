@@ -38,6 +38,7 @@
     max-inline-size: min(640px, 100%);
     max-block-size: 100%;
     overflow: auto;
+    scroll-padding-block-start: 88px;
   }
 
   .ct-dialog-panel[data-entering] {
@@ -133,10 +134,14 @@
 
   .ct-dialog__header {
     display: flex;
+    position: sticky;
     justify-content: space-between;
     align-items: flex-start;
     gap: var(--ct-space-3);
+    z-index: 1;
+    inset-block-start: 0;
     border-block-end: var(--ct-outline-w) solid var(--ct-rule);
+    background-color: var(--ct-surface);
     padding: var(--ct-space-5);
     padding-block-end: var(--ct-space-4);
   }
@@ -156,6 +161,7 @@
   }
 
   .ct-dialog__header[data-title-hidden] {
+    position: static;
     border: none;
     padding-block: var(--ct-space-3) 0;
   }
@@ -332,11 +338,7 @@
 
     .ct-dialog-panel:not([data-placement="center"], [data-placement="top"])
       .ct-dialog__header {
-      position: sticky;
-      z-index: 1;
       cursor: grab;
-      inset-block-start: 0;
-      background-color: var(--ct-surface);
       padding: var(--ct-space-5) var(--ct-space-4) var(--ct-space-3);
       touch-action: none;
     }

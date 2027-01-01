@@ -47,6 +47,7 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Alert dialog in a trigger** leaves `isOpen` to the trigger. Passing both makes React Aria warn.
 - **Toast:** both live regions stay mounted. One that arrives with its message is often not read out. The region has React Aria's top-layer mark, so a dialog neither hides it nor closes when you press Undo. The keyboard can't Tab out of a dialog, so F6 goes to the toasts and back.
 - **`onOpenChange` in a trigger** (`utils/use-open-change.ts`): React Aria only tells the trigger, so overlays watch it and run their own too.
+- **A dialog's header stays** while its content scrolls, so its name, Back and close are always there. `scroll-padding` keeps a focused field from ending up under it. A `picture` scrolls along, because it takes too much room.
 - **A dialog's `picture`** sits inside its header, so on a phone it can be dragged down to close like the rest of the header. The close button gets its own background there, because a picture can have any colour.
 - **A plain `NumberField`** (`variant="ghost"`) shows a dash when empty, or nobody could see that there is something to press. In a numeric table cell its digits line up with the heading; the space for its focus ring hangs outside. Text in a field is 16px or more on touch screens, or an iPhone zooms in, so its size goes through `--ct-field-text`.
 - **While a form or question saves** its dialog can't be closed in any way, or nobody would see that it failed.
