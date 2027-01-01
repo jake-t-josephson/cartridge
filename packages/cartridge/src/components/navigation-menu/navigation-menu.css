@@ -47,6 +47,7 @@
     align-items: center;
     gap: var(--ct-space-1);
     cursor: pointer;
+    box-sizing: border-box;
     border-radius: var(--ct-radius-sm);
     padding: var(--ct-space-1) var(--ct-space-3);
     height: var(--ct-control-h);

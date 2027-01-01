@@ -110,10 +110,9 @@ describe("cartridge check", () => {
     git("init", "-q");
     git("add", ".");
     git("commit", "-qm", "first");
-    expect(run(["check", "--changed"])).toMatchObject({
-      status: 0,
-      stdout: "0 files, no problems\n",
-    });
+    const nothing = run(["check", "--changed"]);
+    expect(nothing.status).toBe(0);
+    expect(nothing.stdout).toContain("nothing was checked");
     write("touched.tsx", BAD);
     write("src/a new one.tsx", BAD);
     write("node_modules/x/b.tsx", BAD);

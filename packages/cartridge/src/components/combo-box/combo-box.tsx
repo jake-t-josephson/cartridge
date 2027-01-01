@@ -125,6 +125,7 @@ export function ComboBox<T extends object, M extends PickMode = "single">({
   const { noMatches } = useStrings();
   return (
     <RACComboBox
+      allowsEmptyCollection={!props.allowsCustomValue}
       {...(props as RACComboBoxProps<T, M>)}
       className={composeRenderProps(className, (cls) =>
         cx("ct-field", "ct-field--combo", cls),

@@ -180,6 +180,16 @@ export function readComponents() {
   );
 }
 
+const exportedNames = () => [
+  ...new Set(
+    Object.values(ENTRIES).flatMap((file) =>
+      checker
+        .getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(file)))
+        .map(({ name }) => name),
+    ),
+  ),
+];
+
 export function readShapes() {
   return Object.entries(ENTRIES).flatMap(([from, file]) =>
     checker
@@ -425,8 +435,23 @@ Changing colours, letters or shape for a whole app is in \`guides/theming.md\`.
 | Per month, with a budget line / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |
 `;
 
-export const isListed = (p) =>
-  p.isOwn
+const ITEMS = [
+  "BoardCard",
+  "BoardColumn",
+  "Column",
+  "GridListItem",
+  "ListBoxItem",
+  "MenuItem",
+  "Row",
+  "Tab",
+  "TabPanel",
+  "Tag",
+  "ToggleButton",
+  "TreeItem",
+];
+
+export const isListed = (p, name) =>
+  (p.name === "id" && ITEMS.includes(name)) || p.isOwn
     ? !["children", "className", "style", "ref"].includes(p.name) ||
       (p.description && p.name === "children")
     : !p.isHtml && !NOISE.test(p.name);
@@ -452,7 +477,7 @@ export function buildGuide(components) {
     const parts = list
       .filter((c) => c.isComponent || c.example)
       .map((c) => {
-        const listed = c.props.filter(isListed);
+        const listed = c.props.filter((p) => isListed(p, c.name));
         const own = listed
           .filter((p) => p.isOwn || p.isRequired)
           .map(
@@ -486,7 +511,7 @@ export function buildGuide(components) {
   };
   const json = components.map(({ isComponent, props, ...c }) => ({
     ...c,
-    props: props.filter(isListed).map(({ isOwn, isHtml, ...p }) => p),
+    props: props.filter((p) => isListed(p, c.name)).map(({ isOwn, isHtml, ...p }) => p),
   }));
   const html = [
     ...new Set(
@@ -495,6 +520,7 @@ export function buildGuide(components) {
   ].sort();
   const accepted = {
     html,
+    exports: exportedNames(),
     takesHtml: components
       .filter((c) => c.props.some((p) => p.isHtml && p.name === "tabIndex"))
       .map((c) => c.name),

@@ -80,7 +80,7 @@ export interface TableProps
  * `selectionMode="multiple"` adds the checkboxes for you. For a simple list use `GridList`.
  * For hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally
  * wide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less
- * with `isSecondary`, so the rest fit on a phone. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
+ * with `isSecondary`, so the rest fit on a phone. Their headings are gone there, so offer another way to sort by them. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
  *
  * @example
  * <Table aria-label="Transactions" selectionMode="multiple">

@@ -490,3 +490,49 @@ describe("guides and page examples", () => {
     ).toContain("A whole page like it: long-list");
   });
 });
+
+const rulesIn = (jsx: string, names: string) =>
+  problemsIn(`import { ${names} } from "@longplay/cartridge";\nconst a = ${jsx};`).map(
+    ({ rule }) => rule,
+  );
+
+describe("the checker", () => {
+  it("wants an id where React Aria would make one up", () => {
+    const names =
+      "Select, ListBoxItem, Table, TableBody, Row, Column, ToggleGroup, ToggleButton";
+    expect(
+      rulesIn(`<Select label="L"><ListBoxItem>Spanish</ListBoxItem></Select>`, names),
+    ).toEqual(["needs-id"]);
+    expect(
+      rulesIn(
+        `<Table aria-label="T" selectionMode="multiple"><TableBody>{rows.map((r) => <Row key={r.id}>x</Row>)}</TableBody></Table>`,
+        names,
+      ),
+    ).toEqual(["needs-id"]);
+    expect(
+      rulesIn(
+        `<Select label="L" items={rows}>{(r) => <ListBoxItem>{r.name}</ListBoxItem>}</Select>`,
+        names,
+      ),
+    ).toEqual([]);
+    expect(
+      rulesIn(
+        `<ToggleGroup aria-label="T"><ToggleButton id="a">A</ToggleButton></ToggleGroup>`,
+        names,
+      ),
+    ).toEqual([]);
+  });
+
+  it("knows every export, also the ones that aren't tags", () => {
+    const [problem] = problemsIn(
+      `import { toast, type ButtonProps, useScopeAttrs } from "@longplay/cartridge";\ntoast("Saved");`,
+    );
+    expect(problem!.message).toContain("toastQueue");
+    expect(rulesIn("1", "toastQueue, cx, type Anything")).toEqual([]);
+  });
+
+  it("doesn't call a few shared letters a near miss", () => {
+    expect(library.closest("to", ["autoFocus"])).toBeUndefined();
+    expect(library.closest("expand", ["isExpanded"])).toBe("isExpanded");
+  });
+});

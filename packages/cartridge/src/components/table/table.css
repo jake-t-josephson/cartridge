@@ -324,6 +324,11 @@
         max-inline-size: none;
       }
 
+      & tr > :not(.ct-table__col, .ct-table__cell) {
+        display: block;
+        grid-column: 1 / -1;
+      }
+
       & .ct-table__col--secondary {
         position: absolute;
         clip-path: inset(50%);

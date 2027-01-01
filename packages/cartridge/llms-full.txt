@@ -118,7 +118,7 @@ Start from the one closest to what you need; `guides/shells.md` helps to pick. T
 - `settings`: A form that is saved with a button, beside a setting that applies at once.
 - `side-panel`: Tasks to filter and add, with the picked one open beside the list.
 - `sign-in`: One small card in the middle, for signing in, an invite or a first step.
-- `table`: A table to sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name.
+- `table`: A table to search, filter, sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name.
 
 Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 
@@ -440,7 +440,7 @@ takes effect at once, use `Switch`.
 - `aria-label?`: `string` — What it does, for screen readers. Required with `isIconOnly`.
 - `showTooltip?`: `boolean` — With `isIconOnly`, shows the `aria-label` to people who point at it. Turn it on unless everyone knows the icon.
 
-Also: `autoFocus`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `isSelected`, `defaultSelected`
+Also: `autoFocus`, `id: Key`, `onChange: (isSelected: boolean) => void`, `onPress: (e: PressEvent) => void`, `isDisabled`, `isSelected`, `defaultSelected`
 
 ```tsx
 <ToggleButton onChange={(isSelected) => console.log(isSelected)}>Show hidden</ToggleButton>
@@ -963,7 +963,7 @@ Also: `role: "dialog" | "alertdialog"`, `isOpen`, `defaultOpen`, `onOpenChange: 
 
 Fill something in and save it: a `Dialog` around a form, with its Cancel and main button.
 Give each field a `name`, or keep their values yourself. To ask about one action, use
-`AlertDialog`.
+`AlertDialog`. Once something is typed, a press outside no longer closes it; Cancel, the X and Escape do.
 
 - `children`: `ReactNode` — The fields. They are spaced for you.
 - `submitLabel`: `string` — Name the action, such as "Add account"
@@ -1193,7 +1193,7 @@ inside still work. Pass `textValue` when the content is not plain text.
 - `image?`: `string | null` — Address of the picture on top of a card, for `layout="cards"`. `null` keeps its place when there is no picture. It is hidden from screen readers, so write the name as well.
 - `isCurrent?`: `boolean` — Marks the one that is open beside the list, for example in a `SidePanel`
 
-Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `focusMode: "row" | "child"`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+Also: `id: Key`, `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `focusMode: "row" | "child"`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
 ```tsx
 <GridList aria-label="Rules">
@@ -1361,7 +1361,7 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
 One option in a `ListBox`, `Select` or `ComboBox`. `id` is the value you get back.
 Set `textValue` when the children are not plain text.
 
-Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+Also: `id: Key`, `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
 ```tsx
 <Select label="Month">
@@ -1474,7 +1474,7 @@ when it opens a submenu.
 - `showArrow?`: `boolean`, default `false` — Shows an arrow, for an item that changes a `MenuDrawer` to its next step. A submenu has one already.
 - `shortcut?`: `string` — Keys to show beside it. Display only: you still handle the keys.
 
-Also: `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `shouldCloseOnSelect`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+Also: `id: Key`, `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `shouldCloseOnSelect`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
 ```tsx
 <MenuTrigger>
@@ -2328,7 +2328,7 @@ Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` 
 `selectionMode="multiple"` adds the checkboxes for you. For a simple list use `GridList`.
 For hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally
 wide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less
-with `isSecondary`, so the rest fit on a phone. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
+with `isSecondary`, so the rest fit on a phone. Their headings are gone there, so offer another way to sort by them. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
 
 - `isStriped?`: `boolean` — Tint every other row
 - `isBorderless?`: `boolean` — Drop the lines between rows
@@ -2393,7 +2393,7 @@ One column heading. Mark the column that names the row with `isRowHeader`.
 - `isNumeric?`: `boolean` — Right-aligned with even digits. Set it on the cells too.
 - `isSecondary?`: `boolean` — Matters less than the others. On a phone its values stand small under the row's name, without the heading, so they have to make sense alone. The cells follow by themselves. Not with `isVirtualized`.
 
-Also: `allowsSorting`, `isRowHeader`, `textValue: string`, `width: ColumnSize`, `defaultWidth: ColumnSize`, `minWidth: ColumnStaticSize`, `maxWidth: ColumnStaticSize`, `focusMode: "cell" | "child"`
+Also: `id: Key`, `allowsSorting`, `isRowHeader`, `textValue: string`, `width: ColumnSize`, `defaultWidth: ColumnSize`, `minWidth: ColumnStaticSize`, `maxWidth: ColumnStaticSize`, `focusMode: "cell" | "child"`
 
 ```tsx
 <Table aria-label="Accounts" onSortChange={(sort) => console.log(sort.column, sort.direction)}>
@@ -2436,7 +2436,7 @@ One row, with one `Cell` per `Column`. `id` is what selection gives you back.
 
 - `isCurrent?`: `boolean` — Marks the one that is open beside the list, for example in a `SidePanel`
 
-Also: `columns: Iterable<T>`, `value: object`, `dependencies: readonly any[]`, `textValue: string`, `isDisabled`, `disabledBehavior: "all" | "selection"`, `onAction: () => void`, `hasChildItems`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+Also: `columns: Iterable<T>`, `value: object`, `dependencies: readonly any[]`, `textValue: string`, `isDisabled`, `disabledBehavior: "all" | "selection"`, `onAction: () => void`, `id: Key`, `hasChildItems`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
 ```tsx
 <Table aria-label="Accounts" onRowAction={(id) => console.log(id)}>
@@ -2497,7 +2497,7 @@ Also: `items: Iterable<T>`, `dependencies: readonly any[]`
 
 One tab. Its `id` matches a `TabPanel`.
 
-Also: `isDisabled`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+Also: `id: Key`, `isDisabled`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
 ```tsx
 <Tabs defaultSelectedKey="open">
@@ -2512,7 +2512,7 @@ Also: `isDisabled`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAn
 
 What a `Tab` shows. Its `id` matches the tab.
 
-Also: `shouldForceMount`
+Also: `shouldForceMount`, `id: Key`
 
 ```tsx
 <Tabs defaultSelectedKey="paid">
@@ -2527,7 +2527,7 @@ Also: `shouldForceMount`
 
 One label in a `TagGroup`; it does not work outside one. For a status, use `Badge`.
 
-Also: `textValue: string`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+Also: `id: Key`, `textValue: string`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
 ```tsx
 <TagGroup label="Tags" onRemove={(ids) => console.log(ids)}>
@@ -2727,7 +2727,7 @@ One item in a `Tree`. Nest `TreeItem`s inside it, or a `Collection` of them from
 - `isCurrent?`: `boolean`, default `false` — Marks the item for the page you're on
 - `textValue`: `string` — A string representation of the tree item's contents, used for features like typeahead.
 
-Also: `value: object`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`, `hasChildItems`, `focusMode: "row" | "child"`
+Also: `id: Key`, `value: object`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`, `hasChildItems`, `focusMode: "row" | "child"`
 
 ```tsx
 <Tree aria-label="Categories">

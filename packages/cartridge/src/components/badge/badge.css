@@ -46,6 +46,12 @@
     content: "";
   }
 
+  .ct-badge__text {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .ct-badge[data-empty] {
     background-color: transparent;
     color: var(--ct-fg-muted);

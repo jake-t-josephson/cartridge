@@ -679,6 +679,12 @@
         "description": "Whether the element should receive focus on render."
       },
       {
+        "name": "id",
+        "type": "Key",
+        "isRequired": false,
+        "description": "When used in a ToggleButtonGroup, an identifier for the item in `selectedKeys`. When used\nstandalone, a DOM id."
+      },
+      {
         "name": "onChange",
         "type": "(isSelected: boolean) => void",
         "isRequired": false,
@@ -2732,7 +2738,7 @@
     "name": "FormDialog",
     "group": "dialog",
     "from": "@longplay/cartridge",
-    "description": "Fill something in and save it: a `Dialog` around a form, with its Cancel and main button.\nGive each field a `name`, or keep their values yourself. To ask about one action, use\n`AlertDialog`.",
+    "description": "Fill something in and save it: a `Dialog` around a form, with its Cancel and main button.\nGive each field a `name`, or keep their values yourself. To ask about one action, use\n`AlertDialog`. Once something is typed, a press outside no longer closes it; Cancel, the X and Escape do.",
     "example": "<FormDialog\n  title=\"Add account\"\n  submitLabel=\"Add\"\n  isOpen={false}\n  onOpenChange={(isOpen) => console.log(isOpen)}\n  onSubmit={async (form) => { console.log(form.get(\"name\")); }}\n>\n  <TextField label=\"Name\" name=\"name\" isRequired />\n  <NumberField label=\"Balance\" name=\"balance\" />\n</FormDialog>",
     "moreExamples": [],
     "props": [
@@ -3309,6 +3315,12 @@
         "description": "Marks the one that is open beside the list, for example in a `SidePanel`"
       },
       {
+        "name": "id",
+        "type": "Key",
+        "isRequired": false,
+        "description": "The unique id of the item."
+      },
+      {
         "name": "value",
         "type": "object",
         "isRequired": false,
@@ -3746,6 +3758,12 @@
     "moreExamples": [],
     "props": [
       {
+        "name": "id",
+        "type": "Key",
+        "isRequired": false,
+        "description": "The unique id of the item."
+      },
+      {
         "name": "value",
         "type": "object",
         "isRequired": false,
@@ -4149,6 +4167,12 @@
         "type": "string",
         "isRequired": false,
         "description": "Keys to show beside it. Display only: you still handle the keys."
+      },
+      {
+        "name": "id",
+        "type": "Key",
+        "isRequired": false,
+        "description": "The unique id of the item."
       },
       {
         "name": "value",
@@ -6730,7 +6754,7 @@
     "name": "Table",
     "group": "table",
     "from": "@longplay/cartridge",
-    "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.\nFor hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally\nwide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less\nwith `isSecondary`, so the rest fit on a phone. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.",
+    "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.\nFor hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally\nwide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less\nwith `isSecondary`, so the rest fit on a phone. Their headings are gone there, so offer another way to sort by them. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.",
     "example": "<Table aria-label=\"Transactions\" selectionMode=\"multiple\">\n  <TableHeader>\n    <Column isRowHeader>Merchant</Column>\n    <Column isNumeric>Amount</Column>\n  </TableHeader>\n  <TableBody items={[{ id: \"1\", merchant: \"Coffee Bar\", amount: \"$4.50\" }]}>\n    {(row) => <Row><Cell>{row.merchant}</Cell><Cell isNumeric>{row.amount}</Cell></Row>}\n  </TableBody>\n</Table>",
     "moreExamples": [
       "<Table aria-label=\"Budgets\" size=\"sm\" treeColumn=\"name\" defaultExpandedKeys={[\"food\"]}>\n  <TableHeader>\n    <Column id=\"name\" isRowHeader>Category</Column>\n    <Column isNumeric>Spent</Column>\n  </TableHeader>\n  <TableBody>\n    <Row id=\"food\" textValue=\"Food\">\n      <Cell>Food</Cell><Cell isNumeric>$480</Cell>\n      <Row id=\"coffee\" textValue=\"Coffee\"><Cell>Coffee</Cell><Cell isNumeric>$35</Cell></Row>\n    </Row>\n  </TableBody>\n</Table>",
@@ -6927,6 +6951,12 @@
         "description": "Matters less than the others. On a phone its values stand small under the row's name, without the heading, so they have to make sense alone. The cells follow by themselves. Not with `isVirtualized`."
       },
       {
+        "name": "id",
+        "type": "Key",
+        "isRequired": false,
+        "description": "The unique id of the column."
+      },
+      {
         "name": "allowsSorting",
         "type": "boolean",
         "isRequired": false,
@@ -7071,6 +7101,12 @@
         "type": "() => void",
         "isRequired": false,
         "description": "Handler that is called when a user performs an action on the row. The exact user event depends\non the collection's `selectionBehavior` prop and the interaction modality."
+      },
+      {
+        "name": "id",
+        "type": "Key",
+        "isRequired": false,
+        "description": "The unique id of the row."
       },
       {
         "name": "hasChildItems",
@@ -7235,6 +7271,12 @@
     "moreExamples": [],
     "props": [
       {
+        "name": "id",
+        "type": "Key",
+        "isRequired": false,
+        "description": "The unique id of the tab."
+      },
+      {
         "name": "isDisabled",
         "type": "boolean",
         "isRequired": false,
@@ -7292,6 +7334,12 @@
         "isRequired": false,
         "description": "Whether to mount the tab panel in the DOM even when it is not currently selected. Inactive tab\npanels are inert and cannot be interacted with. They must be styled appropriately so this is\nclear to the user visually.",
         "default": "false"
+      },
+      {
+        "name": "id",
+        "type": "Key",
+        "isRequired": false,
+        "description": "The unique id of the tab."
       }
     ]
   },
@@ -7303,6 +7351,12 @@
     "example": "<TagGroup label=\"Tags\" onRemove={(ids) => console.log(ids)}>\n  <Tag id=\"trip\">Trip</Tag>\n</TagGroup>",
     "moreExamples": [],
     "props": [
+      {
+        "name": "id",
+        "type": "Key",
+        "isRequired": false,
+        "description": "A unique id for the tag."
+      },
       {
         "name": "textValue",
         "type": "string",
@@ -8263,6 +8317,12 @@
         "isRequired": false,
         "description": "Marks the item for the page you're on",
         "default": "false"
+      },
+      {
+        "name": "id",
+        "type": "Key",
+        "isRequired": false,
+        "description": "The unique id of the tree row."
       },
       {
         "name": "value",

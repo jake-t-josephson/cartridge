@@ -85,6 +85,40 @@ const isChoice = (code, first, second) =>
   /[?:]|&&/.test(code.slice(first.at, second.at).replace(/"[^"]*"|=>|\?\./g, ""));
 
 /** What only shows from how tags sit in each other, and how their state is held. */
+const PICKED_FROM = {
+  ListBoxItem: ["Select", "ComboBox"],
+  ToggleButton: ["ToggleGroup"],
+};
+const ROWS = {
+  Row: ["Table"],
+  GridListItem: ["GridList"],
+  ListBoxItem: ["ListBox"],
+  TreeItem: ["Tree"],
+  Tag: ["TagGroup"],
+};
+const PICKS = [
+  "selectionMode",
+  "onAction",
+  "onRowAction",
+  "onRemove",
+  "onSelectionChange",
+];
+
+/** What goes wrong when an item has no `id`: React Aria makes one up, and that is what gets saved. */
+function missingId(tag) {
+  const { name } = tag;
+  if (has(tag, "id")) return;
+  if (name === "Column" && has(tag, "allowsSorting"))
+    return "Column with allowsSorting needs an id: it is what you sort by.";
+  for (const { tag: outer } of around(tag)) {
+    if (has(outer, "items", "defaultItems") || outer.hasSpread) return;
+    if (PICKED_FROM[name]?.includes(outer.name))
+      return `${name} needs an id: it is the value of the ${outer.name}.`;
+    if (ROWS[name]?.includes(outer.name) && has(tag, "key") && has(outer, ...PICKS))
+      return `${name} needs an id as well as a key: the ${outer.name} gives you the id of what was picked.`;
+  }
+}
+
 export function checkTree(tags, { icons, report, code, isFile }) {
   const childrenOf = (tag, prop) =>
     tags.filter((t) => t.parent === tag && t.parentProp === prop);
@@ -139,6 +173,9 @@ export function checkTree(tags, { icons, report, code, isFile }) {
       }
 
     if (tag.hasSpread) continue;
+
+    const nameless = missingId(tag);
+    if (nameless) report(tag.at, "needs-id", nameless);
 
     for (const [value, start, change] of HELD) {
       if (!has(tag, value) || !accepts(name, start)) continue;

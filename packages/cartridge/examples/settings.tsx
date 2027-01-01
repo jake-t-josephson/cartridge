@@ -6,7 +6,7 @@ import {
   Card,
   Checkbox,
   CheckboxGroup,
-  Grid,
+  FieldRows,
   ListBoxItem,
   NumberField,
   Page,
@@ -62,21 +62,19 @@ export default function Settings() {
                 {problem}
               </Alert>
             )}
-            <Grid>
+            <FieldRows>
               <TextField name="name" label="Name" defaultValue="Sam Reed" isRequired />
               <TextField name="email" label="Email" type="email" isRequired />
-            </Grid>
-            <Select
-              label="Languages"
-              description="The first one is used for emails."
-              selectionMode="multiple"
-              items={LANGUAGES}
-              value={languages}
-              onChange={(keys) => setLanguages(keys.map(String))}
-            >
-              {(language) => <ListBoxItem>{language.name}</ListBoxItem>}
-            </Select>
-            <Grid>
+              <Select
+                label="Languages"
+                description="The first one is used for emails."
+                selectionMode="multiple"
+                items={LANGUAGES}
+                value={languages}
+                onChange={(keys) => setLanguages(keys.map(String))}
+              >
+                {(language) => <ListBoxItem>{language.name}</ListBoxItem>}
+              </Select>
               <TimeField
                 name="time"
                 label="Remind me at"
@@ -90,12 +88,12 @@ export default function Settings() {
                 maxValue={14}
                 showSteppers
               />
-            </Grid>
-            <CheckboxGroup name="days" label="On" defaultValue={["weekdays"]}>
-              <Checkbox value="weekdays">Weekdays</Checkbox>
-              <Checkbox value="weekends">Weekends</Checkbox>
-            </CheckboxGroup>
-            <TextArea name="about" label="About you" />
+              <CheckboxGroup name="days" label="On" defaultValue={["weekdays"]}>
+                <Checkbox value="weekdays">Weekdays</Checkbox>
+                <Checkbox value="weekends">Weekends</Checkbox>
+              </CheckboxGroup>
+              <TextArea name="about" label="About you" />
+            </FieldRows>
             <Stack orientation="horizontal" justify="end">
               <Button type="submit" isPending={isSaving}>
                 Save

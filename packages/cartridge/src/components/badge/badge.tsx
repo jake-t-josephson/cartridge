@@ -1,5 +1,5 @@
 import { Button, type ButtonProps } from "react-aria-components";
-import type { ComponentProps } from "react";
+import { Children, type ComponentProps, type ReactNode } from "react";
 import { cx } from "../../utils/cx";
 import type { Size, Tone } from "../../vocabulary";
 
@@ -27,6 +27,9 @@ interface PressableProps {
 
 export type BadgeProps = Look & (PlainProps | PressableProps);
 
+const isOnlyWords = (children: ReactNode) =>
+  Children.toArray(children).every((child) => typeof child !== "object");
+
 /**
  * A short status, such as "Overdue" or "3 new". With `isPressable` it opens a `Menu` to
  * change the value it shows. For labels people pick or remove, use `Tag`; for a
@@ -51,6 +54,7 @@ export function Badge({
   isEmpty,
   onPress,
   className,
+  children,
   ...props
 }: BadgeProps) {
   const look = {
@@ -60,8 +64,16 @@ export function Badge({
     "data-empty": isEmpty || undefined,
   };
   return isPressable ? (
-    <Button {...(props as ButtonProps)} {...look} onPress={onPress} data-pressable />
+    <Button {...(props as ButtonProps)} {...look} onPress={onPress} data-pressable>
+      {isOnlyWords(children) ? (
+        <span className="ct-badge__text">{children}</span>
+      ) : (
+        children
+      )}
+    </Button>
   ) : (
-    <span {...props} {...look} />
+    <span {...props} {...look}>
+      {children}
+    </span>
   );
 }

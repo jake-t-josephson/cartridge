@@ -41,8 +41,8 @@
   .ct-questionnaire__option {
     display: flex;
     position: relative;
-    flex-direction: column;
-    justify-content: center;
+    align-items: center;
+    gap: var(--ct-space-3);
     transition: background-color var(--ct-dur-fast) var(--ct-ease);
     cursor: pointer;
     border: var(--ct-outline-w) solid var(--ct-box);
@@ -57,6 +57,31 @@
     font-size: var(--ct-text-md);
     line-height: var(--ct-line-height-label);
     overflow-wrap: break-word;
+  }
+
+  .ct-questionnaire__words {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .ct-questionnaire__mark {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    border: var(--ct-outline-w) solid currentColor;
+    border-radius: 50%;
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  .ct-questionnaire__mark[data-multiple] {
+    border-radius: var(--ct-radius-check);
+  }
+
+  .ct-questionnaire__option:not([data-selected]) .ct-questionnaire__mark > svg {
+    visibility: hidden;
   }
 
   .ct-questionnaire__option[data-hovered] {

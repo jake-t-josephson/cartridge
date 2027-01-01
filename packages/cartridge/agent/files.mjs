@@ -80,7 +80,7 @@ export function answerHook(input) {
     return "";
   const code = readFileSync(file, "utf8");
   if (!isStyles(file) && !code.includes("@longplay/cartridge")) return "";
-  const { problems } = checkFiles([file]);
+  const problems = checkFiles([file]).problems.filter((p) => p.level === "error");
   if (!problems.length) return "";
   const canFix = problems.some((p) => p.fix);
   return [

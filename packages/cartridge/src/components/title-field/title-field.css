@@ -23,6 +23,13 @@
     overflow-wrap: anywhere;
   }
 
+  @supports not (field-sizing: content) {
+    .ct-title-field__text {
+      min-block-size: 2.5em;
+      overflow: auto;
+    }
+  }
+
   .ct-title-field__text[data-focused] {
     box-shadow: 0 var(--ct-outline-w) 0 var(--ct-focus);
     border-radius: 0;

@@ -23,8 +23,8 @@ jobs:
 
       - name: Check for changeset
         run: |
-          since() { git diff --name-only --diff-filter="$1" origin/main...HEAD -- "$2"; }
-          if [ -n "$(since ACDMR 'packages/cartridge/src/**')" ] && [ -z "$(since AM '.changeset/*.md')" ]; then
-            echo "packages/cartridge/src changed without a new changeset. Run: pnpm changeset"
+          since() { git diff --name-only --diff-filter="$1" origin/main...HEAD -- "${@:2}"; }
+          if [ -n "$(since ACDMR packages/cartridge/{src,agent,guides,skills,examples})" ] && [ -z "$(since AM '.changeset/*.md')" ]; then
+            echo "What packages/cartridge ships changed without a new changeset. Run: pnpm changeset"
             exit 1
           fi

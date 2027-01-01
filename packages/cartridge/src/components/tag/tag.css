@@ -82,6 +82,12 @@
     font-weight: var(--ct-weight-strong);
   }
 
+  .ct-tag-group[data-wrapped] .ct-tag {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .ct-tag-group:not([data-wrapped]) {
     min-inline-size: 0;
     overflow-x: auto;

@@ -49,6 +49,7 @@ const toneOf = (part: number) =>
 export default function Dashboard() {
   const [month, setMonth] = useState("2026-12");
   const [span, setSpan] = useState<string | null>("6");
+  const shown = MONTHS.slice(-Number(span));
   const picked = MONTHS.find((row) => row.month === month)!;
   const left = picked.budget - picked.spent;
 
@@ -73,7 +74,13 @@ export default function Dashboard() {
             aria-label="Months to show"
             size="sm"
             value={span}
-            onChange={(next) => next && setSpan(String(next))}
+            onChange={(next) => {
+              if (!next) return;
+              setSpan(String(next));
+              const visible = MONTHS.slice(-Number(next));
+              if (!visible.some((row) => row.month === month))
+                setMonth(visible.at(-1)!.month);
+            }}
           >
             <ToggleButton id="3">3 months</ToggleButton>
             <ToggleButton id="6">6 months</ToggleButton>
@@ -82,7 +89,7 @@ export default function Dashboard() {
       >
         <BarChart
           aria-label="Spending by month"
-          data={MONTHS.slice(-Number(span))}
+          data={shown}
           x={(row) => row.month}
           series={[{ key: "spent", label: "Spent", y: (row) => row.spent }]}
           line={{ key: "budget", label: "Budget", y: (row) => row.budget }}
