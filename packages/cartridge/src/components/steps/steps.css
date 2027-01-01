@@ -141,6 +141,17 @@
 
   .ct-steps[data-orientation="horizontal"] {
     flex-direction: row;
+    inline-size: 100%;
+
+    & > .ct-step,
+    & .ct-step__about,
+    & .ct-step__title {
+      min-inline-size: auto;
+    }
+
+    & .ct-step__title {
+      overflow-wrap: break-word;
+    }
 
     & > .ct-step {
       flex: 1;
