@@ -1,6 +1,7 @@
 import {
   DateRangePicker as RACDateRangePicker,
   type DateRangePickerProps as RACDateRangePickerProps,
+  DateRangePickerStateContext,
   Button,
   Popover,
   Dialog,
@@ -10,11 +11,12 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
-import type { RefAttributes } from "react";
+import { type RefAttributes, type RefObject, useContext, useRef } from "react";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { CalendarHeader, CalendarMonth } from "../calendar/month";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
+import { DateClear } from "../field/date-clear";
 import { DateParts } from "../field/date-parts";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
@@ -25,6 +27,8 @@ export interface DateRangePickerProps<T extends DateValue>
     RefAttributes<HTMLDivElement> {
   /** How big it is */
   size?: Size;
+  /** Having no date is fine: shows a button that empties it, and then `onChange` gets `null` */
+  allowsEmpty?: boolean;
 }
 
 /**
@@ -38,10 +42,12 @@ export function DateRangePicker<T extends DateValue>({
   description,
   errorMessage,
   size = "md",
+  allowsEmpty = false,
   className,
   ...props
 }: DateRangePickerProps<T>) {
   const scopeAttrs = useScopeAttrs();
+  const group = useRef<HTMLDivElement>(null);
 
   return (
     <RACDateRangePicker
@@ -52,15 +58,18 @@ export function DateRangePicker<T extends DateValue>({
       data-size={size}
     >
       <FieldLabel>{label}</FieldLabel>
-      <Group className="ct-field__date-group">
+      <Group ref={group} className="ct-field__date-group">
         <DateParts slot="start" />
         <span className="ct-field__date-sep" aria-hidden="true">
           –
         </span>
         <DateParts slot="end" />
-        <Button className="ct-field__date-btn">
-          <CalendarIcon size={16} aria-hidden="true" />
-        </Button>
+        <div className="ct-field__date-actions">
+          {allowsEmpty && <Clear group={group} />}
+          <Button className="ct-field__date-btn">
+            <CalendarIcon size={16} aria-hidden="true" />
+          </Button>
+        </div>
       </Group>
       <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-popover ct-popover--calendar">
@@ -74,3 +83,13 @@ export function DateRangePicker<T extends DateValue>({
     </RACDateRangePicker>
   );
 }
+
+const Clear = ({ group }: { group: RefObject<HTMLDivElement | null> }) => {
+  const state = useContext(DateRangePickerStateContext);
+  return (
+    <DateClear
+      state={state && { value: state.value?.start, setValue: state.setValue }}
+      group={group}
+    />
+  );
+};

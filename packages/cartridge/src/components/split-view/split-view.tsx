@@ -34,6 +34,8 @@ export interface SplitViewProps extends Omit<
   maxValue?: number;
   /** Beside each other, or `vertical` for one above the other. That needs a height around it. */
   orientation?: "horizontal" | "vertical";
+  /** The only part a phone shows, such as `end` once something in the list is open. Without it they stand under each other. */
+  phonePart?: "start" | "end";
 }
 
 const STEP = 2;
@@ -42,7 +44,7 @@ const STEP = 2;
  * Two parts with a line between them that people drag, such as a page and its notes. The arrow
  * keys move the line too. Right inside a `Page` it is as tall as the screen and each part scrolls
  * by itself, for a list beside what you read from it. On a phone the parts stand under each other,
- * without a line. For parts of a fixed size use `Grid`; for one item opened beside its list use
+ * without a line, or only the `phonePart` shows. Give people a way back from it. For parts of a fixed size use `Grid`; for one item opened beside its list use
  * `SidePanel`.
  *
  * @example
@@ -61,6 +63,7 @@ export function SplitView({
   minValue = 20,
   maxValue = 80,
   orientation = "horizontal",
+  phonePart,
   className,
   style,
   ref,
@@ -126,6 +129,7 @@ export function SplitView({
       className={cx("ct-split-view", className)}
       style={{ ...style, "--ct-split": `${now}%` } as CSSProperties}
       data-orientation={orientation}
+      data-phone-part={phonePart}
     >
       <div id={firstId} className="ct-split-view__part">
         {first}

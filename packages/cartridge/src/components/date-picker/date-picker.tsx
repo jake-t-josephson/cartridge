@@ -1,6 +1,7 @@
 import {
   DatePicker as RACDatePicker,
   type DatePickerProps as RACDatePickerProps,
+  DatePickerStateContext,
   Button,
   Popover,
   Dialog,
@@ -10,9 +11,10 @@ import {
 } from "react-aria-components";
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { Calendar } from "../calendar/calendar";
-import type { RefAttributes } from "react";
+import { type RefAttributes, type RefObject, useContext, useRef } from "react";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
+import { DateClear } from "../field/date-clear";
 import { DateParts } from "../field/date-parts";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 import { Calendar as CalendarIcon } from "lucide-react";
@@ -24,6 +26,8 @@ export interface DatePickerProps<T extends DateValue>
     RefAttributes<HTMLDivElement> {
   /** How big it is */
   size?: Size;
+  /** Having no date is fine: shows a button that empties it, and then `onChange` gets `null` */
+  allowsEmpty?: boolean;
 }
 
 /**
@@ -38,10 +42,12 @@ export function DatePicker<T extends DateValue>({
   description,
   errorMessage,
   size = "md",
+  allowsEmpty = false,
   className,
   ...props
 }: DatePickerProps<T>) {
   const scopeAttrs = useScopeAttrs();
+  const group = useRef<HTMLDivElement>(null);
 
   return (
     <RACDatePicker
@@ -52,8 +58,9 @@ export function DatePicker<T extends DateValue>({
       data-size={size}
     >
       <FieldLabel>{label}</FieldLabel>
-      <Group className="ct-field__date-group">
+      <Group ref={group} className="ct-field__date-group">
         <DateParts />
+        {allowsEmpty && <Clear group={group} />}
         <Button className="ct-field__date-btn">
           <CalendarIcon size={16} aria-hidden="true" />
         </Button>
@@ -67,3 +74,13 @@ export function DatePicker<T extends DateValue>({
     </RACDatePicker>
   );
 }
+
+const Clear = ({ group }: { group: RefObject<HTMLDivElement | null> }) => {
+  const state = useContext(DatePickerStateContext);
+  return (
+    <DateClear
+      state={state && { value: state.value, setValue: state.setValue }}
+      group={group}
+    />
+  );
+};

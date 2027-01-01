@@ -28,6 +28,37 @@
     pointer-events: none;
   }
 
+  .ct-field__date-clear {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    align-self: center;
+    cursor: pointer;
+    margin-inline: auto var(--ct-space-1);
+    outline: none;
+    border: none;
+    border-radius: var(--ct-radius-sm);
+    background: none;
+    padding: 0;
+    inline-size: 24px;
+    block-size: 24px;
+    color: var(--ct-fg-muted);
+  }
+
+  .ct-field__date-clear[data-hovered] {
+    background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
+    color: var(--ct-fg);
+  }
+
+  .ct-field__date-clear[data-focus-visible] {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+  }
+
+  .ct-field--date:is([data-readonly], [data-disabled]) .ct-field__date-clear {
+    display: none;
+  }
+
   .ct-field__date-input {
     display: flex;
     flex: 1;

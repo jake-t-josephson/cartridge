@@ -29,6 +29,8 @@ export interface ChatInputProps extends Omit<
   onSubmit: (value: string) => void | Promise<unknown>;
   /** While an answer is being written. People can type on, but not send. */
   isPending?: boolean;
+  /** Sends without text too, such as once a file is added. `onSubmit` then gets an empty text. */
+  allowsEmpty?: boolean;
   /** Stops the answer. Shows a stop button while `isPending`. */
   onStop?: () => void;
   /** Buttons at the start, such as a `FileButton` or a `Select` for the model */
@@ -59,6 +61,7 @@ export function ChatInput({
   onChange,
   onSubmit,
   isPending = false,
+  allowsEmpty = false,
   onStop,
   actions,
   tags,
@@ -79,7 +82,7 @@ export function ChatInput({
     setOwn(next);
     onChange?.(next);
   };
-  const canSend = text.trim() !== "" && !isPending && !isDisabled;
+  const canSend = (allowsEmpty || text.trim() !== "") && !isPending && !isDisabled;
 
   const send = async () => {
     if (!canSend) return;

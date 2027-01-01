@@ -89,7 +89,9 @@
       overflow: visible;
     }
 
-    .ct-split-view > .ct-split-view__line {
+    .ct-split-view > .ct-split-view__line,
+    .ct-split-view[data-phone-part="end"] > :first-child,
+    .ct-split-view[data-phone-part="start"] > :last-child {
       display: none;
     }
   }

@@ -649,6 +649,7 @@ line; on a phone Enter starts a new line and the button sends.
 - `onChange?`: `(value: string) => void` — Runs on every key, with the text
 - `onSubmit`: `(value: string) => void | Promise<unknown>` — Sends the text, without spaces around it. The field empties, and gets the text back if this fails, before anything typed since.
 - `isPending?`: `boolean`, default `false` — While an answer is being written. People can type on, but not send.
+- `allowsEmpty?`: `boolean`, default `false` — Sends without text too, such as once a file is added. `onSubmit` then gets an empty text.
 - `onStop?`: `() => void` — Stops the answer. Shows a stop button while `isPending`.
 - `actions?`: `ReactNode` — Buttons at the start, such as a `FileButton` or a `Select` for the model
 - `tags?`: `ReactNode` — Above the text, such as the files someone added in a `TagGroup`
@@ -855,6 +856,7 @@ Type or pick one date. For a start and end, use `DateRangePicker`.
 Dates come from `@internationalized/date`.
 
 - `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `allowsEmpty?`: `boolean`, default `false` — Having no date is fine: shows a button that empties it, and then `onChange` gets `null`
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
@@ -870,6 +872,7 @@ Also: `defaultValue: DateValue`, `autoFocus`, `onChange: (value: MappedDateValue
 Type or pick a start and end date.
 
 - `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `allowsEmpty?`: `boolean`, default `false` — Having no date is fine: shows a button that empties it, and then `onChange` gets `null`
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
@@ -2833,7 +2836,7 @@ ask for a yes use `ChatStep` with `onApprove`; for a form that shows everything 
 Two parts with a line between them that people drag, such as a page and its notes. The arrow
 keys move the line too. Right inside a `Page` it is as tall as the screen and each part scrolls
 by itself, for a list beside what you read from it. On a phone the parts stand under each other,
-without a line. For parts of a fixed size use `Grid`; for one item opened beside its list use
+without a line, or only the `phonePart` shows. Give people a way back from it. For parts of a fixed size use `Grid`; for one item opened beside its list use
 `SidePanel`.
 
 - `aria-label`: `string` — What the line between the parts changes, such as "Width of the list". For screen readers.
@@ -2845,6 +2848,7 @@ without a line. For parts of a fixed size use `Grid`; for one item opened beside
 - `minValue?`: `number`, default `20` — The least the first part takes
 - `maxValue?`: `number`, default `80` — The most the first part takes
 - `orientation?`: `"horizontal" | "vertical"`, default `horizontal` — Beside each other, or `vertical` for one above the other. That needs a height around it.
+- `phonePart?`: `"start" | "end"` — The only part a phone shows, such as `end` once something in the list is open. Without it they stand under each other.
 
 ```tsx
 <SplitView aria-label="Width of the page" defaultValue={60} onChangeEnd={(value) => console.log(value)}>

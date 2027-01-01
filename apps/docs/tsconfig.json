@@ -6,7 +6,8 @@
     "baseUrl": ".",
     "paths": {
       "@longplay/cartridge": ["../../packages/cartridge/src/index.ts"],
-      "@longplay/cartridge/charts": ["../../packages/cartridge/src/charts/index.ts"]
+      "@longplay/cartridge/charts": ["../../packages/cartridge/src/charts/index.ts"],
+      "@longplay/cartridge/editor": ["../../packages/cartridge/src/editor/index.ts"]
     }
   },
   "include": ["src", ".storybook/**/*"]

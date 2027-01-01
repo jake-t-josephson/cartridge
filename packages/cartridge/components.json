@@ -1447,6 +1447,13 @@
         "default": "false"
       },
       {
+        "name": "allowsEmpty",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Sends without text too, such as once a file is added. `onSubmit` then gets an empty text.",
+        "default": "false"
+      },
+      {
         "name": "onStop",
         "type": "() => void",
         "isRequired": false,
@@ -2188,6 +2195,13 @@
         "default": "md"
       },
       {
+        "name": "allowsEmpty",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Having no date is fine: shows a button that empties it, and then `onChange` gets `null`",
+        "default": "false"
+      },
+      {
         "name": "defaultValue",
         "type": "DateValue",
         "isRequired": false,
@@ -2380,6 +2394,13 @@
         "isRequired": false,
         "description": "How big it is",
         "default": "md"
+      },
+      {
+        "name": "allowsEmpty",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Having no date is fine: shows a button that empties it, and then `onChange` gets `null`",
+        "default": "false"
       },
       {
         "name": "defaultValue",
@@ -8675,7 +8696,7 @@
     "name": "SplitView",
     "group": "split-view",
     "from": "@longplay/cartridge",
-    "description": "Two parts with a line between them that people drag, such as a page and its notes. The arrow\nkeys move the line too. Right inside a `Page` it is as tall as the screen and each part scrolls\nby itself, for a list beside what you read from it. On a phone the parts stand under each other,\nwithout a line. For parts of a fixed size use `Grid`; for one item opened beside its list use\n`SidePanel`.",
+    "description": "Two parts with a line between them that people drag, such as a page and its notes. The arrow\nkeys move the line too. Right inside a `Page` it is as tall as the screen and each part scrolls\nby itself, for a list beside what you read from it. On a phone the parts stand under each other,\nwithout a line, or only the `phonePart` shows. Give people a way back from it. For parts of a fixed size use `Grid`; for one item opened beside its list use\n`SidePanel`.",
     "example": "<SplitView aria-label=\"Width of the page\" defaultValue={60} onChangeEnd={(value) => console.log(value)}>\n  <Text>The page</Text>\n  <Text>Its notes</Text>\n</SplitView>",
     "moreExamples": [],
     "props": [
@@ -8736,6 +8757,12 @@
         "isRequired": false,
         "description": "Beside each other, or `vertical` for one above the other. That needs a height around it.",
         "default": "horizontal"
+      },
+      {
+        "name": "phonePart",
+        "type": "\"start\" | \"end\"",
+        "isRequired": false,
+        "description": "The only part a phone shows, such as `end` once something in the list is open. Without it they stand under each other."
       }
     ]
   },

@@ -1,4 +1,5 @@
 import { getSchema } from "@tiptap/core";
+import type { ContentMatch } from "@tiptap/pm/model";
 import { contentExtensions, type EditorValue } from "./document";
 import { tidy } from "./markdown-text";
 
@@ -8,10 +9,10 @@ export const pageSchema = () => (schema ??= getSchema(contentExtensions));
 /** Whether a block may hold the blocks it has. One the editor doesn't know may hold anything. */
 export function canHold({ type, content = [] }: EditorValue): boolean {
   const { nodes } = pageSchema();
-  let match = nodes[type ?? ""]?.contentMatch;
+  let match: ContentMatch | undefined = nodes[type ?? ""]?.contentMatch;
   if (!match || content.some((child) => !nodes[child.type ?? ""])) return true;
   for (const child of content) {
-    const next = match.matchType(nodes[child.type!]!);
+    const next: ContentMatch | null = match.matchType(nodes[child.type!]!);
     if (!next) return false;
     match = next;
   }

@@ -1,0 +1,32 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import AgentChatPage from "../../../../packages/cartridge/examples/agent-chat";
+import AppShellPage from "../../../../packages/cartridge/examples/app-shell";
+import CalendarPage from "../../../../packages/cartridge/examples/calendar";
+import DashboardPage from "../../../../packages/cartridge/examples/dashboard";
+import GalleryPage from "../../../../packages/cartridge/examples/gallery";
+import InboxPage from "../../../../packages/cartridge/examples/inbox";
+import LongListPage from "../../../../packages/cartridge/examples/long-list";
+import PicturePagePage from "../../../../packages/cartridge/examples/picture-page";
+import ReviewPage from "../../../../packages/cartridge/examples/review";
+import SettingsPage from "../../../../packages/cartridge/examples/settings";
+import SidePanelPage from "../../../../packages/cartridge/examples/side-panel";
+import SignInPage from "../../../../packages/cartridge/examples/sign-in";
+import TablePage from "../../../../packages/cartridge/examples/table";
+
+const meta: Meta = { title: "Examples" };
+export default meta;
+type Story = StoryObj;
+
+export const AgentChat: Story = { render: () => <AgentChatPage /> };
+export const AppShell: Story = { render: () => <AppShellPage /> };
+export const Calendar: Story = { render: () => <CalendarPage /> };
+export const Dashboard: Story = { render: () => <DashboardPage /> };
+export const Gallery: Story = { render: () => <GalleryPage /> };
+export const Inbox: Story = { render: () => <InboxPage /> };
+export const LongList: Story = { render: () => <LongListPage /> };
+export const PicturePage: Story = { render: () => <PicturePagePage /> };
+export const Review: Story = { render: () => <ReviewPage /> };
+export const Settings: Story = { render: () => <SettingsPage /> };
+export const SidePanel: Story = { render: () => <SidePanelPage /> };
+export const SignIn: Story = { render: () => <SignInPage /> };
+export const Table: Story = { render: () => <TablePage /> };

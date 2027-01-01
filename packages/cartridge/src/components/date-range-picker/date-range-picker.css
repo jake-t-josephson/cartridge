@@ -8,7 +8,8 @@
     flex: unset;
   }
 
-  .ct-field--date-range .ct-field__date-btn {
+  .ct-field__date-actions {
+    display: flex;
     margin-inline-start: auto;
   }
 

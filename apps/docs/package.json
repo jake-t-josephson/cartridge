@@ -7,6 +7,7 @@
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build",
     "test:stories": "test-storybook",
+    "test:phone": "node scripts/phone-width.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
