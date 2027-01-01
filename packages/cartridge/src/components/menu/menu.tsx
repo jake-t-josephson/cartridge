@@ -9,6 +9,7 @@ import {
   type MenuSectionProps as RACMenuSectionProps,
   MenuTrigger as RACMenuTrigger,
   type MenuTriggerProps as RACMenuTriggerProps,
+  type Key as ItemKey,
   Popover,
   PopoverContext,
   SubmenuTrigger as RACSubmenuTrigger,
@@ -21,8 +22,10 @@ import {
   cloneElement,
   isValidElement,
   useContext,
+  useEffect,
   useState,
   type Key,
+  type ReactElement,
   type ReactNode,
   type RefAttributes,
 } from "react";
@@ -63,7 +66,7 @@ export interface MenuProps<T extends object>
   extends RACMenuProps<T>, RefAttributes<HTMLDivElement> {
   /** Which side it opens on */
   placement?: Placement;
-  /** Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`. */
+  /** Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`. Searching also finds what is in its submenus, and in that drawer a submenu is the next step instead of another menu on top. Give every item its own `id` then, also across submenus. */
   searchLabel?: string;
   /** With `searchLabel`, offers to create what was typed. Gives you the words, trimmed. */
   onCreate?: (name: string) => void;
@@ -122,23 +125,131 @@ export function Menu<T extends object>({
     escapeKeyBehavior: props.escapeKeyBehavior ?? "none",
   } as const;
   if (isDrawer)
-    return (
-      <Dialog
-        title={props["aria-label"] ?? searchLabel}
-        placement="bottom"
-        className="ct-menu-drawer"
-      >
-        <SearchableMenu {...list} searchLabel={searchLabel} onCreate={onCreate} />
-      </Dialog>
-    );
+    return <SteppedDrawer {...list} searchLabel={searchLabel} onCreate={onCreate} />;
   return (
     <Popover {...scopeAttrs} {...(opens && { placement: opens })} className="ct-menu">
-      {searchLabel ? (
-        <SearchableMenu {...list} searchLabel={searchLabel} onCreate={onCreate} />
-      ) : (
-        <MenuList {...list} />
-      )}
+      <MenuContent {...list} searchLabel={searchLabel} onCreate={onCreate} />
     </Popover>
+  );
+}
+
+interface Submenu {
+  item: ReactElement<MenuItemProps>;
+  menu: ReactElement<MenuProps<object>>;
+}
+
+function submenuIn(child: ReactNode): Submenu | null {
+  if (!isValidElement<SubmenuTriggerProps>(child) || child.type !== RACSubmenuTrigger)
+    return null;
+  const [item, menu] = Children.toArray(child.props.children);
+  return isValidElement<MenuItemProps>(item) &&
+    isValidElement<MenuProps<object>>(menu) &&
+    menu.type === Menu
+    ? { item, menu }
+    : null;
+}
+
+function mapItems(
+  children: ReactNode,
+  change: (child: ReactNode) => ReactNode,
+): ReactNode {
+  return Children.map(children, (child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment ? (
+      <Fragment>{mapItems(child.props.children, change)}</Fragment>
+    ) : (
+      change(child)
+    ),
+  );
+}
+
+const submenusIn = (children: ReactNode): Submenu[] =>
+  Children.toArray(children).flatMap((child) => {
+    if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment)
+      return submenusIn(child.props.children);
+    return submenuIn(child) ?? [];
+  });
+
+const nameOf = ({ props: { children, textValue } }: Submenu["item"]) =>
+  typeof children === "function" ? textValue : children;
+
+/** What is in the submenus, as sections, for a search that looks through all of them. */
+const submenuSections = (children: ReactNode) =>
+  submenusIn(children).map(({ item, menu }) => {
+    const { children: inside, onAction, selectionMode = "none" } = menu.props;
+    const { selectedKeys, defaultSelectedKeys, onSelectionChange } = menu.props;
+    const { disallowEmptySelection, shouldCloseOnSelect } = menu.props;
+    const withAction = (choice: ReactNode) =>
+      onAction && isValidElement<MenuItemProps>(choice) && choice.props.id !== undefined
+        ? cloneElement(choice, {
+            onAction: () => {
+              choice.props.onAction?.();
+              onAction(choice.props.id!, choice.props.value!);
+            },
+          })
+        : choice;
+    return (
+      <MenuSection
+        key={stepOf(item)}
+        title={nameOf(item)}
+        {...{ selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange }}
+        {...{ disallowEmptySelection, shouldCloseOnSelect }}
+      >
+        {typeof inside !== "function" && mapItems(inside, withAction)}
+      </MenuSection>
+    );
+  });
+
+function OnClose({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  useEffect(() => onClose, [onClose]);
+  return children;
+}
+
+const stepOf = ({ props }: Submenu["item"]): ItemKey =>
+  props.id ?? props.textValue ?? wordsOf(props.children) ?? "";
+
+/** A searchable menu on a phone. Its submenus are steps in the same drawer, so menus never stack. */
+function SteppedDrawer<T extends object>({
+  children,
+  ...menu
+}: Omit<MenuProps<T>, "placement"> & { searchLabel: string }) {
+  const [step, setStep] = useState<ItemKey | null>(null);
+  const [toStart] = useState(() => () => setStep(null));
+  const inside = typeof children === "function" ? [] : submenusIn(children);
+  const open = inside.find(({ item }) => stepOf(item) === step);
+  return (
+    <Dialog
+      title={open ? nameOf(open.item) : (menu["aria-label"] ?? menu.searchLabel)}
+      onBack={open && toStart}
+      placement="bottom"
+      className="ct-menu-drawer"
+    >
+      <OnClose onClose={toStart}>
+        {open ? (
+          <MenuContent
+            key={step}
+            aria-label={open.item.props.textValue ?? wordsOf(open.item.props.children)}
+            {...open.menu.props}
+          />
+        ) : (
+          <MenuContent {...menu} submenus={children}>
+            {typeof children === "function"
+              ? children
+              : mapItems(children, (child) => {
+                  const submenu = submenuIn(child);
+                  if (!submenu) return child;
+                  const id = stepOf(submenu.item);
+                  return cloneElement(submenu.item, {
+                    key: id,
+                    id,
+                    showArrow: true,
+                    shouldCloseOnSelect: false,
+                    onAction: () => setStep(id),
+                  });
+                })}
+          </MenuContent>
+        )}
+      </OnClose>
+    </Dialog>
   );
 }
 
@@ -153,14 +264,33 @@ function MenuList<T extends object>({ className, ...props }: RACMenuProps<T>) {
   );
 }
 
+interface ContentProps<T extends object> extends Omit<MenuProps<T>, "placement"> {
+  /** Where a search finds submenus, when `children` no longer holds them */
+  submenus?: MenuProps<T>["children"];
+}
+
+function MenuContent<T extends object>({
+  searchLabel,
+  onCreate,
+  submenus,
+  ...props
+}: ContentProps<T>) {
+  return searchLabel ? (
+    <SearchableMenu {...props} {...{ searchLabel, onCreate, submenus }} />
+  ) : (
+    <MenuList {...props} />
+  );
+}
+
 function SearchableMenu<T extends object>({
   searchLabel,
   onCreate,
   items,
   children,
+  submenus = children,
   onAction,
   ...props
-}: RACMenuProps<T> & { searchLabel: string; onCreate?: (name: string) => void }) {
+}: ContentProps<T> & { searchLabel: string }) {
   const strings = useStrings();
   const [text, setText] = useState("");
   const name = text.trim();
@@ -176,6 +306,7 @@ function SearchableMenu<T extends object>({
         }}
       >
         <Collection items={items}>{children}</Collection>
+        {name && typeof submenus !== "function" && submenuSections(submenus)}
         {onCreate && name && (
           <RACMenuSection
             aria-label={strings.createLabel}
@@ -247,16 +378,12 @@ export function MenuDrawer<T extends object>({
       onBack={onBack}
       className="ct-menu-drawer"
     >
-      {searchLabel ? (
-        <SearchableMenu
-          key={searchLabel}
-          {...list}
-          searchLabel={searchLabel}
-          onCreate={onCreate}
-        />
-      ) : (
-        <MenuList {...list} />
-      )}
+      <MenuContent
+        key={searchLabel}
+        {...list}
+        searchLabel={searchLabel}
+        onCreate={onCreate}
+      />
     </Dialog>
   );
 }

@@ -231,3 +231,86 @@ it("goes a step deeper with other items, and keeps the focus in the drawer", asy
     screen.getByRole("dialog", { name: "3 selected" }).contains(document.activeElement),
   ).toBe(true);
 });
+
+function FilterExample({ onPick }: { onPick?: (ids: string[]) => void }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  return (
+    <MenuTrigger>
+      <Button>Filter</Button>
+      <Menu aria-label="Filter" searchLabel="Add filter">
+        <SubmenuTrigger>
+          <MenuItem id="category">Category</MenuItem>
+          <Menu
+            selectionMode="multiple"
+            shouldCloseOnSelect={false}
+            selectedKeys={picked}
+            onSelectionChange={(keys) => {
+              setPicked([...keys].map(String));
+              onPick?.([...keys].map(String));
+            }}
+          >
+            <MenuItem id="coffee">Coffee</MenuItem>
+            <MenuItem id="gas">Gas</MenuItem>
+          </Menu>
+        </SubmenuTrigger>
+        <SubmenuTrigger>
+          <MenuItem id="account">Account</MenuItem>
+          <Menu searchLabel="Search accounts" onAction={(id) => onPick?.([String(id)])}>
+            <MenuItem id="checking">Checking</MenuItem>
+          </Menu>
+        </SubmenuTrigger>
+      </Menu>
+    </MenuTrigger>
+  );
+}
+
+it("opens a submenu from a menu with a search box", async () => {
+  const onPick = vi.fn();
+  render(<FilterExample onPick={onPick} />);
+  await userEvent.click(screen.getByRole("button", { name: "Filter" }));
+  expect(screen.queryByText("Coffee")).toBeNull();
+  await userEvent.keyboard("{ArrowDown}{ArrowRight}");
+  await userEvent.click(await screen.findByRole("menuitemcheckbox", { name: "Coffee" }));
+  await userEvent.click(screen.getByRole("menuitemcheckbox", { name: "Gas" }));
+  expect(onPick).toHaveBeenLastCalledWith(["coffee", "gas"]);
+});
+
+it("searches what is in the submenus too", async () => {
+  const onPick = vi.fn();
+  render(<FilterExample onPick={onPick} />);
+  await userEvent.click(screen.getByRole("button", { name: "Filter" }));
+  const search = screen.getByRole("searchbox", { name: "Add filter" });
+  await userEvent.type(search, "cof");
+  await userEvent.click(screen.getByRole("menuitemcheckbox", { name: "Coffee" }));
+  expect(onPick).toHaveBeenLastCalledWith(["coffee"]);
+  expect(
+    screen.getByRole("menuitemcheckbox", { name: "Coffee" }).getAttribute("aria-checked"),
+  ).toBe("true");
+  await userEvent.clear(search);
+  await userEvent.type(search, "checki");
+  await userEvent.click(screen.getByRole("menuitem", { name: "Checking" }));
+  expect(onPick).toHaveBeenLastCalledWith(["checking"]);
+});
+
+it("makes submenus steps of the same drawer on a phone", async () => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("max-width"),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+  const onPick = vi.fn();
+  render(<FilterExample onPick={onPick} />);
+  await userEvent.click(screen.getByRole("button", { name: "Filter" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Category" }));
+  expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  expect(screen.getByRole("heading", { name: "Category" })).toBeTruthy();
+  await userEvent.click(screen.getByRole("menuitemcheckbox", { name: "Coffee" }));
+  expect(onPick).toHaveBeenLastCalledWith(["coffee"]);
+  await userEvent.click(screen.getByRole("button", { name: "Back" }));
+  expect(screen.getByRole("heading", { name: "Filter" })).toBeTruthy();
+  await userEvent.click(screen.getByRole("menuitem", { name: "Account" }));
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  await userEvent.click(screen.getByRole("button", { name: "Filter" }));
+  expect(screen.getByRole("heading", { name: "Filter" })).toBeTruthy();
+  vi.unstubAllGlobals();
+});
