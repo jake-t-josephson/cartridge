@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -10,7 +9,7 @@ import {
 } from "react";
 import { Button } from "react-aria-components";
 import { X } from "lucide-react";
-import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
+import { useStrings, useScopeAttrs } from "../../provider/ui-provider";
 import { TONE_ICONS } from "../../utils/tone-icons";
 import type { Tone } from "../../vocabulary";
 import { Button as ActionButton } from "../button/button";
@@ -165,7 +164,7 @@ export function ToastRegion({ placement = "bottom end" }: ToastRegionProps) {
 }
 
 function ToastItem({ toast }: { toast: Toast }) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const ref = useRef<HTMLDivElement>(null);
   const [isHovered, setHovered] = useState(false);
   const [isFocused, setFocused] = useState(false);

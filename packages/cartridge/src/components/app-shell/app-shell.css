@@ -1,7 +1,6 @@
 @layer cartridge.components {
   .ct-app-shell {
     display: flex;
-    box-sizing: border-box;
     background: var(--ct-bg);
     padding-block-start: env(safe-area-inset-top);
     block-size: 100vh;
@@ -369,7 +368,6 @@
       flex-direction: column;
       justify-content: center;
       gap: 2px;
-      box-sizing: border-box;
       border-radius: var(--ct-key-radius);
       padding: 0 var(--ct-space-1);
       inline-size: 100%;

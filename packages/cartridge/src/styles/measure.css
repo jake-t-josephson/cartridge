@@ -1,0 +1,22 @@
+@layer cartridge.components {
+  .ct-measure__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--ct-space-2);
+  }
+
+  .ct-measure__label {
+    min-inline-size: 0;
+    color: var(--ct-fg);
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-sm);
+    overflow-wrap: break-word;
+  }
+
+  .ct-measure__value {
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,6 +1,6 @@
 import { File, RotateCw, X } from "lucide-react";
-import { type ComponentProps, type ReactNode, useContext } from "react";
-import { StringsContext } from "../../provider/ui-provider";
+import { type ComponentProps, type ReactNode } from "react";
+import { useStrings } from "../../provider/ui-provider";
 import { hasContent } from "../../utils/has-content";
 import { cx } from "../../utils/cx";
 import { Button } from "../button";
@@ -65,7 +65,7 @@ export function Attachment({
   className,
   ...props
 }: AttachmentProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const hasFailed = Boolean(errorMessage);
   const isKnown = isPending && value !== undefined;
   return (

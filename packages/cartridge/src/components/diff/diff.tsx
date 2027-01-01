@@ -1,13 +1,7 @@
 import { UnfoldVertical } from "lucide-react";
-import {
-  type ComponentProps,
-  type ReactNode,
-  useContext,
-  useMemo,
-  useState,
-} from "react";
+import { type ComponentProps, type ReactNode, useMemo, useState } from "react";
 import { type Key } from "react-aria-components";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { type DiffLine, diffLines, readPatch } from "../../utils/diff-lines";
 import { highlight, languageOf, type Token } from "../../utils/highlight";
 import { cx } from "../../utils/cx";
@@ -129,7 +123,7 @@ function sideBySide(lines: Line[]): [Line | undefined, Line | undefined][] {
 const SIGNS = { same: "", added: "+", removed: "−" };
 
 function CodeCells({ line, number }: { line?: Line; number?: number }) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const says = { same: "", added: strings.addedLabel, removed: strings.removedLabel };
   const kind = line?.kind ?? "same";
   return (
@@ -171,7 +165,7 @@ function Lines({ lines, isSplit }: { lines: Line[]; isSplit: boolean }) {
 }
 
 function Counts({ lines }: { lines: DiffLine[][] }) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const count = (kind: string) => lines.flat().filter((l) => l.kind === kind).length;
   const added = count("added");
   const removed = count("removed");
@@ -200,7 +194,7 @@ function Changes({
   lines,
   "aria-label": label,
 }: Omit<DiffProps, "ref"> & { lines: DiffLine[][] }) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const isPhone = useIsPhone();
   const isSplit = layout === "split" && !isPhone;
   const parts = useMemo(
@@ -257,10 +251,6 @@ function Changes({
       ))}
     </table>
   );
-}
-
-function useCounts({ before, after, patch }: DiffSource) {
-  return useMemo(() => linesFor({ before, after, patch }), [before, after, patch]);
 }
 
 /**

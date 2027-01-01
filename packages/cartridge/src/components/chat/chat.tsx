@@ -1,13 +1,6 @@
 import { ArrowDown } from "lucide-react";
-import {
-  type ComponentProps,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { StringsContext } from "../../provider/ui-provider";
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
+import { useStrings } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { Button } from "../button";
 
@@ -47,7 +40,7 @@ export function Chat({
   onSubmit,
   ...props
 }: ChatProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const log = useRef<HTMLDivElement>(null);
   const messages = useRef<HTMLDivElement>(null);
   const isFollowing = useRef(true);

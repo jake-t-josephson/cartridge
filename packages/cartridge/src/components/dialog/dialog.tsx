@@ -20,7 +20,7 @@ import {
   type RefAttributes,
 } from "react";
 import { ChevronLeft, X } from "lucide-react";
-import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
+import { useStrings, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ShellSlots } from "../../utils/shell-slots";
 import { useOpenChange } from "../../utils/use-open-change";
@@ -93,7 +93,7 @@ function DialogHeader({
   onBack?: () => void;
   close: () => void;
 }) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const drag = useSheetDrag(isDraggable, close);
   const header = useRef<HTMLDivElement>(null);
   const step = useRef({ title, isDeeper: !!onBack });

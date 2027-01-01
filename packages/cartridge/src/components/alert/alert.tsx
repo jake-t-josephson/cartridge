@@ -1,8 +1,7 @@
 import { Button } from "react-aria-components";
 import type { ComponentProps, ReactNode } from "react";
-import { useContext } from "react";
 import { X } from "lucide-react";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { TONE_ICONS } from "../../utils/tone-icons";
 import { hasContent } from "../../utils/has-content";
@@ -32,7 +31,7 @@ export function Alert({
   className,
   ...props
 }: AlertProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const Icon = TONE_ICONS[tone];
   return (
     <div

@@ -1,7 +1,7 @@
 import { Check, ChevronDown, CircleX, Hand, TriangleAlert } from "lucide-react";
-import { type ComponentProps, type ReactNode, useContext, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import { Button as RACButton, Disclosure, DisclosurePanel } from "react-aria-components";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { hasContent } from "../../utils/has-content";
 import { cx } from "../../utils/cx";
 import type { Tone } from "../../vocabulary";
@@ -88,7 +88,7 @@ export function ChatStep({
   ref,
   ...props
 }: ChatStepProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const [answering, setAnswering] = useState<Answer>();
   const [hasFailed, setFailed] = useState(false);
   const last = useRef<{ answer: Answer; at: number; isRunning: boolean }>(null);

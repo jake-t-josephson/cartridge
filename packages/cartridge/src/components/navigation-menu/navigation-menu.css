@@ -135,7 +135,6 @@
   .ct-nav-menu[data-orientation="vertical"] .ct-nav-menu__trigger {
     display: flex;
     gap: var(--ct-space-3);
-    box-sizing: border-box;
     border-radius: var(--ct-radius-item);
     inline-size: 100%;
     font-size: var(--ct-text-md);
@@ -165,7 +164,6 @@
 
   .ct-nav-menu[data-icon-only] :is(.ct-nav-menu__link, .ct-nav-menu__trigger) {
     justify-content: center;
-    box-sizing: border-box;
     border-radius: var(--ct-radius-item);
     padding: 0;
     inline-size: 33px;

@@ -1,7 +1,7 @@
 import { useContext, useId, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, X } from "lucide-react";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ShellSlots } from "../../utils/shell-slots";
 import { useReturnFocus } from "../../utils/use-return-focus";
@@ -41,7 +41,7 @@ export function SidePanel({
   ...props
 }: SidePanelProps) {
   const { side } = useContext(ShellSlots);
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const titleId = useId();
   const returnFocus = useReturnFocus();
   const panel = (

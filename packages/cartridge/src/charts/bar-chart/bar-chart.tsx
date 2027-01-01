@@ -8,7 +8,7 @@ import type { ChartSpace } from "../chart-frame/chart-frame";
 import { ChartShell, type ChartElementProps } from "../chart-shell/chart-shell";
 import { CHART_AXIS, CHART_GRID } from "../_utils/chart-colors";
 import { known } from "../_utils/known";
-import { axisMargin } from "../_utils/margin";
+import { CHAR_WIDTH, axisMargin } from "../_utils/margin";
 import { domainWithZero, shorten, thinLabels } from "../_utils/scales";
 import { resolveSeries, type ChartSeries } from "../_utils/series";
 import { stackValues } from "../_utils/stack";
@@ -229,9 +229,13 @@ export function BarChart<D>({
         const zero = yScale(0);
         const longest = Math.max(0, ...keys.map((key) => formatX(key).length));
         const labelled = showAxes
-          ? thinLabels(keys, innerWidth, Math.min(96, Math.max(48, longest * 7 + 8)))
+          ? thinLabels(
+              keys,
+              innerWidth,
+              Math.min(96, Math.max(48, longest * CHAR_WIDTH + 8)),
+            )
           : keys;
-        const room = Math.floor(innerWidth / labelled.length / 7);
+        const room = Math.floor(innerWidth / labelled.length / CHAR_WIDTH);
 
         return (
           <Group left={margin.left} top={margin.top}>

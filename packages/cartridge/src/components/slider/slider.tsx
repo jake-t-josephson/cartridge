@@ -45,10 +45,10 @@ export function Slider<T extends number | number[]>({
       className={composeRenderProps(className, (cls) => cx("ct-slider", cls))}
     >
       {(label || showValue) && (
-        <div className="ct-slider__header">
-          {label && <Label className="ct-slider__label">{label}</Label>}
+        <div className="ct-slider__header ct-measure__header">
+          {label && <Label className="ct-slider__label ct-measure__label">{label}</Label>}
           {showValue && (
-            <SliderOutput className="ct-slider__output">
+            <SliderOutput className="ct-slider__output ct-measure__value">
               {({ state }) =>
                 state.values.map((_, i) => state.getThumbValueLabel(i)).join(" – ")
               }

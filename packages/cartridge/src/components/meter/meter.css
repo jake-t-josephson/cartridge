@@ -5,28 +5,9 @@
     gap: var(--ct-space-1);
   }
 
-  .ct-meter__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--ct-space-2);
-  }
-
   .ct-meter:not([data-shape="ring"]) :is(.ct-meter__label, .ct-meter__value) {
     min-inline-size: 0;
     overflow-wrap: anywhere;
-  }
-
-  .ct-meter__label {
-    color: var(--ct-fg);
-    font-weight: var(--ct-weight-strong);
-    font-size: var(--ct-text-sm);
-  }
-
-  .ct-meter__value {
-    color: var(--ct-fg-muted);
-    font-size: var(--ct-text-xs);
-    font-variant-numeric: tabular-nums;
   }
 
   .ct-meter__track {

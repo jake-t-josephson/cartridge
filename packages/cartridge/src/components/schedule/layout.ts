@@ -19,7 +19,7 @@ export interface Placed<T> {
   lanes: number;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
+export const pad = (n: number) => String(n).padStart(2, "0");
 export const isoDay = (d: Date) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const atNoon = (date: string) => new Date(`${date}T12:00`);

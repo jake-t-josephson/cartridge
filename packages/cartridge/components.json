@@ -663,8 +663,7 @@
         "name": "variant",
         "type": "\"outline\" | \"ghost\"",
         "isRequired": false,
-        "description": "`ghost` in a toolbar",
-        "default": "outline"
+        "description": "`ghost` in a toolbar"
       },
       {
         "name": "size",
@@ -1182,18 +1181,6 @@
         "description": "What to fix. Shown only while it is invalid, so set `isInvalid` too."
       },
       {
-        "name": "visibleDuration",
-        "type": "DateDuration",
-        "isRequired": false,
-        "description": "The amount of days that will be displayed at once. This affects how pagination works."
-      },
-      {
-        "name": "createCalendar",
-        "type": "(identifier: CalendarIdentifier) => Calendar",
-        "isRequired": false,
-        "description": "A function to create a new\n[Calendar](https://react-spectrum.adobe.com/internationalized/date/Calendar.html) object for a\ngiven calendar identifier. If not provided, the `createCalendar` function from\n`@internationalized/date` will be used."
-      },
-      {
         "name": "defaultValue",
         "type": "DateValue",
         "isRequired": false,
@@ -1299,6 +1286,18 @@
         "type": "number",
         "isRequired": false,
         "description": "The number of weeks in a month. This overrides the default set by the locale."
+      },
+      {
+        "name": "visibleDuration",
+        "type": "DateDuration",
+        "isRequired": false,
+        "description": "The amount of days that will be displayed at once. This affects how pagination works."
+      },
+      {
+        "name": "createCalendar",
+        "type": "(identifier: CalendarIdentifier) => Calendar",
+        "isRequired": false,
+        "description": "A function to create a new\n[Calendar](https://react-spectrum.adobe.com/internationalized/date/Calendar.html) object for a\ngiven calendar identifier. If not provided, the `createCalendar` function from\n`@internationalized/date` will be used."
       }
     ]
   },
@@ -2237,6 +2236,13 @@
         "description": "The current value (controlled)."
       },
       {
+        "name": "validationBehavior",
+        "type": "\"native\" | \"aria\"",
+        "isRequired": false,
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
+      },
+      {
         "name": "isReadOnly",
         "type": "boolean",
         "isRequired": false,
@@ -2335,13 +2341,6 @@
         "default": "true"
       },
       {
-        "name": "validationBehavior",
-        "type": "\"native\" | \"aria\"",
-        "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
-        "default": "native"
-      },
-      {
         "name": "label",
         "type": "ReactNode",
         "isRequired": false,
@@ -2423,6 +2422,13 @@
         "type": "RangeValue<T>",
         "isRequired": false,
         "description": "The current value (controlled)."
+      },
+      {
+        "name": "validationBehavior",
+        "type": "\"native\" | \"aria\"",
+        "isRequired": false,
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
       },
       {
         "name": "isReadOnly",
@@ -2510,6 +2516,13 @@
         "description": "Whether to always show leading zeros in the month, day, and hour fields.\nBy default, this is determined by the user's locale."
       },
       {
+        "name": "shouldCloseOnSelect",
+        "type": "boolean | (() => boolean)",
+        "isRequired": false,
+        "description": "Determines whether the date picker popover should close automatically when a date is selected.",
+        "default": "true"
+      },
+      {
         "name": "allowsNonContiguousRanges",
         "type": "boolean",
         "isRequired": false,
@@ -2526,20 +2539,6 @@
         "type": "string",
         "isRequired": false,
         "description": "The name of the end date input element, used when submitting an HTML form. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdefname)."
-      },
-      {
-        "name": "shouldCloseOnSelect",
-        "type": "boolean | (() => boolean)",
-        "isRequired": false,
-        "description": "Determines whether the date picker popover should close automatically when a date is selected.",
-        "default": "true"
-      },
-      {
-        "name": "validationBehavior",
-        "type": "\"native\" | \"aria\"",
-        "isRequired": false,
-        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
-        "default": "native"
       },
       {
         "name": "label",
@@ -5208,9 +5207,9 @@
       },
       {
         "name": "value",
-        "type": "string",
+        "type": "string | null",
         "isRequired": false,
-        "description": "What is picked. Update it in `onChange`."
+        "description": "What is picked, or null for nothing. Update it in `onChange`."
       },
       {
         "name": "defaultValue",
@@ -8883,9 +8882,9 @@
       },
       {
         "name": "selectedKey",
-        "type": "string",
+        "type": "string | null",
         "isRequired": false,
-        "description": "The category to mark as selected"
+        "description": "The category to mark as selected, or null for none"
       },
       {
         "name": "defaultSelectedKey",

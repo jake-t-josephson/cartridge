@@ -153,7 +153,6 @@
   .ct-schedule__range {
     position: absolute;
     z-index: 2;
-    box-sizing: border-box;
     inset-inline: 2px;
     border: 2px solid var(--ct-focus);
     border-radius: var(--ct-radius-check);
@@ -345,7 +344,6 @@
     position: relative;
     flex-direction: column;
     gap: 3px;
-    box-sizing: border-box;
     container: ct-day / inline-size;
     padding: var(--ct-space-1);
     min-inline-size: 0;
@@ -597,7 +595,6 @@
     }
 
     .ct-schedule-item[data-place="plain"] {
-      box-sizing: border-box;
       block-size: 17px;
       min-block-size: 0;
     }

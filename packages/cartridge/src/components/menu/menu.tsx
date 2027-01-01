@@ -33,7 +33,7 @@ import {
   type RefAttributes,
 } from "react";
 import { Check, ChevronRight, Plus } from "lucide-react";
-import { StringsContext, useScopeAttrs } from "../../provider/ui-provider";
+import { useStrings, useScopeAttrs } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { pressFirstMatch } from "../../utils/press-first-match";
 import { useIsPhone } from "../../utils/use-is-phone";
@@ -215,7 +215,7 @@ function SearchableMenu<T extends object>({
   onAction,
   ...props
 }: RACMenuProps<T> & { searchLabel: string; onCreate?: (name: string) => void }) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const [text, setText] = useState("");
   const name = text.trim();
   return (

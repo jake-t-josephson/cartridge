@@ -179,7 +179,7 @@ export function reduce(state: CanvasState, action: CanvasAction): CanvasState {
   }
 }
 
-const newId = () => crypto.randomUUID();
+export const newId = () => crypto.randomUUID();
 
 export function withCopies(
   value: CanvasValue,

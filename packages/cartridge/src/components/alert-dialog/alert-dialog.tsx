@@ -1,7 +1,7 @@
 import { useRun } from "../../utils/use-run";
-import { useEffect, useContext, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { DialogTriggerProps } from "react-aria-components";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { hasContent } from "../../utils/has-content";
 import type { ActionTone } from "../../vocabulary";
 import { Alert } from "../alert";
@@ -59,6 +59,9 @@ export function AlertDialog({
 }: AlertDialogProps) {
   const [isPending, setPending] = useState(false);
   const confirmed = useRef(false);
+  const forget = useCallback(() => {
+    confirmed.current = false;
+  }, []);
 
   function noteOpen(open: boolean) {
     if (!open && !confirmed.current) onCancel?.();
@@ -80,9 +83,7 @@ export function AlertDialog({
           <Question
             {...{ description, confirmLabel, cancelLabel, tone, onConfirm }}
             {...{ isPending, setPending, close }}
-            onAsk={() => {
-              confirmed.current = false;
-            }}
+            onAsk={forget}
             onConfirmed={() => {
               confirmed.current = true;
               close();
@@ -117,9 +118,9 @@ function Question({
   onAsk,
   onConfirmed,
 }: QuestionProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const { hasFailed, run } = useRun(setPending);
-  useEffect(onAsk, []);
+  useEffect(onAsk, [onAsk]);
 
   return (
     <div className="ct-alert-dialog">

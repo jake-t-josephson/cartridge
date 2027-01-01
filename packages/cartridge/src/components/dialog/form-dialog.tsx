@@ -1,6 +1,6 @@
 import { useRun } from "../../utils/use-run";
-import { useContext, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { StringsContext } from "../../provider/ui-provider";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { useStrings } from "../../provider/ui-provider";
 import { Alert } from "../alert/alert";
 import { Button } from "../button/button";
 import { Stack } from "../stack";
@@ -87,7 +87,7 @@ function DialogForm({
   isPending,
   setPending,
 }: DialogFormProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const { hasFailed, run } = useRun(setPending);
 
   function submit(event: FormEvent<HTMLFormElement>) {

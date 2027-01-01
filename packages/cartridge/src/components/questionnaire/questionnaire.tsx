@@ -1,14 +1,13 @@
 import {
   type ComponentProps,
   type FormEvent,
-  useContext,
   useEffect,
   useId,
   useRef,
   useState,
 } from "react";
 import { Checkbox, CheckboxGroup, Radio, RadioGroup } from "react-aria-components";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { useRun } from "../../utils/use-run";
 import { cx } from "../../utils/cx";
 import { Alert } from "../alert";
@@ -89,7 +88,7 @@ export function Questionnaire({
   className,
   ...props
 }: QuestionnaireProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const titleId = useId();
   const descriptionId = useId();
   const title = useRef<HTMLHeadingElement>(null);

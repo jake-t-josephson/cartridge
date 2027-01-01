@@ -3,15 +3,8 @@ import { Plugin } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { UnfoldVertical } from "lucide-react";
-import {
-  type ComponentProps,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { StringsContext } from "../provider/ui-provider";
+import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
+import { useStrings } from "../provider/ui-provider";
 import { flushSync } from "react-dom";
 import { cx } from "../utils/cx";
 import { useIsBrowser } from "../utils/use-is-browser";
@@ -72,7 +65,7 @@ function Part({
   onLoadImage,
   allowsWebImages,
 }: Pick<DocumentDiffProps, "onLoadImage" | "allowsWebImages"> & { part: PagePart }) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const load = useRef(onLoadImage);
   useEffect(() => {
     load.current = onLoadImage;
@@ -133,7 +126,7 @@ export function DocumentDiff({
   className,
   ...props
 }: DocumentDiffProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const isBrowser = useIsBrowser();
   const parts = useMemo(() => mergePages(before, after), [before, after]);
   const [opened, setOpened] = useState({ parts, at: [] as number[] });

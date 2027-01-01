@@ -11,8 +11,8 @@ import {
   composeRenderProps,
 } from "react-aria-components";
 import { X } from "lucide-react";
-import { useContext, type RefAttributes } from "react";
-import { StringsContext } from "../../provider/ui-provider";
+import { type RefAttributes } from "react";
+import { useStrings } from "../../provider/ui-provider";
 import type { ReactNode } from "react";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
@@ -83,7 +83,7 @@ export function SearchField({
   className,
   ...props
 }: SearchFieldProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
 
   return (
     <RACSearchField

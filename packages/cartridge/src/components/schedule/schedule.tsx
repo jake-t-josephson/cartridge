@@ -22,6 +22,7 @@ import {
   placeDay,
   startOn,
   weekOf,
+  pad,
 } from "./layout";
 import { useClock } from "./use-clock";
 import { useRange } from "./use-range";
@@ -71,7 +72,6 @@ interface Clock {
   hourCycle?: 12 | 24;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
 type ClockWords = ReturnType<typeof useClock>;
 const timeAt = (minutes: number) =>
   `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
@@ -524,9 +524,7 @@ export function ScheduleMonth({
               const name = `${longDay(date, locale)}, ${own.length} ${own.length === 1 ? strings.itemLabel : strings.itemsLabel}`;
               const inside = (
                 <>
-                  <span className="ct-schedule-month__number">
-                    {atNoon(date).getDate()}
-                  </span>
+                  <span>{atNoon(date).getDate()}</span>
                   {isCompact && (
                     <span className="ct-schedule-month__dots" aria-hidden="true">
                       {own.slice(0, DOTS).map((item) => (

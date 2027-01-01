@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useLocale } from "react-aria-components";
-import { minutesOf } from "./layout";
+import { minutesOf, pad } from "./layout";
 
 /** Turns "19:30" into words, the way the language does unless you say otherwise. */
 export function useClock(hourCycle?: 12 | 24) {
@@ -12,7 +12,6 @@ export function useClock(hourCycle?: 12 | 24) {
     if (hourCycle ? hourCycle === 24 : hour12 === false)
       return (time: string) => {
         const at = minutesOf(time);
-        const pad = (n: number) => String(n).padStart(2, "0");
         return `${pad(Math.floor(at / 60))}:${pad(at % 60)}`;
       };
     const at = (minute?: "2-digit") =>

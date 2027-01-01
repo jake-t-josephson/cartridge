@@ -194,7 +194,7 @@ export function ReaderBlock({
     >
       {hasContent(title) && <h2 className="ct-reader__title">{title}</h2>}
       {hasContent(description) && <p className="ct-reader__description">{description}</p>}
-      {hasContent(children) && <p className="ct-reader__text">{children}</p>}
+      {hasContent(children) && <p>{children}</p>}
     </div>
   );
 }
@@ -284,7 +284,7 @@ export function ReaderPart({
           children
         )}
       </Words>
-      {hasContent(detail) && <span className="ct-reader__detail">{detail}</span>}{" "}
+      {hasContent(detail) && <span>{detail}</span>}{" "}
     </span>
   );
 }

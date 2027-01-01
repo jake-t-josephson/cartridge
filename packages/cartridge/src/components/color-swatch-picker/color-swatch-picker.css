@@ -49,11 +49,6 @@
     display: block;
   }
 
-  .ct-swatches__item[data-focus-visible] {
-    outline: var(--ct-focus-w) solid var(--ct-focus);
-    outline-offset: var(--ct-focus-offset);
-  }
-
   .ct-swatches__item[data-disabled] {
     opacity: 0.25;
     cursor: not-allowed;

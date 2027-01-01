@@ -20,10 +20,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Toolbar } from "react-aria-components";
-import type { ReactNode } from "react";
 import { Button, ToggleButton } from "../components/button";
 import { Menu, MenuItem, MenuTrigger } from "../components/menu";
-import { Tooltip, TooltipTrigger } from "../components/tooltip";
 import type { CanvasLink } from "./context";
 import {
   CANVAS_COLORS,
@@ -54,31 +52,6 @@ const COLOR_NAMES: Record<CanvasColor, string> = {
   green: "Green",
 };
 
-const IconButton = ({
-  label,
-  onPress,
-  isDisabled,
-  children,
-}: {
-  label: string;
-  onPress?: () => void;
-  isDisabled?: boolean;
-  children: ReactNode;
-}) => (
-  <TooltipTrigger>
-    <Button
-      variant="ghost"
-      isIconOnly
-      aria-label={label}
-      onPress={onPress}
-      isDisabled={isDisabled}
-    >
-      {children}
-    </Button>
-    <Tooltip>{label}</Tooltip>
-  </TooltipTrigger>
-);
-
 interface AddBarProps {
   links: CanvasLink[];
   isDrawing: boolean;
@@ -100,9 +73,15 @@ export function AddBar({
       className="ct-canvas__bar"
       data-place="bottom"
     >
-      <IconButton label="Note" onPress={() => onAdd("note")}>
+      <Button
+        isIconOnly
+        showTooltip
+        variant="ghost"
+        aria-label="Note"
+        onPress={() => onAdd("note")}
+      >
         <StickyNote size={18} aria-hidden="true" />
-      </IconButton>
+      </Button>
       <MenuTrigger>
         <Button variant="ghost" isIconOnly aria-label="Shape">
           <Shapes size={18} aria-hidden="true" />
@@ -117,12 +96,24 @@ export function AddBar({
           ))}
         </Menu>
       </MenuTrigger>
-      <IconButton label="Text" onPress={() => onAdd("text")}>
+      <Button
+        isIconOnly
+        showTooltip
+        variant="ghost"
+        aria-label="Text"
+        onPress={() => onAdd("text")}
+      >
         <Type size={18} aria-hidden="true" />
-      </IconButton>
-      <IconButton label="Section" onPress={() => onAdd("section")}>
+      </Button>
+      <Button
+        isIconOnly
+        showTooltip
+        variant="ghost"
+        aria-label="Section"
+        onPress={() => onAdd("section")}
+      >
         <Frame size={18} aria-hidden="true" />
-      </IconButton>
+      </Button>
       <ToggleButton
         variant="ghost"
         isIconOnly
@@ -159,9 +150,15 @@ export function AddBar({
         </MenuTrigger>
       )}
       {onPickImages && (
-        <IconButton label="Picture" onPress={onPickImages}>
+        <Button
+          isIconOnly
+          showTooltip
+          variant="ghost"
+          aria-label="Picture"
+          onPress={onPickImages}
+        >
           <ImagePlus size={18} aria-hidden="true" />
-        </IconButton>
+        </Button>
       )}
     </Toolbar>
   );
@@ -188,17 +185,37 @@ export function ViewBar({
     <Toolbar aria-label="Canvas" className="ct-canvas__bar" data-place="corner">
       {!isReadOnly && (
         <>
-          <IconButton label="Undo" onPress={onUndo} isDisabled={!canUndo}>
+          <Button
+            isIconOnly
+            showTooltip
+            variant="ghost"
+            aria-label="Undo"
+            onPress={onUndo}
+            isDisabled={!canUndo}
+          >
             <Undo2 size={18} aria-hidden="true" />
-          </IconButton>
-          <IconButton label="Redo" onPress={onRedo} isDisabled={!canRedo}>
+          </Button>
+          <Button
+            isIconOnly
+            showTooltip
+            variant="ghost"
+            aria-label="Redo"
+            onPress={onRedo}
+            isDisabled={!canRedo}
+          >
             <Redo2 size={18} aria-hidden="true" />
-          </IconButton>
+          </Button>
         </>
       )}
-      <IconButton label="Show everything" onPress={onFit}>
+      <Button
+        isIconOnly
+        showTooltip
+        variant="ghost"
+        aria-label="Show everything"
+        onPress={onFit}
+      >
         <Maximize size={18} aria-hidden="true" />
-      </IconButton>
+      </Button>
     </Toolbar>
   );
 }
@@ -248,9 +265,15 @@ export function PickedBar({
         </Button>
       )}
       {canWrite && (
-        <IconButton label="Change the words" onPress={onWrite}>
+        <Button
+          isIconOnly
+          showTooltip
+          variant="ghost"
+          aria-label="Change the words"
+          onPress={onWrite}
+        >
           <Type size={18} aria-hidden="true" />
-        </IconButton>
+        </Button>
       )}
       {canColor && (
         <MenuTrigger>
@@ -295,9 +318,15 @@ export function PickedBar({
         </MenuTrigger>
       )}
       {shapes.length === 2 && (
-        <IconButton label="Join with an arrow" onPress={onJoin}>
+        <Button
+          isIconOnly
+          showTooltip
+          variant="ghost"
+          aria-label="Join with an arrow"
+          onPress={onJoin}
+        >
           <MoveRight size={18} aria-hidden="true" />
-        </IconButton>
+        </Button>
       )}
       {onlyArrows && (
         <MenuTrigger>
@@ -320,13 +349,25 @@ export function PickedBar({
         </MenuTrigger>
       )}
       {shapes.length > 0 && (
-        <IconButton label="Duplicate" onPress={onCopy}>
+        <Button
+          isIconOnly
+          showTooltip
+          variant="ghost"
+          aria-label="Duplicate"
+          onPress={onCopy}
+        >
           <CopyPlus size={18} aria-hidden="true" />
-        </IconButton>
+        </Button>
       )}
-      <IconButton label="Remove" onPress={onRemove}>
+      <Button
+        isIconOnly
+        showTooltip
+        variant="ghost"
+        aria-label="Remove"
+        onPress={onRemove}
+      >
         <Trash2 size={18} aria-hidden="true" />
-      </IconButton>
+      </Button>
     </Toolbar>
   );
 }

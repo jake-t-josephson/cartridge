@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { ChevronLeft } from "lucide-react";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { ShellSlots } from "../../utils/shell-slots";
 import { Link } from "../link";
@@ -67,7 +67,7 @@ export function AppShell({
   children,
   ...props
 }: AppShellProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const { isPreview } = useContext(ShellSlots);
   const [actions, setActions] = useState<HTMLElement | null>(null);
   const [side, setSide] = useState<HTMLElement | null>(null);
@@ -201,7 +201,7 @@ export function TitleBar({
   className,
   ...props
 }: TitleBarProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   return (
     <div
       {...props}

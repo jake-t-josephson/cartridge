@@ -1,5 +1,5 @@
-import { useContext, type ComponentProps } from "react";
-import { StringsContext } from "../../provider/ui-provider";
+import { type ComponentProps } from "react";
+import { useStrings } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 
@@ -22,7 +22,7 @@ export function Spinner({
   className,
   ...props
 }: SpinnerProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const ariaLabel = label ?? strings.spinnerLabel;
 
   return (

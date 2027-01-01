@@ -4,12 +4,11 @@ import {
   type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
-  useContext,
   useRef,
   useState,
 } from "react";
 import { TextArea, TextField } from "react-aria-components";
-import { StringsContext } from "../../provider/ui-provider";
+import { useStrings } from "../../provider/ui-provider";
 import { cx } from "../../utils/cx";
 import { useIsPhone } from "../../utils/use-is-phone";
 import { Button } from "../button";
@@ -68,7 +67,7 @@ export function ChatInput({
   className,
   ...props
 }: ChatInputProps) {
-  const strings = useContext(StringsContext);
+  const strings = useStrings();
   const isPhone = useIsPhone();
   const [own, setOwn] = useState(defaultValue);
   const text = value ?? own;
