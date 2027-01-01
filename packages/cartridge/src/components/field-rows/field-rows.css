@@ -10,9 +10,11 @@
   .ct-field-rows > * {
     border-block-end: var(--ct-field-row-w) solid var(--ct-field-row-line);
     padding-block: var(--ct-space-1);
+    --ct-row-focus: calc(var(--ct-focus-w) - var(--ct-field-row-w));
   }
 
   .ct-field-rows > :last-child {
+    --ct-row-focus: var(--ct-focus-w);
     border-block-end: none;
   }
 
@@ -80,7 +82,12 @@
   }
 
   .ct-field-rows .ct-field__trigger {
-    --ct-press-bg: transparent;
+    --ct-focus-w: 0px;
+    background-color: transparent;
+  }
+
+  :where(.ct-field-rows .ct-field__trigger[data-hovered]) .ct-field__chevron {
+    color: var(--ct-fg);
   }
 
   .ct-field-rows :is(.ct-field__date-btn, .ct-field__combo-btn) {
@@ -149,8 +156,11 @@
     border-color: var(--ct-danger);
   }
 
-  .ct-field-rows > :is(.ct-field, .ct-title-field, .ct-stack):focus-within {
-    box-shadow: 0 var(--ct-focus-w) 0 var(--ct-focus);
+  :where(.ct-field-rows)
+    > :is(.ct-field, .ct-title-field, .ct-stack):has(
+      :where(:focus:not(button), [data-focus-visible])
+    ) {
+    box-shadow: 0 var(--ct-row-focus) 0 var(--ct-focus);
     border-color: var(--ct-focus);
   }
 }

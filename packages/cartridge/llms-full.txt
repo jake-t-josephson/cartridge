@@ -1478,6 +1478,7 @@ for a yes goes in `ApprovalList`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
 - `size?`: `"sm" | "md" | "lg"` — How big it is
+- `searchLabel?`: `string` — Adds a search box on top of the list, with these words in it, such as "Search categories". Use it when there are more than about eight items.
 
 Also: `autoFocus`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `disabledKeys: Iterable<Key>`, `validationBehavior: "native" | "aria"`, `isRequired`, `isInvalid`, `validate: (value: Key) => ValidationError | true | null | undefined`, `autoComplete: string`, `allowsEmptyCollection`, `shouldCloseOnSelect`
 
@@ -1511,11 +1512,18 @@ Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `item
 One option in a `ListBox`, `Select` or `ComboBox`. `id` is the value you get back.
 Set `textValue` when the children are not plain text.
 
+- `isNested?`: `boolean`, default `false` — Sits indented under the item above it, such as a subcategory. With a search box, give it a `textValue` that names both, such as "Home / Mortgage".
+
 Also: `id: Key`, `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
 ```tsx
 <Select label="Month">
   <ListBoxItem id="2026-12">December</ListBoxItem>
+</Select>
+
+<Select label="Category" searchLabel="Search categories">
+  <ListBoxItem id="home">Home</ListBoxItem>
+  <ListBoxItem id="mortgage" textValue="Home / Mortgage" isNested>Mortgage</ListBoxItem>
 </Select>
 ```
 
@@ -1622,6 +1630,7 @@ when it opens a submenu.
 
 - `tone?`: `"neutral" | "danger"`, default `neutral` — `danger` for an action that destroys something
 - `showArrow?`: `boolean`, default `false` — Shows an arrow, for an item that changes a `MenuDrawer` to its next step. A submenu has one already.
+- `isNested?`: `boolean`, default `false` — Sits indented under the item above it, such as a subcategory. With a search box, give it a `textValue` that names both, such as "Home / Mortgage".
 - `shortcut?`: `string` — Keys to show beside it. Display only: you still handle the keys.
 
 Also: `id: Key`, `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `shouldCloseOnSelect`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
@@ -2341,11 +2350,13 @@ A titled part of a page or card. For a box around it use `Card title`.
 
 ### Select
 
-Pick from a short list. Read it with `value` and `onChange`, which use the item's `id`.
-`selectionMode="multiple"` picks several and gives an array. When people need to search the list use `ComboBox`; for actions use `Menu`.
+Pick from a list. Read it with `value` and `onChange`, which use the item's `id`.
+`selectionMode="multiple"` picks several and gives an array. A long list takes `searchLabel`; to type in the field itself use `ComboBox`; for actions use `Menu`.
+An icon or swatch before an item's words also shows in the field.
 
 - `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
 - `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `searchLabel?`: `string` — Adds a search box on top of the list, with these words in it, such as "Search categories". Use it when there are more than about eight items.
 - `selectionMode?`: `"single" | "multiple"`, default `single` — `multiple` picks several, and `value` is then an array
 - `value?`: `M extends "multiple" ? readonly Key[] : Key | null` — The `id` of what is picked, or null. With `multiple`, an array of them.
 - `defaultValue?`: `M extends "multiple" ? readonly Key[] : Key | null` — What is picked at first, when you don't hold `value` yourself
@@ -2364,6 +2375,11 @@ Also: `autoFocus`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => 
 <Select label="Accounts" selectionMode="multiple" defaultValue={["a"]} onChange={(ids) => console.log(ids)}>
   <ListBoxItem id="a">Checking</ListBoxItem>
   <ListBoxItem id="b">Savings</ListBoxItem>
+</Select>
+
+<Select label="Category" searchLabel="Search categories" defaultValue="mortgage">
+  <ListBoxItem id="home" textValue="Home"><ColorSwatch value="#2961ce" /> Home</ListBoxItem>
+  <ListBoxItem id="mortgage" textValue="Home / Mortgage" isNested>Mortgage</ListBoxItem>
 </Select>
 ```
 
