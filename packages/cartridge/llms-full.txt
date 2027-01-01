@@ -1569,10 +1569,10 @@ A list of actions. Works inside `MenuTrigger`, `MenubarMenu`, `SubmenuTrigger` a
 `ContextMenu`. To choose a value in a form, use `Select`.
 
 - `placement?`: `"left" | "right" | "top" | "bottom" | "top start" | "top end" | "bottom start" | "bottom end"` — Which side it opens on
-- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`.
+- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`. Searching also finds what is in its submenus, and in that drawer a submenu is the next step instead of another menu on top. Give every item its own `id` then, also across submenus.
 - `onCreate?`: `(name: string) => void` — With `searchLabel`, offers to create what was typed. Gives you the words, trimmed.
 
-Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key, value: T) => void`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `shouldFocusWrap`, `dependencies: readonly any[]`
+Also: `renderEmptyState: () => ReactNode`, `shouldCloseOnSelect`, `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<ItemKey>`, `items: Iterable<T>`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: ItemKey, value: T) => void`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<ItemKey>`, `defaultSelectedKeys: "all" | Iterable<ItemKey>`, `onSelectionChange: (keys: Selection) => void`, `shouldFocusWrap`, `dependencies: readonly any[]`
 
 ```tsx
 <MenuTrigger>
@@ -1609,12 +1609,12 @@ A `Menu` in a drawer from the bottom, for a phone. To go a step deeper, change i
 `title`, `onBack` and items instead of opening another one: the drawer stays, so menus
 never stack. It doesn't close by itself after a choice.
 
-- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`.
+- `searchLabel?`: `string` — Adds a search box on top, with these words in it, such as "Change category". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`. Searching also finds what is in its submenus, and in that drawer a submenu is the next step instead of another menu on top. Give every item its own `id` then, also across submenus.
 - `onCreate?`: `(name: string) => void` — With `searchLabel`, offers to create what was typed. Gives you the words, trimmed.
 - `title`: `ReactNode` — Heading, and the name screen readers announce
 - `onBack?`: `() => void` — Shows a Back button before the title, for a drawer whose content changes in steps
 
-Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<Key>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: Key, value: T) => void`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `shouldFocusWrap`, `shouldCloseOnSelect`, `renderEmptyState: () => ReactNode`, `isOpen`, `onOpenChange: (isOpen: boolean) => void`
+Also: `autoFocus: boolean | FocusStrategy`, `disabledKeys: Iterable<ItemKey>`, `items: Iterable<T>`, `dependencies: readonly any[]`, `escapeKeyBehavior: "none" | "clearSelection"`, `onAction: (key: ItemKey, value: T) => void`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<ItemKey>`, `defaultSelectedKeys: "all" | Iterable<ItemKey>`, `onSelectionChange: (keys: Selection) => void`, `shouldFocusWrap`, `shouldCloseOnSelect`, `renderEmptyState: () => ReactNode`, `isOpen`, `onOpenChange: (isOpen: boolean) => void`
 
 ```tsx
 <MenuDrawer title="3 selected" isOpen={false} onOpenChange={(isOpen) => console.log(isOpen)} onAction={(id) => console.log(id)}>
@@ -1633,7 +1633,7 @@ when it opens a submenu.
 - `isNested?`: `boolean`, default `false` — Sits indented under the item above it, such as a subcategory. With a search box, give it a `textValue` that names both, such as "Home / Mortgage".
 - `shortcut?`: `string` — Keys to show beside it. Display only: you still handle the keys.
 
-Also: `id: Key`, `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `shouldCloseOnSelect`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
+Also: `id: ItemKey`, `value: object`, `textValue: string`, `isDisabled`, `onAction: () => void`, `shouldCloseOnSelect`, `href: string`, `hrefLang: string`, `target: HTMLAttributeAnchorTarget`, `rel: string`, `download: string | boolean`, `onPress: (e: PressEvent) => void`
 
 ```tsx
 <MenuTrigger>
@@ -1650,7 +1650,7 @@ A titled group inside a `Menu`. To split without a title, use `Separator`.
 
 - `title?`: `ReactNode` — Heading of the group
 
-Also: `shouldCloseOnSelect`, `value: object`, `dependencies: readonly any[]`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`
+Also: `shouldCloseOnSelect`, `value: object`, `dependencies: readonly any[]`, `items: Iterable<T>`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<ItemKey>`, `defaultSelectedKeys: "all" | Iterable<ItemKey>`, `onSelectionChange: (keys: Selection) => void`
 
 ```tsx
 <MenuTrigger>

@@ -4301,7 +4301,7 @@
         "name": "searchLabel",
         "type": "string",
         "isRequired": false,
-        "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`."
+        "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`. Searching also finds what is in its submenus, and in that drawer a submenu is the next step instead of another menu on top. Give every item its own `id` then, also across submenus."
       },
       {
         "name": "onCreate",
@@ -4329,7 +4329,7 @@
       },
       {
         "name": "disabledKeys",
-        "type": "Iterable<Key>",
+        "type": "Iterable<ItemKey>",
         "isRequired": false,
         "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
       },
@@ -4348,7 +4348,7 @@
       },
       {
         "name": "onAction",
-        "type": "(key: Key, value: T) => void",
+        "type": "(key: ItemKey, value: T) => void",
         "isRequired": false,
         "description": "Handler that is called when an item is selected."
       },
@@ -4366,13 +4366,13 @@
       },
       {
         "name": "selectedKeys",
-        "type": "\"all\" | Iterable<Key>",
+        "type": "\"all\" | Iterable<ItemKey>",
         "isRequired": false,
         "description": "The currently selected keys in the collection (controlled)."
       },
       {
         "name": "defaultSelectedKeys",
-        "type": "\"all\" | Iterable<Key>",
+        "type": "\"all\" | Iterable<ItemKey>",
         "isRequired": false,
         "description": "The initial selected keys in the collection (uncontrolled)."
       },
@@ -4412,7 +4412,7 @@
       },
       {
         "name": "disabledKeys",
-        "type": "Iterable<Key>",
+        "type": "Iterable<ItemKey>",
         "isRequired": false,
         "description": "The item keys that are disabled. These items cannot be selected, focused, or otherwise\ninteracted with."
       },
@@ -4437,7 +4437,7 @@
       },
       {
         "name": "onAction",
-        "type": "(key: Key, value: T) => void",
+        "type": "(key: ItemKey, value: T) => void",
         "isRequired": false,
         "description": "Handler that is called when an item is selected."
       },
@@ -4455,13 +4455,13 @@
       },
       {
         "name": "selectedKeys",
-        "type": "\"all\" | Iterable<Key>",
+        "type": "\"all\" | Iterable<ItemKey>",
         "isRequired": false,
         "description": "The currently selected keys in the collection (controlled)."
       },
       {
         "name": "defaultSelectedKeys",
-        "type": "\"all\" | Iterable<Key>",
+        "type": "\"all\" | Iterable<ItemKey>",
         "isRequired": false,
         "description": "The initial selected keys in the collection (uncontrolled)."
       },
@@ -4493,7 +4493,7 @@
         "name": "searchLabel",
         "type": "string",
         "isRequired": false,
-        "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`."
+        "description": "Adds a search box on top, with these words in it, such as \"Change category\". Use it when there are more than about eight items. On a phone the menu is then a drawer from the bottom, with `aria-label` as its title, unless it's already inside a `Dialog`. Searching also finds what is in its submenus, and in that drawer a submenu is the next step instead of another menu on top. Give every item its own `id` then, also across submenus."
       },
       {
         "name": "onCreate",
@@ -4564,7 +4564,7 @@
       },
       {
         "name": "id",
-        "type": "Key",
+        "type": "ItemKey",
         "isRequired": false,
         "description": "The unique id of the item."
       },
@@ -4688,13 +4688,13 @@
       },
       {
         "name": "selectedKeys",
-        "type": "\"all\" | Iterable<Key>",
+        "type": "\"all\" | Iterable<ItemKey>",
         "isRequired": false,
         "description": "The currently selected keys in the collection (controlled)."
       },
       {
         "name": "defaultSelectedKeys",
-        "type": "\"all\" | Iterable<Key>",
+        "type": "\"all\" | Iterable<ItemKey>",
         "isRequired": false,
         "description": "The initial selected keys in the collection (uncontrolled)."
       },
