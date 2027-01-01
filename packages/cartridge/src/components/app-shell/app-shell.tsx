@@ -33,7 +33,7 @@ export interface AppShellProps extends ComponentProps<"div"> {
   header?: ReactNode;
   /** The bar below the page */
   footer?: ReactNode;
-  /** Links in a bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then one with `onPress` that opens the rest in a `Dialog` from the bottom. Put the page in a `SwipeView` to swipe between those in the bar. Anything else in here, such as a player, floats above the links. */
+  /** Links in a bar that floats over the page on a phone, in place of the sidebar. The page scrolls behind it. A `NavigationMenu` with three icons and short names, then one with `onPress` that opens the rest in a `Dialog` from the bottom. Put the page in a `SwipeView` to swipe between those in the bar. Anything else in here, such as a player, floats above the links. A single `Button` stands beside them instead, such as the player when it's tucked away. */
   bottomBar?: ReactNode;
   /** The page. Only this part scrolls. */
   children: ReactNode;
