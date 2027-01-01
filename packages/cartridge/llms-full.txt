@@ -3974,6 +3974,7 @@ to `actionTools` for an agent. `run` only ever gets an input that fits.
     defineAction({
       name: "finish_chore",
       title: "Finish chore",
+      formatTitle: ({ chore }) => (chore === "plants" ? "Water the plants" : undefined),
       description: "Marks a chore as done today.",
       input: {
         type: "object",
@@ -4044,6 +4045,7 @@ Something people and agents can both do, such as finishing a chore
 
 - `name: string` — What agents call it, such as "finish_chore"
 - `title: string` — What the button says, such as "Finish chore"
+- `formatTitle?: (input: never) => string | undefined` — What the button says for one input, such as "Finish “Water the plants”". Look the words up in your own data: an agent writes the input. It says `title` without this, or when this gives nothing.
 - `description: string` — What it does and when to use it. Agents read it, and people do before something destructive.
 - `input: ObjectSchema` — What it needs to know, as JSON Schema
 - `tone?: ActionTone` — `danger` when it can't be taken back. People are then asked first.
@@ -4120,7 +4122,7 @@ Words, one of a few words, or with `format="path"` an address in this app
 
 - `type: "string"`
 - `enum?: readonly string[]`
-- `format?: "path" | "date"` — `path` only takes an address inside the app, such as "/trips/4". `date` takes "2027-01-31".
+- `format?: "path" | "date" | "currency"` — `path` only takes an address inside the app, such as "/trips/4". `date` takes "2027-01-31", and `currency` a code such as "USD".
 - `minLength?: number`
 - `maxLength?: number` — 2,000 when you leave it out
 - `description?: string` — What it is for. The agent reads this.

@@ -7,7 +7,7 @@ import { Skeleton } from "../components/skeleton";
 import { Stack } from "../components/stack";
 import { useStrings } from "../provider/ui-provider";
 import { useRun } from "../utils/use-run";
-import { type ScreenAction, runAction } from "./action";
+import { type ScreenAction, runAction, titleOf } from "./action";
 import { type ScreenRules, type ScreenValue, checkScreen, fitsSoFar } from "./check";
 import { own } from "./schema";
 
@@ -30,6 +30,7 @@ function ActionButton({ action, input, isDisabled }: ActionButtonProps) {
   const strings = useStrings();
   const [isPending, setPending] = useState(false);
   const { hasFailed, run } = useRun(setPending);
+  const title = titleOf(action, input);
   const start = async () => {
     await runAction(action, input);
   };
@@ -42,7 +43,7 @@ function ActionButton({ action, input, isDisabled }: ActionButtonProps) {
           isDisabled={isDisabled}
           onPress={() => void run(start)}
         >
-          {action.title}
+          {title}
         </Button>
         {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
       </Stack>
@@ -50,13 +51,13 @@ function ActionButton({ action, input, isDisabled }: ActionButtonProps) {
   return (
     <DialogTrigger>
       <Button variant="outline" tone="danger" isDisabled={isDisabled}>
-        {action.title}
+        {title}
       </Button>
       <AlertDialog
         tone="danger"
-        title={action.title}
+        title={title}
         description={action.description}
-        confirmLabel={action.title}
+        confirmLabel={title}
         onConfirm={start}
       />
     </DialogTrigger>

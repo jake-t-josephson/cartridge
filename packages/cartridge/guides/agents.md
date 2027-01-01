@@ -43,6 +43,7 @@ A screen takes a model some seconds. `readScreen` reads the unfinished text of t
 ```
 
 - Only finished pieces show, and never half a number or half an address. A sentence grows as it is written.
+- Amounts count as private until the screen is finished, because `isSensitive` can come after the number.
 - Buttons wait until the whole screen is there and has been checked.
 - Once `isPending` is off, a screen with a mistake makes way for `fallback`.
 
@@ -64,7 +65,7 @@ const parts = {
 
 `defineAction` holds the name, the words, what it needs and what it does. `Screen` makes a button of it, and `actionTools` a tool for an agent, in the shape MCP uses.
 
-- The button always says the action's `title`. An agent can't give it other words.
+- The button says the action's `title`, or what `formatTitle` makes of the input, such as “Move to Monday”. Use it when a screen can hold the same action twice. An agent can't give a button other words, so look names up in your own data.
 - `run` only gets an input that fits. Your server still has to check who is asking and whether they may.
 - Set `tone="danger"` on what can't be taken back. People are then asked first.
 

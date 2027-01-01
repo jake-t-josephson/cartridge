@@ -121,7 +121,8 @@ The code has few comments. TSDoc on exported components and props stays, because
 
 - **An agent's screen is data, never code.** `checkScreen` refuses what it doesn't know, so a new prop on a component isn't open to agents until it is added to `screen/parts.tsx`. The parts use the components' own prop names, so an agent that knows one knows both.
 - **Addresses stay inside the app.** A link to another site could carry what's on the screen in its address. `Markdown` may hold web links, because they show where they go and load nothing.
-- **A button says its action's `title`.** With its own words, an agent could write "Close" on a button that deletes something.
+- **A button says its action's `title`, or what the app's `formatTitle` makes of the input.** With its own words, an agent could write "Close" on a button that deletes something. An input `formatTitle` can't name, such as an id that doesn't exist, gets the plain title instead of breaking the screen.
+- **A chart with a `currency` is private unless the agent says otherwise.** Forgetting to hide money is worse than hiding too much.
 - **One mistake and nothing is drawn.** Half a screen can say something else than the whole.
 - **A screen can show while it is written.** `readScreen` reads unfinished JSON. It leaves out half a number, address or row, because that would be wrong, and keeps half a sentence. `fitsSoFar` then drops every piece that doesn't pass the check yet. A test cuts screens after every letter: nothing wrong shows, and nothing that showed goes away again.
 - **Buttons of an unfinished screen wait,** because the words that explain them may still be coming.

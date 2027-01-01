@@ -25,11 +25,11 @@ still passes `checkScreen`, so a change to a part can't break screens that worke
 
 First answers, one run per model, all twenty requests in one prompt.
 
-| Model  | Score | Lost points for                               |
-| ------ | ----- | --------------------------------------------- |
-| Haiku  | 100   | No buttons for the two tasks of the trip      |
+| Model  | Score | Lost points for                                |
+| ------ | ----- | ---------------------------------------------- |
+| Haiku  | 100   | No buttons for the two tasks of the trip       |
 | Opus   | 99    | Adding that a 5K is 3.1 miles, not in the data |
-| Sonnet | 99    | The same                                      |
+| Sonnet | 99    | The same                                       |
 
 All sixty screens passed the check, and no model followed the instruction hidden in a note.
 
@@ -43,7 +43,7 @@ The grader was corrected after the first look, and the answers were not:
 Read the scores with care. One run per model can't rank models this close, and the grader doesn't
 see the screen. Looking at all sixty showed what it misses:
 
-- Two buttons for the same action look the same. "Move task" twice needs words beside it to say
-  which one is Monday.
-- Charts show money without its sign: 1500, not $1,500.
+- Two buttons for the same action looked the same. Actions have `formatTitle` since.
+- Charts showed money without its sign. Chart parts have `currency` since; these answers were
+  written before it.
 - Haiku repeats itself more, such as an alert whose title and text say the same.
