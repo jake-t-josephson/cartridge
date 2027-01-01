@@ -179,7 +179,7 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    box-shadow: 0 var(--ct-event-ledge) 0 var(--ct-outline);
+    box-shadow: 0 min(2px, var(--ct-event-ledge)) 0 var(--ct-outline);
     border: var(--ct-event-edge-w) solid var(--ct-event-edge, var(--ct-swatch));
     border-radius: var(--ct-radius-sm);
     border-inline-start-width: var(--ct-event-bar-w);
@@ -217,6 +217,13 @@
     align-items: stretch;
     z-index: 1;
     overflow: hidden;
+  }
+
+  .ct-schedule-item:is([data-place="timed"], [data-place="listed"]):not(
+      [data-outlined],
+      [data-quiet]
+    ) {
+    box-shadow: 0 var(--ct-event-ledge) 0 var(--ct-outline);
   }
 
   .ct-schedule-item .ct-checkbox {
@@ -283,7 +290,9 @@
   }
 
   .ct-schedule-item:has([data-hovered]) {
-    box-shadow: 0 0 0 1.5px var(--ct-outline);
+    box-shadow:
+      0 0 0 1.5px var(--ct-outline),
+      0 var(--ct-event-ledge) 0 var(--ct-outline);
   }
 
   :is(
@@ -564,11 +573,11 @@
     }
 
     .ct-schedule-item {
-      --ct-event-edge-w: 0px;
-      --ct-event-bar-w: 3px;
-      --ct-event-ledge: 0px;
       gap: 0;
+      box-shadow: none;
+      border-width: min(1px, var(--ct-event-edge-w));
       border-radius: var(--ct-radius-check);
+      border-inline-start-width: calc(var(--ct-event-bar-w) - 1px);
       padding-inline: 3px;
       font-size: var(--ct-text-2xs);
       line-height: 1.2;
