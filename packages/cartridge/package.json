@@ -37,6 +37,10 @@
       "types": "./dist/canvas/index.d.mts",
       "import": "./dist/canvas/index.mjs"
     },
+    "./screen": {
+      "types": "./dist/screen/index.d.mts",
+      "import": "./dist/screen/index.mjs"
+    },
     "./llms.txt": "./llms.txt",
     "./llms-full.txt": "./llms-full.txt",
     "./components.json": "./components.json",

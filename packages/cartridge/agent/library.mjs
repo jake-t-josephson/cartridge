@@ -72,7 +72,7 @@ const sections = new Map(
     .map((s) => [s.slice(0, s.indexOf("\n")), `## ${s.trim()}`]),
 );
 const rules = [...sections.keys()].filter(
-  (t) => !["Components", "Charts", "Editor", "Canvas"].includes(t),
+  (t) => !["Components", "Charts", "Editor", "Canvas", "Screen"].includes(t),
 );
 const guides = new Map(readGuides().map(({ title, text }) => [title, text.trim()]));
 const examples = readExamples();

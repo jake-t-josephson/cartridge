@@ -330,3 +330,8 @@ export {
   type QuestionnaireQuestion,
 } from "./components/questionnaire";
 export { SplitView, type SplitViewProps } from "./components/split-view";
+export {
+  ApprovalList,
+  type ApprovalListProps,
+  type ApprovalRequest,
+} from "./components/approval-list";

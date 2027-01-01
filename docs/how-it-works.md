@@ -117,6 +117,16 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **`Editor` and `Canvas` are an empty shell on a server,** because both have to measure. `utils/use-is-browser.ts` keeps the first render the same on both sides.
 - **Dark canvas notes hold less colour than light ones,** so their words keep a contrast of 4.5 in every cartridge.
 
+## Screens written by agents
+
+- **An agent's screen is data, never code.** `checkScreen` refuses what it doesn't know, so a new prop on a component isn't open to agents until it is added to `screen/parts.tsx`. The parts use the components' own prop names, so an agent that knows one knows both.
+- **Addresses stay inside the app.** A link to another site could carry what's on the screen in its address. `Markdown` may hold web links, because they show where they go and load nothing.
+- **A button says its action's `title`.** With its own words, an agent could write "Close" on a button that deletes something.
+- **One mistake and nothing is drawn.** Half a screen can say something else than the whole.
+- **Depth and number of parts have a limit,** so a huge screen can't freeze the page.
+- **`screen/schema.ts` is a small part of JSON Schema,** because models know it, MCP uses it, and TypeScript can read the props from it. A full checker would be a dependency.
+- **`ApprovalList` won't tick `tone="danger"`.** Answering many at once is how people say yes without reading.
+
 ## Reader
 
 - **The number is the button, the words only help.** Pressing the words picks a part, but a screen reader finds a toggle button with the number and reads the text as text. A chapter that is one big list of buttons can't be read.

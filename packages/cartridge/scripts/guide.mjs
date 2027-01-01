@@ -11,6 +11,7 @@ const ENTRIES = {
   "@longplay/cartridge/charts": path.join(src, "charts/index.ts"),
   "@longplay/cartridge/editor": path.join(src, "editor/index.ts"),
   "@longplay/cartridge/canvas": path.join(src, "canvas/index.ts"),
+  "@longplay/cartridge/screen": path.join(src, "screen/index.ts"),
 };
 const NOISE =
   /^(aria-|data-|on(?!(Press|Change|Action|Submit|Clear|SelectionChange|OpenChange|SortChange|ExpandedChange|InputChange|Remove|RowAction|ChangeEnd)$)|form(Action|EncType|Method|NoValidate|Target)?$|slot$|translate$|render$|dir$|lang$|hidden$|inert$|key$|ref$|style$|className$|children$|id$|dangerously|inputRef$|preventFocusOnPress|isEntering$|isExiting$|arrowRef$|scrollRef$|boundaryElement$|arrowBoundaryOffset$|getTargetRect$|containerPadding$|shouldUpdatePosition$|shouldSkipAnimation$|allowsArrowNavigation$|elementType$|routerOptions|ping|referrerPolicy|UNSTABLE|suppressHydration|excludeFromTabOrder)/;
@@ -293,7 +294,7 @@ import { ToastRegion, UIProvider } from "@longplay/cartridge";
 <UIProvider theme="system"><App /><ToastRegion /></UIProvider>
 \`\`\`
 
-Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` packages. \`Editor\` comes from \`@longplay/cartridge/editor\` and needs the \`@tiptap/*\` packages. \`Canvas\` comes from \`@longplay/cartridge/canvas\` and needs \`@xyflow/react\` and \`html-to-image\`.
+Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` packages. \`Editor\` comes from \`@longplay/cartridge/editor\` and needs the \`@tiptap/*\` packages. \`Canvas\` comes from \`@longplay/cartridge/canvas\` and needs \`@xyflow/react\` and \`html-to-image\`. \`Screen\` comes from \`@longplay/cartridge/screen\` and needs nothing more.
 
 ## Before you use a component
 
@@ -433,6 +434,8 @@ Changing colours, letters or shape for a whole app is in \`guides/theming.md\`.
 | The pages an answer is based on / things to ask next | \`ChatMessage sources\` / \`ChatInput suggestions\` |
 | A plan, a form in parts or a parcel on its way, step by step | \`Steps\` with \`Step\` |
 | What an agent did / asking before it does something | \`ChatStep\` / \`ChatStep onApprove onDeny\`, with a \`Diff\` inside |
+| Everything agents want to do that waits for a yes | \`ApprovalList\` |
+| A screen an agent writes as data / something both people and agents can do | \`Screen\` / \`defineAction\`, more in \`guides/agents.md\` |
 | A few questions an agent asks before it starts, one at a time | \`Questionnaire\` |
 | A file with a message or a task, and how far it is sent | \`Attachment\` |
 | A password / the code from a message, to sign in | \`TextField type="password"\` / \`OneTimeCodeField\` |
@@ -470,6 +473,7 @@ const TITLES = {
   "@longplay/cartridge/charts": "Charts",
   "@longplay/cartridge/editor": "Editor",
   "@longplay/cartridge/canvas": "Canvas",
+  "@longplay/cartridge/screen": "Screen",
 };
 
 export function buildGuide(components) {

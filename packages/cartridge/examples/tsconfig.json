@@ -9,7 +9,8 @@
       "@longplay/cartridge": ["../src/index.ts"],
       "@longplay/cartridge/canvas": ["../src/canvas/index.ts"],
       "@longplay/cartridge/charts": ["../src/charts/index.ts"],
-      "@longplay/cartridge/editor": ["../src/editor/index.ts"]
+      "@longplay/cartridge/editor": ["../src/editor/index.ts"],
+      "@longplay/cartridge/screen": ["../src/screen/index.ts"]
     }
   },
   "include": ["."]

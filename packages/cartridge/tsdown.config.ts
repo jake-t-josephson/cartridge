@@ -6,6 +6,7 @@ export default defineConfig({
     "src/charts/index.ts",
     "src/editor/index.ts",
     "src/canvas/index.ts",
+    "src/screen/index.ts",
   ],
   format: "esm",
   dts: true,
