@@ -8,6 +8,9 @@ export { cx } from "./utils/cx";
 export { ActionBar } from "./components/action-bar";
 export type { ActionBarProps } from "./components/action-bar";
 
+export { ActionHistory } from "./components/action-history";
+export type { ActionHistoryProps, PastAction } from "./components/action-history";
+
 export { Alert } from "./components/alert";
 export type { AlertProps } from "./components/alert";
 
@@ -139,6 +142,9 @@ export type { KbdProps } from "./components/kbd";
 
 export { Link } from "./components/link";
 export type { LinkProps } from "./components/link";
+
+export { LevelSelect } from "./components/level-select";
+export type { AgentLevel, LevelSelectProps } from "./components/level-select";
 
 export { ListBox, ListBoxItem, ListBoxSection } from "./components/list-box";
 export type {

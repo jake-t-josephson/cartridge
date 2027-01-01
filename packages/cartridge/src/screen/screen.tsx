@@ -3,21 +3,30 @@ import { Alert } from "../components/alert";
 import { AlertDialog } from "../components/alert-dialog";
 import { Button } from "../components/button";
 import { DialogTrigger } from "../components/dialog";
+import { Skeleton } from "../components/skeleton";
 import { Stack } from "../components/stack";
 import { useStrings } from "../provider/ui-provider";
 import { useRun } from "../utils/use-run";
 import { type ScreenAction, runAction } from "./action";
-import { type ScreenRules, type ScreenValue, checkScreen } from "./check";
-import { isObject, own } from "./schema";
+import { type ScreenRules, type ScreenValue, checkScreen, fitsSoFar } from "./check";
+import { own } from "./schema";
 
 export interface ScreenProps extends ScreenRules {
   /** The screen, as data. It can come straight from an agent: it is checked before it is drawn. */
   value: unknown;
   /** What to show when the screen doesn't fit the rules, such as the page as it is without an agent. Without it, a message says so. */
   fallback?: ReactNode;
+  /** The agent is still writing it. What is finished shows, and its buttons wait until the rest is there. Read the unfinished text with `readScreen`. */
+  isPending?: boolean;
 }
 
-function ActionButton({ action, input }: { action: ScreenAction; input: unknown }) {
+interface ActionButtonProps {
+  action: ScreenAction;
+  input: unknown;
+  isDisabled: boolean;
+}
+
+function ActionButton({ action, input, isDisabled }: ActionButtonProps) {
   const strings = useStrings();
   const [isPending, setPending] = useState(false);
   const { hasFailed, run } = useRun(setPending);
@@ -27,7 +36,12 @@ function ActionButton({ action, input }: { action: ScreenAction; input: unknown 
   if (action.tone !== "danger")
     return (
       <Stack gap="xs" align="start">
-        <Button variant="outline" isPending={isPending} onPress={() => void run(start)}>
+        <Button
+          variant="outline"
+          isPending={isPending}
+          isDisabled={isDisabled}
+          onPress={() => void run(start)}
+        >
           {action.title}
         </Button>
         {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
@@ -35,7 +49,7 @@ function ActionButton({ action, input }: { action: ScreenAction; input: unknown 
     );
   return (
     <DialogTrigger>
-      <Button variant="outline" tone="danger">
+      <Button variant="outline" tone="danger" isDisabled={isDisabled}>
         {action.title}
       </Button>
       <AlertDialog
@@ -49,16 +63,24 @@ function ActionButton({ action, input }: { action: ScreenAction; input: unknown 
   );
 }
 
-function draw(node: ScreenValue, rules: ScreenRules): ReactNode {
+function draw(node: ScreenValue, rules: ScreenRules, isUnfinished: boolean): ReactNode {
   const props = node.props ?? {};
   const part = own(rules.parts, node.type);
   if (!part) {
     const action = rules.actions?.find(({ name }) => name === props.action);
-    return action && <ActionButton action={action} input={props.input ?? {}} />;
+    return (
+      action && (
+        <ActionButton
+          action={action}
+          input={props.input ?? {}}
+          isDisabled={isUnfinished}
+        />
+      )
+    );
   }
   const inside = Array.isArray(node.children)
     ? node.children.map((child, i) => (
-        <Fragment key={`${i} ${child.type}`}>{draw(child, rules)}</Fragment>
+        <Fragment key={`${i} ${child.type}`}>{draw(child, rules, isUnfinished)}</Fragment>
       ))
     : node.children;
   return part.render(props as never, inside);
@@ -89,17 +111,29 @@ function draw(node: ScreenValue, rules: ScreenRules): ReactNode {
  *   }}
  * />
  */
-export function Screen({ value, parts, actions, fallback }: ScreenProps) {
+export function Screen({
+  value,
+  parts,
+  actions,
+  fallback,
+  isPending = false,
+}: ScreenProps) {
   const strings = useStrings();
-  const isFine = useMemo(
-    () => checkScreen(value, { parts, actions }).length === 0,
-    [value, parts, actions],
-  );
-  if (!isFine || !isObject(value))
+  const fitting = useMemo(() => {
+    const rules = { parts, actions };
+    const soFar = isPending ? fitsSoFar(value, rules) : (value as ScreenValue);
+    return checkScreen(soFar, rules).length === 0 ? soFar : undefined;
+  }, [value, parts, actions, isPending]);
+  if (!fitting && !isPending)
     return fallback === undefined ? (
       <Alert tone="warning">{strings.screenFailed}</Alert>
     ) : (
       fallback
     );
-  return draw(value as unknown as ScreenValue, { parts, actions });
+  return (
+    <>
+      {fitting && draw(fitting, { parts, actions }, isPending)}
+      {isPending && <Skeleton height="var(--ct-control-h)" />}
+    </>
+  );
 }
