@@ -287,7 +287,7 @@ Charts come from \`@longplay/cartridge/charts\` and also need the \`@visx/*\` pa
 
 ## Before you use a component
 
-This file lists every component in one line. Read its props and examples first: \`npx cartridge docs Button Dialog\`, \`get_component\` on the MCP server, or its part of \`llms-full.txt\`. Never guess a prop. Afterwards run \`npx cartridge check <paths>\`.
+This file lists every component in one line. Read its props and examples first: \`npx cartridge docs Button Dialog\`, \`get_component\` on the MCP server, or its part of \`llms-full.txt\`. Never guess a prop. Afterwards run \`npx cartridge check --changed\`.
 
 ## Words that mean the same everywhere
 

@@ -52,8 +52,10 @@
   "files": [
     "dist",
     "agent",
+    "!agent/*.test.mjs",
     "examples/*.tsx",
     "guides",
+    "skills",
     "llms.txt",
     "llms-full.txt",
     "components.json",

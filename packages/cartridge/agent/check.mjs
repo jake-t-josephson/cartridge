@@ -1,4 +1,5 @@
-import { accepts, closest, isComponent, names, propsOf } from "./library.mjs";
+import { accepts, closest, fromOf, isComponent, names, propsOf } from "./library.mjs";
+import { checkTree } from "./tree.mjs";
 import { readTags } from "./parse.mjs";
 
 const INSTEAD = {
@@ -102,59 +103,136 @@ const FIELDS = [
   "TimeField",
   "DatePicker",
   "DateRangePicker",
+  "OneTimeCodeField",
 ];
+
+const SAFE = new Set([
+  "disabled",
+  "loading",
+  "isLoading",
+  "required",
+  "readOnly",
+  "checked",
+  "defaultChecked",
+  "open",
+  "helperText",
+  "hint",
+  "subtitle",
+  "onValueChange",
+  "virtualized",
+  "virtualize",
+  "isMultiple",
+  "direction",
+  "spacing",
+  "intent",
+]);
+const NEEDS_WORDS = ["direction", "spacing", "intent"];
+const IGNORES_EVENT = /^\{\s*(async\s*)?\(\s*\)\s*=>/;
+const SAME_VALUE = {
+  variant: {
+    primary: "solid",
+    contained: "solid",
+    filled: "solid",
+    default: "solid",
+    secondary: "outline",
+    outlined: "outline",
+    text: "ghost",
+    subtle: "ghost",
+  },
+  size: {
+    xs: "sm",
+    small: "sm",
+    medium: "md",
+    default: "md",
+    large: "lg",
+    xl: "lg",
+  },
+  tone: {
+    error: "danger",
+    destructive: "danger",
+    critical: "danger",
+    default: "neutral",
+    warn: "warning",
+    positive: "success",
+  },
+  orientation: { row: "horizontal", column: "vertical" },
+};
+const OTHER_LIBRARIES =
+  /^(@radix-ui\/|radix-ui$|@mui\/|@mantine\/|@chakra-ui\/|@headlessui\/|@heroui\/|@nextui-org\/|@base-ui|@ark-ui\/|antd$|react-bootstrap|styled-components$|@emotion\/|@\/components\/ui\/|vaul$|cmdk$|sonner$|recharts$)/;
+const ICONS = /^(lucide-react|react-icons|@tabler\/icons|@heroicons\/|@phosphor-icons)/;
+const PACKAGE = "@longplay/cartridge";
 
 const lineOf = (code, at) => code.slice(0, at).split("\n").length;
 
-const OURS = /^@longplay\/cartridge(\/(charts|editor|canvas))?$/;
-
 function readImports(code) {
-  const ours = new Map();
-  for (const [, list, from] of code.matchAll(
-    /^\s*import\s+(?:type\s+)?([^"';]*?)\s+from\s+["']([^"']+)["']/gm,
+  const imports = [];
+  for (const match of code.matchAll(
+    /^\s*import\s+(type\s+)?([^"';]*?)\s+from\s+["']([^"']+)["']/gm,
   )) {
-    if (!OURS.test(from)) continue;
+    const [whole, isType, list, from] = match;
+    const at = match.index + whole.search(/\S/);
     for (const part of list.replace(/[{}]/g, ",").split(",")) {
-      const [name, local = name] = part
-        .trim()
-        .replace(/^type\s+/, "")
-        .split(/\s+as\s+/);
-      if (name) ours.set(local, name);
+      const text = part.trim();
+      const [name, local = name] = text.replace(/^type\s+/, "").split(/\s+as\s+/);
+      if (name)
+        imports.push({ name, local, from, at, isType: !!isType || /^type\s/.test(text) });
     }
   }
-  return ours;
+  return imports;
 }
 
+/**
+ * Everything wrong with one file. Each problem has the `rule` it breaks, and a `fix` when putting
+ * it right can't change what the code does.
+ */
 export function checkCode(code) {
   const problems = [];
-  const report = (at, message) => problems.push({ line: lineOf(code, at), message });
-  const ours = readImports(code);
-
+  const report = (at, rule, message, more) =>
+    problems.push({ at, line: lineOf(code, at), rule, level: "error", message, ...more });
+  const imports = readImports(code);
+  const ours = new Map(
+    imports
+      .filter(({ from }) => from === PACKAGE || from.startsWith(`${PACKAGE}/`))
+      .map(({ local, name }) => [local, name]),
+  );
   const tags = readTags(code);
+  const hasImports = /^\s*import\s/m.test(code);
   const nameOf = (local) => {
     if (!hasImports) return local;
     const [first, member] = local.split(".");
     return member && ours.get(first) === "*" ? member : ours.get(local);
   };
-  const hasImports = /^\s*import\s/m.test(code);
+  const isUsed = (local) => tags.some((tag) => tag.local === local);
 
+  for (const { name, local, from, at, isType } of imports) {
+    if (isType) continue;
+    if (OTHER_LIBRARIES.test(from)) {
+      if (
+        !imports.some(
+          (other) =>
+            other.at === at && other.local !== local && problems.some((p) => p.at === at),
+        )
+      )
+        report(
+          at,
+          "other-library",
+          `Leave out ${from}. Find what you need in Cartridge.`,
+        );
+    } else if (from === "react-aria-components" && isComponent(name) && isUsed(local))
+      report(at, "other-library", `Import ${name} from ${fromOf(name)}, not ${from}.`);
+    else if (ours.has(local) && isComponent(name) && from !== fromOf(name))
+      report(at, "wrong-import", `Import ${name} from ${fromOf(name)}, not ${from}.`);
+  }
   for (const [local, name] of ours) {
-    if (
-      /^[A-Z]/.test(name) &&
-      !isComponent(name) &&
-      !/Props$|^(ActionTone|Cartridge|Placement|Size|Space|Tone|Variant|ToastOptions)$/.test(
-        name,
-      ) &&
-      tags.some((tag) => tag.local === local)
-    ) {
+    if (/^[A-Z]/.test(name) && !isComponent(name) && isUsed(local)) {
       const near = closest(name, names);
       report(
         code.indexOf(name),
+        "unknown-component",
         `Cartridge has no ${name}.${near ? ` Did you mean ${near}?` : ""}`,
       );
     }
   }
-
   for (const tag of tags) {
     const { local } = tag;
     if (/^[a-z]/.test(local)) {
@@ -162,78 +240,147 @@ export function checkCode(code) {
         (p) => p.name === "type" && ["hidden", "file"].includes(p.value),
       );
       if (Object.hasOwn(INSTEAD, local) && !isHidden)
-        report(tag.at, `Use ${INSTEAD[local]} instead of <${local}>.`);
+        report(tag.at, "plain-html", `Use ${INSTEAD[local]} instead of <${local}>.`);
+      if (local === "img" && !tag.hasSpread && !tag.props.some((p) => p.name === "alt"))
+        report(
+          tag.at,
+          "needs-name",
+          'An img needs alt: what it shows, or alt="" when it only decorates.',
+        );
     }
-
     for (const prop of tag.props)
       if (prop.name === "className" || prop.name === "style")
         report(
           prop.at,
+          "no-styling",
           `Leave out ${prop.name}. Use the component's own props, and Stack, Grid or Text for layout.`,
         );
-
     const name = nameOf(local);
     if (name && local.includes(".") && !isComponent(name))
-      report(tag.at, `Cartridge has no ${name}.`);
+      report(tag.at, "unknown-component", `Cartridge has no ${name}.`);
     if (!name || !isComponent(name)) continue;
-    const known = propsOf(name);
+    tag.name = name;
+    checkProps(tag, name, { report, code });
+  }
+  const icons = new Set(
+    imports.filter(({ from }) => ICONS.test(from)).map(({ local }) => local),
+  );
+  checkTree(tags, { icons, report, code, isFile: hasImports });
+  return problems.sort((a, b) => a.at - b.at);
+}
 
-    for (const prop of tag.props) {
-      const about = known.find((p) => p.name === prop.name);
-      if (!about && !accepts(name, prop.name)) {
-        if (prop.name === "label" && WORDS_INSIDE.includes(name)) {
-          report(prop.at, `${name} has no label. Put the words inside it.`);
-          continue;
-        }
-        const renamed = RENAMED[prop.name];
-        const near =
-          renamed && accepts(name, renamed)
-            ? renamed
-            : closest(
-                prop.name,
-                known.map((p) => p.name),
-              );
-        report(prop.at, `${name} has no ${prop.name}.${near ? ` Use ${near}.` : ""}`);
+function checkProps(tag, name, { report, code }) {
+  const known = propsOf(name);
+  for (const prop of tag.props) {
+    const about = known.find((p) => p.name === prop.name);
+    if (!about && !accepts(name, prop.name)) {
+      if (prop.name === "label" && WORDS_INSIDE.includes(name)) {
+        report(prop.at, "unknown-prop", `${name} has no label. Put the words inside it.`);
         continue;
       }
-      if (prop.name === "onClick" && accepts(name, "onPress"))
-        report(prop.at, `Use onPress on ${name}, not onClick.`);
-      const allowed =
-        about && /^("[^"]*"( \| )?)+$/.test(about.type)
-          ? [...about.type.matchAll(/"([^"]*)"/g)].map((m) => m[1])
-          : null;
-      const wrong = allowed && prop.values.find((value) => !allowed.includes(value));
-      if (wrong !== undefined && wrong !== null)
-        report(
-          prop.at,
-          `${name} ${prop.name} can't be "${wrong}". Use ${allowed.join(", ")}.`,
-        );
+      const renamed = RENAMED[prop.name];
+      const isRenamed = renamed && accepts(name, renamed);
+      const near = isRenamed
+        ? renamed
+        : closest(
+            prop.name,
+            known.map((p) => p.name),
+          );
+      const isTaken = tag.props.some((p) => p.name === renamed);
+      const isPlain = !NEEDS_WORDS.includes(prop.name) || prop.value !== undefined;
+      const isSafe = isRenamed && SAFE.has(prop.name) && !isTaken && isPlain;
+      report(
+        prop.at,
+        "unknown-prop",
+        `${name} has no ${prop.name}.${near ? ` Use ${near}.` : ""}`,
+        isSafe && {
+          fix: { at: prop.at, end: prop.at + prop.name.length, text: renamed },
+        },
+      );
+      continue;
     }
-
-    if (tag.hasSpread) continue;
-
-    const missing = known
-      .filter(
-        (p) =>
-          p.isRequired &&
-          p.name !== "children" &&
-          !tag.props.some((q) => q.name === p.name),
-      )
-      .map((p) => p.name);
-    if (missing.length) report(tag.at, `${name} needs ${missing.join(", ")}.`);
+    if (prop.name === "onClick" && accepts(name, "onPress"))
+      report(
+        prop.at,
+        "unknown-prop",
+        `Use onPress on ${name}, not onClick.`,
+        !tag.props.some((p) => p.name === "onPress") &&
+          IGNORES_EVENT.test(code.slice(prop.valueAt, prop.end)) && {
+            fix: { at: prop.at, end: prop.at + "onClick".length, text: "onPress" },
+          },
+      );
+    const allowed =
+      about && /^("[^"]*"( \| )?)+$/.test(about.type)
+        ? [...about.type.matchAll(/"([^"]*)"/g)].map((m) => m[1])
+        : null;
+    const wrong = allowed && prop.values.find((value) => !allowed.includes(value));
+    if (wrong !== undefined && wrong !== null) {
+      const same = [SAME_VALUE[prop.name]?.[wrong], wrong.replace("-", " ")].find(
+        (value) => allowed.includes(value),
+      );
+      report(
+        prop.at,
+        "wrong-value",
+        `${name} ${prop.name} can't be "${wrong}". Use ${allowed.join(", ")}.`,
+        same !== undefined &&
+          prop.value !== undefined && {
+            fix: { at: prop.valueAt, end: prop.end, text: `"${same}"` },
+          },
+      );
+    }
     if (
-      FIELDS.includes(name) &&
-      !tag.props.some((p) => p.name === "label" || /^aria-label/.test(p.name))
+      prop.name === "color" &&
+      prop.values.some((value) => /^(#|rgb|hsl|oklch)/i.test(value))
     )
-      report(tag.at, `${name} needs a label, or an aria-label if it can't show one.`);
-    if (
-      tag.props.some((p) => p.name === "isIconOnly") &&
-      !tag.props.some((p) => /^aria-label/.test(p.name))
-    ) {
-      report(tag.at, `${name} with only an icon needs aria-label.`);
+      report(
+        prop.at,
+        "no-styling",
+        `${name} color takes a chart colour, such as var(--ct-chart-3). Others can't be read in every theme.`,
+      );
+  }
+  if (tag.hasSpread) return;
+  const missing = known
+    .filter(
+      (p) =>
+        p.isRequired &&
+        p.name !== "children" &&
+        !tag.props.some((q) => q.name === p.name),
+    )
+    .map((p) => p.name);
+  if (missing.length)
+    report(tag.at, "missing-prop", `${name} needs ${missing.join(", ")}.`);
+  if (
+    FIELDS.includes(name) &&
+    !tag.props.some((p) => p.name === "label" || /^aria-label/.test(p.name))
+  )
+    report(
+      tag.at,
+      "needs-name",
+      `${name} needs a label, or an aria-label if it can't show one.`,
+    );
+  if (
+    tag.props.some((p) => p.name === "isIconOnly") &&
+    !tag.props.some((p) => /^aria-label/.test(p.name))
+  )
+    report(tag.at, "needs-name", `${name} with only an icon needs aria-label.`);
+}
+
+/** The code with every safe fix in it, and how many that were. */
+export function fixCode(code) {
+  let fixed = code;
+  let count = 0;
+  for (let round = 0; round < 5; round++) {
+    const fixes = checkCode(fixed).flatMap((p) => (p.fix ? [p.fix] : []));
+    if (!fixes.length) break;
+    let start = fixed.length;
+    for (const fix of fixes.toReversed()) {
+      if (fix.end > start) continue;
+      fixed = fixed.slice(0, fix.at) + fix.text + fixed.slice(fix.end);
+      start = fix.at;
+      count++;
     }
   }
-  return problems.sort((a, b) => a.line - b.line);
+  return { code: fixed, count };
 }
 
 const blank = (text) => text.replace(/[^\n]/g, " ");
@@ -246,7 +393,14 @@ export function checkStyles(css) {
     )
     .replace(/@font-face\s*\{[^}]*\}/g, blank);
   const problems = [];
-  const report = (at, message) => problems.push({ line: lineOf(code, at), message });
+  const report = (at, message) =>
+    problems.push({
+      at,
+      line: lineOf(code, at),
+      rule: "no-styling",
+      level: "error",
+      message,
+    });
 
   for (const { 0: rule, index } of code.matchAll(/@import\b[^;]*|@(?:tailwind|apply)\b/g))
     if (!rule.includes("@longplay/cartridge"))
@@ -259,5 +413,5 @@ export function checkStyles(css) {
         match.index + match[1].length,
         `Leave out ${match[2]}. An app only sets --ct- tokens; anything else belongs in Cartridge.`,
       );
-  return problems.sort((a, b) => a.line - b.line);
+  return problems.sort((a, b) => a.at - b.at);
 }

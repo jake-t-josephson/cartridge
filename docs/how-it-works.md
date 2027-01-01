@@ -18,6 +18,10 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Every component at once.** `conformance.test.tsx` gives each one a class, a `data-` attribute and a ref, and checks they arrive. `server.test.tsx` renders every example without a browser. `rules.test.ts` reads the CSS for raw colours, left and right, `!important`, and movement that can't stop. A new component is checked by itself, as soon as it has an example.
 - **Two guides for agents.** `llms.txt` names every component in one line and is short enough to read first. `llms-full.txt` has every prop, and the MCP server and `npx cartridge docs` read from it.
 - **The checker** (`agent/parse.mjs`) reads JSX by itself, so it needs no packages. It skips comments, strings and templates, and always ends, also on half a file.
+- **The checker only speaks up when it's sure** (`agent/tree.mjs`). A false alarm teaches an agent to ignore it. A part such as `GridListCell` may stand in a component of its own, so it's only wrong when everything around it is known and a page or dialog closes it off. A list's own items, such as `Tab`, must sit directly in their list, because React Aria reads them there. What isn't certain is advice, and never fails.
+- **`src/agent-mistakes.ts`** has the mistakes agents make, each with the one rule that should find it. Found a new one? Add it there first.
+- **`--fix` only does what can't change how the code works.** `onClick` is renamed when its function takes nothing, because `onPress` gives another event.
+- **The hook never changes a file.** The agent still has the old text in mind, and its next change would fail.
 
 - **Apps have no CSS.** `cartridge check` reads stylesheets too and only lets them set `--ct-` tokens. Whatever a page is missing goes into a component here, so the next page has it as well. `guides/shells.md` names a shell for each kind of page, and each has a page in `examples`.
 

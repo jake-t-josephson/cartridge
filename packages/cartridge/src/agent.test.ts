@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mistakes } from "./agent-mistakes";
 // @ts-expect-error a plain script without types
 import * as checker from "../agent/check.mjs";
 // @ts-expect-error a plain script without types
@@ -6,14 +7,24 @@ import * as library from "../agent/library.mjs";
 // @ts-expect-error a plain script without types
 import * as mcp from "../agent/mcp.mjs";
 // @ts-expect-error a plain script without types
+import * as tree from "../agent/tree.mjs";
+// @ts-expect-error a plain script without types
 import * as guide from "../scripts/guide.mjs";
 
 const tokens = guide.readGuide("src/styles/tokens.css") as string;
 
+interface Problem {
+  line: number;
+  rule: string;
+  level: string;
+  message: string;
+  fix?: object;
+}
+const problemsIn = (code: string) => checker.checkCode(code) as Problem[];
 const check = (code: string) =>
-  (checker.checkCode(code) as { line: number; message: string }[]).map(
-    (p) => `${p.line}: ${p.message}`,
-  );
+  problemsIn(code)
+    .filter((p) => p.level === "error")
+    .map((p) => `${p.line}: ${p.message}`);
 const send = (method: string, params?: unknown, id: number | undefined = 1) =>
   mcp.respond(JSON.stringify({ jsonrpc: "2.0", id, method, params })) as {
     result?: any;
@@ -24,6 +35,66 @@ const call = (name: string, args: object) =>
     content: { text: string }[];
     isError?: boolean;
   };
+
+describe("mistakes agents make", () => {
+  it.each(mistakes)("finds %s, and nothing else", (_what, rule, code) => {
+    expect([...new Set(problemsIn(code).map((p) => p.rule))]).toEqual([rule]);
+  });
+  it("knows the places of real components", () => {
+    const places = tree.PLACES as Record<string, string[]>;
+    const named = [...Object.keys(places), ...Object.values(places).flat()];
+    expect(named.filter((name) => !library.isComponent(name))).toEqual([]);
+  });
+  it("leaves alone what it can't be sure about", () => {
+    const fine = [
+      "const Cells = () => <Stack><GridListCell>1</GridListCell></Stack>;",
+      "const Items = () => <><MenuItem>1</MenuItem></>;",
+      "const a = <MyTabs><Tab id='a'>A</Tab></MyTabs>;",
+      "const a = <Dialog title='A'><MyGroup><Radio value='a'>A</Radio></MyGroup></Dialog>;",
+      "const a = <DialogTrigger><Button>Open</Button>{dialog}</DialogTrigger>;",
+      "const a = <DialogTrigger><Button>Open</Button><MyDialog /></DialogTrigger>;",
+      "const a = <TextField label='Name' value={name} {...field} />;",
+      "const a = <TextField label='Name' value={name} isReadOnly />;",
+      "const a = <Page title='A' actions={isNew ? <Button onPress={a}>A</Button> : <Button onPress={b}>B</Button>}>Hi</Page>;",
+      "const a = <Table aria-label='T'><TableHeader columns={columns}>{(c) => <Column>{c.name}</Column>}</TableHeader></Table>;",
+      "const a = <Button onPress={a}><X /> {label}</Button>;",
+    ];
+    expect(fine.flatMap((code) => problemsIn(code).map((p) => p.message))).toEqual([]);
+  });
+  it("puts right only what can't change how the code works", () => {
+    const fix = (code: string) =>
+      checker.fixCode(code) as { code: string; count: number };
+    expect(
+      fix(
+        `<Button variant="secondary" disabled={isBusy} onClick={() => save()}>Save</Button>`,
+      ),
+    ).toEqual({
+      code: `<Button variant="outline" isDisabled={isBusy} onPress={() => save()}>Save</Button>`,
+      count: 3,
+    });
+    expect(fix(`<Stack direction="row" spacing="sm">Hi</Stack>`).code).toBe(
+      `<Stack orientation="horizontal" gap="sm">Hi</Stack>`,
+    );
+    for (const code of [
+      "<Button onClick={(event) => event.preventDefault()}>Save</Button>",
+      "<Button onClick={save}>Save</Button>",
+      "<Button disabled isDisabled={isBusy} onPress={save}>Save</Button>",
+      "<Stack spacing={4}>Hi</Stack>",
+      "<Button variant={isMain ? 'primary' : 'outline'} onPress={save}>Save</Button>",
+    ])
+      expect(fix(code), code).toEqual({ code, count: 0 });
+  });
+  it("leaves nothing to fix after a fix", () => {
+    for (const [what, , code] of mistakes) {
+      const once = checker.fixCode(code) as { code: string };
+      expect(checker.fixCode(once.code), what).toEqual({ code: once.code, count: 0 });
+      expect(
+        problemsIn(once.code).some((p) => p.fix),
+        what,
+      ).toBe(false);
+    }
+  });
+});
 
 describe("check_code", () => {
   it("points from an old name to the new one", () => {
