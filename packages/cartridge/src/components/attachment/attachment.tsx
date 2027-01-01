@@ -33,7 +33,8 @@ export interface AttachmentProps extends Omit<
 
 /**
  * One file with a message, a task or a form: its name, how far it is sent, and what went wrong.
- * Put several in a `Stack` with `isWrapped`, also in the `tags` of a `ChatInput`. To pick a file
+ * Several in a `Stack` fill its width and lose their box on a phone. With `isWrapped` they stand
+ * side by side, such as in the `tags` of a `ChatInput`. To pick a file
  * use `FileButton`; for one picture that stays on show use `ImageField`.
  *
  * @example

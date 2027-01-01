@@ -1,6 +1,6 @@
 @layer cartridge.components {
   .ct-attachment {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: var(--ct-space-2);
     box-sizing: border-box;
@@ -8,7 +8,7 @@
     border-radius: var(--ct-radius-item);
     background: var(--ct-surface);
     padding: var(--ct-space-2);
-    inline-size: 16rem;
+    inline-size: 100%;
     max-inline-size: 100%;
     color: var(--ct-fg);
     font-family: var(--ct-font-body);
@@ -64,5 +64,30 @@
 
   .ct-attachment[data-invalid] .ct-attachment__detail {
     color: var(--ct-danger-text);
+  }
+
+  .ct-stack[data-wrapped] > .ct-attachment {
+    inline-size: 16rem;
+  }
+
+  @media (max-width: 767px) {
+    :not([data-wrapped]) > .ct-attachment {
+      border-width: 0;
+      border-radius: 0;
+      background: none;
+      padding-inline: 0;
+    }
+
+    .ct-attachment + .ct-attachment {
+      border-block-start: var(--ct-box-w) solid var(--ct-rule);
+    }
+
+    .ct-stack[data-wrapped] > .ct-attachment + .ct-attachment {
+      border: var(--ct-box-w) solid var(--ct-box);
+    }
+
+    .ct-stack[data-wrapped] > .ct-attachment[data-invalid] {
+      border-color: var(--ct-danger);
+    }
   }
 }
