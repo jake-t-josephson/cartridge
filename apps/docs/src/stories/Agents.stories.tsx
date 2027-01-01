@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { parseDate } from "@internationalized/date";
 import {
   Attachment,
+  ChatInput,
+  DatePicker,
+  DateRangePicker,
   OneTimeCodeField,
   Questionnaire,
   SplitView,
@@ -98,5 +102,33 @@ export const Split: Story = {
         <Text>Its notes</Text>
       </SplitView>
     </Stack>
+  ),
+};
+
+export const CanBeEmpty: Story = {
+  render: () => (
+    <Stack>
+      <DatePicker label="Due" allowsEmpty defaultValue={parseDate("2027-01-05")} />
+      <DateRangePicker
+        label="Trip"
+        allowsEmpty
+        defaultValue={{ start: parseDate("2027-01-05"), end: parseDate("2027-01-19") }}
+      />
+      <ChatInput
+        aria-label="Message"
+        allowsEmpty
+        tags={<Text size="sm">photo.jpg</Text>}
+        onSubmit={log}
+      />
+    </Stack>
+  ),
+};
+
+export const OnePartOnAPhone: Story = {
+  render: () => (
+    <SplitView aria-label="Width of the list" phonePart="end">
+      <Text>The list</Text>
+      <Text>The open message</Text>
+    </SplitView>
   ),
 };
