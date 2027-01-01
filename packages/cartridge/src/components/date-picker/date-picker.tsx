@@ -14,6 +14,7 @@ import { Calendar } from "../calendar/calendar";
 import { type RefAttributes, type RefObject, useContext, useRef } from "react";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
+import type { CalendarHeaderProps } from "../calendar/month";
 import { DateClear } from "../field/date-clear";
 import { DateParts } from "../field/date-parts";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
@@ -23,6 +24,7 @@ export interface DatePickerProps<T extends DateValue>
   extends
     Omit<RACDatePickerProps<T>, "children">,
     FieldProps,
+    CalendarHeaderProps,
     RefAttributes<HTMLDivElement> {
   /** How big it is */
   size?: Size;
@@ -32,10 +34,16 @@ export interface DatePickerProps<T extends DateValue>
 
 /**
  * Type or pick one date. For a start and end, use `DateRangePicker`.
- * Dates come from `@internationalized/date`.
+ * `granularity="minute"` asks for the time too. Dates come from `@internationalized/date`.
  *
  * @example
  * <DatePicker label="Due date" onChange={(date) => console.log(date?.toString())} />
+ *
+ * @example
+ * <DatePicker label="Birthday" allowsYearPicking allowsEmpty />
+ *
+ * @example
+ * <DatePicker label="Starts" granularity="minute" />
  */
 export function DatePicker<T extends DateValue>({
   label,
@@ -43,6 +51,7 @@ export function DatePicker<T extends DateValue>({
   errorMessage,
   size = "md",
   allowsEmpty = false,
+  allowsYearPicking,
   className,
   ...props
 }: DatePickerProps<T>) {
@@ -68,7 +77,7 @@ export function DatePicker<T extends DateValue>({
       <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-popover ct-popover--calendar">
         <Dialog className="ct-popover__dialog">
-          <Calendar />
+          <Calendar allowsYearPicking={allowsYearPicking} />
         </Dialog>
       </Popover>
     </RACDatePicker>

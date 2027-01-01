@@ -86,4 +86,7 @@
 @import "../components/one-time-code-field/one-time-code-field.css";
 @import "../components/questionnaire/questionnaire.css";
 @import "../components/split-view/split-view.css";
+@import "../components/file-field/file-field.css";
+@import "../components/rating-field/rating-field.css";
+@import "../components/steps/steps.css";
 @import "../components/field-rows/field-rows.css";

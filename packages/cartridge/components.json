@@ -599,6 +599,56 @@
     ]
   },
   {
+    "name": "CopyButton",
+    "group": "button",
+    "from": "@longplay/cartridge",
+    "description": "Copies a text, such as a link or a key, and shows that it did. A `CodeBlock` has one already.",
+    "example": "<InputGroup>\n  <TextField aria-label=\"Link\" value=\"https://example.com/join/8f2k\" isReadOnly />\n  <CopyButton text=\"https://example.com/join/8f2k\" variant=\"outline\" size=\"md\" />\n</InputGroup>",
+    "moreExamples": [
+      "<CopyButton text=\"Roof repair, $2,140\" variant=\"outline\">Copy summary</CopyButton>"
+    ],
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "isRequired": true,
+        "description": "What lands on the clipboard"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Words on the button. Without them it's an icon."
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": false,
+        "description": "Names the button when it's an icon, such as \"Copy the link\". Says \"Copy\" by itself."
+      },
+      {
+        "name": "variant",
+        "type": "\"solid\" | \"outline\" | \"ghost\" | \"link\"",
+        "isRequired": false,
+        "description": "How strong it looks",
+        "default": "ghost"
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "How big it is",
+        "default": "sm"
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Can't be pressed"
+      }
+    ]
+  },
+  {
     "name": "FileButton",
     "group": "button",
     "from": "@longplay/cartridge",
@@ -1304,6 +1354,12 @@
         "type": "(identifier: CalendarIdentifier) => Calendar",
         "isRequired": false,
         "description": "A function to create a new\n[Calendar](https://react-spectrum.adobe.com/internationalized/date/Calendar.html) object for a\ngiven calendar identifier. If not provided, the `createCalendar` function from\n`@internationalized/date` will be used."
+      },
+      {
+        "name": "allowsYearPicking",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Turns the month and the year into menus, for a day long ago or far ahead, such as a birthday"
       }
     ]
   },
@@ -1406,7 +1462,9 @@
     "from": "@longplay/cartridge",
     "description": "Where people type in a `Chat`. It grows with the text. Enter sends and Shift+Enter starts a new\nline; on a phone Enter starts a new line and the button sends.",
     "example": "<ChatInput\n  aria-label=\"Message Claude\"\n  placeholder=\"Ask about your money\"\n  onSubmit={(text) => console.log(text)}\n/>",
-    "moreExamples": [],
+    "moreExamples": [
+      "<ChatInput\n  aria-label=\"Message Claude\"\n  suggestions={[\"What's due this week?\", \"Did I spend more on food?\"]}\n  onSubmit={(text) => console.log(text)}\n/>"
+    ],
     "props": [
       {
         "name": "aria-label",
@@ -1466,6 +1524,12 @@
         "description": "Buttons at the start, such as a `FileButton` or a `Select` for the model"
       },
       {
+        "name": "suggestions",
+        "type": "readonly string[]",
+        "isRequired": false,
+        "description": "Things to ask, above the field. Pressing one sends it. Give two to four, and change them after each answer."
+      },
+      {
         "name": "tags",
         "type": "ReactNode",
         "isRequired": false,
@@ -1494,6 +1558,7 @@
     "example": "<ChatMessage title=\"Claude\" detail=\"9:41\">\n  <Markdown>{\"You have **three bills** this week.\"}</Markdown>\n</ChatMessage>",
     "moreExamples": [
       "<ChatMessage isOwn>What's due this week?</ChatMessage>",
+      "<ChatMessage\n  title=\"Claude\"\n  sources={[{ title: \"Opening hours\", href: \"https://example.com/hours\", detail: \"example.com\" }]}\n>\n  <Markdown>{\"It's closed on Mondays [1](https://example.com/hours).\"}</Markdown>\n</ChatMessage>",
       "<ChatMessage title=\"Sam\" images={[{ src: \"/avatars/sam.png\", alt: \"Picture from Sam\" }]} />"
     ],
     "props": [
@@ -1533,6 +1598,12 @@
         "type": "readonly { src: string; alt: string }[]",
         "isRequired": false,
         "description": "Pictures sent with it. Pressing one opens it in a new tab."
+      },
+      {
+        "name": "sources",
+        "type": "readonly ChatSource[]",
+        "isRequired": false,
+        "description": "The pages an answer is based on, under it and numbered. In the text, point at one with a link such as `[1](https://…)`."
       },
       {
         "name": "actions",
@@ -1895,10 +1966,11 @@
     "name": "ComboBox",
     "group": "combo-box",
     "from": "@longplay/cartridge",
-    "description": "Pick from a long list by typing to filter it. Pass `defaultItems` to have it filter for\nyou, or `items` to filter yourself. `selectionMode=\"multiple\"` picks several, shown as tags,\nand gives an array. For a handful of options use `Select`.",
+    "description": "Pick from a long list by typing to filter it. Pass `defaultItems` to have it filter for\nyou, or `items` to filter yourself. `selectionMode=\"multiple\"` picks several, shown as tags,\nand gives an array. For tags people make up themselves, add `onCreate`. For a handful of options use `Select`.",
     "example": "<ComboBox label=\"Merchant\" defaultItems={[{ id: \"1\", name: \"Coffee Bar\" }]}>\n  {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}\n</ComboBox>",
     "moreExamples": [
-      "<ComboBox\n  label=\"Merchants\"\n  selectionMode=\"multiple\"\n  defaultValue={[\"1\"]}\n  defaultItems={[{ id: \"1\", name: \"Coffee Bar\" }, { id: \"2\", name: \"Book Store\" }]}\n  onChange={(ids) => console.log(ids)}\n>\n  {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}\n</ComboBox>"
+      "<ComboBox\n  label=\"Merchants\"\n  selectionMode=\"multiple\"\n  defaultValue={[\"1\"]}\n  defaultItems={[{ id: \"1\", name: \"Coffee Bar\" }, { id: \"2\", name: \"Book Store\" }]}\n  onChange={(ids) => console.log(ids)}\n>\n  {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}\n</ComboBox>",
+      "<ComboBox\n  label=\"Tags\"\n  selectionMode=\"multiple\"\n  defaultItems={[{ id: \"trip\", name: \"Trip\" }]}\n  onCreate={(name) => console.log(\"add\", name)}\n>\n  {(tag) => <ListBoxItem>{tag.name}</ListBoxItem>}\n</ComboBox>"
     ],
     "props": [
       {
@@ -1913,6 +1985,12 @@
         "isRequired": false,
         "description": "How big it is",
         "default": "md"
+      },
+      {
+        "name": "onCreate",
+        "type": "(name: string) => void",
+        "isRequired": false,
+        "description": "Offers to make what was typed when it isn't there yet, such as a new tag. Gives you the words, trimmed: add it to the items, and to the `value`."
       },
       {
         "name": "autoFocus",
@@ -2183,9 +2261,12 @@
     "name": "DatePicker",
     "group": "date-picker",
     "from": "@longplay/cartridge",
-    "description": "Type or pick one date. For a start and end, use `DateRangePicker`.\nDates come from `@internationalized/date`.",
+    "description": "Type or pick one date. For a start and end, use `DateRangePicker`.\n`granularity=\"minute\"` asks for the time too. Dates come from `@internationalized/date`.",
     "example": "<DatePicker label=\"Due date\" onChange={(date) => console.log(date?.toString())} />",
-    "moreExamples": [],
+    "moreExamples": [
+      "<DatePicker label=\"Birthday\" allowsYearPicking allowsEmpty />",
+      "<DatePicker label=\"Starts\" granularity=\"minute\" />"
+    ],
     "props": [
       {
         "name": "size",
@@ -2377,6 +2458,12 @@
         "type": "ReactNode",
         "isRequired": false,
         "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
+      },
+      {
+        "name": "allowsYearPicking",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Turns the month and the year into menus, for a day long ago or far ahead, such as a birthday"
       }
     ]
   },
@@ -2386,7 +2473,9 @@
     "from": "@longplay/cartridge",
     "description": "Type or pick a start and end date.",
     "example": "<DateRangePicker label=\"Period\" onChange={(range) => console.log(range?.start, range?.end)} />",
-    "moreExamples": [],
+    "moreExamples": [
+      "<DateRangePicker\n  label=\"Period\"\n  presets={[\n    { id: \"dec\", label: \"December\", value: { start: parseDate(\"2026-12-01\"), end: parseDate(\"2026-12-31\") } },\n    { id: \"year\", label: \"All of 2026\", value: { start: parseDate(\"2026-01-01\"), end: parseDate(\"2026-12-31\") } },\n  ]}\n/>"
+    ],
     "props": [
       {
         "name": "size",
@@ -2401,6 +2490,12 @@
         "isRequired": false,
         "description": "Having no date is fine: shows a button that empties it, and then `onChange` gets `null`",
         "default": "false"
+      },
+      {
+        "name": "presets",
+        "type": "readonly DatePreset<T>[]",
+        "isRequired": false,
+        "description": "Periods to pick with one press, beside the calendar, such as \"This month\""
       },
       {
         "name": "defaultValue",
@@ -2584,6 +2679,12 @@
         "type": "ReactNode",
         "isRequired": false,
         "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
+      },
+      {
+        "name": "allowsYearPicking",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Turns the month and the year into menus, for a day long ago or far ahead, such as a birthday"
       }
     ]
   },
@@ -3544,6 +3645,84 @@
     "example": "<FieldRows>\n  <TitleField aria-label=\"Name\" size=\"md\" defaultValue=\"Piano lesson\" />\n  <DatePicker label=\"Day\" />\n  <Switch>All day</Switch>\n  <TextField label=\"Place\" />\n  <FieldRow label=\"Who\">\n    <ToggleGroup defaultValue=\"both\">\n      <ToggleButton id=\"me\">Me</ToggleButton>\n      <ToggleButton id=\"both\">Both</ToggleButton>\n    </ToggleGroup>\n  </FieldRow>\n</FieldRows>",
     "moreExamples": [],
     "props": []
+  },
+  {
+    "name": "FileField",
+    "group": "file-field",
+    "from": "@longplay/cartridge",
+    "description": "Files to pick or drop, in a form. For only a button use `FileButton`; for one picture that stays\non show use `ImageField`.",
+    "example": "<FileField\n  label=\"Receipts\"\n  description=\"PDF or a photo, 10 MB at most\"\n  acceptedFileTypes={[\".pdf\", \"image/*\"]}\n  allowsMultiple\n  onChange={(files) => console.log(files.length)}\n>\n  <Attachment title=\"roof.pdf\" detail=\"2 MB\" onRemove={() => console.log(\"away\")} />\n</FileField>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "onChange",
+        "type": "(files: File[]) => void",
+        "isRequired": false,
+        "description": "The files someone picked or dropped. You send them, and show each as an `Attachment` in the children."
+      },
+      {
+        "name": "acceptedFileTypes",
+        "type": "string[]",
+        "isRequired": false,
+        "description": "Endings or types to take, such as `[\".csv\"]` or `[\"image/*\"]`. Others are turned down with a message. Check the files on your server too."
+      },
+      {
+        "name": "allowsMultiple",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Takes several files at once",
+        "default": "false"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The files so far, each as an `Attachment`"
+      },
+      {
+        "name": "role",
+        "type": "\"group\" | \"presentation\" | \"region\"",
+        "isRequired": false,
+        "description": "An accessibility role for the group. By default, this is set to `'group'`.\nUse `'region'` when the contents of the group is important enough to be\nincluded in the page table of contents. Use `'presentation'` if the group\nis visual only and does not represent a semantic grouping of controls.",
+        "default": "group"
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the group is disabled."
+      },
+      {
+        "name": "isReadOnly",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the group is read only."
+      },
+      {
+        "name": "isInvalid",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the group is invalid."
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Visible name. Without one, pass `aria-label`."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Help text under the field"
+      },
+      {
+        "name": "errorMessage",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
+      }
+    ]
   },
   {
     "name": "InputGroup",
@@ -5401,6 +5580,118 @@
     ]
   },
   {
+    "name": "RatingField",
+    "group": "rating-field",
+    "from": "@longplay/cartridge",
+    "description": "A number of stars, such as for a film or a meal. Show one without changing it with\n`isReadOnly`. For an exact score use `NumberField`.",
+    "example": "<RatingField label=\"Your rating\" defaultValue={4} allowsEmpty onChange={(stars) => console.log(stars)} />",
+    "moreExamples": [
+      "<RatingField aria-label=\"Rating\" value={3} isReadOnly size=\"sm\" />"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "number | null",
+        "isRequired": false,
+        "description": "How many stars, or null for none yet"
+      },
+      {
+        "name": "defaultValue",
+        "type": "number | null",
+        "isRequired": false,
+        "description": "How many stars at first"
+      },
+      {
+        "name": "onChange",
+        "type": "(value: number | null) => void",
+        "isRequired": false,
+        "description": "Gets the number of stars, or null when someone takes them away"
+      },
+      {
+        "name": "maxValue",
+        "type": "number",
+        "isRequired": false,
+        "description": "How many stars there are",
+        "default": "5"
+      },
+      {
+        "name": "allowsEmpty",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Having no stars is fine: pressing the last one again takes them away",
+        "default": "false"
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "How big the stars are",
+        "default": "md"
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input is disabled."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "isRequired": false,
+        "description": "The name of the input element, used when submitting an HTML form. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdefname)."
+      },
+      {
+        "name": "validationBehavior",
+        "type": "\"native\" | \"aria\"",
+        "isRequired": false,
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
+      },
+      {
+        "name": "isReadOnly",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input can be selected but not changed by the user."
+      },
+      {
+        "name": "isRequired",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether user input is required on the input before form submission."
+      },
+      {
+        "name": "isInvalid",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input value is invalid."
+      },
+      {
+        "name": "validate",
+        "type": "(value: string) => ValidationError | true | null | undefined",
+        "isRequired": false,
+        "description": "A function that returns an error message if a given value is invalid.\nValidation errors are displayed to the user when the form is submitted\nif `validationBehavior=\"native\"`. For realtime validation, use the `isInvalid`\nprop instead."
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Visible name. Without one, pass `aria-label`."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Help text under the field"
+      },
+      {
+        "name": "errorMessage",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
+      }
+    ]
+  },
+  {
     "name": "Reader",
     "group": "reader",
     "from": "@longplay/cartridge",
@@ -6583,6 +6874,111 @@
     ]
   },
   {
+    "name": "Steps",
+    "group": "steps",
+    "from": "@longplay/cartridge",
+    "description": "Where something stands, step by step: a form in parts, an agent's plan, or a parcel on its way.\nTo let people open any part when they like, use `Tabs`.",
+    "example": "<Steps aria-label=\"Set up your account\" orientation=\"horizontal\">\n  <Step title=\"Your name\" isDone onPress={() => console.log(\"back\")} />\n  <Step title=\"Household\" isCurrent />\n  <Step title=\"Bank\" />\n</Steps>",
+    "moreExamples": [
+      "<Steps aria-label=\"Plan\">\n  <Step title=\"Read the page Trip\" detail=\"2 s\" isDone />\n  <Step title=\"Look up trains\" isPending />\n  <Step title=\"Write the plan\" description=\"Three days, one thing a day\" />\n</Steps>"
+    ],
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "What the steps lead to, such as \"Set up your account\""
+      },
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "isRequired": false,
+        "description": "`horizontal` above a form in parts, where a phone only names the current one. `vertical` for a plan or a history, with room for details.",
+        "default": "vertical"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "The `Step`s, in order"
+      }
+    ]
+  },
+  {
+    "name": "Step",
+    "group": "steps",
+    "from": "@longplay/cartridge",
+    "description": "One step in `Steps`. It's still to come, unless you say otherwise.",
+    "example": "<Steps aria-label=\"Delivery\">\n  <Step title=\"Sent\" detail=\"Jan 2\" isDone />\n  <Step title=\"Left at the wrong door\" description=\"We're asking the driver.\" tone=\"warning\" isCurrent />\n</Steps>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "isRequired": true,
+        "description": "What happens in it"
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "More about it, under the title"
+      },
+      {
+        "name": "detail",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A short fact beside the title, such as when it was done"
+      },
+      {
+        "name": "isDone",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "It's finished",
+        "default": "false"
+      },
+      {
+        "name": "isCurrent",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Where people are now",
+        "default": "false"
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Something is working on it",
+        "default": "false"
+      },
+      {
+        "name": "tone",
+        "type": "\"neutral\" | \"warning\" | \"danger\"",
+        "isRequired": false,
+        "description": "`danger` when it failed, `warning` when something was off. Say it in words too.",
+        "default": "neutral"
+      },
+      {
+        "name": "onPress",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Makes the title a button, such as to go back to this step"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What belongs to it, such as a `CodeBlock`. For `vertical`."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "isRequired": false,
+        "description": ""
+      }
+    ]
+  },
+  {
     "name": "Stack",
     "group": "stack",
     "from": "@longplay/cartridge",
@@ -6775,7 +7171,7 @@
     "name": "Table",
     "group": "table",
     "from": "@longplay/cartridge",
-    "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.\nFor hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally\nwide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less\nwith `isSecondary`, so the rest fit on a phone. Their headings are gone there, so offer another way to sort by them. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.",
+    "description": "Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` column.\n`selectionMode=\"multiple\"` adds the checkboxes for you. For a simple list use `GridList`.\nFor hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally\nwide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less\nwith `isSecondary`, so the rest fit on a phone. Their headings are gone there, so offer another way to sort by them. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.\nTotals go in a `TableFooter`. More in `guides/tables.md`.",
     "example": "<Table aria-label=\"Transactions\" selectionMode=\"multiple\">\n  <TableHeader>\n    <Column isRowHeader>Merchant</Column>\n    <Column isNumeric>Amount</Column>\n  </TableHeader>\n  <TableBody items={[{ id: \"1\", merchant: \"Coffee Bar\", amount: \"$4.50\" }]}>\n    {(row) => <Row><Cell>{row.merchant}</Cell><Cell isNumeric>{row.amount}</Cell></Row>}\n  </TableBody>\n</Table>",
     "moreExamples": [
       "<Table aria-label=\"Budgets\" size=\"sm\" treeColumn=\"name\" defaultExpandedKeys={[\"food\"]}>\n  <TableHeader>\n    <Column id=\"name\" isRowHeader>Category</Column>\n    <Column isNumeric>Spent</Column>\n  </TableHeader>\n  <TableBody>\n    <Row id=\"food\" textValue=\"Food\">\n      <Cell>Food</Cell><Cell isNumeric>$480</Cell>\n      <Row id=\"coffee\" textValue=\"Coffee\"><Cell>Coffee</Cell><Cell isNumeric>$35</Cell></Row>\n    </Row>\n  </TableBody>\n</Table>",
@@ -6800,6 +7196,24 @@
         "isRequired": false,
         "description": "`sm` makes low rows, to see many at once. On a phone they reach the edges.",
         "default": "md"
+      },
+      {
+        "name": "maxHeight",
+        "type": "string | number",
+        "isRequired": false,
+        "description": "The rows scroll when they are taller than this, while the headings and a `TableFooter` stay in view"
+      },
+      {
+        "name": "allowsResizing",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Lets people drag the line between two headings to change how wide a column is. Not on a phone. Start one with `defaultWidth` on its `Column`."
+      },
+      {
+        "name": "onResizeEnd",
+        "type": "ResizableTableContainerProps[\"onResizeEnd\"]",
+        "isRequired": false,
+        "description": "With `allowsResizing`, runs after a column got another width, with the width of each by its `id`. To keep them, give them back as `defaultWidth`."
       },
       {
         "name": "selectionBehavior",
@@ -6972,6 +7386,12 @@
         "description": "Matters less than the others. On a phone its values stand small under the row's name, without the heading, so they have to make sense alone. The cells follow by themselves. Not with `isVirtualized`."
       },
       {
+        "name": "isPinned",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "With `isRowHeader`, stays in view while the other columns scroll sideways under it. For a table that is wider than the screen."
+      },
+      {
         "name": "id",
         "type": "Key",
         "isRequired": false,
@@ -7064,6 +7484,28 @@
         "type": "boolean",
         "isRequired": false,
         "description": "Shows a spinner after the last row while more are on their way"
+      }
+    ]
+  },
+  {
+    "name": "TableFooter",
+    "group": "table",
+    "from": "@longplay/cartridge",
+    "description": "Totals under the rows of a `Table`, after its `TableBody`: a `Row` with a `Cell` for every\n`Column`. It stays last when the rows are sorted, and can't be picked. With\n`isVirtualized` it comes after the last row, out of view until people get there.",
+    "example": "<Table aria-label=\"Accounts\" maxHeight={320}>\n  <TableHeader><Column isRowHeader>Account</Column><Column isNumeric>Balance</Column></TableHeader>\n  <TableBody>\n    <Row><Cell>Checking</Cell><Cell isNumeric>$2,140</Cell></Row>\n    <Row><Cell>Savings</Cell><Cell isNumeric>$8,000</Cell></Row>\n  </TableBody>\n  <TableFooter>\n    <Row><Cell>Total</Cell><Cell isNumeric>$10,140</Cell></Row>\n  </TableFooter>\n</Table>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "items",
+        "type": "Iterable<T>",
+        "isRequired": false,
+        "description": "Item objects in the collection."
+      },
+      {
+        "name": "dependencies",
+        "type": "readonly any[]",
+        "isRequired": false,
+        "description": "Values that should invalidate the item cache when using dynamic collections."
       }
     ]
   },
@@ -7799,9 +8241,11 @@
     "name": "TextField",
     "group": "text-field",
     "from": "@longplay/cartridge",
-    "description": "One line of text. Numbers go in `NumberField`, searches in `SearchField`.",
+    "description": "One line of text. With `type=\"password\"` a button shows what was typed. Numbers go in `NumberField`, searches in `SearchField`.",
     "example": "<TextField label=\"Name\" description=\"Shown on your budget\" isRequired onChange={(text) => console.log(text)} />",
-    "moreExamples": [],
+    "moreExamples": [
+      "<TextField label=\"Password\" type=\"password\" autoComplete=\"new-password\" isRequired />"
+    ],
     "props": [
       {
         "name": "size",
@@ -9044,6 +9488,253 @@
         "isRequired": false,
         "description": "About how many marks the axis at the side has",
         "default": "4"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the amounts while `UIProvider` has `isPrivate`"
+      }
+    ]
+  },
+  {
+    "name": "ScatterChart",
+    "group": "scatter-chart",
+    "from": "@longplay/cartridge/charts",
+    "description": "Whether two amounts go together, with a dot for each thing. `area` adds a third amount as the\nsize of the dot. For amounts over time use `LineChart`.",
+    "example": "<ScatterChart\n  aria-label=\"Sleep and lifting\"\n  data={[\n    { day: \"Monday\", sleep: 6, lifted: 180 },\n    { day: \"Wednesday\", sleep: 8, lifted: 205 },\n    { day: \"Friday\", sleep: 7.5, lifted: 200 },\n  ]}\n  x={(d) => d.sleep}\n  y={(d) => d.lifted}\n  titleX=\"Hours slept\"\n  titleY=\"Pounds lifted\"\n  formatTitle={(d) => d.day}\n/>",
+    "moreExamples": [
+      "<ScatterChart\n  aria-label=\"Price and rating of coffee bars\"\n  data={[\n    { name: \"Corner\", price: 4, rating: 4.1, visits: 30, area: \"North\" },\n    { name: \"Station\", price: 6, rating: 3.2, visits: 4, area: \"South\" },\n  ]}\n  x={(d) => d.price}\n  y={(d) => d.rating}\n  area={(d) => d.visits}\n  group={(d) => d.area}\n  titleX=\"Price\"\n  titleY=\"Rating\"\n  titleArea=\"Visits\"\n  formatTitle={(d) => d.name}\n  formatX={(v) => `$${v}`}\n/>"
+    ],
+    "props": [
+      {
+        "name": "data",
+        "type": "D[]",
+        "isRequired": true,
+        "description": "What to draw. One that has no finite number for `x` or `y` is left out."
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "Names the chart for screen readers"
+      },
+      {
+        "name": "x",
+        "type": "(d: D) => number",
+        "isRequired": true,
+        "description": "How far to the right it goes"
+      },
+      {
+        "name": "y",
+        "type": "(d: D) => number",
+        "isRequired": true,
+        "description": "How far up it goes"
+      },
+      {
+        "name": "titleX",
+        "type": "string",
+        "isRequired": true,
+        "description": "What `x` measures, such as \"Hours slept\". Shown along the axis and in the readout."
+      },
+      {
+        "name": "titleY",
+        "type": "string",
+        "isRequired": true,
+        "description": "What `y` measures, such as \"Weight lifted\""
+      },
+      {
+        "name": "formatTitle",
+        "type": "(d: D) => string",
+        "isRequired": true,
+        "description": "What one dot is called, in the readout"
+      },
+      {
+        "name": "area",
+        "type": "(d: D) => number",
+        "isRequired": false,
+        "description": "Makes bigger dots for bigger values, such as how many people live there"
+      },
+      {
+        "name": "titleArea",
+        "type": "string",
+        "isRequired": false,
+        "description": "What `area` measures, in the readout",
+        "default": ""
+      },
+      {
+        "name": "group",
+        "type": "(d: D) => string",
+        "isRequired": false,
+        "description": "Gives each group its own colour and a legend. At most three stay easy to tell apart."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "isRequired": false,
+        "description": "In pixels. The width follows the space there is.",
+        "default": "300"
+      },
+      {
+        "name": "formatX",
+        "type": "(v: number) => string",
+        "isRequired": false,
+        "description": "Turns the value of `x` into words"
+      },
+      {
+        "name": "formatY",
+        "type": "(v: number) => string",
+        "isRequired": false,
+        "description": "Turns the value of `y` into words, along the axis"
+      },
+      {
+        "name": "formatValue",
+        "type": "(v: number) => string",
+        "isRequired": false,
+        "description": "The exact value of `y` in the readout. Defaults to `formatY`."
+      },
+      {
+        "name": "formatArea",
+        "type": "(v: number) => string",
+        "isRequired": false,
+        "description": "Turns the value of `area` into words"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the amounts while `UIProvider` has `isPrivate`"
+      }
+    ]
+  },
+  {
+    "name": "RadarChart",
+    "group": "radar-chart",
+    "from": "@longplay/cartridge/charts",
+    "description": "The shape of one thing across a few measures with the same unit, such as sets per muscle group,\nand how it compares with another. To compare the amounts themselves, `BarChart` is easier to read.",
+    "example": "<RadarChart\n  aria-label=\"Sets by muscle group\"\n  data={[\n    { muscle: \"Chest\", now: 12, before: 9 },\n    { muscle: \"Back\", now: 14, before: 14 },\n    { muscle: \"Legs\", now: 6, before: 12 },\n    { muscle: \"Arms\", now: 9, before: 8 },\n  ]}\n  x={(d) => d.muscle}\n  series={[\n    { key: \"now\", label: \"This week\", y: (d) => d.now },\n    { key: \"before\", label: \"Last week\", y: (d) => d.before, isDashed: true },\n  ]}\n  formatValue={(v) => `${v} sets`}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "data",
+        "type": "D[]",
+        "isRequired": true,
+        "description": "One item for each corner, from three to about eight"
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "Names the chart for screen readers"
+      },
+      {
+        "name": "x",
+        "type": "(d: D) => string",
+        "isRequired": true,
+        "description": "What the corner is called, such as \"Chest\""
+      },
+      {
+        "name": "y",
+        "type": "ChartSeries<D>[\"y\"]",
+        "isRequired": false,
+        "description": "The value, when there is one series. Zero is the middle."
+      },
+      {
+        "name": "series",
+        "type": "ChartSeries<D>[]",
+        "isRequired": false,
+        "description": "Two or three shapes to compare. Replaces `y`."
+      },
+      {
+        "name": "maxValue",
+        "type": "number",
+        "isRequired": false,
+        "description": "What the outer edge stands for. Defaults to the biggest value."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "isRequired": false,
+        "description": "In pixels. The width follows the space there is.",
+        "default": "300"
+      },
+      {
+        "name": "formatValue",
+        "type": "(v: number) => string",
+        "isRequired": false,
+        "description": "Turns a value into words"
+      },
+      {
+        "name": "isSensitive",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Blurs the amounts while `UIProvider` has `isPrivate`"
+      }
+    ]
+  },
+  {
+    "name": "Heatmap",
+    "group": "heatmap",
+    "from": "@longplay/cartridge/charts",
+    "description": "Two lists against each other, darker where there is more, such as spending by day and hour. For\nthe days of one month use `CalendarHeatmap`; for exact amounts use `Table`.",
+    "example": "<Heatmap\n  aria-label=\"Workouts by day and time\"\n  data={[\n    { day: \"Mon\", time: \"Morning\", count: 4 },\n    { day: \"Tue\", time: \"Morning\", count: 1 },\n    { day: \"Mon\", time: \"Evening\", count: 2 },\n    { day: \"Tue\", time: \"Evening\", count: 7 },\n  ]}\n  x={(d) => d.day}\n  y={(d) => d.time}\n  amount={(d) => d.count}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "data",
+        "type": "D[]",
+        "isRequired": true,
+        "description": "One item for each box. Boxes without one stay blank."
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "Names the chart for screen readers"
+      },
+      {
+        "name": "x",
+        "type": "(d: D) => string",
+        "isRequired": true,
+        "description": "The column it's in, such as \"Monday\". Columns keep the order of the data."
+      },
+      {
+        "name": "y",
+        "type": "(d: D) => string",
+        "isRequired": true,
+        "description": "The row it's in, such as \"Morning\". Rows keep the order of the data."
+      },
+      {
+        "name": "amount",
+        "type": "(d: D) => number | null",
+        "isRequired": true,
+        "description": "The amount"
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "isRequired": false,
+        "description": "A chart colour, such as `var(--ct-chart-2)`",
+        "default": "var(--ct-chart-1)"
+      },
+      {
+        "name": "maxValue",
+        "type": "number",
+        "isRequired": false,
+        "description": "The amount that gets the strongest shade. Defaults to the biggest one."
+      },
+      {
+        "name": "formatValue",
+        "type": "(v: number) => string",
+        "isRequired": false,
+        "description": "Turns a value into words, such as \"$2,140\""
+      },
+      {
+        "name": "showValue",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Prints each amount in its box. Turn off when the shade says enough.",
+        "default": "true"
       },
       {
         "name": "isSensitive",

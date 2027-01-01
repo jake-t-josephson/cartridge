@@ -21,7 +21,25 @@
     color: var(--ct-fg-muted);
   }
 
-  :where(.ct-field) > .ct-field__input[data-focused] {
+  .ct-field__secret {
+    display: grid;
+    align-items: center;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+
+    & > .ct-field__input {
+      padding-inline-end: calc(var(--ct-control-h) + var(--ct-space-1));
+    }
+
+    & > .ct-button {
+      justify-self: end;
+      margin-inline-end: var(--ct-space-1);
+    }
+  }
+
+  :where(.ct-field, .ct-field__secret) > .ct-field__input[data-focused] {
     box-shadow: 0 0 0 var(--ct-outline-w) var(--ct-focus);
     border-color: var(--ct-focus);
   }

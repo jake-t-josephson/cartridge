@@ -110,14 +110,18 @@ Start from the one closest to what you need; `guides/shells.md` helps to pick. T
 - `app-shell`: The frame of an app: links at the side, bars around the page, and a title bar and bottom bar on a phone.
 - `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
 - `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
+- `detail`: One thing with everything about it, such as an order or a customer: facts, what's in it, its history and files.
 - `gallery`: Things to look through as small live pictures, with one opened to try and its code to copy.
 - `inbox`: Mail as tall as the screen: the list and the open message scroll by themselves. A phone shows one at a time.
+- `landing`: The front page of a product: what it is, why, what it costs and common questions.
 - `long-list`: A long list by day: search it, load more while scrolling, pick several and undo.
+- `not-found`: A page that doesn't exist, with a way out. The same shape fits a page that failed to load.
 - `picture-page`: One thing with a big picture, such as a podcast, an album or a place, and the list that belongs to it.
 - `review`: A change waiting for a yes: what's different in a page, and in the files that go with it.
 - `settings`: A form that is saved with a button, beside a setting that applies at once.
 - `side-panel`: Tasks to filter and add, with the picked one open beside the list.
 - `sign-in`: One small card in the middle, for signing in, an invite or a first step.
+- `sign-up`: Signing up in steps, where people can go back: an account, a code from an email, and the first settings.
 - `table`: A table to search, filter, sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name.
 
 Changing colours, letters or shape for a whole app is in `guides/theming.md`.
@@ -132,6 +136,7 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | A titled part of a page: in a box / without one | `Card title` / `Section` |
 | Words / one headline number / facts about one thing | `Text` / `Stat` / `DescriptionList` |
 | Many things: with columns / as rows / as plain choices | `Table` / `GridList` / `ListBox` |
+| A table with totals, wider columns or a fixed heading | `TableFooter` / `Table allowsResizing` / `Table maxHeight`, more in `guides/tables.md` |
 | A list beside what you pick from it | `Grid columns="side-main"` with `GridList selectionMode="single" selectionBehavior="replace"` |
 | Pick several rows, then act on them | `GridList allowsHoldToSelect` with `ActionBar` |
 | Nothing to show yet, or no search results | `EmptyState` |
@@ -156,19 +161,24 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | A calendar of events by hour / of whole weeks / as a list by day | `Schedule` / `ScheduleMonth` / `ScheduleList` |
 | One item opened beside its list | `SidePanel` |
 | Projects from one day to another, side by side | `Timeline` |
+| Copy a link or another text | `CopyButton` |
 | Code to read or copy / what changed in code or plain text / in several files | `CodeBlock` / `Diff` / `DiffList` |
 | What changed in a page made with `Editor` | `DocumentDiff` |
 | Text someone or an agent wrote in Markdown / letting people write it | `Markdown` / `Editor` |
 | Long text to read, with parts to pick or highlight, such as verses or a transcript | `Reader` with `ActionBar` |
 | An email, or other HTML from someone you don't know | `HtmlContent`, with `hasWebImages` to offer its pictures |
 | A conversation with an agent or a person | `Chat` with `ChatMessage` and `ChatInput` |
+| The pages an answer is based on / things to ask next | `ChatMessage sources` / `ChatInput suggestions` |
+| A plan, a form in parts or a parcel on its way, step by step | `Steps` with `Step` |
 | What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
 | A few questions an agent asks before it starts, one at a time | `Questionnaire` |
 | A file with a message or a task, and how far it is sent | `Attachment` |
-| The code from a message, to sign in | `OneTimeCodeField` |
+| A password / the code from a message, to sign in | `TextField type="password"` / `OneTimeCodeField` |
+| Tags people make up / files to drop / a number of stars | `ComboBox onCreate` / `FileField` / `RatingField` |
 | Two parts with a line between them to drag (resize) | `SplitView` |
 | Swipe between weeks, months or pages on a phone | `SwipeView` |
 | Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
+| Two amounts against each other / two lists / the shape of a few measures | `ScatterChart` / `Heatmap` / `RadarChart` |
 
 ## Components
 
@@ -410,6 +420,26 @@ Also: `autoFocus`, `onPress: (e: PressEvent) => void`, `isDisabled`, `type: "but
 <Button isIconOnly showTooltip aria-label="Close" variant="ghost">✕</Button>
 ```
 
+### CopyButton
+
+Copies a text, such as a link or a key, and shows that it did. A `CodeBlock` has one already.
+
+- `text`: `string` — What lands on the clipboard
+- `children?`: `ReactNode` — Words on the button. Without them it's an icon.
+- `aria-label?`: `string` — Names the button when it's an icon, such as "Copy the link". Says "Copy" by itself.
+- `variant?`: `"solid" | "outline" | "ghost" | "link"`, default `ghost` — How strong it looks
+- `size?`: `"sm" | "md" | "lg"`, default `sm` — How big it is
+- `isDisabled?`: `boolean` — Can't be pressed
+
+```tsx
+<InputGroup>
+  <TextField aria-label="Link" value="https://example.com/join/8f2k" isReadOnly />
+  <CopyButton text="https://example.com/join/8f2k" variant="outline" size="md" />
+</InputGroup>
+
+<CopyButton text="Roof repair, $2,140" variant="outline">Copy summary</CopyButton>
+```
+
 ### FileButton
 
 Opens the device's file picker, such as for an import. For one picture that stays on show use
@@ -587,6 +617,7 @@ A month that is always visible, for picking one day. In a form, use `DatePicker`
 Dates come from `@internationalized/date`.
 
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while it is invalid, so set `isInvalid` too.
+- `allowsYearPicking?`: `boolean` — Turns the month and the year into menus, for a day long ago or far ahead, such as a birthday
 
 Also: `defaultValue: DateValue`, `autoFocus`, `onChange: (value: MappedDateValue<T>) => void`, `isDisabled`, `value: DateValue`, `selectionMode: "single"`, `isReadOnly`, `isInvalid`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `focusedValue: DateValue`, `defaultFocusedValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `selectionAlignment: "center" | "start" | "end"`, `weeksInMonth: number`, `visibleDuration: DateDuration`, `createCalendar: (identifier: CalendarIdentifier) => Calendar`
 
@@ -652,6 +683,7 @@ line; on a phone Enter starts a new line and the button sends.
 - `allowsEmpty?`: `boolean`, default `false` — Sends without text too, such as once a file is added. `onSubmit` then gets an empty text.
 - `onStop?`: `() => void` — Stops the answer. Shows a stop button while `isPending`.
 - `actions?`: `ReactNode` — Buttons at the start, such as a `FileButton` or a `Select` for the model
+- `suggestions?`: `readonly string[]` — Things to ask, above the field. Pressing one sends it. Give two to four, and change them after each answer.
 - `tags?`: `ReactNode` — Above the text, such as the files someone added in a `TagGroup`
 - `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
 - `isDisabled?`: `boolean`, default `false` — Can't be used
@@ -660,6 +692,12 @@ line; on a phone Enter starts a new line and the button sends.
 <ChatInput
   aria-label="Message Claude"
   placeholder="Ask about your money"
+  onSubmit={(text) => console.log(text)}
+/>
+
+<ChatInput
+  aria-label="Message Claude"
+  suggestions={["What's due this week?", "Did I spend more on food?"]}
   onSubmit={(text) => console.log(text)}
 />
 ```
@@ -675,6 +713,7 @@ long answers stay easy to read.
 - `detail?`: `ReactNode` — On the right of the title, such as the time
 - `picture?`: `ReactNode` — Beside the title, such as an `Avatar`
 - `images?`: `readonly { src: string; alt: string }[]` — Pictures sent with it. Pressing one opens it in a new tab.
+- `sources?`: `readonly ChatSource[]` — The pages an answer is based on, under it and numbered. In the text, point at one with a link such as `[1](https://…)`.
 - `actions?`: `ReactNode` — Buttons under it, such as one that copies it
 
 ```tsx
@@ -683,6 +722,13 @@ long answers stay easy to read.
 </ChatMessage>
 
 <ChatMessage isOwn>What's due this week?</ChatMessage>
+
+<ChatMessage
+  title="Claude"
+  sources={[{ title: "Opening hours", href: "https://example.com/hours", detail: "example.com" }]}
+>
+  <Markdown>{"It's closed on Mondays [1](https://example.com/hours)."}</Markdown>
+</ChatMessage>
 
 <ChatMessage title="Sam" images={[{ src: "/avatars/sam.png", alt: "Picture from Sam" }]} />
 ```
@@ -782,10 +828,11 @@ a status use `Badge`.
 
 Pick from a long list by typing to filter it. Pass `defaultItems` to have it filter for
 you, or `items` to filter yourself. `selectionMode="multiple"` picks several, shown as tags,
-and gives an array. For a handful of options use `Select`.
+and gives an array. For tags people make up themselves, add `onCreate`. For a handful of options use `Select`.
 
 - `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
 - `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `onCreate?`: `(name: string) => void` — Offers to make what was typed when it isn't there yet, such as a new tag. Gives you the words, trimmed: add it to the items, and to the `value`.
 - `selectionMode?`: `"single" | "multiple"`, default `single` — `multiple` picks several, and `value` is then an array
 - `value?`: `M extends "multiple" ? readonly Key[] : Key | null` — The `id` of what is picked, or null. With `multiple`, an array of them.
 - `defaultValue?`: `M extends "multiple" ? readonly Key[] : Key | null` — What is picked at first, when you don't hold `value` yourself
@@ -809,6 +856,15 @@ Also: `autoFocus`, `onOpenChange: (isOpen: boolean, menuTrigger?: MenuTriggerAct
   onChange={(ids) => console.log(ids)}
 >
   {(merchant) => <ListBoxItem>{merchant.name}</ListBoxItem>}
+</ComboBox>
+
+<ComboBox
+  label="Tags"
+  selectionMode="multiple"
+  defaultItems={[{ id: "trip", name: "Trip" }]}
+  onCreate={(name) => console.log("add", name)}
+>
+  {(tag) => <ListBoxItem>{tag.name}</ListBoxItem>}
 </ComboBox>
 ```
 
@@ -853,18 +909,23 @@ box to put things in, use `Card`. To list many cards, use `GridList`.
 ### DatePicker
 
 Type or pick one date. For a start and end, use `DateRangePicker`.
-Dates come from `@internationalized/date`.
+`granularity="minute"` asks for the time too. Dates come from `@internationalized/date`.
 
 - `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
 - `allowsEmpty?`: `boolean`, default `false` — Having no date is fine: shows a button that empties it, and then `onChange` gets `null`
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+- `allowsYearPicking?`: `boolean` — Turns the month and the year into menus, for a day long ago or far ahead, such as a birthday
 
 Also: `defaultValue: DateValue`, `autoFocus`, `onChange: (value: MappedDateValue<T> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `name: string`, `value: DateValue`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: MappedDateValue<T>) => ValidationError | true | null | undefined`, `autoComplete: string`, `isDateUnavailable: (date: DateValue) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `placeholderValue: DateValue`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `shouldCloseOnSelect: boolean | (() => boolean)`
 
 ```tsx
 <DatePicker label="Due date" onChange={(date) => console.log(date?.toString())} />
+
+<DatePicker label="Birthday" allowsYearPicking allowsEmpty />
+
+<DatePicker label="Starts" granularity="minute" />
 ```
 
 ### DateRangePicker
@@ -873,14 +934,24 @@ Type or pick a start and end date.
 
 - `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
 - `allowsEmpty?`: `boolean`, default `false` — Having no date is fine: shows a button that empties it, and then `onChange` gets `null`
+- `presets?`: `readonly DatePreset<T>[]` — Periods to pick with one press, beside the calendar, such as "This month"
 - `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
 - `description?`: `ReactNode` — Help text under the field
 - `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+- `allowsYearPicking?`: `boolean` — Turns the month and the year into menus, for a day long ago or far ahead, such as a birthday
 
 Also: `defaultValue: RangeValue<T>`, `autoFocus`, `onChange: (value: RangeValue<MappedDateValue<T>> | null) => void`, `isOpen`, `defaultOpen`, `onOpenChange: (isOpen: boolean) => void`, `isDisabled`, `value: RangeValue<T>`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: RangeValue<MappedDateValue<T>>) => ValidationError | true | null | undefined`, `isDateUnavailable: (date: DateValue, anchorDate: CalendarDate | null) => boolean`, `minValue: DateValue`, `maxValue: DateValue`, `pageBehavior: "single" | "visible"`, `firstDayOfWeek: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"`, `placeholderValue: DateValue`, `hourCycle: 12 | 24`, `granularity: "day" | "hour" | "minute" | "second"`, `hideTimeZone`, `shouldForceLeadingZeros`, `shouldCloseOnSelect: boolean | (() => boolean)`, `allowsNonContiguousRanges`, `startName: string`, `endName: string`
 
 ```tsx
 <DateRangePicker label="Period" onChange={(range) => console.log(range?.start, range?.end)} />
+
+<DateRangePicker
+  label="Period"
+  presets={[
+    { id: "dec", label: "December", value: { start: parseDate("2026-12-01"), end: parseDate("2026-12-31") } },
+    { id: "year", label: "All of 2026", value: { start: parseDate("2026-01-01"), end: parseDate("2026-12-31") } },
+  ]}
+/>
 ```
 
 ### DescriptionList
@@ -1293,6 +1364,33 @@ off. Put the buttons after it, not in it.
     </ToggleGroup>
   </FieldRow>
 </FieldRows>
+```
+
+### FileField
+
+Files to pick or drop, in a form. For only a button use `FileButton`; for one picture that stays
+on show use `ImageField`.
+
+- `onChange?`: `(files: File[]) => void` — The files someone picked or dropped. You send them, and show each as an `Attachment` in the children.
+- `acceptedFileTypes?`: `string[]` — Endings or types to take, such as `[".csv"]` or `["image/*"]`. Others are turned down with a message. Check the files on your server too.
+- `allowsMultiple?`: `boolean`, default `false` — Takes several files at once
+- `children?`: `ReactNode` — The files so far, each as an `Attachment`
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `role: "group" | "presentation" | "region"`, `isDisabled`, `isReadOnly`, `isInvalid`
+
+```tsx
+<FileField
+  label="Receipts"
+  description="PDF or a photo, 10 MB at most"
+  acceptedFileTypes={[".pdf", "image/*"]}
+  allowsMultiple
+  onChange={(files) => console.log(files.length)}
+>
+  <Attachment title="roof.pdf" detail="2 MB" onRemove={() => console.log("away")} />
+</FileField>
 ```
 
 ### InputGroup
@@ -1878,6 +1976,29 @@ Also: `defaultValue: string`, `onChange: (value: string) => void`, `isDisabled`,
 </RadioGroup>
 ```
 
+### RatingField
+
+A number of stars, such as for a film or a meal. Show one without changing it with
+`isReadOnly`. For an exact score use `NumberField`.
+
+- `value?`: `number | null` — How many stars, or null for none yet
+- `defaultValue?`: `number | null` — How many stars at first
+- `onChange?`: `(value: number | null) => void` — Gets the number of stars, or null when someone takes them away
+- `maxValue?`: `number`, default `5` — How many stars there are
+- `allowsEmpty?`: `boolean`, default `false` — Having no stars is fine: pressing the last one again takes them away
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big the stars are
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `isDisabled`, `name: string`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string) => ValidationError | true | null | undefined`
+
+```tsx
+<RatingField label="Your rating" defaultValue={4} allowsEmpty onChange={(stars) => console.log(stars)} />
+
+<RatingField aria-label="Rating" value={3} isReadOnly size="sm" />
+```
+
 ### Reader
 
 Long text to read in small parts that can be picked, such as the verses of a chapter or the
@@ -2264,6 +2385,52 @@ Something is loading. `Button` shows its own with `isPending`.
 <Spinner aria-label="Loading accounts" />
 ```
 
+### Steps
+
+Where something stands, step by step: a form in parts, an agent's plan, or a parcel on its way.
+To let people open any part when they like, use `Tabs`.
+
+- `aria-label`: `string` — What the steps lead to, such as "Set up your account"
+- `orientation?`: `"horizontal" | "vertical"`, default `vertical` — `horizontal` above a form in parts, where a phone only names the current one. `vertical` for a plan or a history, with room for details.
+- `children?`: `ReactNode` — The `Step`s, in order
+
+```tsx
+<Steps aria-label="Set up your account" orientation="horizontal">
+  <Step title="Your name" isDone onPress={() => console.log("back")} />
+  <Step title="Household" isCurrent />
+  <Step title="Bank" />
+</Steps>
+
+<Steps aria-label="Plan">
+  <Step title="Read the page Trip" detail="2 s" isDone />
+  <Step title="Look up trains" isPending />
+  <Step title="Write the plan" description="Three days, one thing a day" />
+</Steps>
+```
+
+### Step
+
+One step in `Steps`. It's still to come, unless you say otherwise.
+
+- `title`: `ReactNode` — What happens in it
+- `description?`: `ReactNode` — More about it, under the title
+- `detail?`: `ReactNode` — A short fact beside the title, such as when it was done
+- `isDone?`: `boolean`, default `false` — It's finished
+- `isCurrent?`: `boolean`, default `false` — Where people are now
+- `isPending?`: `boolean`, default `false` — Something is working on it
+- `tone?`: `"neutral" | "warning" | "danger"`, default `neutral` — `danger` when it failed, `warning` when something was off. Say it in words too.
+- `onPress?`: `() => void` — Makes the title a button, such as to go back to this step
+- `children?`: `ReactNode` — What belongs to it, such as a `CodeBlock`. For `vertical`.
+
+Also: `id: string`
+
+```tsx
+<Steps aria-label="Delivery">
+  <Step title="Sent" detail="Jan 2" isDone />
+  <Step title="Left at the wrong door" description="We're asking the driver." tone="warning" isCurrent />
+</Steps>
+```
+
 ### Stack
 
 Puts things in a column or a row with even space between them. Use it instead of writing
@@ -2332,10 +2499,14 @@ Rows of data with the same columns. Needs an `aria-label` and one `isRowHeader` 
 For hundreds of rows set `isVirtualized`: every row is then one line, and columns are equally
 wide unless a `Column` has a `width`. With four columns or more, mark one or two that matter less
 with `isSecondary`, so the rest fit on a phone. Their headings are gone there, so offer another way to sort by them. For rows that open to show more, name the `treeColumn` and nest a `Row` after a row's cells.
+Totals go in a `TableFooter`. More in `guides/tables.md`.
 
 - `isStriped?`: `boolean` — Tint every other row
 - `isBorderless?`: `boolean` — Drop the lines between rows
 - `size?`: `"sm" | "md"`, default `md` — `sm` makes low rows, to see many at once. On a phone they reach the edges.
+- `maxHeight?`: `string | number` — The rows scroll when they are taller than this, while the headings and a `TableFooter` stay in view
+- `allowsResizing?`: `boolean` — Lets people drag the line between two headings to change how wide a column is. Not on a phone. Start one with `defaultWidth` on its `Column`.
+- `onResizeEnd?`: `ResizableTableContainerProps["onResizeEnd"]` — With `allowsResizing`, runs after a column got another width, with the width of each by its `id`. To keep them, give them back as `defaultWidth`.
 - `isVirtualized?`: `boolean` — Draws only the rows in view, so thousands stay fast. The page can scroll as usual. The browser's own search doesn't find the rest, so offer a `SearchField`.
 
 Also: `selectionBehavior: "toggle" | "replace"`, `disabledBehavior: "all" | "selection"`, `onRowAction: (key: Key) => void`, `dragAndDropHooks: DragAndDropHooks`, `disabledKeys: Iterable<Key>`, `keyboardNavigationBehavior: "tab" | "arrow"`, `escapeKeyBehavior: "none" | "clearSelection"`, `shouldSelectOnPressUp`, `selectionMode: "none" | "single" | "multiple"`, `disallowEmptySelection`, `selectedKeys: "all" | Iterable<Key>`, `defaultSelectedKeys: "all" | Iterable<Key>`, `onSelectionChange: (keys: Selection) => void`, `onExpandedChange: (keys: Set<Key>) => any`, `treeColumn: Key`, `sortDescriptor: SortDescriptor`, `onSortChange: (descriptor: SortDescriptor) => any`, `expandedKeys: Iterable<Key>`, `defaultExpandedKeys: Iterable<Key>`
@@ -2395,6 +2566,7 @@ One column heading. Mark the column that names the row with `isRowHeader`.
 
 - `isNumeric?`: `boolean` — Right-aligned with even digits. Set it on the cells too.
 - `isSecondary?`: `boolean` — Matters less than the others. On a phone its values stand small under the row's name, without the heading, so they have to make sense alone. The cells follow by themselves. Not with `isVirtualized`.
+- `isPinned?`: `boolean` — With `isRowHeader`, stays in view while the other columns scroll sideways under it. For a table that is wider than the screen.
 
 Also: `id: Key`, `allowsSorting`, `isRowHeader`, `textValue: string`, `width: ColumnSize`, `defaultWidth: ColumnSize`, `minWidth: ColumnStaticSize`, `maxWidth: ColumnStaticSize`, `focusMode: "cell" | "child"`
 
@@ -2430,6 +2602,27 @@ Also: `renderEmptyState: (props: TableBodyRenderProps) => ReactNode`, `items: It
 <Table aria-label="Accounts">
   <TableHeader><Column isRowHeader>Account</Column></TableHeader>
   <TableBody renderEmptyState={() => "No accounts yet"}>{[]}</TableBody>
+</Table>
+```
+
+### TableFooter
+
+Totals under the rows of a `Table`, after its `TableBody`: a `Row` with a `Cell` for every
+`Column`. It stays last when the rows are sorted, and can't be picked. With
+`isVirtualized` it comes after the last row, out of view until people get there.
+
+Also: `items: Iterable<T>`, `dependencies: readonly any[]`
+
+```tsx
+<Table aria-label="Accounts" maxHeight={320}>
+  <TableHeader><Column isRowHeader>Account</Column><Column isNumeric>Balance</Column></TableHeader>
+  <TableBody>
+    <Row><Cell>Checking</Cell><Cell isNumeric>$2,140</Cell></Row>
+    <Row><Cell>Savings</Cell><Cell isNumeric>$8,000</Cell></Row>
+  </TableBody>
+  <TableFooter>
+    <Row><Cell>Total</Cell><Cell isNumeric>$10,140</Cell></Row>
+  </TableFooter>
 </Table>
 ```
 
@@ -2601,7 +2794,7 @@ Also: `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "
 
 ### TextField
 
-One line of text. Numbers go in `NumberField`, searches in `SearchField`.
+One line of text. With `type="password"` a button shows what was typed. Numbers go in `NumberField`, searches in `SearchField`.
 
 - `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
 - `placeholder?`: `string` — A hint in the empty field, such as an example. Not a label.
@@ -2613,6 +2806,8 @@ Also: `isInvalid`, `pattern: string`, `defaultValue: string`, `autoFocus`, `ente
 
 ```tsx
 <TextField label="Name" description="Shown on your budget" isRequired onChange={(text) => console.log(text)} />
+
+<TextField label="Password" type="password" autoComplete="new-password" isRequired />
 ```
 
 ### ToastRegion
@@ -2865,6 +3060,22 @@ Where cards were dropped.
 - `column: string` — The `id` of the column they are in now
 - `before: string | null` — The card they went above, or `null` for the end of the column
 
+### ChatSource (type)
+
+A page an answer is based on.
+
+- `title: string` — What the page is called
+- `href: string` — Where it opens, in a new tab
+- `detail?: string` — A short fact about it, such as the site it's on
+
+### DatePreset (type)
+
+A period to pick with one press, such as "Last month".
+
+- `id: string` — Unique within the list
+- `label: string` — What it's called
+- `value: { start: T; end: T }` — Its first and last day
+
 ### DiffFile (type)
 
 One changed file.
@@ -3082,6 +3293,125 @@ read every value. For many points over time use `LineChart`; for long names use
   onSelectionChange={(month) => console.log(month)}
   formatX={(month) => month.slice(0, 1)}
   formatY={(v) => `$${v}`}
+/>
+```
+
+### ScatterChart
+
+Whether two amounts go together, with a dot for each thing. `area` adds a third amount as the
+size of the dot. For amounts over time use `LineChart`.
+
+- `data`: `D[]` — What to draw. One that has no finite number for `x` or `y` is left out.
+- `aria-label`: `string` — Names the chart for screen readers
+- `x`: `(d: D) => number` — How far to the right it goes
+- `y`: `(d: D) => number` — How far up it goes
+- `titleX`: `string` — What `x` measures, such as "Hours slept". Shown along the axis and in the readout.
+- `titleY`: `string` — What `y` measures, such as "Weight lifted"
+- `formatTitle`: `(d: D) => string` — What one dot is called, in the readout
+- `area?`: `(d: D) => number` — Makes bigger dots for bigger values, such as how many people live there
+- `titleArea?`: `string` — What `area` measures, in the readout
+- `group?`: `(d: D) => string` — Gives each group its own colour and a legend. At most three stay easy to tell apart.
+- `height?`: `number`, default `300` — In pixels. The width follows the space there is.
+- `formatX?`: `(v: number) => string` — Turns the value of `x` into words
+- `formatY?`: `(v: number) => string` — Turns the value of `y` into words, along the axis
+- `formatValue?`: `(v: number) => string` — The exact value of `y` in the readout. Defaults to `formatY`.
+- `formatArea?`: `(v: number) => string` — Turns the value of `area` into words
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
+
+```tsx
+<ScatterChart
+  aria-label="Sleep and lifting"
+  data={[
+    { day: "Monday", sleep: 6, lifted: 180 },
+    { day: "Wednesday", sleep: 8, lifted: 205 },
+    { day: "Friday", sleep: 7.5, lifted: 200 },
+  ]}
+  x={(d) => d.sleep}
+  y={(d) => d.lifted}
+  titleX="Hours slept"
+  titleY="Pounds lifted"
+  formatTitle={(d) => d.day}
+/>
+
+<ScatterChart
+  aria-label="Price and rating of coffee bars"
+  data={[
+    { name: "Corner", price: 4, rating: 4.1, visits: 30, area: "North" },
+    { name: "Station", price: 6, rating: 3.2, visits: 4, area: "South" },
+  ]}
+  x={(d) => d.price}
+  y={(d) => d.rating}
+  area={(d) => d.visits}
+  group={(d) => d.area}
+  titleX="Price"
+  titleY="Rating"
+  titleArea="Visits"
+  formatTitle={(d) => d.name}
+  formatX={(v) => `$${v}`}
+/>
+```
+
+### RadarChart
+
+The shape of one thing across a few measures with the same unit, such as sets per muscle group,
+and how it compares with another. To compare the amounts themselves, `BarChart` is easier to read.
+
+- `data`: `D[]` — One item for each corner, from three to about eight
+- `aria-label`: `string` — Names the chart for screen readers
+- `x`: `(d: D) => string` — What the corner is called, such as "Chest"
+- `y?`: `ChartSeries<D>["y"]` — The value, when there is one series. Zero is the middle.
+- `series?`: `ChartSeries<D>[]` — Two or three shapes to compare. Replaces `y`.
+- `maxValue?`: `number` — What the outer edge stands for. Defaults to the biggest value.
+- `height?`: `number`, default `300` — In pixels. The width follows the space there is.
+- `formatValue?`: `(v: number) => string` — Turns a value into words
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
+
+```tsx
+<RadarChart
+  aria-label="Sets by muscle group"
+  data={[
+    { muscle: "Chest", now: 12, before: 9 },
+    { muscle: "Back", now: 14, before: 14 },
+    { muscle: "Legs", now: 6, before: 12 },
+    { muscle: "Arms", now: 9, before: 8 },
+  ]}
+  x={(d) => d.muscle}
+  series={[
+    { key: "now", label: "This week", y: (d) => d.now },
+    { key: "before", label: "Last week", y: (d) => d.before, isDashed: true },
+  ]}
+  formatValue={(v) => `${v} sets`}
+/>
+```
+
+### Heatmap
+
+Two lists against each other, darker where there is more, such as spending by day and hour. For
+the days of one month use `CalendarHeatmap`; for exact amounts use `Table`.
+
+- `data`: `D[]` — One item for each box. Boxes without one stay blank.
+- `aria-label`: `string` — Names the chart for screen readers
+- `x`: `(d: D) => string` — The column it's in, such as "Monday". Columns keep the order of the data.
+- `y`: `(d: D) => string` — The row it's in, such as "Morning". Rows keep the order of the data.
+- `amount`: `(d: D) => number | null` — The amount
+- `color?`: `string`, default `var(--ct-chart-1)` — A chart colour, such as `var(--ct-chart-2)`
+- `maxValue?`: `number` — The amount that gets the strongest shade. Defaults to the biggest one.
+- `formatValue?`: `(v: number) => string` — Turns a value into words, such as "$2,140"
+- `showValue?`: `boolean`, default `true` — Prints each amount in its box. Turn off when the shade says enough.
+- `isSensitive?`: `boolean` — Blurs the amounts while `UIProvider` has `isPrivate`
+
+```tsx
+<Heatmap
+  aria-label="Workouts by day and time"
+  data={[
+    { day: "Mon", time: "Morning", count: 4 },
+    { day: "Tue", time: "Morning", count: 1 },
+    { day: "Mon", time: "Evening", count: 2 },
+    { day: "Tue", time: "Evening", count: 7 },
+  ]}
+  x={(d) => d.day}
+  y={(d) => d.time}
+  amount={(d) => d.count}
 />
 ```
 

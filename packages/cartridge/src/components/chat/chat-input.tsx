@@ -35,6 +35,8 @@ export interface ChatInputProps extends Omit<
   onStop?: () => void;
   /** Buttons at the start, such as a `FileButton` or a `Select` for the model */
   actions?: ReactNode;
+  /** Things to ask, above the field. Pressing one sends it. Give two to four, and change them after each answer. */
+  suggestions?: readonly string[];
   /** Above the text, such as the files someone added in a `TagGroup` */
   tags?: ReactNode;
   /** A hint in the empty field, such as an example. Not a label. */
@@ -53,6 +55,13 @@ export interface ChatInputProps extends Omit<
  *   placeholder="Ask about your money"
  *   onSubmit={(text) => console.log(text)}
  * />
+ *
+ * @example
+ * <ChatInput
+ *   aria-label="Message Claude"
+ *   suggestions={["What's due this week?", "Did I spend more on food?"]}
+ *   onSubmit={(text) => console.log(text)}
+ * />
  */
 export function ChatInput({
   "aria-label": label,
@@ -65,6 +74,7 @@ export function ChatInput({
   onStop,
   actions,
   tags,
+  suggestions,
   placeholder,
   isDisabled = false,
   className,
@@ -84,10 +94,7 @@ export function ChatInput({
   };
   const canSend = (allowsEmpty || text.trim() !== "") && !isPending && !isDisabled;
 
-  const send = async () => {
-    if (!canSend) return;
-    const sent = text;
-    change("");
+  const send = async (sent: string) => {
     setFailed(false);
     try {
       await onSubmit(sent.trim());
@@ -97,6 +104,11 @@ export function ChatInput({
       const since = latest.current;
       if (since !== sent) change(since === "" ? sent : `${sent}\n${since}`);
     }
+  };
+  const sendTyped = () => {
+    if (!canSend) return;
+    change("");
+    void send(text);
   };
 
   const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -114,10 +126,33 @@ export function ChatInput({
       data-disabled={isDisabled || undefined}
       onSubmit={(event) => {
         event.preventDefault();
-        void send();
+        sendTyped();
       }}
     >
       {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
+      {suggestions && suggestions.length > 0 && !isPending && (
+        <div
+          role="group"
+          aria-label={strings.suggestionsLabel}
+          className="ct-chat-input__suggestions"
+        >
+          {suggestions.map((suggestion) => (
+            <Button
+              key={suggestion}
+              size="sm"
+              variant="outline"
+              isDisabled={isDisabled}
+              onPress={(event) => {
+                if (event.pointerType === "keyboard" || event.pointerType === "virtual")
+                  event.target.closest("form")?.querySelector("textarea")?.focus();
+                void send(suggestion);
+              }}
+            >
+              {suggestion}
+            </Button>
+          ))}
+        </div>
+      )}
       {tags && <div className="ct-chat-input__tags">{tags}</div>}
       <TextField
         className="ct-chat-input__field"

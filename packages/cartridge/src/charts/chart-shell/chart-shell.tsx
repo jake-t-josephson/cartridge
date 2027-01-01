@@ -35,8 +35,8 @@ export interface ChartShellRenderProps extends ChartFrameRenderProps {
   /** Index being read, or null */
   active: number | null;
   setActive: (index: number | null) => void;
-  /** Handlers for the shape people point at or drag across, given px from its left edge */
-  track: (indexAt: (left: number) => number) => TrackHandlers;
+  /** Handlers for the shape people point at or drag across, given px from its left and top edge */
+  track: (indexAt: (left: number, top: number) => number) => TrackHandlers;
 }
 
 type PointerHandler = (e: PointerEvent<SVGElement>) => void;
@@ -93,12 +93,23 @@ export function ChartShell({
   const [position, setActive] = useState<number | null>(null);
   const active = position !== null && position < count ? position : null;
 
-  function track(width: number, indexAt: (left: number) => number): TrackHandlers {
+  function track(
+    width: number,
+    indexAt: (left: number, top: number) => number,
+  ): TrackHandlers {
     const read: PointerHandler = (e) => {
-      const left = e.clientX - e.currentTarget.getBoundingClientRect().left;
+      const box = e.currentTarget.getBoundingClientRect();
       const drawn = e.currentTarget.ownerSVGElement?.getBoundingClientRect().width;
       const scale = drawn ? drawn / width : 1;
-      setActive(Math.min(count - 1, Math.max(0, indexAt(left / scale))));
+      setActive(
+        Math.min(
+          count - 1,
+          Math.max(
+            0,
+            indexAt((e.clientX - box.left) / scale, (e.clientY - box.top) / scale),
+          ),
+        ),
+      );
     };
     const lift: PointerHandler = (e) => {
       if (e.pointerType !== "mouse") setActive(null);

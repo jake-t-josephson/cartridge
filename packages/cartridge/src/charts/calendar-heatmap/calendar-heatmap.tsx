@@ -3,6 +3,7 @@ import { Button, useLocale } from "react-aria-components";
 import { cx } from "../../utils/cx";
 import { known } from "../_utils/known";
 import { monthGrid } from "../_utils/month-grid";
+import { strengthOf } from "../_utils/strength";
 import { weekDays, weekStart, type WeekDay } from "../_utils/week";
 
 export interface CalendarHeatmapProps extends Omit<ComponentProps<"table">, "children"> {
@@ -105,12 +106,10 @@ export function CalendarHeatmap({
             {week.map((date, i) => {
               if (!date) return <td key={i} data-outside="" />;
               const value = amountOn(date);
-              const strength =
-                biggest > 0 ? Math.sqrt(Math.min(1, Math.max(0, value) / biggest)) : 0;
               const cell = {
                 className: "ct-calendar-heatmap__cell",
                 style: {
-                  "--ct-strength": `${Math.round(10 + strength * 30)}%`,
+                  "--ct-strength": strengthOf(value, biggest),
                 } as CSSProperties,
                 children: (
                   <>

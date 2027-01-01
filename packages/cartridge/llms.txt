@@ -110,14 +110,18 @@ Start from the one closest to what you need; `guides/shells.md` helps to pick. T
 - `app-shell`: The frame of an app: links at the side, bars around the page, and a title bar and bottom bar on a phone.
 - `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
 - `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
+- `detail`: One thing with everything about it, such as an order or a customer: facts, what's in it, its history and files.
 - `gallery`: Things to look through as small live pictures, with one opened to try and its code to copy.
 - `inbox`: Mail as tall as the screen: the list and the open message scroll by themselves. A phone shows one at a time.
+- `landing`: The front page of a product: what it is, why, what it costs and common questions.
 - `long-list`: A long list by day: search it, load more while scrolling, pick several and undo.
+- `not-found`: A page that doesn't exist, with a way out. The same shape fits a page that failed to load.
 - `picture-page`: One thing with a big picture, such as a podcast, an album or a place, and the list that belongs to it.
 - `review`: A change waiting for a yes: what's different in a page, and in the files that go with it.
 - `settings`: A form that is saved with a button, beside a setting that applies at once.
 - `side-panel`: Tasks to filter and add, with the picked one open beside the list.
 - `sign-in`: One small card in the middle, for signing in, an invite or a first step.
+- `sign-up`: Signing up in steps, where people can go back: an account, a code from an email, and the first settings.
 - `table`: A table to search, filter, sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name.
 
 Changing colours, letters or shape for a whole app is in `guides/theming.md`.
@@ -132,6 +136,7 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | A titled part of a page: in a box / without one | `Card title` / `Section` |
 | Words / one headline number / facts about one thing | `Text` / `Stat` / `DescriptionList` |
 | Many things: with columns / as rows / as plain choices | `Table` / `GridList` / `ListBox` |
+| A table with totals, wider columns or a fixed heading | `TableFooter` / `Table allowsResizing` / `Table maxHeight`, more in `guides/tables.md` |
 | A list beside what you pick from it | `Grid columns="side-main"` with `GridList selectionMode="single" selectionBehavior="replace"` |
 | Pick several rows, then act on them | `GridList allowsHoldToSelect` with `ActionBar` |
 | Nothing to show yet, or no search results | `EmptyState` |
@@ -156,19 +161,24 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | A calendar of events by hour / of whole weeks / as a list by day | `Schedule` / `ScheduleMonth` / `ScheduleList` |
 | One item opened beside its list | `SidePanel` |
 | Projects from one day to another, side by side | `Timeline` |
+| Copy a link or another text | `CopyButton` |
 | Code to read or copy / what changed in code or plain text / in several files | `CodeBlock` / `Diff` / `DiffList` |
 | What changed in a page made with `Editor` | `DocumentDiff` |
 | Text someone or an agent wrote in Markdown / letting people write it | `Markdown` / `Editor` |
 | Long text to read, with parts to pick or highlight, such as verses or a transcript | `Reader` with `ActionBar` |
 | An email, or other HTML from someone you don't know | `HtmlContent`, with `hasWebImages` to offer its pictures |
 | A conversation with an agent or a person | `Chat` with `ChatMessage` and `ChatInput` |
+| The pages an answer is based on / things to ask next | `ChatMessage sources` / `ChatInput suggestions` |
+| A plan, a form in parts or a parcel on its way, step by step | `Steps` with `Step` |
 | What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
 | A few questions an agent asks before it starts, one at a time | `Questionnaire` |
 | A file with a message or a task, and how far it is sent | `Attachment` |
-| The code from a message, to sign in | `OneTimeCodeField` |
+| A password / the code from a message, to sign in | `TextField type="password"` / `OneTimeCodeField` |
+| Tags people make up / files to drop / a number of stars | `ComboBox onCreate` / `FileField` / `RatingField` |
 | Two parts with a line between them to drag (resize) | `SplitView` |
 | Swipe between weeks, months or pages on a phone | `SwipeView` |
 | Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
+| Two amounts against each other / two lists / the shape of a few measures | `ScatterChart` / `Heatmap` / `RadarChart` |
 
 ## Components
 
@@ -188,6 +198,7 @@ Import from `@longplay/cartridge`.
 - `Breadcrumbs`: Where this page sits, from the top down.
 - `BreadcrumbItem`: One step in `Breadcrumbs`.
 - `Button`: Does something with `onPress`, or goes to a page with `href`.
+- `CopyButton`: Copies a text, such as a link or a key, and shows that it did.
 - `FileButton`: Opens the device's file picker, such as for an import.
 - `ToggleButton`: Stays pressed until pressed again.
 - `ButtonGroup`: Joins buttons for separate actions that belong together, such as back and forward.
@@ -230,6 +241,7 @@ Import from `@longplay/cartridge`.
 - `ImageField`: Pick one picture, such as a book's cover.
 - `FieldRow`: One row of `FieldRows` for what has no `label` of its own, such as a `ToggleGroup`, or for several controls that belong together.
 - `FieldRows`: A long form as rows with lines between them instead of a box around every field: the label on the left, the value on the right.
+- `FileField`: Files to pick or drop, in a form.
 - `InputGroup`: Joins a field with text or a button on either side.
 - `InputAddon`: The text beside a field in an `InputGroup`.
 - `Kbd`: A key on the keyboard.
@@ -262,6 +274,7 @@ Import from `@longplay/cartridge`.
 - `ColorSwatchPicker`: Pick one colour from a set you choose, such as a tag's colour.
 - `Radio`: One choice in a `RadioGroup`.
 - `RadioGroup`: Pick one from a few choices that should all be visible.
+- `RatingField`: A number of stars, such as for a film or a meal.
 - `Reader`: Long text to read in small parts that can be picked, such as the verses of a chapter or the sentences of a transcript.
 - `ReaderBlock`: A paragraph in a `Reader`, or one line of a poem with `indent`.
 - `ReaderPart`: A part of a `ReaderBlock` that can be picked and highlighted, such as a verse.
@@ -280,6 +293,8 @@ Import from `@longplay/cartridge`.
 - `Skeleton`: A grey shape where content is about to appear.
 - `Slider`: Pick a rough amount by dragging.
 - `Spinner`: Something is loading.
+- `Steps`: Where something stands, step by step: a form in parts, an agent's plan, or a parcel on its way.
+- `Step`: One step in `Steps`.
 - `Stack`: Puts things in a column or a row with even space between them.
 - `Stat`: One headline number.
 - `Switch`: Turns a setting on or off at once.
@@ -287,6 +302,7 @@ Import from `@longplay/cartridge`.
 - `TableHeader`: The `Column`s of a `Table`.
 - `Column`: One column heading.
 - `TableBody`: The `Row`s of a `Table`.
+- `TableFooter`: Totals under the rows of a `Table`, after its `TableBody`: a `Row` with a `Cell` for every `Column`.
 - `Row`: One row, with one `Cell` per `Column`.
 - `Cell`: One value in a `Row`.
 - `Tabs`: Switches between views in the same place.
@@ -318,6 +334,9 @@ Import from `@longplay/cartridge/charts`.
 - `ChartFrame`: A blank, responsive SVG for drawing a chart Cartridge doesn't have.
 - `LineChart`: How amounts change over time.
 - `BarChart`: Compares amounts between categories or months.
+- `ScatterChart`: Whether two amounts go together, with a dot for each thing.
+- `RadarChart`: The shape of one thing across a few measures with the same unit, such as sets per muscle group, and how it compares with another.
+- `Heatmap`: Two lists against each other, darker where there is more, such as spending by day and hour.
 - `Sparkline`: A tiny trend without axes, to sit beside a number.
 - `DonutChart`: Parts of a whole, at most eight.
 - `BarList`: A ranked list with a bar per row, for long names or comparing each row with its own limit.

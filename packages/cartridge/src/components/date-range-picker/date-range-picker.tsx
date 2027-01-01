@@ -13,22 +13,40 @@ import {
 import { useScopeAttrs } from "../../provider/ui-provider";
 import { type RefAttributes, type RefObject, useContext, useRef } from "react";
 import { Calendar as CalendarIcon } from "lucide-react";
-import { CalendarHeader, CalendarMonth } from "../calendar/month";
+import { Button as StyledButton } from "../button";
+import {
+  CalendarHeader,
+  CalendarMonth,
+  type CalendarHeaderProps,
+} from "../calendar/month";
 import { cx } from "../../utils/cx";
 import type { Size } from "../../vocabulary";
 import { DateClear } from "../field/date-clear";
 import { DateParts } from "../field/date-parts";
 import { FieldHelp, FieldLabel, type FieldProps } from "../field/field";
 
+/** A period to pick with one press, such as "Last month". */
+export interface DatePreset<T extends DateValue = DateValue> {
+  /** Unique within the list */
+  id: string;
+  /** What it's called */
+  label: string;
+  /** Its first and last day */
+  value: { start: T; end: T };
+}
+
 export interface DateRangePickerProps<T extends DateValue>
   extends
     Omit<RACDateRangePickerProps<T>, "children">,
     FieldProps,
+    CalendarHeaderProps,
     RefAttributes<HTMLDivElement> {
   /** How big it is */
   size?: Size;
   /** Having no date is fine: shows a button that empties it, and then `onChange` gets `null` */
   allowsEmpty?: boolean;
+  /** Periods to pick with one press, beside the calendar, such as "This month" */
+  presets?: readonly DatePreset<T>[];
 }
 
 /**
@@ -36,6 +54,15 @@ export interface DateRangePickerProps<T extends DateValue>
  *
  * @example
  * <DateRangePicker label="Period" onChange={(range) => console.log(range?.start, range?.end)} />
+ *
+ * @example
+ * <DateRangePicker
+ *   label="Period"
+ *   presets={[
+ *     { id: "dec", label: "December", value: { start: parseDate("2026-12-01"), end: parseDate("2026-12-31") } },
+ *     { id: "year", label: "All of 2026", value: { start: parseDate("2026-01-01"), end: parseDate("2026-12-31") } },
+ *   ]}
+ * />
  */
 export function DateRangePicker<T extends DateValue>({
   label,
@@ -43,6 +70,8 @@ export function DateRangePicker<T extends DateValue>({
   errorMessage,
   size = "md",
   allowsEmpty = false,
+  allowsYearPicking,
+  presets,
   className,
   ...props
 }: DateRangePickerProps<T>) {
@@ -74,13 +103,39 @@ export function DateRangePicker<T extends DateValue>({
       <FieldHelp description={description} errorMessage={errorMessage} />
       <Popover {...scopeAttrs} className="ct-popover ct-popover--calendar">
         <Dialog className="ct-popover__dialog">
+          {presets && presets.length > 0 && <Presets presets={presets} />}
           <RangeCalendar className="ct-calendar">
-            <CalendarHeader />
+            <CalendarHeader allowsYearPicking={allowsYearPicking} />
             <CalendarMonth isRange />
           </RangeCalendar>
         </Dialog>
       </Popover>
     </RACDateRangePicker>
+  );
+}
+
+function Presets({ presets }: { presets: readonly DatePreset[] }) {
+  const state = useContext(DateRangePickerStateContext);
+  const { start, end } = state?.value ?? {};
+  return (
+    <div className="ct-date-presets">
+      {presets.map(({ id, label, value }) => (
+        <StyledButton
+          key={id}
+          size="sm"
+          variant="ghost"
+          aria-pressed={
+            start?.compare(value.start) === 0 && end?.compare(value.end) === 0
+          }
+          onPress={() => {
+            state?.setValue(value);
+            state?.close();
+          }}
+        >
+          {label}
+        </StyledButton>
+      ))}
+    </div>
   );
 }
 

@@ -7,10 +7,13 @@ import {
 } from "react-aria-components";
 import type { ReactNode, RefAttributes } from "react";
 import { cx } from "../../utils/cx";
-import { CalendarHeader, CalendarMonth } from "./month";
+import { CalendarHeader, CalendarMonth, type CalendarHeaderProps } from "./month";
 
 export interface CalendarProps<T extends DateValue>
-  extends Omit<RACCalendarProps<T>, "children">, RefAttributes<HTMLDivElement> {
+  extends
+    Omit<RACCalendarProps<T>, "children">,
+    CalendarHeaderProps,
+    RefAttributes<HTMLDivElement> {
   /** What to fix. Shown only while it is invalid, so set `isInvalid` too. */
   errorMessage?: ReactNode;
 }
@@ -24,6 +27,7 @@ export interface CalendarProps<T extends DateValue>
  */
 export function Calendar<T extends DateValue>({
   errorMessage,
+  allowsYearPicking,
   className,
   ...props
 }: CalendarProps<T>) {
@@ -34,7 +38,7 @@ export function Calendar<T extends DateValue>({
     >
       {({ state, isInvalid }) => (
         <>
-          <CalendarHeader />
+          <CalendarHeader allowsYearPicking={allowsYearPicking} />
           <div className="ct-calendar__months">
             {Array.from({ length: state.visibleDuration.months ?? 1 }, (_, offset) => (
               <CalendarMonth key={offset} offset={offset} />

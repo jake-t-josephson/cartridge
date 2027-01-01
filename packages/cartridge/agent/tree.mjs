@@ -7,8 +7,10 @@ export const PLACES = {
   Radio: ["RadioGroup"],
   TableHeader: ["Table"],
   TableBody: ["Table"],
+  TableFooter: ["Table"],
+  Step: ["Steps"],
   Column: ["TableHeader"],
-  Row: ["TableBody", "Row"],
+  Row: ["TableBody", "TableFooter", "Row"],
   Cell: ["Row"],
   MenuItem: [
     "Menu",

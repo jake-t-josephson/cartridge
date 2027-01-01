@@ -1,6 +1,18 @@
 import type { ComponentProps, ReactNode } from "react";
+import { useStrings } from "../../provider/ui-provider";
 import { hasContent } from "../../utils/has-content";
 import { cx } from "../../utils/cx";
+import { Link } from "../link";
+
+/** A page an answer is based on. */
+export interface ChatSource {
+  /** What the page is called */
+  title: string;
+  /** Where it opens, in a new tab */
+  href: string;
+  /** A short fact about it, such as the site it's on */
+  detail?: string;
+}
 
 export interface ChatMessageProps extends Omit<ComponentProps<"article">, "title"> {
   /** What it says. For an agent's reply, a `Markdown`. */
@@ -15,6 +27,8 @@ export interface ChatMessageProps extends Omit<ComponentProps<"article">, "title
   picture?: ReactNode;
   /** Pictures sent with it. Pressing one opens it in a new tab. */
   images?: readonly { src: string; alt: string }[];
+  /** The pages an answer is based on, under it and numbered. In the text, point at one with a link such as `[1](https://…)`. */
+  sources?: readonly ChatSource[];
   /** Buttons under it, such as one that copies it */
   actions?: ReactNode;
 }
@@ -32,6 +46,14 @@ export interface ChatMessageProps extends Omit<ComponentProps<"article">, "title
  * <ChatMessage isOwn>What's due this week?</ChatMessage>
  *
  * @example
+ * <ChatMessage
+ *   title="Claude"
+ *   sources={[{ title: "Opening hours", href: "https://example.com/hours", detail: "example.com" }]}
+ * >
+ *   <Markdown>{"It's closed on Mondays [1](https://example.com/hours)."}</Markdown>
+ * </ChatMessage>
+ *
+ * @example
  * <ChatMessage title="Sam" images={[{ src: "/avatars/sam.png", alt: "Picture from Sam" }]} />
  */
 export function ChatMessage({
@@ -41,10 +63,12 @@ export function ChatMessage({
   detail,
   picture,
   images,
+  sources,
   actions,
   className,
   ...props
 }: ChatMessageProps) {
+  const { sourcesLabel } = useStrings();
   return (
     <article
       aria-label={title}
@@ -70,6 +94,18 @@ export function ChatMessage({
             </a>
           ))}
         </div>
+      )}
+      {sources && sources.length > 0 && (
+        <ol className="ct-chat-message__sources" aria-label={sourcesLabel}>
+          {sources.map(({ title, href, detail }) => (
+            <li key={href}>
+              <Link href={href} target="_blank" rel="noreferrer" isQuiet>
+                {title}
+              </Link>
+              {detail && <span className="ct-chat-message__detail">{detail}</span>}
+            </li>
+          ))}
+        </ol>
       )}
       {actions && <div className="ct-chat-message__actions">{actions}</div>}
     </article>

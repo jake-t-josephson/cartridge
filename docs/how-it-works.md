@@ -72,6 +72,13 @@ The code has few comments. TSDoc on exported components and props stays, because
 - **Focus in a field** is a full-strength ring as thin as the outline. React Aria marks the input or its group as focused, never the field, and `handheld` has one colour for outline and focus, so a border that only changes colour shows nothing. `field.test.tsx` checks that the selectors match.
 - **`FieldRows`** takes the box off a field by setting the field's own tokens, such as `--ct-outline-w`, to nothing inside the row, so every state of every field follows without rules of its own. The row's line shows the focus and the error instead, thicker as well as in color.
 - **Tags in a combo box** remember their words, because a list you filter yourself no longer has the items that were picked.
+- **Making something new in a combo box** waits until React Aria has closed the list. Closing gives `onChange` what was picked before, which would take the new one away again.
+- **Resizing columns** is off on a phone. The container React Aria needs for it sets every width in pixels, so nothing would tuck under the name there.
+- **A pinned column** has the table's own colour under the row's tint (`--ct-table-tint`), or what scrolls beneath it would show through.
+- **A table footer's rows** keep empty cells where the checkbox and the handle are, so its totals stay under their columns.
+- **The month and year of a calendar** are the browser's own menus, because a phone shows 120 years better in its own wheel than in ours.
+- **A file field on a touch screen** is only its button, because nothing can be dropped there.
+- **`Steps` takes what each step is from you** (`isDone`, `isCurrent`, `isPending`) instead of counting, because in an agent's plan a later step can finish first.
 - **Colour picker:** nothing picked is see-through black. React Aria would otherwise start with black, which then can't be picked.
 - **Enter in a menu's search** stops there after picking the first match. React Aria would pick it again.
 - **A busy button** keeps its words, unseen, so its name and width stay the same.
@@ -86,6 +93,8 @@ The code has few comments. TSDoc on exported components and props stays, because
 - The donut never folds a single slice into "Other", which would only hide its name.
 - What isn't a finite number is a gap, in every chart. It never counts as zero, or one missing day would undo `isZoomed`.
 - Charts are drawn from left to right in every language, like their axes.
+- A scatter chart is read from left to right with the arrow keys, and the pointer finds the nearest dot, so small dots are as easy to hit as big ones.
+- There is no gauge, funnel or pie: `Meter shape="ring"`, `BarList` and `DonutChart` say the same and read better.
 - Waterfall steps are told apart by position, because two may share a name.
 
 ## Code, diffs and chat

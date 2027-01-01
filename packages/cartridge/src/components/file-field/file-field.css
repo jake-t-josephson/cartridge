@@ -1,0 +1,58 @@
+@layer cartridge.components {
+  .ct-file-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-2);
+    inline-size: 100%;
+  }
+
+  .ct-file-field__zone {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--ct-space-3);
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    outline: none;
+    border: var(--ct-box-w) dashed var(--ct-outline);
+    border-radius: var(--ct-radius-card);
+    background-color: var(--ct-field);
+    padding: var(--ct-space-5) var(--ct-space-4);
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-sm);
+    font-family: var(--ct-font-body);
+  }
+
+  .ct-file-field__zone[data-drop-target] {
+    border-style: solid;
+    border-color: var(--ct-focus);
+    background-color: color-mix(in srgb, var(--ct-primary) 12%, var(--ct-field));
+  }
+
+  .ct-file-field__zone[data-focus-visible] {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: var(--ct-focus-offset);
+  }
+
+  .ct-file-field[data-invalid] .ct-file-field__zone {
+    border-color: var(--ct-danger);
+  }
+
+  .ct-file-field[data-disabled] .ct-file-field__zone {
+    opacity: 0.4;
+  }
+
+  @media (pointer: coarse) {
+    .ct-file-field__zone {
+      justify-content: flex-start;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .ct-file-field__icon,
+    .ct-file-field__drop {
+      display: none;
+    }
+  }
+}
