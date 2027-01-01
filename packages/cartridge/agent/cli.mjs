@@ -66,6 +66,10 @@ function check() {
       (file) => path.relative(process.cwd(), file),
     );
   }
+  if (flags.has("--changed") && !files.length && !flags.has("--json"))
+    return console.log(
+      "Nothing differs from the last commit, so nothing was checked. To check what is committed, name a folder, such as npx cartridge check src.",
+    );
   const { problems, fixed } = checkFiles(files, { isFixing: flags.has("--fix") });
   const errors = problems.filter((p) => p.level === "error");
   const shown = flags.has("--advice") ? problems : errors;

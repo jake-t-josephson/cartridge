@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import {
   type ComponentProps,
   type FormEvent,
@@ -148,10 +149,19 @@ export function Questionnaire({
   const Choice = selectionMode === "multiple" ? Checkbox : Radio;
   const choices = options.map((option) => (
     <Choice key={option.id} value={option.id} className="ct-questionnaire__option">
-      <span className="ct-questionnaire__label">{option.label}</span>
-      {option.description && (
-        <span className="ct-questionnaire__detail">{option.description}</span>
-      )}
+      <span
+        className="ct-questionnaire__mark"
+        data-multiple={selectionMode === "multiple" || undefined}
+        aria-hidden="true"
+      >
+        <Check size={12} strokeWidth={3} />
+      </span>
+      <span className="ct-questionnaire__words">
+        <span className="ct-questionnaire__label">{option.label}</span>
+        {option.description && (
+          <span className="ct-questionnaire__detail">{option.description}</span>
+        )}
+      </span>
     </Choice>
   ));
 
@@ -214,7 +224,7 @@ export function Questionnaire({
           }
         />
       )}
-      {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}
+      {hasFailed && isLast && <Alert tone="danger">{strings.actionFailed}</Alert>}
       <footer className="ct-questionnaire__actions">
         {onCancel && (
           <Button variant="ghost" isDisabled={isSending} onPress={onCancel}>

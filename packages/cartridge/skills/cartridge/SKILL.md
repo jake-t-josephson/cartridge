@@ -23,7 +23,7 @@ The commands below need nothing but the package. With the `cartridge` MCP server
 - A question with a yes or no: `AlertDialog`. A form on top of the page: `FormDialog`. A side panel: `Dialog placement="right"`. Never one on top of another; use `onBack` for a second step.
 - A short list to pick from: `Select`. One to search: `ComboBox`. Two to five choices that are always in view: `ToggleGroup`.
 - Rows that open something: `GridList`. Rows to compare by column: `Table`, with `isRowHeader` on the column that names the row.
-- Something saved or failed: `toast`. Something to read before going on: `Alert`.
+- Something saved or failed: `toastQueue.add`. Something to read before going on: `Alert`.
 - One solid `Button` for each page or dialog. The others are `outline` or `ghost`.
 - Hold a value yourself (`value` and `onChange`) only when something else needs it. Otherwise use `defaultValue`.
 

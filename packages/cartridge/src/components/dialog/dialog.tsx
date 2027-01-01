@@ -18,6 +18,7 @@ import {
   type PointerEvent,
   type ReactNode,
   type RefAttributes,
+  type RefObject,
 } from "react";
 import { ChevronLeft, X } from "lucide-react";
 import { useStrings, useScopeAttrs } from "../../provider/ui-provider";
@@ -30,6 +31,9 @@ export const InDialogContext = createContext(false);
 
 /** Keeps the `Dialog` right inside it open while it saves. */
 export const BusyContext = createContext(false);
+
+/** Says whether the `Dialog` right inside it holds something typed, which a slip may not throw away. */
+export const TypedContext = createContext<RefObject<boolean> | null>(null);
 
 const DRAG_TO_CLOSE = 80;
 const NO_SLOTS = { actions: null, side: null };
@@ -83,6 +87,7 @@ function DialogHeader({
   isBusy,
   onBack,
   close,
+  canDrop,
 }: {
   title: ReactNode;
   picture: ReactNode;
@@ -92,9 +97,10 @@ function DialogHeader({
   isBusy: boolean;
   onBack?: () => void;
   close: () => void;
+  canDrop: () => boolean;
 }) {
   const strings = useStrings();
-  const drag = useSheetDrag(isDraggable, close);
+  const drag = useSheetDrag(isDraggable, () => canDrop() && close());
   const header = useRef<HTMLDivElement>(null);
   const step = useRef({ title, isDeeper: !!onBack });
   useEffect(() => {
@@ -251,6 +257,7 @@ export function Dialog({
 }: DialogProps) {
   const scopeAttrs = useScopeAttrs();
   const isBusy = useContext(BusyContext);
+  const typed = useContext(TypedContext);
   const canDismiss = isDismissable && !isBusy;
   const ownOpenChange = useOpenChange({ isOpen, defaultOpen, onOpenChange });
   const showClose = props.role !== "alertdialog" && !isTitleHidden;
@@ -262,6 +269,7 @@ export function Dialog({
       defaultOpen={defaultOpen}
       onOpenChange={ownOpenChange}
       isDismissable={canDismiss}
+      shouldCloseOnInteractOutside={() => !typed?.current}
       isKeyboardDismissDisabled={isBusy || isKeyboardDismissDisabled}
       className="ct-dialog-overlay"
       data-placement={placement}
@@ -274,37 +282,40 @@ export function Dialog({
         <InDialogContext value>
           <ShellSlots value={NO_SLOTS}>
             <BusyContext value={false}>
-              <ButtonLookContext value={{}}>
-                <RACDialog {...props} className={cx("ct-dialog", className)}>
-                  {composeRenderProps(children, (content, values) => (
-                    <>
-                      {showStripe && (
-                        <div className="ct-stripe" data-stripe aria-hidden="true" />
-                      )}
-                      <DialogHeader
-                        title={title}
-                        picture={picture}
-                        onBack={onBack}
-                        showClose={showClose}
-                        isTitleHidden={isTitleHidden}
-                        isBusy={isBusy}
-                        isDraggable={
-                          canDismiss && placement !== "center" && placement !== "top"
-                        }
-                        close={values.close}
-                      />
-                      <div className="ct-dialog__body">
-                        {content}
-                        {actions && (
-                          <div className="ct-dialog__actions">
-                            {typeof actions === "function" ? actions(values) : actions}
-                          </div>
+              <TypedContext value={null}>
+                <ButtonLookContext value={{}}>
+                  <RACDialog {...props} className={cx("ct-dialog", className)}>
+                    {composeRenderProps(children, (content, values) => (
+                      <>
+                        {showStripe && (
+                          <div className="ct-stripe" data-stripe aria-hidden="true" />
                         )}
-                      </div>
-                    </>
-                  ))}
-                </RACDialog>
-              </ButtonLookContext>
+                        <DialogHeader
+                          title={title}
+                          picture={picture}
+                          onBack={onBack}
+                          showClose={showClose}
+                          isTitleHidden={isTitleHidden}
+                          isBusy={isBusy}
+                          isDraggable={
+                            canDismiss && placement !== "center" && placement !== "top"
+                          }
+                          close={values.close}
+                          canDrop={() => !typed?.current}
+                        />
+                        <div className="ct-dialog__body">
+                          {content}
+                          {actions && (
+                            <div className="ct-dialog__actions">
+                              {typeof actions === "function" ? actions(values) : actions}
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    ))}
+                  </RACDialog>
+                </ButtonLookContext>
+              </TypedContext>
             </BusyContext>
           </ShellSlots>
         </InDialogContext>

@@ -13,6 +13,7 @@ import {
 } from "./document";
 import { Editor } from "./editor";
 import { ImagesWaiting, addImages } from "./images";
+import { LinkedLines } from "./linked-lines";
 
 afterEach(cleanup);
 
@@ -207,6 +208,39 @@ describe("linked lines", () => {
     show((href) => (href.startsWith("/t/") ? false : undefined));
     expect(box("Roof").checked).toBe(false);
     expect(box("Paint").checked).toBe(true);
+  });
+});
+
+describe("linked lines that move", () => {
+  const start = () => {
+    const editor = new TiptapEditor({
+      extensions: contentExtensions,
+      content: fromMarkdown("- [x] [Roof repair](/t/1)\n- [ ] Paint"),
+    });
+    const lines = new LinkedLines();
+    const isLinkDone = (href: string) => (href === "/t/1" ? true : undefined);
+    lines.show(editor, isLinkDone);
+    return { editor, told: () => lines.changed(editor, isLinkDone) };
+  };
+
+  it("aren't a tick when one is split", () => {
+    const { editor, told } = start();
+    editor.chain().setTextSelection(7).splitListItem("taskItem").run();
+    expect(told()).toEqual([]);
+    const states: boolean[] = [];
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === "taskItem") states.push(node.attrs.checked);
+    });
+    expect(states).toEqual([true, true, false]);
+    expect(told()).toEqual([]);
+  });
+
+  it("aren't a tick when one is removed and comes back", () => {
+    const { editor, told } = start();
+    editor.commands.deleteRange({ from: 1, to: 16 });
+    expect(told()).toEqual([]);
+    editor.commands.insertContentAt(0, fromMarkdown("- [ ] [Roof repair](/t/1)"));
+    expect(told()).toEqual([]);
   });
 });
 

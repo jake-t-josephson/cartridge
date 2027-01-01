@@ -89,10 +89,14 @@ const SAME = {
   blur: "private",
   confirm: "ask",
   confirmation: "ask",
+  currency: "number",
   delete: "destructive",
   drawer: "side",
   dropdown: "menu",
+  detail: "facts",
   edit: "form",
+  error: "message",
+  failed: "message",
   hide: "private",
   loading: "work",
   modal: "dialog",
@@ -100,8 +104,10 @@ const SAME = {
   notification: "message",
   pick: "choose",
   privacy: "private",
+  record: "facts",
   remove: "destructive",
   result: "nothing",
+  retry: "message",
   scroll: "sticky",
   scrolling: "sticky",
   snackbar: "message",
@@ -147,7 +153,8 @@ export function closest(word, options) {
     .map((o) => ({
       o,
       d:
-        o.toLowerCase().includes(lower) || lower.includes(o.toLowerCase())
+        (lower.length > 3 && o.toLowerCase().includes(lower)) ||
+        (o.length > 3 && lower.includes(o.toLowerCase()))
           ? 1
           : distance(lower, o.toLowerCase()),
     }))
@@ -352,6 +359,8 @@ export const accepts = (name, prop) =>
 export const propsOf = (name) => byName.get(name)?.props ?? [];
 export const fromOf = (name) => byName.get(name)?.from;
 export const isComponent = (name) => byName.has(name);
+export const exportedNames = accepted.exports;
+export const isExported = (name) => accepted.exports.includes(name);
 export const isToken = (name) => accepted.tokens.includes(name);
 export const nearToken = (name) => closest(name, accepted.tokens);
 export const names = [...byName.keys()];

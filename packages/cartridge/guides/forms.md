@@ -10,7 +10,7 @@ From one field to a page that is saved with a button. The `settings` and `side-p
 
 ## Name every field
 
-Give each field a `label` and a `name`. The form then collects the values, so most forms need no state.
+Give each field a `label` and a `name`. The form then collects the values, so most forms need no state. `ToggleGroup` and `TagGroup` are left out of it: hold theirs with `value` or `selectedKeys` and `onChange`, and add it when you save.
 
 ```tsx
 import {

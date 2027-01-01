@@ -118,7 +118,7 @@ Start from the one closest to what you need; `guides/shells.md` helps to pick. T
 - `settings`: A form that is saved with a button, beside a setting that applies at once.
 - `side-panel`: Tasks to filter and add, with the picked one open beside the list.
 - `sign-in`: One small card in the middle, for signing in, an invite or a first step.
-- `table`: A table to sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name.
+- `table`: A table to search, filter, sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name.
 
 Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 

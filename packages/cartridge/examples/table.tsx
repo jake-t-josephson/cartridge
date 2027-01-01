@@ -7,15 +7,19 @@ import {
   Card,
   Cell,
   Column,
+  EmptyState,
   Menu,
   MenuItem,
   MenuTrigger,
   Page,
   Pagination,
   Row,
+  SearchField,
   Table,
   TableBody,
   TableHeader,
+  Tag,
+  TagGroup,
 } from "@longplay/cartridge";
 import { MoreHorizontal } from "lucide-react";
 
@@ -30,7 +34,7 @@ type Person = (typeof START)[number];
 
 const PAGE = 5;
 
-/** A table to sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name. */
+/** A table to search, filter, sort and page through, with a menu on each row and a question before removing. On a phone the role stands under the name. */
 export default function People() {
   const [people, setPeople] = useState(START);
   const [sort, setSort] = useState<SortDescriptor>({
@@ -38,18 +42,47 @@ export default function People() {
     direction: "ascending",
   });
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [roles, setRoles] = useState<string[]>([]);
   const [leaving, setLeaving] = useState<Person | null>(null);
 
   const column = sort.column as "name" | "visits";
-  const sorted = [...people].sort((a, b) => {
+  const words = search.trim().toLowerCase();
+  const found = people.filter(
+    ({ name, role }) =>
+      name.toLowerCase().includes(words) && (!roles.length || roles.includes(role)),
+  );
+  const sorted = found.toSorted((a, b) => {
     const order = a[column] < b[column] ? -1 : a[column] > b[column] ? 1 : 0;
     return sort.direction === "descending" ? -order : order;
   });
-  const totalPages = Math.max(1, Math.ceil(people.length / PAGE));
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE));
   const current = Math.min(page, totalPages);
 
   return (
-    <Page title="People" description={`${people.length} can see this`}>
+    <Page
+      title="People"
+      description={`${people.length} can see this`}
+      toolbar={
+        <>
+          <SearchField
+            aria-label="Search people"
+            placeholder="Search"
+            value={search}
+            onChange={setSearch}
+          />
+          <TagGroup
+            aria-label="Role"
+            selectionMode="multiple"
+            selectedKeys={roles}
+            onSelectionChange={(keys) => setRoles([...keys].map(String))}
+          >
+            <Tag id="Owner">Owner</Tag>
+            <Tag id="Member">Member</Tag>
+          </TagGroup>
+        </>
+      }
+    >
       <Card isPadded={false}>
         <Table aria-label="People" sortDescriptor={sort} onSortChange={setSort}>
           <TableHeader>
@@ -62,7 +95,12 @@ export default function People() {
             </Column>
             <Column>Actions</Column>
           </TableHeader>
-          <TableBody items={sorted.slice((current - 1) * PAGE, current * PAGE)}>
+          <TableBody
+            items={sorted.slice((current - 1) * PAGE, current * PAGE)}
+            renderEmptyState={() => (
+              <EmptyState title="Nobody found" description="Try another name or role." />
+            )}
+          >
             {(person) => (
               <Row>
                 <Cell>{person.name}</Cell>

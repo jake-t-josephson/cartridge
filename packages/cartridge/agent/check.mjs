@@ -3,6 +3,8 @@ import {
   closest,
   fromElsewhere,
   fromOf,
+  exportedNames,
+  isExported,
   isComponent,
   isToken,
   names,
@@ -32,11 +34,17 @@ const INSTEAD = {
   h1: "Page title",
   h2: "Section title",
   h3: "Card title",
+  h4: "Text isStrong",
+  label: "the field's own label",
+  header: "Page title, or Card title",
+  details: "Disclosure",
+  li: "GridListItem",
   ul: "GridList, or Stack isDivided",
   ol: "GridList, or Stack isDivided",
   style: "a component, or --ct- tokens in one stylesheet",
 };
 const RENAMED = {
+  to: "href",
   label: "aria-label",
   max: "maxValue",
   min: "minValue",
@@ -116,8 +124,14 @@ const FIELDS = [
   "OneTimeCodeField",
   "RadioGroup",
   "CheckboxGroup",
+  "TagGroup",
+  "Meter",
+  "ProgressBar",
+  "Slider",
+  "ImageField",
+  "ColorSwatchPicker",
 ];
-const LISTS = ["GridList", "ListBox", "Table", "Tree", "ToggleGroup"];
+const LISTS = ["GridList", "ListBox", "Table", "TabList", "Tree", "ToggleGroup"];
 
 const SAFE = new Set([
   "disabled",
@@ -235,14 +249,21 @@ export function checkCode(code) {
         );
     } else if (from === "react-aria-components" && isComponent(name) && isUsed(local))
       report(at, "other-library", `Import ${name} from ${fromOf(name)}, not ${from}.`);
+    else if (from === "react-aria-components" && fromElsewhere(name) && isUsed(local))
+      report(at, "other-library", `Use ${fromElsewhere(name)} instead of ${name}.`);
     else if (ours.has(local) && isComponent(name) && from !== fromOf(name))
       report(at, "wrong-import", `Import ${name} from ${fromOf(name)}, not ${from}.`);
   }
+  const types = new Set(imports.filter((i) => i.isType).map(({ local }) => local));
   for (const [local, name] of ours) {
-    if (/^[A-Z]/.test(name) && !isComponent(name) && isUsed(local)) {
-      const near = fromElsewhere(name) ?? closest(name, names);
+    if (types.has(local)) continue;
+    const isTag = /^[A-Z]/.test(name) && !isComponent(name) && isUsed(local);
+    if (isTag || (name !== "*" && name !== "default" && !isExported(name))) {
+      const near =
+        (name === "toast" ? "toastQueue" : fromElsewhere(name)) ??
+        closest(name, exportedNames);
       report(
-        code.indexOf(name),
+        code.search(new RegExp(`\\b${name}\\b`)),
         "unknown-component",
         `Cartridge has no ${name}.${near ? ` Did you mean ${near}?` : ""}`,
       );

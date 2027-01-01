@@ -5,6 +5,7 @@ import {
   Card,
   DescriptionList,
   DialogTrigger,
+  EmptyState,
   FormDialog,
   Grid,
   GridList,
@@ -61,6 +62,7 @@ export default function Tasks() {
         isDivided
         items={tasks.filter(({ status }) => !shown.length || shown.includes(status))}
         dependencies={[openId]}
+        renderEmptyState={() => <EmptyState title="No tasks with this status" />}
         onAction={(id) => setOpenId(String(id))}
       >
         {(task) => (

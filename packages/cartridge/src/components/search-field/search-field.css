@@ -56,6 +56,10 @@
     display: flex;
   }
 
+  .ct-field--search:not([data-empty], [data-readonly], [data-joined]) .ct-field__input {
+    padding-inline-end: calc(var(--ct-space-2) + 24px + var(--ct-space-1));
+  }
+
   .ct-field--search .ct-field__clear[data-hovered] {
     background-color: color-mix(in srgb, var(--ct-fg) 10%, transparent);
     color: var(--ct-fg);

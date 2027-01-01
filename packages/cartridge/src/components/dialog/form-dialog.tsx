@@ -1,10 +1,17 @@
 import { useRun } from "../../utils/use-run";
-import { useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { useStrings } from "../../provider/ui-provider";
 import { Alert } from "../alert/alert";
 import { Button } from "../button/button";
 import { Stack } from "../stack";
-import { BusyContext, Dialog, type DialogProps } from "./dialog";
+import { BusyContext, Dialog, TypedContext, type DialogProps } from "./dialog";
 
 export interface FormDialogProps extends Omit<
   DialogProps,
@@ -27,7 +34,7 @@ export interface FormDialogProps extends Omit<
 /**
  * Fill something in and save it: a `Dialog` around a form, with its Cancel and main button.
  * Give each field a `name`, or keep their values yourself. To ask about one action, use
- * `AlertDialog`.
+ * `AlertDialog`. Once something is typed, a press outside no longer closes it; Cancel, the X and Escape do.
  *
  * @example
  * <FormDialog
@@ -51,18 +58,21 @@ export function FormDialog({
   ...props
 }: FormDialogProps) {
   const [isPending, setPending] = useState(false);
+  const typed = useRef(false);
   return (
     <BusyContext value={isPending}>
-      <Dialog {...props}>
-        {({ close }) => (
-          <DialogForm
-            {...{ submitLabel, cancelLabel, extraAction, isDisabled, onSubmit }}
-            {...{ close, isPending, setPending }}
-          >
-            {children}
-          </DialogForm>
-        )}
-      </Dialog>
+      <TypedContext value={typed}>
+        <Dialog {...props}>
+          {({ close }) => (
+            <DialogForm
+              {...{ submitLabel, cancelLabel, extraAction, isDisabled, onSubmit }}
+              {...{ close, isPending, setPending, typed }}
+            >
+              {children}
+            </DialogForm>
+          )}
+        </Dialog>
+      </TypedContext>
     </BusyContext>
   );
 }
@@ -74,6 +84,7 @@ interface DialogFormProps extends Pick<
   close: () => void;
   isPending: boolean;
   setPending: (isPending: boolean) => void;
+  typed: RefObject<boolean>;
 }
 
 function DialogForm({
@@ -86,9 +97,14 @@ function DialogForm({
   close,
   isPending,
   setPending,
+  typed,
 }: DialogFormProps) {
   const strings = useStrings();
   const { hasFailed, run } = useRun(setPending);
+
+  useEffect(() => {
+    typed.current = false;
+  }, [typed]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,7 +117,12 @@ function DialogForm({
   }
 
   return (
-    <form onSubmit={submit}>
+    <form
+      onSubmit={submit}
+      onChange={() => {
+        typed.current = true;
+      }}
+    >
       <Stack>
         {children}
         {hasFailed && <Alert tone="danger">{strings.actionFailed}</Alert>}

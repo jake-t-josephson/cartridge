@@ -52,7 +52,7 @@ export default function Calendar() {
   const [slot, setSlot] = useState<Slot | null>(null);
 
   function add(form: FormData) {
-    const id = `new-${items.length}`;
+    const id = crypto.randomUUID();
     const item = {
       id,
       title: String(form.get("title")),
