@@ -8310,7 +8310,7 @@
     "name": "Attachment",
     "group": "attachment",
     "from": "@longplay/cartridge",
-    "description": "One file with a message, a task or a form: its name, how far it is sent, and what went wrong.\nPut several in a `Stack` with `isWrapped`, also in the `tags` of a `ChatInput`. To pick a file\nuse `FileButton`; for one picture that stays on show use `ImageField`.",
+    "description": "One file with a message, a task or a form: its name, how far it is sent, and what went wrong.\nSeveral in a `Stack` fill its width and lose their box on a phone. With `isWrapped` they stand\nside by side, such as in the `tags` of a `ChatInput`. To pick a file\nuse `FileButton`; for one picture that stays on show use `ImageField`.",
     "example": "<Attachment title=\"tickets.pdf\" detail=\"2 MB\" href=\"/files/tickets.pdf\" />",
     "moreExamples": [
       "<Attachment title=\"beach.jpg\" isPending value={40} onRemove={() => console.log(\"stop\")} />",
