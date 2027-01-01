@@ -162,7 +162,6 @@ export function Sidebar({
         {logo}
         {!isCollapsed && title && <span className="ct-sidebar__title">{title}</span>}
       </div>
-      {!isCollapsed && <div className="ct-stripe" aria-hidden="true" />}
       <div className="ct-sidebar__body">{children}</div>
       {footer && <div className="ct-sidebar__footer">{footer}</div>}
     </aside>
