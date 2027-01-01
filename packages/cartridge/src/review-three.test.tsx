@@ -11,7 +11,10 @@ import {
   TextField,
 } from "./index";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("FormDialog", () => {
   const open = () => {
@@ -73,6 +76,8 @@ it("a pressable Badge cuts its words short, and leaves other content alone", () 
 });
 
 it("Questionnaire only says sending failed on the last question", async () => {
+  const report = vi.fn();
+  vi.stubGlobal("reportError", report);
   render(
     <Questionnaire
       questions={[
@@ -85,6 +90,7 @@ it("Questionnaire only says sending failed on the last question", async () => {
   fireEvent.submit(document.querySelector("form")!);
   fireEvent.submit(document.querySelector("form")!);
   expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(report).toHaveBeenCalledOnce();
   await userEvent.click(screen.getByRole("button", { name: "Back" }));
   expect(screen.queryByRole("alert")).toBeNull();
 });
