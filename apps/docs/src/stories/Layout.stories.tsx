@@ -379,10 +379,10 @@ function PickedVerses({ size }: { size: "sm" | "md" | "lg" }) {
         <ReaderPart id="1" label="1">
           The boats left before the sun was up, one after the other, past the light.
         </ReaderPart>
-        <ReaderPart id="2" label="2" color="#2563EB">
+        <ReaderPart id="2" label="2" color="var(--ct-chart-3)">
           Nobody waved, because nobody was awake to see them go.
         </ReaderPart>
-        <ReaderPart id="3" label="3" color="#DC2626">
+        <ReaderPart id="3" label="3" color="var(--ct-chart-1)">
           By noon the wind had turned.
         </ReaderPart>
       </ReaderBlock>
