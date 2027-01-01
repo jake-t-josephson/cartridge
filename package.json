@@ -8,6 +8,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "guide": "pnpm --filter @longplay/cartridge guide",
     "storybook": "turbo run storybook",
     "validate:palette": "pnpm --filter @longplay/cartridge validate:palette",
     "clean": "turbo run clean",

@@ -23,12 +23,8 @@ jobs:
 
       - name: Check for changeset
         run: |
-          # Fail if any public package source changed without a changeset
-          CHANGED=$(git diff --name-only origin/main...HEAD -- "packages/cartridge/src/**")
-          if [ -n "$CHANGED" ]; then
-            if ! ls .changeset/*.md 2>/dev/null | grep -v README.md > /dev/null 2>&1; then
-              echo "Public source changed but no changeset found."
-              echo "Run: pnpm changeset"
-              exit 1
-            fi
+          since() { git diff --name-only --diff-filter="$1" origin/main...HEAD -- "$2"; }
+          if [ -n "$(since ACDMR 'packages/cartridge/src/**')" ] && [ -z "$(since AM '.changeset/*.md')" ]; then
+            echo "packages/cartridge/src changed without a new changeset. Run: pnpm changeset"
+            exit 1
           fi

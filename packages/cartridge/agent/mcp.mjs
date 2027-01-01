@@ -4,9 +4,10 @@ import path from "node:path";
 import { checkCode, fixCode } from "./check.mjs";
 import { checkFiles, filesIn, inWords } from "./files.mjs";
 import {
+  NotFound,
   exampleNames,
   findComponent,
-  getComponent,
+  getComponents,
   getExample,
   getGuide,
   listComponents,
@@ -43,10 +44,8 @@ function checkPaths(paths) {
       throw new ToolError(`${name} is outside this project`);
     return filesIn(target);
   });
-  const readable = files.filter((file) => /\.([jt]sx|css|s[ac]ss|less)$/.test(file));
-  if (!readable.length)
-    throw new ToolError("There are no .tsx, .jsx or style files there");
-  const { problems } = checkFiles(readable);
+  if (!files.length) throw new ToolError("There are no .tsx, .jsx or style files there");
+  const { problems } = checkFiles(files);
   if (!problems.length) return CLEAN;
   const said = problems.map((p) => inWords({ ...p, file: path.relative(root, p.file) }));
   if (problems.some((p) => p.fix))
@@ -82,7 +81,7 @@ const TOOLS = [
       },
       required: ["names"],
     },
-    run: ({ names }) => names.map(getComponent).join("\n\n---\n\n"),
+    run: ({ names }) => getComponents(names, "\n\n---\n\n"),
   },
   {
     name: "list_components",
@@ -135,7 +134,7 @@ const TOOLS = [
 ];
 
 const INSTRUCTIONS =
-  "Cartridge is the component library for Longplay apps. Build all UI from it: no hand-made controls, CSS files or hex colours. " +
+  "Cartridge is this project's React component library. Build all UI from it: no hand-made controls, CSS files or hex colours. " +
   "Call get_guide once, get_example before a new page, find_component when you are not sure what to use, get_component before using something new, and check_code with the paths of what you wrote. " +
   "If something is missing, tell the user instead of building it by hand.";
 
@@ -148,7 +147,9 @@ class RequestError extends Error {
   }
 }
 
-function callTool({ name, arguments: args = {} } = {}) {
+function callTool(params) {
+  const name = params?.name;
+  const args = params?.arguments ?? {};
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) throw new RequestError(-32602, `Unknown tool: ${name}`);
   const missing = (tool.inputSchema.required ?? []).filter((key) => {
@@ -170,7 +171,8 @@ function callTool({ name, arguments: args = {} } = {}) {
   try {
     return { content: [{ type: "text", text: tool.run(args) }] };
   } catch (error) {
-    if (error instanceof ToolError) return wrong(error.message);
+    if (error instanceof ToolError || error instanceof NotFound)
+      return wrong(error.message);
     throw error;
   }
 }
@@ -217,7 +219,10 @@ export function respond(line) {
     return {
       jsonrpc: "2.0",
       id: message.id,
-      error: { code: error.code ?? -32603, message: error.message },
+      error: {
+        code: typeof error.code === "number" ? error.code : -32603,
+        message: error.message,
+      },
     };
   }
 }

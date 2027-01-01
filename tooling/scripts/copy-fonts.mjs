@@ -48,6 +48,7 @@ for (const { pkg, files } of sources) {
     missing++;
     continue;
   }
+  cpSync(join(pkgDir, "LICENSE"), join(distFonts, `${pkg.split("/")[1]}-LICENSE.txt`));
   for (const { src, dest } of files) {
     const srcPath = join(pkgDir, src);
     const destPath = join(distFonts, dest);

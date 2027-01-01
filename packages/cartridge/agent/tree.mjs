@@ -80,6 +80,10 @@ function* around(tag) {
   for (let t = tag; t.parent; t = t.parent) yield { tag: t.parent, prop: t.parentProp };
 }
 
+/** Whether a condition stands between two tags, so only one of them may be there. */
+const isChoice = (code, first, second) =>
+  /[?:]|&&/.test(code.slice(first.at, second.at).replace(/"[^"]*"|=>|\?\./g, ""));
+
 /** What only shows from how tags sit in each other, and how their state is held. */
 export function checkTree(tags, { icons, report, code, isFile }) {
   const childrenOf = (tag, prop) =>
@@ -210,7 +214,7 @@ export function checkTree(tags, { icons, report, code, isFile }) {
 
     if (name === "Table") checkTable(tag, childrenOf, report);
     if (name === "Tabs") checkTabs(tag, tags, report);
-    checkOnce(inside, report);
+    checkOnce(inside, { report, code });
     checkMainAction(tag, childrenOf, { report, code });
   }
 }
@@ -236,6 +240,13 @@ function checkTabs(tag, tags, report) {
         if (outer.name === "Tabs") return outer === tag;
       return false;
     });
+  const isUnsure = tags.some(
+    (t) =>
+      (t === tag || [...around(t)].some(({ tag: outer }) => outer === tag)) &&
+      ((["Tabs", "TabList"].includes(t.name) && t.hasCode) ||
+        (!t.name && /^[A-Z]/.test(t.local) && t.parent === tag)),
+  );
+  if (isUnsure) return;
   const [tabs, panels] = [mine("Tab"), mine("TabPanel")];
   const ids = (list) => list.map((t) => propOf(t, "id")?.value);
   const [tabIds, panelIds] = [ids(tabs), ids(panels)];
@@ -257,20 +268,20 @@ function checkTabs(tag, tags, report) {
       );
 }
 
-function checkOnce(siblings, report) {
-  const seen = new Set();
+function checkOnce(siblings, { report, code }) {
+  const seen = new Map();
   for (const tag of siblings) {
     const prop = ONCE[tag.name];
     const value = prop && propOf(tag, prop)?.value;
     if (value === undefined) continue;
     const key = `${tag.name} ${value}`;
-    if (seen.has(key))
+    if (seen.has(key) && !isChoice(code, seen.get(key), tag))
       report(
         tag.at,
         "same-id",
         `Two ${tag.name}s have the ${prop} "${value}". Each needs its own.`,
       );
-    seen.add(key);
+    seen.set(key, tag);
   }
 }
 
@@ -282,11 +293,7 @@ function checkMainAction(tag, childrenOf, { report, code }) {
     .filter((t) => t.name === "Button" && !t.hasSpread)
     .filter((t) => !propOf(t, "variant") || propOf(t, "variant").value === "solid");
   const [first, second] = solid;
-  if (
-    !second ||
-    /[?:]|&&/.test(code.slice(first.at, second.at).replace(/"[^"]*"|=>|\?\./g, ""))
-  )
-    return;
+  if (!second || isChoice(code, first, second)) return;
   report(
     second.at,
     "one-main-action",

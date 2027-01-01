@@ -263,6 +263,86 @@ describe("check_code", () => {
   });
 });
 
+describe("what the check can be sure about", () => {
+  const ours = (names: string, jsx: string, from = "") =>
+    problemsIn(
+      `import { ${names} } from "@longplay/cartridge${from}";\nexport const a = (${jsx});`,
+    ).map((p) => p.message);
+
+  it("wants a name on lists, tables and groups", () => {
+    const list = (attrs: string) =>
+      ours(
+        "GridList, GridListItem",
+        `<GridList${attrs}><GridListItem id="a">A</GridListItem></GridList>`,
+      );
+    expect(list("")).toEqual(["GridList needs an aria-label that says what is in it."]);
+    expect(list(' aria-label="Trips"')).toEqual([]);
+    expect(
+      ours(
+        "FieldRow, FieldRows, ToggleButton, ToggleGroup",
+        '<FieldRows><FieldRow label="Who"><ToggleGroup><ToggleButton id="a">A</ToggleButton></ToggleGroup></FieldRow></FieldRows>',
+      ),
+    ).toEqual([]);
+  });
+
+  it("knows the tokens", () => {
+    expect(
+      ours("ColorSwatch", '<ColorSwatch value="var(--ct-chart-99)" />')[0],
+    ).toContain("There is no token --ct-chart-99.");
+    const css = (text: string) =>
+      (checker.checkStyles(text) as Problem[]).map((p) => p.message);
+    expect(css(":root { --ct-primry: red; }")).toEqual([
+      "There is no token --ct-primry. Did you mean --ct-primary?",
+    ]);
+    expect(css(":root { --ct-primary: red; }")).toEqual([]);
+  });
+
+  it("finds a colour of your own in a chart's series", () => {
+    const chart = (color: string) =>
+      ours(
+        "LineChart",
+        `<LineChart aria-label="a" data={d} x={x} series={[{ key: "a", label: "A", y, color: "${color}" }]} />`,
+        "/charts",
+      );
+    expect(chart("#ff0000")[0]).toContain("takes a chart colour");
+    expect(chart("var(--ct-chart-2)")).toEqual([]);
+  });
+
+  it("raises no alarm about what may be fine", () => {
+    expect(
+      ours("Button", "<Button isIconOnly={false} onPress={go}>Save</Button>"),
+    ).toEqual([]);
+    expect(
+      ours("Button", "<Button isIconOnly={isSmall} onPress={go}>Save</Button>"),
+    ).toEqual([]);
+    const tabs = (panels: string) =>
+      ours(
+        "Tab, TabList, TabPanel, Tabs",
+        `<Tabs><TabList aria-label="t"><Tab id="a">A</Tab><Tab id="b">B</Tab></TabList><TabPanel id="a">a</TabPanel>${panels}</Tabs>`,
+      );
+    expect(tabs("")).toEqual(['No TabPanel has the id "b".']);
+    expect(tabs("<MyPanel />")).toEqual([]);
+    expect(tabs("{rest.map(panel)}")).toEqual([]);
+    expect(
+      ours(
+        "Menu, MenuItem",
+        '<Menu>{isOn ? <MenuItem id="a">On</MenuItem> : <MenuItem id="a">Off</MenuItem>}</Menu>',
+      ),
+    ).toEqual([]);
+    expect(
+      problemsIn(
+        '/*\n import { Button } from "@mui/material";\n*/\nimport { Text } from "@longplay/cartridge";\n',
+      ),
+    ).toEqual([]);
+  });
+
+  it("names the component that does the same", () => {
+    expect(ours("Accordion", "<Accordion />")[0]).toContain(
+      "Did you mean DisclosureGroup?",
+    );
+  });
+});
+
 describe("the guide", () => {
   const rules = (guide.readGuide("llms.txt") as string).split("\n## Components")[0]!;
   it("only names props that exist", () => {

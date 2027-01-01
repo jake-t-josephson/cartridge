@@ -32,7 +32,7 @@ const asText = (value) => `${JSON.stringify(value, null, 2)}\n`;
 function withServer(file) {
   const config = readJson(file);
   if (config.mcpServers?.cartridge) return null;
-  const cartridge = { command: "npx", args: ["cartridge", "mcp"] };
+  const cartridge = { command: "npx", args: ["--no-install", "cartridge", "mcp"] };
   return asText({ ...config, mcpServers: { ...config.mcpServers, cartridge } });
 }
 
