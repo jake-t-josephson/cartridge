@@ -46,6 +46,10 @@ const config: StorybookConfig = {
         find: "@longplay/cartridge/editor",
         replacement: path.join(pkgSrc, "editor/index.ts"),
       },
+      {
+        find: "@longplay/cartridge/screen",
+        replacement: path.join(pkgSrc, "screen/index.ts"),
+      },
       { find: "@longplay/cartridge", replacement: path.join(pkgSrc, "index.ts") },
       ...existing,
     ];
