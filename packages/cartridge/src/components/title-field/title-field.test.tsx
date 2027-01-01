@@ -17,6 +17,15 @@ it("stays one line of text, and Enter goes on", async () => {
   expect(onChange).toHaveBeenLastCalledWith("Two lines");
 });
 
+it("says what to fix", () => {
+  render(<TitleField aria-label="Title" isInvalid errorMessage="Already taken" />);
+  const field = screen.getByRole("textbox");
+  const ids = field.getAttribute("aria-describedby")!.split(" ");
+  expect(
+    ids.some((id) => document.getElementById(id)?.textContent === "Already taken"),
+  ).toBe(true);
+});
+
 it("stays one line when lines are pasted, and says why it can't be saved", async () => {
   const { container } = render(
     <form>

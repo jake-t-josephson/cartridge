@@ -125,6 +125,8 @@ export type {
 export { ImageField } from "./components/image-field";
 export type { ImageFieldProps } from "./components/image-field";
 
+export { FieldRow, FieldRows } from "./components/field-rows";
+export type { FieldRowProps, FieldRowsProps } from "./components/field-rows";
 export { InputGroup, InputAddon } from "./components/input-group";
 export type { InputGroupProps, InputAddonProps } from "./components/input-group";
 

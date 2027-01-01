@@ -1,12 +1,12 @@
 import {
-  FieldError,
   TextArea,
   TextField,
   type TextFieldProps,
   composeRenderProps,
 } from "react-aria-components";
-import { useState, type RefAttributes } from "react";
+import { useState, type ReactNode, type RefAttributes } from "react";
 import { cx } from "../../utils/cx";
+import { FieldHelp } from "../field/field";
 import type { Size } from "../../vocabulary";
 
 export interface TitleFieldProps
@@ -22,6 +22,10 @@ export interface TitleFieldProps
   size?: Size;
   /** A hint in the empty field, such as an example. Not a label. */
   placeholder?: string;
+  /** Help text under it */
+  description?: ReactNode;
+  /** What to fix. Shown only while the field is invalid, so set `isInvalid` too. */
+  errorMessage?: ReactNode;
   /** Runs on Enter, such as to go on to the text under it. A title is always one line of text. */
   onSubmit?: () => void;
 }
@@ -37,6 +41,8 @@ export interface TitleFieldProps
 export function TitleField({
   size = "lg",
   placeholder,
+  description,
+  errorMessage,
   className,
   value,
   defaultValue = "",
@@ -70,7 +76,7 @@ export function TitleField({
           else event.currentTarget.blur();
         }}
       />
-      <FieldError className="ct-field__error" />
+      <FieldHelp description={description} errorMessage={errorMessage} />
     </TextField>
   );
 }

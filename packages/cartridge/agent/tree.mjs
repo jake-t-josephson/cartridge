@@ -33,6 +33,7 @@ export const PLACES = {
   ReaderBlock: ["Reader"],
   ReaderPart: ["ReaderBlock"],
   InputAddon: ["InputGroup"],
+  FieldRow: ["FieldRows"],
 };
 const COLLECTED = new Set([
   "Tab",

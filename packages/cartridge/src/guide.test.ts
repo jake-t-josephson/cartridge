@@ -172,6 +172,7 @@ describe("one way to do each thing", () => {
           Calendar: "always open, and named by what is around it",
           CheckboxGroup: "its boxes have one size",
           RadioGroup: "its options have one size",
+          TitleField: "looks like a heading, so its name is only an aria-label",
         },
       ),
     ).toEqual([]);
