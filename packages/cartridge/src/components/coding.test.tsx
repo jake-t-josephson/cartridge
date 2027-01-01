@@ -273,6 +273,8 @@ describe("Chat", () => {
     expect(box.value).toBe("");
   });
   it("gives the text back when sending fails, and stops an answer", async () => {
+    const report = vi.fn();
+    vi.stubGlobal("reportError", report);
     const onStop = vi.fn();
     const props = { "aria-label": "Message", onStop };
     const { rerender } = render(
@@ -281,6 +283,8 @@ describe("Chat", () => {
     const box = screen.getByRole<HTMLTextAreaElement>("textbox");
     await userEvent.type(box, "hello{Enter}");
     await vi.waitFor(() => expect(box.value).toBe("hello"));
+    expect(report).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
     rerender(<ChatInput {...props} isPending onSubmit={() => undefined} />);
     await userEvent.click(screen.getByRole("button", { name: "Stop" }));
     expect(onStop).toHaveBeenCalledOnce();
