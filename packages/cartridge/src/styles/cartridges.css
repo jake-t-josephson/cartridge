@@ -58,6 +58,14 @@
   --ct-key-on-current: var(--ct-link);
   --ct-key-shadow: none;
 
+  --ct-event-fill: 20%;
+  --ct-event-base: var(--ct-surface);
+  --ct-event-fg: var(--ct-fg);
+  --ct-event-edge: initial;
+  --ct-event-edge-w: 0px;
+  --ct-event-bar-w: 4px;
+  --ct-event-ledge: 0px;
+
   --ct-chart-line-w: 2px;
   --ct-chart-line-ledge: none;
   --ct-chart-dash: 5 5;
