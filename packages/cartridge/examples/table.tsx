@@ -52,7 +52,7 @@ export default function People() {
     ({ name, role }) =>
       name.toLowerCase().includes(words) && (!roles.length || roles.includes(role)),
   );
-  const sorted = found.toSorted((a, b) => {
+  const sorted = [...found].sort((a, b) => {
     const order = a[column] < b[column] ? -1 : a[column] > b[column] ? 1 : 0;
     return sort.direction === "descending" ? -order : order;
   });
