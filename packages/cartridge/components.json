@@ -8307,6 +8307,329 @@
     ]
   },
   {
+    "name": "Attachment",
+    "group": "attachment",
+    "from": "@longplay/cartridge",
+    "description": "One file with a message, a task or a form: its name, how far it is sent, and what went wrong.\nPut several in a `Stack` with `isWrapped`, also in the `tags` of a `ChatInput`. To pick a file\nuse `FileButton`; for one picture that stays on show use `ImageField`.",
+    "example": "<Attachment title=\"tickets.pdf\" detail=\"2 MB\" href=\"/files/tickets.pdf\" />",
+    "moreExamples": [
+      "<Attachment title=\"beach.jpg\" isPending value={40} onRemove={() => console.log(\"stop\")} />",
+      "<Attachment\n  title=\"film.mov\"\n  errorMessage=\"Too big, 25 MB at most\"\n  onRetry={() => console.log(\"again\")}\n  onRemove={() => console.log(\"away\")}\n/>"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "isRequired": true,
+        "description": "What the file is called"
+      },
+      {
+        "name": "detail",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A short fact about it, such as its size"
+      },
+      {
+        "name": "picture",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "A small picture of it, such as an `img` with an empty `alt`, or an icon. A sheet of paper without one."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "isRequired": false,
+        "description": "Where it opens, in a new tab"
+      },
+      {
+        "name": "isPending",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "While it is being sent",
+        "default": "false"
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "isRequired": false,
+        "description": "How much of it is sent, from 0 to 100, while `isPending`. Leave it out when unknown."
+      },
+      {
+        "name": "errorMessage",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What went wrong. Shown instead of `detail`."
+      },
+      {
+        "name": "onRetry",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Shows a button that tries again, with an `errorMessage`"
+      },
+      {
+        "name": "onRemove",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Shows a button that takes the file away, or stops sending it"
+      }
+    ]
+  },
+  {
+    "name": "OneTimeCodeField",
+    "group": "one-time-code-field",
+    "from": "@longplay/cartridge",
+    "description": "The short code from a message or an app, with a box for each sign. A phone offers the code from\nthe message, and a pasted one may have spaces or dashes. For a password or any other text use\n`TextField`.",
+    "example": "<OneTimeCodeField label=\"Code\" description=\"We sent it to your email\" onComplete={(code) => console.log(code)} />",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "length",
+        "type": "number",
+        "isRequired": false,
+        "description": "How many signs the code has",
+        "default": "6"
+      },
+      {
+        "name": "allowsLetters",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Takes letters too, and makes them capitals. Without it only numbers.",
+        "default": "false"
+      },
+      {
+        "name": "onComplete",
+        "type": "(code: string) => void",
+        "isRequired": false,
+        "description": "Runs once the last sign is in, such as to send it"
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "isRequired": false,
+        "description": "How big it is",
+        "default": "md"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "isRequired": false,
+        "description": "The default value (uncontrolled).",
+        "default": ""
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the element should receive focus on render."
+      },
+      {
+        "name": "enterKeyHint",
+        "type": "\"search\" | \"enter\" | \"done\" | \"go\" | \"next\" | \"previous\" | \"send\"",
+        "isRequired": false,
+        "description": "An enumerated attribute that defines what action label or icon to preset for the enter key on\nvirtual keyboards. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/enterkeyhint)."
+      },
+      {
+        "name": "spellCheck",
+        "type": "string",
+        "isRequired": false,
+        "description": "An enumerated attribute that defines whether the element may be checked for spelling errors.\nSee [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/spellcheck)."
+      },
+      {
+        "name": "autoCorrect",
+        "type": "string",
+        "isRequired": false,
+        "description": "An attribute that takes as its value a space-separated string that describes what, if any, type\nof autocomplete functionality the input should provide. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#autocomplete)."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string) => void",
+        "isRequired": false,
+        "description": "Handler that is called when the value changes."
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input is disabled."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "isRequired": false,
+        "description": "The name of the input element, used when submitting an HTML form. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdefname)."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "isRequired": false,
+        "description": "The current value (controlled)."
+      },
+      {
+        "name": "validationBehavior",
+        "type": "\"native\" | \"aria\"",
+        "isRequired": false,
+        "description": "Whether to use native HTML form validation to prevent form submission\nwhen the value is missing or invalid, or mark the field as required\nor invalid via ARIA.",
+        "default": "native"
+      },
+      {
+        "name": "isReadOnly",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the input can be selected but not changed by the user."
+      },
+      {
+        "name": "isRequired",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether user input is required on the input before form submission."
+      },
+      {
+        "name": "isInvalid",
+        "type": "boolean",
+        "isRequired": false,
+        "description": "Whether the value is invalid."
+      },
+      {
+        "name": "validate",
+        "type": "(value: string) => ValidationError | true | null | undefined",
+        "isRequired": false,
+        "description": "A function that returns an error message if a given value is invalid.\nValidation errors are displayed to the user when the form is submitted\nif `validationBehavior=\"native\"`. For realtime validation, use the `isInvalid`\nprop instead."
+      },
+      {
+        "name": "autoComplete",
+        "type": "string",
+        "isRequired": false,
+        "description": "Describes the type of autocomplete functionality the input should provide if any. See\n[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#htmlattrdefautocomplete)."
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Visible name. Without one, pass `aria-label`."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "Help text under the field"
+      },
+      {
+        "name": "errorMessage",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What to fix. Shown only while the field is invalid, so set `isInvalid` too."
+      }
+    ]
+  },
+  {
+    "name": "Questionnaire",
+    "group": "questionnaire",
+    "from": "@longplay/cartridge",
+    "description": "A few questions, one at a time, such as what an agent needs to know before it starts. People can\ngo back, and nothing is sent before the last one. Works in a `Chat`, a `Card` or a `Dialog`. To\nask for a yes use `ChatStep` with `onApprove`; for a form that shows everything at once use fields.",
+    "example": "<Questionnaire\n  aria-label=\"Before I plan the trip\"\n  questions={[\n    {\n      id: \"pace\",\n      title: \"How full should the days be?\",\n      isRequired: true,\n      options: [\n        { id: \"calm\", label: \"Calm\", description: \"One thing a day\" },\n        { id: \"full\", label: \"Full\", description: \"From breakfast to dinner\" },\n      ],\n    },\n    { id: \"avoid\", title: \"Anything to avoid?\" },\n  ]}\n  onSubmit={(answers) => console.log(answers.pace?.selectedKeys)}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "questions",
+        "type": "readonly QuestionnaireQuestion[]",
+        "isRequired": true,
+        "description": "The questions, asked one at a time"
+      },
+      {
+        "name": "onSubmit",
+        "type": "(answers: Record<string, QuestionnaireAnswer>) => void | Promise<unknown>",
+        "isRequired": true,
+        "description": "Gets every answer by the `id` of its question. Return a promise to show progress; if it rejects, the answers stay and can be sent again."
+      },
+      {
+        "name": "onCancel",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Shows a button that leaves without answering"
+      },
+      {
+        "name": "cancelLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "The words on that button"
+      },
+      {
+        "name": "submitLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "The words on the last button"
+      }
+    ]
+  },
+  {
+    "name": "SplitView",
+    "group": "split-view",
+    "from": "@longplay/cartridge",
+    "description": "Two parts with a line between them that people drag, such as a page and its notes. The arrow\nkeys move the line too. On a phone the parts stand under each other, without a line. For parts\nof a fixed size use `Grid`; for one item opened beside its list use `SidePanel`.",
+    "example": "<SplitView aria-label=\"Width of the page\" defaultValue={60} onChangeEnd={(value) => console.log(value)}>\n  <Text>The page</Text>\n  <Text>Its notes</Text>\n</SplitView>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "What the line between the parts changes, such as \"Width of the list\". For screen readers."
+      },
+      {
+        "name": "children",
+        "type": "readonly [ReactNode, ReactNode]",
+        "isRequired": true,
+        "description": "Two parts, the first one at the start"
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "isRequired": false,
+        "description": "How much of the room the first part takes, from 0 to 100"
+      },
+      {
+        "name": "defaultValue",
+        "type": "number",
+        "isRequired": false,
+        "description": "How much it takes at first, and again after a double press on the line",
+        "default": "50"
+      },
+      {
+        "name": "onChange",
+        "type": "(value: number) => void",
+        "isRequired": false,
+        "description": "Runs while the line moves"
+      },
+      {
+        "name": "onChangeEnd",
+        "type": "(value: number) => void",
+        "isRequired": false,
+        "description": "Runs once it stops, such as to remember it"
+      },
+      {
+        "name": "minValue",
+        "type": "number",
+        "isRequired": false,
+        "description": "The least the first part takes",
+        "default": "20"
+      },
+      {
+        "name": "maxValue",
+        "type": "number",
+        "isRequired": false,
+        "description": "The most the first part takes",
+        "default": "80"
+      },
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "isRequired": false,
+        "description": "Beside each other, or `vertical` for one above the other. That needs a height around it.",
+        "default": "horizontal"
+      }
+    ]
+  },
+  {
     "name": "ChartFrame",
     "group": "chart-frame",
     "from": "@longplay/cartridge/charts",

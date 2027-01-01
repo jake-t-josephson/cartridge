@@ -1,0 +1,103 @@
+@layer cartridge.components {
+  .ct-split-view {
+    display: flex;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
+  .ct-split-view[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+
+  .ct-split-view__part {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  .ct-split-view__part:first-child {
+    flex: 0 0 calc(var(--ct-split) - var(--ct-space-3));
+  }
+
+  .ct-split-view__line {
+    display: flex;
+    position: relative;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    cursor: col-resize;
+    outline: none;
+    inline-size: var(--ct-space-5);
+    touch-action: none;
+  }
+
+  .ct-split-view[data-orientation="vertical"] > .ct-split-view__line {
+    cursor: row-resize;
+    inline-size: auto;
+    block-size: var(--ct-space-5);
+  }
+
+  .ct-split-view__line::before {
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    background: var(--ct-rule);
+    inline-size: var(--ct-outline-w);
+    block-size: 100%;
+    content: "";
+  }
+
+  .ct-split-view__line::after {
+    position: absolute;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    border-radius: var(--ct-radius-pill);
+    background: var(--ct-outline);
+    inline-size: var(--ct-space-1);
+    block-size: var(--ct-space-6);
+    content: "";
+  }
+
+  .ct-split-view[data-orientation="vertical"] > .ct-split-view__line::before {
+    inline-size: 100%;
+    block-size: var(--ct-outline-w);
+  }
+
+  .ct-split-view[data-orientation="vertical"] > .ct-split-view__line::after {
+    inline-size: var(--ct-space-6);
+    block-size: var(--ct-space-1);
+  }
+
+  .ct-split-view__line:is(:hover, :active)::after {
+    background: var(--ct-primary);
+  }
+
+  .ct-split-view__line:focus-visible::after {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: var(--ct-focus-offset);
+  }
+
+  @media (max-width: 767px) {
+    .ct-split-view {
+      flex-direction: column;
+      gap: var(--ct-space-4);
+      block-size: auto;
+    }
+
+    .ct-split-view__part,
+    .ct-split-view__part:first-child {
+      flex: none;
+      overflow: visible;
+    }
+
+    .ct-split-view > .ct-split-view__line {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ct-split-view__line::before,
+    .ct-split-view__line::after {
+      background: CanvasText;
+    }
+  }
+}

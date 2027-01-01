@@ -419,6 +419,10 @@ Changing colours, letters or shape for a whole app is in \`guides/theming.md\`.
 | An email, or other HTML from someone you don't know | \`HtmlContent\`, with \`hasWebImages\` to offer its pictures |
 | A conversation with an agent or a person | \`Chat\` with \`ChatMessage\` and \`ChatInput\` |
 | What an agent did / asking before it does something | \`ChatStep\` / \`ChatStep onApprove onDeny\`, with a \`Diff\` inside |
+| A few questions an agent asks before it starts, one at a time | \`Questionnaire\` |
+| A file with a message or a task, and how far it is sent | \`Attachment\` |
+| The code from a message, to sign in | \`OneTimeCodeField\` |
+| Two parts with a line between them to drag (resize) | \`SplitView\` |
 | Swipe between weeks, months or pages on a phone | \`SwipeView\` |
 | Per month, with a budget line / over time / parts / ranked | \`BarChart\` / \`LineChart\` / \`DonutChart\` / \`BarList\` |
 `;

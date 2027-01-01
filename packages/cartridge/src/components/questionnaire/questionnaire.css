@@ -1,0 +1,103 @@
+@layer cartridge.components {
+  .ct-questionnaire {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-4);
+    inline-size: 100%;
+    color: var(--ct-fg);
+    font-family: var(--ct-font-body);
+  }
+
+  .ct-questionnaire__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-1);
+  }
+
+  .ct-questionnaire__count,
+  .ct-questionnaire__detail {
+    margin: 0;
+    color: var(--ct-fg-muted);
+    font-size: var(--ct-text-sm);
+    line-height: var(--ct-line-height-normal);
+  }
+
+  .ct-questionnaire__title {
+    margin: 0;
+    outline: none;
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-lg);
+    line-height: var(--ct-line-height-tight);
+    font-family: var(--ct-font-body);
+    overflow-wrap: break-word;
+  }
+
+  .ct-questionnaire__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ct-space-2);
+  }
+
+  .ct-questionnaire__option {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    transition: background-color var(--ct-dur-fast) var(--ct-ease);
+    cursor: pointer;
+    box-sizing: border-box;
+    border: var(--ct-outline-w) solid var(--ct-box);
+    border-radius: var(--ct-radius-item);
+    background: var(--ct-raised);
+    padding: var(--ct-space-3);
+    min-block-size: 44px;
+  }
+
+  .ct-questionnaire__label {
+    font-weight: var(--ct-weight-strong);
+    font-size: var(--ct-text-md);
+    line-height: var(--ct-line-height-label);
+    overflow-wrap: break-word;
+  }
+
+  .ct-questionnaire__option[data-hovered] {
+    border-color: var(--ct-outline);
+  }
+
+  .ct-questionnaire__option[data-selected] {
+    border-color: var(--ct-accent);
+    background: var(--ct-accent);
+    color: var(--ct-on-accent);
+  }
+
+  .ct-questionnaire__option[data-selected] .ct-questionnaire__detail {
+    color: inherit;
+  }
+
+  .ct-questionnaire__option[data-focus-visible] {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: var(--ct-focus-offset);
+  }
+
+  .ct-questionnaire__option[data-disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .ct-questionnaire__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ct-space-2);
+  }
+
+  .ct-questionnaire__space {
+    flex: 1;
+  }
+
+  @media (forced-colors: active) {
+    .ct-questionnaire__option[data-selected] {
+      outline: var(--ct-focus-w) solid Highlight;
+    }
+  }
+}

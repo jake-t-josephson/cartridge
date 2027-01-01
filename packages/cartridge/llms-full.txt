@@ -164,6 +164,10 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | An email, or other HTML from someone you don't know | `HtmlContent`, with `hasWebImages` to offer its pictures |
 | A conversation with an agent or a person | `Chat` with `ChatMessage` and `ChatInput` |
 | What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
+| A few questions an agent asks before it starts, one at a time | `Questionnaire` |
+| A file with a message or a task, and how far it is sent | `Attachment` |
+| The code from a message, to sign in | `OneTimeCodeField` |
+| Two parts with a line between them to drag (resize) | `SplitView` |
 | Swipe between weeks, months or pages on a phone | `SwipeView` |
 | Per month, with a budget line / over time / parts / ranked | `BarChart` / `LineChart` / `DonutChart` / `BarList` |
 
@@ -2683,6 +2687,109 @@ The checkbox for a `TreeItem` when the `Tree` allows several selections.
 </Tree>
 ```
 
+### Attachment
+
+One file with a message, a task or a form: its name, how far it is sent, and what went wrong.
+Put several in a `Stack` with `isWrapped`, also in the `tags` of a `ChatInput`. To pick a file
+use `FileButton`; for one picture that stays on show use `ImageField`.
+
+- `title`: `string` — What the file is called
+- `detail?`: `ReactNode` — A short fact about it, such as its size
+- `picture?`: `ReactNode` — A small picture of it, such as an `img` with an empty `alt`, or an icon. A sheet of paper without one.
+- `href?`: `string` — Where it opens, in a new tab
+- `isPending?`: `boolean`, default `false` — While it is being sent
+- `value?`: `number` — How much of it is sent, from 0 to 100, while `isPending`. Leave it out when unknown.
+- `errorMessage?`: `ReactNode` — What went wrong. Shown instead of `detail`.
+- `onRetry?`: `() => void` — Shows a button that tries again, with an `errorMessage`
+- `onRemove?`: `() => void` — Shows a button that takes the file away, or stops sending it
+
+```tsx
+<Attachment title="tickets.pdf" detail="2 MB" href="/files/tickets.pdf" />
+
+<Attachment title="beach.jpg" isPending value={40} onRemove={() => console.log("stop")} />
+
+<Attachment
+  title="film.mov"
+  errorMessage="Too big, 25 MB at most"
+  onRetry={() => console.log("again")}
+  onRemove={() => console.log("away")}
+/>
+```
+
+### OneTimeCodeField
+
+The short code from a message or an app, with a box for each sign. A phone offers the code from
+the message, and a pasted one may have spaces or dashes. For a password or any other text use
+`TextField`.
+
+- `length?`: `number`, default `6` — How many signs the code has
+- `allowsLetters?`: `boolean`, default `false` — Takes letters too, and makes them capitals. Without it only numbers.
+- `onComplete?`: `(code: string) => void` — Runs once the last sign is in, such as to send it
+- `size?`: `"sm" | "md" | "lg"`, default `md` — How big it is
+- `label?`: `ReactNode` — Visible name. Without one, pass `aria-label`.
+- `description?`: `ReactNode` — Help text under the field
+- `errorMessage?`: `ReactNode` — What to fix. Shown only while the field is invalid, so set `isInvalid` too.
+
+Also: `defaultValue: string`, `autoFocus`, `enterKeyHint: "search" | "enter" | "done" | "go" | "next" | "previous" | "send"`, `spellCheck: string`, `autoCorrect: string`, `onChange: (value: string) => void`, `isDisabled`, `name: string`, `value: string`, `validationBehavior: "native" | "aria"`, `isReadOnly`, `isRequired`, `isInvalid`, `validate: (value: string) => ValidationError | true | null | undefined`, `autoComplete: string`
+
+```tsx
+<OneTimeCodeField label="Code" description="We sent it to your email" onComplete={(code) => console.log(code)} />
+```
+
+### Questionnaire
+
+A few questions, one at a time, such as what an agent needs to know before it starts. People can
+go back, and nothing is sent before the last one. Works in a `Chat`, a `Card` or a `Dialog`. To
+ask for a yes use `ChatStep` with `onApprove`; for a form that shows everything at once use fields.
+
+- `questions`: `readonly QuestionnaireQuestion[]` — The questions, asked one at a time
+- `onSubmit`: `(answers: Record<string, QuestionnaireAnswer>) => void | Promise<unknown>` — Gets every answer by the `id` of its question. Return a promise to show progress; if it rejects, the answers stay and can be sent again.
+- `onCancel?`: `() => void` — Shows a button that leaves without answering
+- `cancelLabel?`: `string` — The words on that button
+- `submitLabel?`: `string` — The words on the last button
+
+```tsx
+<Questionnaire
+  aria-label="Before I plan the trip"
+  questions={[
+    {
+      id: "pace",
+      title: "How full should the days be?",
+      isRequired: true,
+      options: [
+        { id: "calm", label: "Calm", description: "One thing a day" },
+        { id: "full", label: "Full", description: "From breakfast to dinner" },
+      ],
+    },
+    { id: "avoid", title: "Anything to avoid?" },
+  ]}
+  onSubmit={(answers) => console.log(answers.pace?.selectedKeys)}
+/>
+```
+
+### SplitView
+
+Two parts with a line between them that people drag, such as a page and its notes. The arrow
+keys move the line too. On a phone the parts stand under each other, without a line. For parts
+of a fixed size use `Grid`; for one item opened beside its list use `SidePanel`.
+
+- `aria-label`: `string` — What the line between the parts changes, such as "Width of the list". For screen readers.
+- `children`: `readonly [ReactNode, ReactNode]` — Two parts, the first one at the start
+- `value?`: `number` — How much of the room the first part takes, from 0 to 100
+- `defaultValue?`: `number`, default `50` — How much it takes at first, and again after a double press on the line
+- `onChange?`: `(value: number) => void` — Runs while the line moves
+- `onChangeEnd?`: `(value: number) => void` — Runs once it stops, such as to remember it
+- `minValue?`: `number`, default `20` — The least the first part takes
+- `maxValue?`: `number`, default `80` — The most the first part takes
+- `orientation?`: `"horizontal" | "vertical"`, default `horizontal` — Beside each other, or `vertical` for one above the other. That needs a height around it.
+
+```tsx
+<SplitView aria-label="Width of the page" defaultValue={60} onChangeEnd={(value) => console.log(value)}>
+  <Text>The page</Text>
+  <Text>Its notes</Text>
+</SplitView>
+```
+
 ### BoardMove (type)
 
 Where cards were dropped.
@@ -2743,6 +2850,21 @@ One thing in a `Schedule` or `ScheduleMonth`.
 - `duration?: number` — Milliseconds on screen: 4000, or 8000 with an action. 0 keeps it until dismissed. Pauses while pointed at or focused.
 - `actionLabel?: string` — Names a button in the message, such as "Undo"
 - `onAction?: () => void` — What that button does. The message goes away after it.
+
+### QuestionnaireAnswer (type)
+
+- `selectedKeys: string[]` — The `id`s of the picked options
+- `other: string` — What was typed, or nothing
+
+### QuestionnaireQuestion (type)
+
+- `id: string` — What the answers call it
+- `title: string` — The question
+- `description?: string` — Why it's asked, or what helps to answer it
+- `options?: readonly { id: string; label: string; description?: string }[]` — What to pick from. Leave it out to ask for words only.
+- `selectionMode?: "single" | "multiple"` — `multiple` takes more than one option
+- `allowsOther?: boolean` — Takes an answer in people's own words too. Always on without `options`.
+- `isRequired?: boolean` — Needs an answer before going on
 
 ### Helpers
 
