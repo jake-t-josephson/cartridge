@@ -9211,6 +9211,52 @@
     ]
   },
   {
+    "name": "ApprovalList",
+    "group": "approval-list",
+    "from": "@longplay/cartridge",
+    "description": "Everything agents want to do that waits for a yes, in one place. Answer one on its row, or tick\nseveral and answer them together. What can't be taken back (`tone=\"danger\"`) can't be ticked. In\na conversation, use `ChatStep onApprove`.",
+    "example": "<ApprovalList\n  aria-label=\"Waiting for you\"\n  items={[\n    { id: \"1\", title: \"Finish “Water the plants”\", detail: \"Claude\", description: \"You said you did it this morning.\" },\n    { id: \"2\", title: \"Move “Renew passport” to Friday\", detail: \"Claude\" },\n    { id: \"3\", title: \"Delete the list “Trip”\", detail: \"Claude\", tone: \"danger\" },\n  ]}\n  onApprove={(ids) => console.log(\"yes\", ids)}\n  onDeny={(ids) => console.log(\"no\", ids)}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "isRequired": true,
+        "description": "Names the list, such as \"Waiting for you\""
+      },
+      {
+        "name": "items",
+        "type": "ApprovalRequest[]",
+        "isRequired": true,
+        "description": "What is waiting. Take out what has been answered."
+      },
+      {
+        "name": "onApprove",
+        "type": "(ids: string[]) => void | Promise<void>",
+        "isRequired": true,
+        "description": "Lets the agent do these. Return a promise to show progress. If it rejects, the list says so."
+      },
+      {
+        "name": "onDeny",
+        "type": "(ids: string[]) => void | Promise<void>",
+        "isRequired": true,
+        "description": "Tells the agent not to do these. Takes a promise too."
+      },
+      {
+        "name": "approveLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "The words on the buttons that say yes"
+      },
+      {
+        "name": "denyLabel",
+        "type": "string",
+        "isRequired": false,
+        "description": "The words on the buttons that say no"
+      }
+    ]
+  },
+  {
     "name": "ChartFrame",
     "group": "chart-frame",
     "from": "@longplay/cartridge/charts",
@@ -10169,6 +10215,15 @@
     "props": []
   },
   {
+    "name": "chartParts",
+    "group": "charts",
+    "from": "@longplay/cartridge/charts",
+    "description": "Charts an agent can put on a `Screen`. Spread them beside `screenParts`.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
     "name": "Editor",
     "group": "editor",
     "from": "@longplay/cartridge/editor",
@@ -10459,6 +10514,103 @@
     "group": "canvas",
     "from": "@longplay/cartridge/canvas",
     "description": "Makes a safe `CanvasValue` from anything, such as saved JSON. What it can't use is left out.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "Screen",
+    "group": "screen",
+    "from": "@longplay/cartridge/screen",
+    "description": "Draws a screen that an agent wrote as data, from the parts and actions you allow. It is checked\nfirst, and a screen with a mistake isn't drawn. An agent can't bring its own code, styles or\naddresses, and a button always says what its action does.",
+    "example": "<Screen\n  parts={screenParts}\n  value={{\n    type: \"Card\",\n    props: { title: \"Your trip\" },\n    children: [\n      {\n        type: \"Grid\",\n        props: { columns: 2 },\n        children: [\n          { type: \"Stat\", props: { label: \"Days left\", value: \"12\" } },\n          { type: \"Stat\", props: { label: \"Booked\", value: \"3 of 5\" } },\n        ],\n      },\n      { type: \"Text\", children: \"The train and one hotel are still open.\" },\n    ],\n  }}\n/>",
+    "moreExamples": [],
+    "props": [
+      {
+        "name": "value",
+        "type": "unknown",
+        "isRequired": true,
+        "description": "The screen, as data. It can come straight from an agent: it is checked before it is drawn."
+      },
+      {
+        "name": "fallback",
+        "type": "ReactNode",
+        "isRequired": false,
+        "description": "What to show when the screen doesn't fit the rules, such as the page as it is without an agent. Without it, a message says so."
+      },
+      {
+        "name": "parts",
+        "type": "ScreenParts",
+        "isRequired": true,
+        "description": "The pieces it can be made of: `screenParts`, some of them, or your own"
+      },
+      {
+        "name": "actions",
+        "type": "readonly ScreenAction[]",
+        "isRequired": false,
+        "description": "What its buttons can do. Without any, a screen has no buttons."
+      }
+    ]
+  },
+  {
+    "name": "actionTools",
+    "group": "screen",
+    "from": "@longplay/cartridge/screen",
+    "description": "The same actions as tools for an agent, for an MCP server or your own loop.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "checkInput",
+    "group": "screen",
+    "from": "@longplay/cartridge/screen",
+    "description": "What doesn't fit in the input of an action, as sentences. Empty when it's fine.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "defineAction",
+    "group": "screen",
+    "from": "@longplay/cartridge/screen",
+    "description": "Describes something people and agents can both do, once. Give it to `Screen` for a button, and\nto `actionTools` for an agent. `run` only ever gets an input that fits.",
+    "example": "<Screen\n  parts={screenParts}\n  actions={[\n    defineAction({\n      name: \"finish_chore\",\n      title: \"Finish chore\",\n      description: \"Marks a chore as done today.\",\n      input: {\n        type: \"object\",\n        properties: { chore: { type: \"string\", description: \"The id of the chore\" } },\n        required: [\"chore\"],\n      },\n      run: ({ chore }) => console.log(chore),\n    }),\n  ]}\n  value={{\n    type: \"Button\",\n    props: { action: \"finish_chore\", input: { chore: \"plants\" } },\n  }}\n/>",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "definePart",
+    "group": "screen",
+    "from": "@longplay/cartridge/screen",
+    "description": "Describes a piece of your own for `Screen`, such as a card that gets its own data. The agent\nthen only picks it and never sees what's in it.",
+    "example": "<Screen\n  parts={{\n    ...screenParts,\n    Weather: definePart({\n      description: \"The weather today. It knows where the person is.\",\n      props: {\n        type: \"object\",\n        properties: { unit: { type: \"string\", enum: [\"C\", \"F\"] } },\n        required: [\"unit\"],\n      },\n      render: ({ unit }) => <Stat label=\"Outside\" value={unit === \"C\" ? \"4°\" : \"39°\"} />,\n    }),\n  }}\n  value={{ type: \"Weather\", props: { unit: \"C\" } }}\n/>",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "screenParts",
+    "group": "screen",
+    "from": "@longplay/cartridge/screen",
+    "description": "The parts of Cartridge an agent can build a screen from: layout, words, numbers, facts and\nlists. Spread them beside your own. For charts, add `chartParts` from\n`@longplay/cartridge/charts`.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "checkScreen",
+    "group": "screen",
+    "from": "@longplay/cartridge/screen",
+    "description": "Everything that is wrong with a screen an agent wrote, as sentences it can use to put it right.\nEmpty when it's fine. `Screen` runs it too, so a screen that fails is never drawn.",
+    "example": "",
+    "moreExamples": [],
+    "props": []
+  },
+  {
+    "name": "screenSchema",
+    "group": "screen",
+    "from": "@longplay/cartridge/screen",
+    "description": "What an agent needs to write a screen, as JSON Schema: every part with its props, and every\naction. Use it as the input of a tool, then run `checkScreen` on what comes back.",
     "example": "",
     "moreExamples": [],
     "props": []

@@ -7,7 +7,8 @@
     "paths": {
       "@longplay/cartridge": ["../../packages/cartridge/src/index.ts"],
       "@longplay/cartridge/charts": ["../../packages/cartridge/src/charts/index.ts"],
-      "@longplay/cartridge/editor": ["../../packages/cartridge/src/editor/index.ts"]
+      "@longplay/cartridge/editor": ["../../packages/cartridge/src/editor/index.ts"],
+      "@longplay/cartridge/screen": ["../../packages/cartridge/src/screen/index.ts"]
     }
   },
   "include": ["src", ".storybook/**/*"]

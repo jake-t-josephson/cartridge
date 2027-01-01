@@ -52,6 +52,7 @@ export interface CartridgeStrings {
   closeLabel: string;
   backLabel: string;
   actionFailed: string;
+  screenFailed: string;
   noMatches: string;
   createLabel: string;
   selectedLabel: string;
@@ -129,6 +130,7 @@ const defaultStrings: CartridgeStrings = {
   closeLabel: "Close",
   backLabel: "Back",
   actionFailed: "That didn’t work. Please try again.",
+  screenFailed: "This screen couldn’t be shown.",
   noMatches: "Nothing matches",
   createLabel: "Create",
   selectedLabel: "selected",

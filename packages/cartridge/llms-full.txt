@@ -11,7 +11,7 @@ import { ToastRegion, UIProvider } from "@longplay/cartridge";
 <UIProvider theme="system"><App /><ToastRegion /></UIProvider>
 ```
 
-Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packages. `Editor` comes from `@longplay/cartridge/editor` and needs the `@tiptap/*` packages. `Canvas` comes from `@longplay/cartridge/canvas` and needs `@xyflow/react` and `html-to-image`.
+Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packages. `Editor` comes from `@longplay/cartridge/editor` and needs the `@tiptap/*` packages. `Canvas` comes from `@longplay/cartridge/canvas` and needs `@xyflow/react` and `html-to-image`. `Screen` comes from `@longplay/cartridge/screen` and needs nothing more.
 
 ## Before you use a component
 
@@ -107,6 +107,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 Start from the one closest to what you need; `guides/shells.md` helps to pick. They are in `examples`, and `get_example` or `npx cartridge example <name>` prints one.
 
 - `agent-chat`: A conversation with an agent: its answer appears as it's written, and it asks before it changes a page.
+- `agent-screen`: An app shared with an agent: a screen it wrote, what waits for a yes, what it did, and how much it may do.
 - `app-shell`: The frame of an app: links at the side, bars around the page, and a title bar and bottom bar on a phone.
 - `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
 - `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
@@ -171,6 +172,8 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | The pages an answer is based on / things to ask next | `ChatMessage sources` / `ChatInput suggestions` |
 | A plan, a form in parts or a parcel on its way, step by step | `Steps` with `Step` |
 | What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
+| Everything agents want to do that waits for a yes | `ApprovalList` |
+| A screen an agent writes as data / something both people and agents can do | `Screen` / `defineAction`, more in `guides/agents.md` |
 | A few questions an agent asks before it starts, one at a time | `Questionnaire` |
 | A file with a message or a task, and how far it is sent | `Attachment` |
 | A password / the code from a message, to sign in | `TextField type="password"` / `OneTimeCodeField` |
@@ -3052,6 +3055,32 @@ without a line, or only the `phonePart` shows. Give people a way back from it. F
 </SplitView>
 ```
 
+### ApprovalList
+
+Everything agents want to do that waits for a yes, in one place. Answer one on its row, or tick
+several and answer them together. What can't be taken back (`tone="danger"`) can't be ticked. In
+a conversation, use `ChatStep onApprove`.
+
+- `aria-label`: `string` — Names the list, such as "Waiting for you"
+- `items`: `ApprovalRequest[]` — What is waiting. Take out what has been answered.
+- `onApprove`: `(ids: string[]) => void | Promise<void>` — Lets the agent do these. Return a promise to show progress. If it rejects, the list says so.
+- `onDeny`: `(ids: string[]) => void | Promise<void>` — Tells the agent not to do these. Takes a promise too.
+- `approveLabel?`: `string` — The words on the buttons that say yes
+- `denyLabel?`: `string` — The words on the buttons that say no
+
+```tsx
+<ApprovalList
+  aria-label="Waiting for you"
+  items={[
+    { id: "1", title: "Finish “Water the plants”", detail: "Claude", description: "You said you did it this morning." },
+    { id: "2", title: "Move “Renew passport” to Friday", detail: "Claude" },
+    { id: "3", title: "Delete the list “Trip”", detail: "Claude", tone: "danger" },
+  ]}
+  onApprove={(ids) => console.log("yes", ids)}
+  onDeny={(ids) => console.log("no", ids)}
+/>
+```
+
 ### BoardMove (type)
 
 Where cards were dropped.
@@ -3143,6 +3172,17 @@ One thing in a `Schedule` or `ScheduleMonth`.
 - `selectionMode?: "single" | "multiple"` — `multiple` takes more than one option
 - `allowsOther?: boolean` — Takes an answer in people's own words too. Always on without `options`.
 - `isRequired?: boolean` — Needs an answer before going on
+
+### ApprovalRequest (type)
+
+One thing an agent wants to do
+
+- `id: string`
+- `title: string` — What will happen, in the app's own words, such as "Finish “Water the plants”". Never the agent's words: those go in `description`.
+- `detail?: ReactNode` — A short value on the right, such as who asks or when
+- `description?: ReactNode` — Why, in the agent's words
+- `children?: ReactNode` — What would change, such as a `Diff`
+- `tone?: ActionTone` — `danger` when it can't be taken back. It then has to be answered by itself.
 
 ### Helpers
 
@@ -3629,6 +3669,7 @@ One set of values in a chart. The same shape for bars and lines.
 - `CHART_GRID`: Colour of grid lines, for a custom `ChartFrame`.
 - `CHART_AXIS`: Colour of axis lines, for a custom `ChartFrame`.
 - `CHART_MUTED`: Colour for marks that should recede, for a custom `ChartFrame`.
+- `chartParts`: Charts an agent can put on a `Screen`. Spread them beside `screenParts`.
 
 ## Editor
 
@@ -3826,3 +3867,196 @@ What a `Canvas` holds. Plain JSON, so it can be saved, or written by an agent.
 - `canvasToMarkdown`: Puts a canvas into words, for search and for agents: what's in each section, then what each arrow joins.
 - `isCanvasEmpty`: Whether nothing is on it yet.
 - `readCanvas`: Makes a safe `CanvasValue` from anything, such as saved JSON. What it can't use is left out.
+
+## Screen
+
+Import from `@longplay/cartridge/screen`.
+
+### Screen
+
+Draws a screen that an agent wrote as data, from the parts and actions you allow. It is checked
+first, and a screen with a mistake isn't drawn. An agent can't bring its own code, styles or
+addresses, and a button always says what its action does.
+
+- `value`: `unknown` — The screen, as data. It can come straight from an agent: it is checked before it is drawn.
+- `fallback?`: `ReactNode` — What to show when the screen doesn't fit the rules, such as the page as it is without an agent. Without it, a message says so.
+- `parts`: `ScreenParts` — The pieces it can be made of: `screenParts`, some of them, or your own
+- `actions?`: `readonly ScreenAction[]` — What its buttons can do. Without any, a screen has no buttons.
+
+```tsx
+<Screen
+  parts={screenParts}
+  value={{
+    type: "Card",
+    props: { title: "Your trip" },
+    children: [
+      {
+        type: "Grid",
+        props: { columns: 2 },
+        children: [
+          { type: "Stat", props: { label: "Days left", value: "12" } },
+          { type: "Stat", props: { label: "Booked", value: "3 of 5" } },
+        ],
+      },
+      { type: "Text", children: "The train and one hotel are still open." },
+    ],
+  }}
+/>
+```
+
+### defineAction
+
+Describes something people and agents can both do, once. Give it to `Screen` for a button, and
+to `actionTools` for an agent. `run` only ever gets an input that fits.
+
+```tsx
+<Screen
+  parts={screenParts}
+  actions={[
+    defineAction({
+      name: "finish_chore",
+      title: "Finish chore",
+      description: "Marks a chore as done today.",
+      input: {
+        type: "object",
+        properties: { chore: { type: "string", description: "The id of the chore" } },
+        required: ["chore"],
+      },
+      run: ({ chore }) => console.log(chore),
+    }),
+  ]}
+  value={{
+    type: "Button",
+    props: { action: "finish_chore", input: { chore: "plants" } },
+  }}
+/>
+```
+
+### definePart
+
+Describes a piece of your own for `Screen`, such as a card that gets its own data. The agent
+then only picks it and never sees what's in it.
+
+```tsx
+<Screen
+  parts={{
+    ...screenParts,
+    Weather: definePart({
+      description: "The weather today. It knows where the person is.",
+      props: {
+        type: "object",
+        properties: { unit: { type: "string", enum: ["C", "F"] } },
+        required: ["unit"],
+      },
+      render: ({ unit }) => <Stat label="Outside" value={unit === "C" ? "4°" : "39°"} />,
+    }),
+  }}
+  value={{ type: "Weather", props: { unit: "C" } }}
+/>
+```
+
+### ActionTool (type)
+
+An action as a tool for an agent, in the shape MCP uses
+
+- `name: string`
+- `title: string`
+- `description: string`
+- `inputSchema: Record<string, unknown>`
+- `annotations: { destructiveHint: boolean }`
+- `run: (input: unknown) => Promise<unknown>` — Checks what the agent sent, then does it. The error says what to put right.
+
+### ScreenAction (type)
+
+Something people and agents can both do, such as finishing a chore
+
+- `name: string` — What agents call it, such as "finish_chore"
+- `title: string` — What the button says, such as "Finish chore"
+- `description: string` — What it does and when to use it. Agents read it, and people do before something destructive.
+- `input: ObjectSchema` — What it needs to know, as JSON Schema
+- `tone?: ActionTone` — `danger` when it can't be taken back. People are then asked first.
+- `run: (input: never) => unknown` — Does it. Check again on the server who is asking.
+
+### ScreenPart (type)
+
+One piece a screen can be made of
+
+- `description: string` — What it shows and when to use it. The agent reads this.
+- `props?: ObjectSchema` — The props an agent may set, as JSON Schema
+- `content?: "parts" | "words"` — What goes inside: other `parts`, or `words`. Nothing when you leave it out.
+- `render: (props: never, children: ReactNode) => ReactNode` — Draws it. The props have been checked.
+
+### ScreenParts (type)
+
+The pieces a screen can be made of, by the name an agent calls them
+
+
+
+### ScreenRules (type)
+
+What a screen may be made of
+
+- `parts: ScreenParts` — The pieces it can be made of: `screenParts`, some of them, or your own
+- `actions?: readonly ScreenAction[]` — What its buttons can do. Without any, a screen has no buttons.
+
+### ScreenValue (type)
+
+A screen as data: one part, with its props and what's inside. It is plain JSON.
+
+- `type: string` — The name of a part, such as "Card"
+- `props?: Record<string, unknown>`
+- `children?: string | ScreenValue[]` — Words, or more parts
+
+### BooleanSchema (type)
+
+Yes or no
+
+- `type: "boolean"`
+- `description?: string` — What it is for. The agent reads this.
+
+### ListSchema (type)
+
+Several of the same
+
+- `type: "array"`
+- `items: ValueSchema`
+- `minItems?: number`
+- `maxItems?: number` — 200 when you leave it out
+- `description?: string` — What it is for. The agent reads this.
+
+### NumberSchema (type)
+
+A number
+
+- `type: "number" | "integer"`
+- `minimum?: number`
+- `maximum?: number`
+- `description?: string` — What it is for. The agent reads this.
+
+### ObjectSchema (type)
+
+Named values. Names that aren't here are refused.
+
+- `type: "object"`
+- `properties: { readonly [name: string]: ValueSchema }`
+- `required?: readonly string[]`
+- `description?: string` — What it is for. The agent reads this.
+
+### TextSchema (type)
+
+Words, one of a few words, or with `format="path"` an address in this app
+
+- `type: "string"`
+- `enum?: readonly string[]`
+- `format?: "path" | "date"` — `path` only takes an address inside the app, such as "/trips/4". `date` takes "2027-01-31".
+- `minLength?: number`
+- `maxLength?: number` — 2,000 when you leave it out
+- `description?: string` — What it is for. The agent reads this.
+
+### Helpers
+
+- `actionTools`: The same actions as tools for an agent, for an MCP server or your own loop.
+- `checkInput`: What doesn't fit in the input of an action, as sentences. Empty when it's fine.
+- `screenParts`: The parts of Cartridge an agent can build a screen from: layout, words, numbers, facts and lists. Spread them beside your own. For charts, add `chartParts` from `@longplay/cartridge/charts`.
+- `checkScreen`: Everything that is wrong with a screen an agent wrote, as sentences it can use to put it right. Empty when it's fine. `Screen` runs it too, so a screen that fails is never drawn.
+- `screenSchema`: What an agent needs to write a screen, as JSON Schema: every part with its props, and every action. Use it as the input of a tool, then run `checkScreen` on what comes back.

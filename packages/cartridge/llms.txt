@@ -11,7 +11,7 @@ import { ToastRegion, UIProvider } from "@longplay/cartridge";
 <UIProvider theme="system"><App /><ToastRegion /></UIProvider>
 ```
 
-Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packages. `Editor` comes from `@longplay/cartridge/editor` and needs the `@tiptap/*` packages. `Canvas` comes from `@longplay/cartridge/canvas` and needs `@xyflow/react` and `html-to-image`.
+Charts come from `@longplay/cartridge/charts` and also need the `@visx/*` packages. `Editor` comes from `@longplay/cartridge/editor` and needs the `@tiptap/*` packages. `Canvas` comes from `@longplay/cartridge/canvas` and needs `@xyflow/react` and `html-to-image`. `Screen` comes from `@longplay/cartridge/screen` and needs nothing more.
 
 ## Before you use a component
 
@@ -107,6 +107,7 @@ You shouldn't need CSS or utility classes to build a page. Nest these:
 Start from the one closest to what you need; `guides/shells.md` helps to pick. They are in `examples`, and `get_example` or `npx cartridge example <name>` prints one.
 
 - `agent-chat`: A conversation with an agent: its answer appears as it's written, and it asks before it changes a page.
+- `agent-screen`: An app shared with an agent: a screen it wrote, what waits for a yes, what it did, and how much it may do.
 - `app-shell`: The frame of an app: links at the side, bars around the page, and a title bar and bottom bar on a phone.
 - `calendar`: A week by the hour. Press or drag over an empty hour to add something there.
 - `dashboard`: An overview: headline numbers, a chart that picks the month, budgets and a ranking.
@@ -171,6 +172,8 @@ Changing colours, letters or shape for a whole app is in `guides/theming.md`.
 | The pages an answer is based on / things to ask next | `ChatMessage sources` / `ChatInput suggestions` |
 | A plan, a form in parts or a parcel on its way, step by step | `Steps` with `Step` |
 | What an agent did / asking before it does something | `ChatStep` / `ChatStep onApprove onDeny`, with a `Diff` inside |
+| Everything agents want to do that waits for a yes | `ApprovalList` |
+| A screen an agent writes as data / something both people and agents can do | `Screen` / `defineAction`, more in `guides/agents.md` |
 | A few questions an agent asks before it starts, one at a time | `Questionnaire` |
 | A file with a message or a task, and how far it is sent | `Attachment` |
 | A password / the code from a message, to sign in | `TextField type="password"` / `OneTimeCodeField` |
@@ -326,6 +329,7 @@ Import from `@longplay/cartridge`.
 - `OneTimeCodeField`: The short code from a message or an app, with a box for each sign.
 - `Questionnaire`: A few questions, one at a time, such as what an agent needs to know before it starts.
 - `SplitView`: Two parts with a line between them that people drag, such as a page and its notes.
+- `ApprovalList`: Everything agents want to do that waits for a yes, in one place.
 
 ## Charts
 
@@ -348,6 +352,7 @@ Import from `@longplay/cartridge/charts`.
 - `CHART_GRID`: Colour of grid lines, for a custom `ChartFrame`.
 - `CHART_AXIS`: Colour of axis lines, for a custom `ChartFrame`.
 - `CHART_MUTED`: Colour for marks that should recede, for a custom `ChartFrame`.
+- `chartParts`: Charts an agent can put on a `Screen`.
 
 ## Editor
 
@@ -371,3 +376,16 @@ Import from `@longplay/cartridge/canvas`.
 - `canvasToMarkdown`: Puts a canvas into words, for search and for agents: what's in each section, then what each arrow joins.
 - `isCanvasEmpty`: Whether nothing is on it yet.
 - `readCanvas`: Makes a safe `CanvasValue` from anything, such as saved JSON.
+
+## Screen
+
+Import from `@longplay/cartridge/screen`.
+
+- `Screen`: Draws a screen that an agent wrote as data, from the parts and actions you allow.
+- `actionTools`: The same actions as tools for an agent, for an MCP server or your own loop.
+- `checkInput`: What doesn't fit in the input of an action, as sentences.
+- `defineAction`: Describes something people and agents can both do, once.
+- `definePart`: Describes a piece of your own for `Screen`, such as a card that gets its own data.
+- `screenParts`: The parts of Cartridge an agent can build a screen from: layout, words, numbers, facts and lists.
+- `checkScreen`: Everything that is wrong with a screen an agent wrote, as sentences it can use to put it right.
+- `screenSchema`: What an agent needs to write a screen, as JSON Schema: every part with its props, and every action.

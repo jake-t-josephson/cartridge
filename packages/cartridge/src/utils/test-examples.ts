@@ -10,6 +10,7 @@ import * as cartridge from "../index";
 import * as canvas from "../canvas";
 import * as charts from "../charts";
 import * as editor from "../editor";
+import * as screen from "../screen";
 
 const src = `${guide.root as string}/src`;
 const modules: Record<string, unknown> = {
@@ -17,9 +18,11 @@ const modules: Record<string, unknown> = {
   [`${src}/canvas/index`]: canvas,
   [`${src}/charts/index`]: charts,
   [`${src}/editor/index`]: editor,
+  [`${src}/screen/index`]: screen,
   "@longplay/cartridge": cartridge,
   "@longplay/cartridge/charts": charts,
   "@longplay/cartridge/editor": editor,
+  "@longplay/cartridge/screen": screen,
   "@internationalized/date": dates,
   "lucide-react": icons,
   react,

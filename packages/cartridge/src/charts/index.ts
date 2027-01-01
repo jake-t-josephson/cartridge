@@ -43,3 +43,5 @@ export {
   CHART_AXIS,
   CHART_MUTED,
 } from "./_utils/chart-colors";
+
+export { chartParts } from "./screen-parts";
