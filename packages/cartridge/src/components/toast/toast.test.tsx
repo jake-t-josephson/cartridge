@@ -65,11 +65,3 @@ it("shows what a message means with an icon, not only a colour", async () => {
   const skipped = (await screen.findByText("Skipped")).closest(".ct-toast")!;
   expect(skipped.querySelector(".ct-toast__icon")).toBeNull();
 });
-
-it("goes away with Escape while it has the focus", async () => {
-  render(<ToastRegion />);
-  toastQueue.add("Moved to Friday", { actionLabel: "Undo", duration: 0 });
-  (await screen.findByRole("button", { name: "Undo" })).focus();
-  await userEvent.keyboard("{Escape}");
-  await waitFor(() => expect(screen.queryByText("Moved to Friday")).toBeNull());
-});

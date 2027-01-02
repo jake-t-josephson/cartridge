@@ -98,8 +98,8 @@ export interface ToastRegionProps {
 
 /**
  * Where toasts appear, also over an open `Dialog`. Render it once, near the root of the app.
- * F6 moves the keyboard to them and back, and Escape dismisses the one in focus. On a phone
- * the newest shows, as wide as the screen, and a swipe down or aside dismisses it.
+ * F6 moves the keyboard to them and back. On a phone the newest shows, as wide as the
+ * screen, and a swipe down or aside dismisses it.
  *
  * @example
  * <UIProvider>
@@ -254,11 +254,6 @@ function ToastItem({ toast }: { toast: Toast }) {
       data-tone={toast.tone}
       data-brief={duration > 0 || undefined}
       {...swipe}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        event.stopPropagation();
-        dismiss();
-      }}
       onPointerEnter={(event) => {
         setHovered(event.pointerType !== "touch");
       }}
