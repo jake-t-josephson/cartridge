@@ -98,6 +98,10 @@
     flex-wrap: nowrap;
   }
 
+  .ct-tag-group:not([data-wrapped]) .ct-tag {
+    flex-shrink: 0;
+  }
+
   .ct-tag[data-disabled] {
     opacity: 0.4;
     cursor: not-allowed;

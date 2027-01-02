@@ -3354,6 +3354,7 @@ read every value. For many points over time use `LineChart`; for long names use
 - `selectedKey?`: `string | null` — The category to mark as selected, or null for none
 - `defaultSelectedKey?`: `string` — The bar picked at first, when you don't hold `selectedKey` yourself
 - `onSelectionChange?`: `(key: string) => void` — Makes categories selectable by click, or by arrow keys and Enter
+- `onTagPress?`: `() => void` — Makes the tag with the selected category's `line` value a button, such as to change that budget. The tag shows with `showAxes={false}`.
 - `showLegend?`: `boolean`, default `true` — Names the colours above the chart. Turn it off when a list beside it does that.
 - `showAxes?`: `boolean`, default `true` — Turn off in a small panel: no amounts beside the bars, every category named, and the selected category's `line` value in a tag. Use a short `formatX`, such as "J".
 - `height?`: `number`, default `260` — In pixels. The width follows the space there is.
@@ -3404,6 +3405,7 @@ read every value. For many points over time use `LineChart`; for long names use
   showAxes={false}
   selectedKey="Dec"
   onSelectionChange={(month) => console.log(month)}
+  onTagPress={() => console.log("Change the budget")}
   formatX={(month) => month.slice(0, 1)}
   formatY={(v) => `$${v}`}
 />

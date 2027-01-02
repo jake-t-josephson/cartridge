@@ -62,6 +62,8 @@ interface ChartShellProps extends ChartElementProps {
   anchor: (index: number, frame: ChartFrameRenderProps) => { x: number; y: number };
   /** HTML over the chart while nothing is being read */
   overlay?: (frame: ChartFrameRenderProps) => ReactNode;
+  /** HTML over the chart that stays while something is being read, such as a button */
+  controls?: (frame: ChartFrameRenderProps) => ReactNode;
   /** Click, Enter or Space on a position */
   onSelect?: (index: number) => void;
   children: (props: ChartShellRenderProps) => ReactNode;
@@ -81,6 +83,7 @@ export function ChartShell({
   readout,
   anchor,
   overlay,
+  controls,
   onSelect,
   children,
   className,
@@ -169,16 +172,23 @@ export function ChartShell({
         aria-label={label}
         margin={margin}
         overlay={(frame) => {
-          if (active === null) return count > 0 ? overlay?.(frame) : null;
-          const point = anchor(active, frame);
-          const left = frame.margin.left + point.x;
+          if (count === 0) return null;
+          const point = active === null ? null : anchor(active, frame);
+          const left = frame.margin.left + (point?.x ?? 0);
           return (
-            <ReadoutBox
-              {...readout(active)}
-              x={left}
-              y={frame.margin.top + point.y}
-              flip={left > frame.width / 2}
-            />
+            <>
+              {controls?.(frame)}
+              {active === null || !point ? (
+                overlay?.(frame)
+              ) : (
+                <ReadoutBox
+                  {...readout(active)}
+                  x={left}
+                  y={frame.margin.top + point.y}
+                  flip={left > frame.width / 2}
+                />
+              )}
+            </>
           );
         }}
       >
