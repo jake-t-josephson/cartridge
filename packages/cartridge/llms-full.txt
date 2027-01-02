@@ -2878,7 +2878,8 @@ Also: `isInvalid`, `pattern: string`, `defaultValue: string`, `autoFocus`, `ente
 ### ToastRegion
 
 Where toasts appear, also over an open `Dialog`. Render it once, near the root of the app.
-F6 moves the keyboard to them and back.
+F6 moves the keyboard to them and back, and Escape dismisses the one in focus. On a phone
+the newest shows, as wide as the screen, and a swipe down or aside dismisses it.
 
 - `placement?`: `"top" | "bottom" | "top end" | "bottom end"`, default `bottom end` — Where on the screen they appear
 

@@ -89,6 +89,7 @@
   }
 
   .ct-tag-group:not([data-wrapped]) {
+    padding-block-end: 1px;
     min-inline-size: 0;
     overflow-x: auto;
     scrollbar-width: none;

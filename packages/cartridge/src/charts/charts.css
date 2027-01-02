@@ -269,6 +269,8 @@
 
   .ct-line[data-dimmed] {
     opacity: 0.45;
+    filter: none;
+    stroke-width: 2;
   }
 
   .ct-bar[data-empty] {

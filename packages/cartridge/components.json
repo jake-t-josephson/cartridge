@@ -8607,7 +8607,7 @@
     "name": "ToastRegion",
     "group": "toast",
     "from": "@longplay/cartridge",
-    "description": "Where toasts appear, also over an open `Dialog`. Render it once, near the root of the app.\nF6 moves the keyboard to them and back.",
+    "description": "Where toasts appear, also over an open `Dialog`. Render it once, near the root of the app.\nF6 moves the keyboard to them and back, and Escape dismisses the one in focus. On a phone\nthe newest shows, as wide as the screen, and a swipe down or aside dismisses it.",
     "example": "<UIProvider>\n  <ToastRegion placement=\"bottom end\" />\n</UIProvider>",
     "moreExamples": [],
     "props": [
