@@ -59,7 +59,8 @@
     transition:
       opacity var(--ct-dur-base) var(--ct-ease),
       translate var(--ct-dur-base) var(--ct-ease);
-    box-shadow: 0 8px 24px color-mix(in srgb, black 28%, transparent);
+    box-shadow: 0 var(--ct-space-2) var(--ct-space-5)
+      color-mix(in srgb, black 28%, transparent);
     border: 1px solid var(--ct-box);
     border-radius: var(--ct-radius-card);
     background-color: light-dark(var(--ct-surface), var(--ct-raised));
