@@ -1,4 +1,5 @@
-import { Fragment, useState } from "react";
+import { Fragment, useState, type CSSProperties } from "react";
+import { Button } from "react-aria-components";
 import { LinePath } from "@visx/shape";
 import { scaleBand, scaleLinear } from "@visx/scale";
 import { AxisBottom, AxisLeft } from "@visx/axis";
@@ -36,6 +37,8 @@ export interface BarChartProps<D> extends ChartElementProps {
   defaultSelectedKey?: string;
   /** Makes categories selectable by click, or by arrow keys and Enter */
   onSelectionChange?: (key: string) => void;
+  /** Makes the tag with the selected category's `line` value a button, such as to change that budget. The tag shows with `showAxes={false}`. */
+  onTagPress?: () => void;
   /** Names the colours above the chart. Turn it off when a list beside it does that. */
   showLegend?: boolean;
   /** Turn off in a small panel: no amounts beside the bars, every category named, and the selected category's `line` value in a tag. Use a short `formatX`, such as "J". */
@@ -103,6 +106,7 @@ export interface BarChartProps<D> extends ChartElementProps {
  *   showAxes={false}
  *   selectedKey="Dec"
  *   onSelectionChange={(month) => console.log(month)}
+ *   onTagPress={() => console.log("Change the budget")}
  *   formatX={(month) => month.slice(0, 1)}
  *   formatY={(v) => `$${v}`}
  * />
@@ -120,6 +124,7 @@ export function BarChart<D>({
   selectedKey: heldKey,
   defaultSelectedKey,
   onSelectionChange,
+  onTagPress,
   showLegend = true,
   showAxes = true,
   height = 260,
@@ -222,6 +227,23 @@ export function BarChart<D>({
           y: yScale(Math.max(0, ...spans[i]!.map((s) => s?.end ?? 0))),
         };
       }}
+      controls={(frame) =>
+        onTagPress &&
+        tagValue !== null && (
+          <Button
+            aria-label={`${overlay!.label}: ${tag}`}
+            className="ct-chart-tag-button"
+            style={
+              {
+                "--ct-x": `${frame.margin.left + frame.innerWidth + 2}px`,
+                "--ct-y": `${frame.margin.top + scales(frame).yScale(tagValue)}px`,
+                "--ct-w": `${tagWidth}px`,
+              } as CSSProperties
+            }
+            onPress={onTagPress}
+          />
+        )
+      }
     >
       {({ active, track, ...frame }) => {
         const { innerWidth, innerHeight, margin } = frame;
@@ -235,6 +257,8 @@ export function BarChart<D>({
               Math.min(96, Math.max(48, longest * CHAR_WIDTH + 8)),
             )
           : keys;
+        const stepEnd =
+          (band(selectedKey ?? "") ?? 0) + (band.step() + band.bandwidth()) / 2;
         const room = Math.floor(innerWidth / labelled.length / CHAR_WIDTH);
 
         return (
@@ -331,7 +355,24 @@ export function BarChart<D>({
                 stroke={overlay.color}
                 className="ct-line"
                 data-dashed={overlay.isDashed || undefined}
+                data-dimmed={tagValue === null ? undefined : ""}
               />
+            )}
+            {overlay && isStepped && tagValue !== null && (
+              <>
+                <line
+                  x1={stepEnd}
+                  x2={innerWidth}
+                  y1={yScale(tagValue)}
+                  y2={yScale(tagValue)}
+                  className="ct-chart-connector"
+                />
+                <path
+                  d={`M${stepEnd - band.step()} ${yScale(tagValue)}H${stepEnd}`}
+                  stroke={overlay.color}
+                  className="ct-line"
+                />
+              </>
             )}
             {overlay && !isStepped && (
               <LinePath

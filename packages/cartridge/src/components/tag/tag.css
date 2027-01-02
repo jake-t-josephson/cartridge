@@ -89,6 +89,7 @@
   }
 
   .ct-tag-group:not([data-wrapped]) {
+    padding-block-end: 1px;
     min-inline-size: 0;
     overflow-x: auto;
     scrollbar-width: none;
@@ -96,6 +97,10 @@
 
   .ct-tag-group:not([data-wrapped]) .ct-tag-list {
     flex-wrap: nowrap;
+  }
+
+  .ct-tag-group:not([data-wrapped]) .ct-tag {
+    flex-shrink: 0;
   }
 
   .ct-tag[data-disabled] {

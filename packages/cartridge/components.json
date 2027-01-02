@@ -8607,7 +8607,7 @@
     "name": "ToastRegion",
     "group": "toast",
     "from": "@longplay/cartridge",
-    "description": "Where toasts appear, also over an open `Dialog`. Render it once, near the root of the app.\nF6 moves the keyboard to them and back.",
+    "description": "Where toasts appear, also over an open `Dialog`. Render it once, near the root of the app.\nF6 moves the keyboard to them and back. On a phone the newest shows, as wide as the\nscreen, and a swipe down or aside dismisses it.",
     "example": "<UIProvider>\n  <ToastRegion placement=\"bottom end\" />\n</UIProvider>",
     "moreExamples": [],
     "props": [
@@ -9613,7 +9613,7 @@
     "example": "<BarChart\n  aria-label=\"Income and spending\"\n  data={[{ month: \"Nov\", income: 6200, spending: 4100 }, { month: \"Dec\", income: 6200, spending: 5300 }]}\n  x={(d) => d.month}\n  series={[\n    { key: \"in\", label: \"Income\", y: (d) => d.income },\n    { key: \"out\", label: \"Spending\", y: (d) => d.spending },\n  ]}\n  line={{ key: \"net\", label: \"Net\", y: (d) => d.income - d.spending }}\n  formatY={(v) => `$${v}`}\n/>",
     "moreExamples": [
       "<BarChart\n  aria-label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  series={[\n    {\n      key: \"spent\",\n      label: \"Spent\",\n      y: (d) => d.spent,\n      color: \"var(--ct-success)\",\n      colorAt: (d) => (d.spent > 500 ? \"var(--ct-danger)\" : \"var(--ct-success)\"),\n    },\n  ]}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n/>",
-      "<BarChart\n  aria-label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  y={(d) => d.spent}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n  showAxes={false}\n  selectedKey=\"Dec\"\n  onSelectionChange={(month) => console.log(month)}\n  formatX={(month) => month.slice(0, 1)}\n  formatY={(v) => `$${v}`}\n/>"
+      "<BarChart\n  aria-label=\"Food by month\"\n  data={[{ month: \"Nov\", spent: 480 }, { month: \"Dec\", spent: 560 }]}\n  x={(d) => d.month}\n  y={(d) => d.spent}\n  line={{ key: \"budget\", label: \"Budget\", y: () => 500 }}\n  isStepped\n  showAxes={false}\n  selectedKey=\"Dec\"\n  onSelectionChange={(month) => console.log(month)}\n  onTagPress={() => console.log(\"Change the budget\")}\n  formatX={(month) => month.slice(0, 1)}\n  formatY={(v) => `$${v}`}\n/>"
     ],
     "props": [
       {
@@ -9683,6 +9683,12 @@
         "type": "(key: string) => void",
         "isRequired": false,
         "description": "Makes categories selectable by click, or by arrow keys and Enter"
+      },
+      {
+        "name": "onTagPress",
+        "type": "() => void",
+        "isRequired": false,
+        "description": "Makes the tag with the selected category's `line` value a button, such as to change that budget. The tag shows with `showAxes={false}`."
       },
       {
         "name": "showLegend",

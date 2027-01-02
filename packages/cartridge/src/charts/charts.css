@@ -248,6 +248,31 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .ct-chart-tag-button {
+    position: absolute;
+    translate: 0 -50%;
+    cursor: pointer;
+    inset-block-start: var(--ct-y);
+    inset-inline-start: var(--ct-x);
+    outline: none;
+    border: none;
+    border-radius: var(--ct-radius-sm);
+    background: none;
+    inline-size: var(--ct-w);
+    block-size: 44px;
+  }
+
+  .ct-chart-tag-button[data-focus-visible] {
+    outline: var(--ct-focus-w) solid var(--ct-focus);
+    outline-offset: calc(-1 * var(--ct-focus-w));
+  }
+
+  .ct-line[data-dimmed] {
+    opacity: 0.45;
+    filter: none;
+    stroke-width: 2;
+  }
+
   .ct-bar[data-empty] {
     filter: none;
     fill: var(--ct-chart-axis);

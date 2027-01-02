@@ -5,6 +5,7 @@ import {
   useState,
   useSyncExternalStore,
   type FocusEvent,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import { Button } from "react-aria-components";
@@ -36,6 +37,7 @@ export interface ToastOptions {
 
 let toasts: Toast[] = [];
 let nextId = 0;
+const SWIPE_TO_DISMISS = 48;
 const listeners = new Set<() => void>();
 
 function update(next: Toast[]) {
@@ -96,7 +98,8 @@ export interface ToastRegionProps {
 
 /**
  * Where toasts appear, also over an open `Dialog`. Render it once, near the root of the app.
- * F6 moves the keyboard to them and back.
+ * F6 moves the keyboard to them and back. On a phone the newest shows, as wide as the
+ * screen, and a swipe down or aside dismisses it.
  *
  * @example
  * <UIProvider>
@@ -163,6 +166,45 @@ export function ToastRegion({ placement = "bottom end" }: ToastRegionProps) {
   );
 }
 
+/** Moves a toast with the finger, and dismisses it when it went far enough down or aside. */
+function useSwipeAway(dismiss: () => void) {
+  const start = useRef<{ x: number; y: number }>(null);
+  const moved = (e: PointerEvent) => ({
+    x: e.clientX - (start.current?.x ?? e.clientX),
+    y: Math.max(0, e.clientY - (start.current?.y ?? e.clientY)),
+  });
+  const place = (el: HTMLElement, { x, y }: { x: number; y: number }) => {
+    el.style.setProperty("--ct-drag-x", `${x}px`);
+    el.style.setProperty("--ct-drag-y", `${y}px`);
+  };
+  const end = (e: PointerEvent<HTMLElement>, isDone: boolean) => {
+    if (!start.current) return;
+    const { x, y } = moved(e);
+    start.current = null;
+    delete e.currentTarget.dataset.dragging;
+    if (isDone && Math.max(Math.abs(x), y) > SWIPE_TO_DISMISS) dismiss();
+    else place(e.currentTarget, { x: 0, y: 0 });
+  };
+  return {
+    onPointerDown(e: PointerEvent<HTMLElement>) {
+      if (e.pointerType !== "touch" || !e.isPrimary) return;
+      if (e.target instanceof Element && e.target.closest("button")) return;
+      start.current = { x: e.clientX, y: e.clientY };
+      e.currentTarget.setPointerCapture(e.pointerId);
+      e.currentTarget.dataset.dragging = "";
+    },
+    onPointerMove(e: PointerEvent<HTMLElement>) {
+      if (start.current) place(e.currentTarget, moved(e));
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => {
+      end(e, true);
+    },
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => {
+      end(e, false);
+    },
+  };
+}
+
 function ToastItem({ toast }: { toast: Toast }) {
   const strings = useStrings();
   const ref = useRef<HTMLDivElement>(null);
@@ -186,6 +228,8 @@ function ToastItem({ toast }: { toast: Toast }) {
     }, ms);
   }, [id]);
 
+  const swipe = useSwipeAway(dismiss);
+
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       if (ref.current) ref.current.dataset.visible = "";
@@ -208,6 +252,8 @@ function ToastItem({ toast }: { toast: Toast }) {
       ref={ref}
       className="ct-toast"
       data-tone={toast.tone}
+      data-brief={duration > 0 || undefined}
+      {...swipe}
       onPointerEnter={(event) => {
         setHovered(event.pointerType !== "touch");
       }}
@@ -221,12 +267,16 @@ function ToastItem({ toast }: { toast: Toast }) {
         setFocused(false);
       }}
     >
-      {Icon && <Icon size={18} className="ct-toast__icon" aria-hidden="true" />}
+      {Icon && (
+        <span className="ct-toast__icon">
+          <Icon size={14} aria-hidden="true" />
+        </span>
+      )}
       <span className="ct-toast__message">{toast.message}</span>
       {toast.actionLabel && (
         <ActionButton
-          variant="outline"
-          size="sm"
+          variant="link"
+          className="ct-toast__action"
           onPress={() => {
             if (isLeaving.current) return;
             dismiss();

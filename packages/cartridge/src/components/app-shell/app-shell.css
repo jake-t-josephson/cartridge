@@ -431,7 +431,7 @@
       block-size: 40px;
     }
 
-    body:has(.ct-app-shell__bar[data-bar="bottom"])
+    body:has(.ct-app-shell__bar[data-bar="bottom"]):not(:has(.ct-dialog-overlay))
       .ct-toast-region[data-placement^="bottom"] {
       inset-block-end: var(--ct-bottom-bar, 0px);
     }

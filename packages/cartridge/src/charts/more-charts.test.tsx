@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, expect, it } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Heatmap, RadarChart, ScatterChart } from ".";
+import { BarChart, Heatmap, RadarChart, ScatterChart } from ".";
 import { giveSizes } from "../utils/test-sizes";
 
 beforeAll(() => giveSizes(600, 300));
@@ -113,4 +113,30 @@ it("puts a heatmap in rows and columns, darkest at the biggest amount", () => {
   expect(cells.map((c) => c.textContent)).toEqual(["4 times", "", "", "1 times"]);
   expect(cells[0]!.style.getPropertyValue("--ct-strength")).toBe("40%");
   expect(cells[3]!.style.getPropertyValue("--ct-strength")).toBe("25%");
+});
+
+it("makes the tag of the selected bar a button, only when there is a value", () => {
+  const onTagPress = vi.fn();
+  const chart = (selectedKey: string) => (
+    <BarChart
+      aria-label="Food"
+      data={[
+        { m: "Nov", spent: 4, budget: null },
+        { m: "Dec", spent: 5, budget: 6 },
+      ]}
+      x={(d) => d.m}
+      y={(d) => d.spent}
+      line={{ key: "budget", label: "Budget", y: (d) => d.budget }}
+      isStepped
+      showAxes={false}
+      selectedKey={selectedKey}
+      onTagPress={onTagPress}
+      formatY={(v) => `$${v}`}
+    />
+  );
+  const { rerender } = render(chart("Dec"));
+  fireEvent.click(screen.getByRole("button", { name: "Budget: $6" }));
+  expect(onTagPress).toHaveBeenCalledOnce();
+  rerender(chart("Nov"));
+  expect(screen.queryByRole("button")).toBeNull();
 });
