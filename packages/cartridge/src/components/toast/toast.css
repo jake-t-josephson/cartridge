@@ -60,14 +60,14 @@
       opacity var(--ct-dur-base) var(--ct-ease),
       translate var(--ct-dur-base) var(--ct-ease);
     box-shadow: 0 8px 24px color-mix(in srgb, black 28%, transparent);
-    border: 1px solid transparent;
+    border: 1px solid var(--ct-box);
     border-radius: var(--ct-radius-card);
-    background-color: var(--ct-fg);
+    background-color: light-dark(var(--ct-surface), var(--ct-raised));
     padding-inline: var(--ct-space-4);
     max-inline-size: 100%;
     min-block-size: 48px;
     pointer-events: all;
-    color: var(--ct-surface);
+    color: var(--ct-fg);
     font-size: var(--ct-text-md);
     line-height: var(--ct-line-height-label);
     font-family: var(--ct-font-body);
