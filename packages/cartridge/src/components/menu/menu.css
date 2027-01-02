@@ -163,6 +163,28 @@
     padding: var(--ct-space-2) 0;
   }
 
+  .ct-dialog-panel:has(> .ct-menu-drawer),
+  .ct-menu-drawer,
+  .ct-menu-drawer .ct-dialog__body {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .ct-menu-drawer .ct-dialog__header {
+    flex-shrink: 0;
+  }
+
+  .ct-menu-drawer .ct-menu__searchable {
+    flex: 0 1 var(--ct-menu-h, auto);
+    min-block-size: 0;
+  }
+
+  .ct-menu-drawer .ct-menu__list {
+    overscroll-behavior: contain;
+  }
+
   .ct-menu-drawer .ct-menu__item {
     padding-inline: var(--ct-space-3);
     min-block-size: 48px;
